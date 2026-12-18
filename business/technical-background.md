@@ -4,13 +4,13 @@
 
 ThroughLine is an analytics consulting practice for small and growing organizations. We help leaders decide where to invest staff time and money, then measure the result.
 
-This report uses fictional examples to explain the proposed design.
+This report uses fictional examples to show how we verify the evidence behind a decision.
 
-### What a client can expect
+### What to expect each week
 
-Every weekly review starts with three questions:
+A ThroughLine analyst prepares a visual report that answers three questions:
 
-**What changed?** We connect approved records and use charts to compare this week’s results with earlier weeks and the client’s goal.
+**What changed?** We use approved records to chart this week’s results alongside past performance and the client’s goal.
 
 **What evidence supports a decision?** We check the numbers with staff, test possible explanations and flag gaps in the records that could change our recommendation.
 
@@ -18,7 +18,7 @@ Every weekly review starts with three questions:
 
 ### Who stands behind the analysis
 
-Software calculates the measures. With the client’s permission, artificial intelligence (AI) agents can investigate patterns and draft explanations. A ThroughLine analyst must verify every finding before release. Only the client can authorize a change to its operations.
+A ThroughLine analyst checks every finding against the source data and the agreed calculation before release. With the client’s permission, artificial intelligence (AI) agents can flag patterns and draft explanations. Only the client decides what to change.
 
 ---
 
