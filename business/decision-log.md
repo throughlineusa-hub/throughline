@@ -27,3 +27,11 @@ Use a two-page [Product Overview](product-overview.md) and a 12-page [Technical 
 Keep the [PDF generation tools](../scripts/pdf/README.md) with the editable text so a later revision can be reproduced and checked. Commit verified changes locally and push only on explicit request.
 
 **Review:** Revisit these standards if the audience, contact details, document format or publishing process changes. The [pricing document](pricing.md) remains the authority on pilot terms and pricing.
+
+## 2026-12-18 — Consistency across business documents
+
+**Owner:** ThroughLine founder. **Basis:** Founder request to check shared facts across all business Markdown files.
+
+The [working rules](../AGENTS.md) require checking the full `business/` folder before giving business advice and updating every affected document and PDF when a shared fact changes. This prevents an old price, contact or service description from surviving in another report.
+
+**Limits and review:** Preserve historical decisions and audience-specific detail. Revisit the rule if authoritative business records move outside `business/`.

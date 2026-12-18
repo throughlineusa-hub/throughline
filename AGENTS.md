@@ -10,7 +10,7 @@ Our offering combines reliable data foundations, weekly reporting, investigation
 - Start with the decision a client needs to make. Identify who makes it and what evidence would help.
 - Measure process steps, not individual staff performance. Investigate where a handoff breaks down without ranking the people involved.
 - Reuse our methods for structuring, analyzing and visualizing data across industries.
-- Check the [business brief](business/brief.md) before proposing changes to the service.
+- Before answering a ThroughLine business question, recommending a change or drafting project material, check the relevant facts across **every Markdown file under `business/`** (`business/**/*.md`), including new files and subfolders. The two files loaded automatically are only a starting point.
 
 ## 2. Teach while working
 
@@ -64,10 +64,12 @@ The founder has experience with information systems and performance metrics and 
 - Compare setup work and recurring costs separately against the [pricing assumptions](business/pricing.md).
 - Include delivery time, support, AI usage, integrations and hosting. Label estimates and unknowns.
 
-## 9. Keep decisions traceable
+## 9. Keep decisions traceable and business documents consistent
 
-- Update the relevant document and the [ThroughLine decision log](business/decision-log.md) when a founder decision changes. Record the date, owner, decision, basis, limitations and what would justify revisiting it. Keep client decisions in the client's approved workspace.
-- Use the pricing document as the source of truth. Distinguish pilot terms from standard pricing whenever describing costs.
+- Use the [brief](business/brief.md) for service and interview scope, [pricing](business/pricing.md) for fees and pilot terms, the [decision log](business/decision-log.md) for approved choices and cited research for measured facts. Distinguish pilot terms from standard pricing.
+- When a fact or approved decision changes, update its source and every affected business Markdown file in the same change. Match the facts while preserving each document's audience, level of detail and historical context. Regenerate affected PDFs.
+- Record founder decisions in the decision log with the date, owner, decision, basis, limitations and what would justify revisiting them. Keep client decisions in the client's approved workspace.
+- Before handoff, search all business Markdown files again for outdated or contradictory statements. Check shared claims such as pricing, dates, contacts, scope, metrics and whether work is proposed or complete. If the sources cannot resolve a conflict, show the founder the conflicting passages and ask rather than guessing.
 - Verify changed calculations against known examples and check documentation links before handoff.
 - Commit verified, in-scope changes locally with a clear Git message. Push only when the founder explicitly requests it.
 
