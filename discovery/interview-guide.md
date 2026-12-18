@@ -1,46 +1,103 @@
-# Small healthcare organization discovery interview
+# ThroughLine | Discovery interview guide
 
-**Goal:** Understand how a clinic decides where patients lose time. Allow about 30 minutes. Ask about actual events before describing ThroughLine. Discuss workflows without patient names, dates of service, screenshots or individual records.
+**30 minutes · Any industry or role.** Ask the bold questions and use the other prompts as needed. Let them describe their organization and a recent experience before you introduce ThroughLine.
 
-## 1. Find a decision (5 minutes)
+### Open the conversation (2 minutes)
 
-- What was the last decision you made where you wished you had better information?
-- Who made the call? What happened next?
-- When did you last change staffing, scheduling or a handoff because patients were waiting? What led you to that decision?
+“Thanks for making time. I’d like to understand what your organization does, then how your team makes decisions. We’re looking at the process, not individual performance. Please leave out names, identifying details, records and screenshots. You can skip any question. May I take notes?”
 
-## 2. Trace the work (10 minutes)
+### Understand the organization (5 minutes)
 
-- Walk me through the last report you used. Who prepared it, how often and how long did each person spend?
-- Where does the first timestamp come from? What happens before it? Which entries are recorded later than the actual event?
-- How do you distinguish time spent waiting from time receiving care? What happens to requests that never become appointments?
-- Which systems did you need? Where did totals disagree or records go missing?
-- What do you track today? How do you calculate that number?
-- Who can see the underlying records, and who only needs a summary?
+**1. What does your organization do?** What are your main products or services?
 
-## 3. Understand the impact (10 minutes)
+**2. Who do you serve?** What do they come to you for? What does a good outcome look like for them?
 
-- When did you last discover a problem later than you wanted? What did the delay cost in time or money?
-- What did you try? How did you check whether it helped?
-- What would count as a meaningful improvement for patients? What would signal more strain on staff or fewer available appointments?
-- What have you spent on reporting tools or outside help? Who approves that expense?
-- What would you want to see in a weekly report before acting on it?
+**3. How do you deliver that product or service?** Walk me through one example from start to finish. Who’s involved at each step?
 
-## 4. Confirm and close (5 minutes)
+### Connect their role to that work (4 minutes)
 
-Summarize the decision, the biggest information gap and the impact in the interviewee's words. Ask what you misunderstood. Who could approve a small test, and who would decide whether to pay for continued reporting?
+**4. Where do you fit into that process?** What are you responsible for? What are you trying to accomplish right now?
 
-## Capture evidence
+**5. What’s a problem you keep having to solve?** Who does it affect, and how?
 
-Use this template in approved storage outside the repository. Mark estimates as estimates and unknowns as unknown. Keep identifying details and raw notes out of this project.
+### Follow one recent example (8 minutes)
 
-| Field | Notes |
+**6. Walk me through the last time that came up.** What did you notice first? What happened next?
+
+**7. What did you or your team have to decide?** What were the options? Who had the final say? When was the decision due?
+
+**8. What did you rely on to make that call?** What did you trust most? What, if anything, did you only learn later?
+
+**9. What did you end up doing?** What tipped the balance? What made it easy or hard to act?
+
+### Understand the outcome (5 minutes)
+
+**10. How did it turn out?** How could you tell? What did you compare it with? What else changed, for better or worse?
+
+**11. How often does this come up?** Roughly how many times last month? What did it cost in time or money, if anything?
+
+### Go deeper (3 minutes)
+
+Choose one of the follow-ups on page 2. If they ask for a tool, ask: “How did you handle that last time?”
+
+### Confirm and close (3 minutes)
+
+“You were trying to ___, the team chose ___ because ___, and afterward ___. What did I miss?”
+
+“Who sees a different side of this? May I send a short recap and our two-page overview?”
+
+---
+
+## Follow-ups and interview notes
+
+Before the call, review the organization’s public description if available. Let the interviewee explain it in their own words. Use the product or service they name to ask where their role fits.
+
+### Pick the follow-up that fits
+
+**Business model.** Who pays for or funds this work? How does that shape what you offer?
+
+**Day-to-day work.** Which step took the most effort? What did the next person need from you?
+
+**Priorities.** What else was competing for the same time or money? What made one option win?
+
+**Surprises.** What caught you off guard recently? Looking back, where did the first sign appear?
+
+**What works well.** When did your current approach work especially well? What made the difference?
+
+**Information.** Where did that answer come from? How did you check it? When did it reach you?
+
+**Workarounds.** What did you have to do outside the usual process? How long did that take?
+
+**Past attempts.** What have you tried already? If you paid for help, what did it cost? Who approved it?
+
+**Access.** The last time you shared a summary outside your team, what needed approval?
+
+### Only if they bring it up
+
+**Healthcare.** When does the recorded time differ from when the step happened? What happens to requests that never turn into appointments?
+
+**Manufacturing.** When a unit gets tested twice, how does it appear in the totals?
+
+**Marketing.** How did you check which inquiries turned into customers?
+
+**Professional services.** How did you decide which work the agreed fee covered?
+
+### Capture one decision per interview
+
+Take notes only with permission, in approved storage outside this project. Keep raw notes and client records out of AI prompts. Use roles, omit identifiers and mark estimates and unknowns.
+
+| Field | What to capture |
 |---|---|
-| Organization type, size and role | |
-| Decision and frequency | |
-| Systems and access constraints | |
-| Reporting time per person per week | |
-| Current spending and billing period | |
-| What the interviewee reported | |
-| What we independently verified | |
-| Our hypothesis and next question | |
-| Possible success measure and baseline | |
+| Organization | Industry, size, main offering, who it serves, how it reaches them and what success means. |
+| Interview | Role, priorities, note consent, pre-read version or none, identifiers removed (yes/no). |
+| Decision | Goal, trigger, frequency, owner, deadline, options, choice and reason. |
+| Evidence type | Per claim: reported, verified, inferred or decided. Include source and period. |
+| Current work | Steps, tools, gaps, hours/week, setup and ongoing costs, access and approvals. |
+| Outcome | Starting point, expected benefit, result, side effects and review date. |
+| Follow-up | What to verify, which role to ask, permission to follow up and materials sent. |
+
+### Decide what to test
+
+“By [deadline], [role] must decide [choice] using [evidence]. Check [outcome] and [side effect].”
+
+If the decision recurs and someone can act, try one comparison with fictional records. If evidence is missing, verify it first. If the current approach works, record why and move on.

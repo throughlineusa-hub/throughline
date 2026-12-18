@@ -1,14 +1,14 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.2 · **Revision date:** December 18, 2026 · **Status:** Proposed design
+**Version:** 0.3 · **Revision date:** December 18, 2026 · **Status:** Proposed design
 
 ThroughLine is an analytics consulting practice for small and growing organizations. We help leaders decide where to invest staff time and money, then measure the result.
 
-This report uses fictional examples to show how we verify the evidence behind a decision.
+This report sets requirements for a future implementation. Technology choices remain open. All examples are fictional.
 
 ### What to expect each week
 
-Should a design studio raise its base fee? The weekly report shows where the extra hours went.
+**Fictional example.** A design studio’s weekly report helps the owner decide whether to raise fees.
 
 **What changed?** Three projects ran 30 hours over budget in total. Time sheets and invoices trace 24 of those hours to unbilled revisions.
 
@@ -46,19 +46,19 @@ A ThroughLine analyst checks every finding against the source data and the agree
 
 ### Should the factory stop the line?
 
-More units failed inspection, yet the failure rate fell. Page 5 shows why the repair team and the plant manager need different numbers. Page 8 traces those numbers to the inspection log. Page 10 shows how counting one retest can make quality look better than it is.
+**Fictional example.** More units failed inspection, yet the failure rate fell. Page 5 explains why. Page 8 traces the figures to the inspection log. Page 10 shows how counting one retest can make quality look better than it is.
 
 ---
 
 ## 1. Document scope
 
-This document explains how ThroughLine proposes to build, test and operate its analytics service. It tells a client what information we need, how we check it, when AI may assist and who is accountable for the result.
+This document explains how ThroughLine proposes to build, test and operate its analytics service. It covers the information we need, how we check it, when AI may assist and who is accountable. We measure process steps, not individual staff performance.
 
 ### Two ways an investigation starts
 
-**A leader brings a question.** “We had 18 failures this week, up from 12. Should we stop the line?” The plant manager needs to know whether one machine’s failure rate has risen. The repair supervisor needs to know how many hours it will take to clear the backlog.
+**A leader brings a question.** **Fictional example.** “We had 18 failures this week, up from 12. Should we stop the line?” The plant manager needs the failure rate for each machine. The repair supervisor needs an estimate of the hours to clear the backlog.
 
-**The weekly review exposes a problem.** A supplier builds 500 pumps as planned but ships only 350. Warehouse records show 150 more on hand. After checking open orders, the planner can test a smaller batch and see whether stock falls without delaying deliveries.
+**The weekly review exposes a problem.** **Fictional example.** A supplier builds 500 pumps as planned but ships only 350. Stock rises by 150. After checking open orders, the planner can test a smaller batch and see whether stock falls without delaying deliveries.
 
 ### What the engagement delivers
 
@@ -93,7 +93,7 @@ flowchart LR
 
 #### One method, different decisions
 
-| Decision | Evidence, possible action and follow-up |
+| Decision | Fictional examples: evidence, possible action and follow-up |
 |---|---|
 | Healthcare: hire a receptionist? | One patient waited 8 minutes in line and 24 after nursing. If staff confirm repeated missed handoffs, test a room-ready alert. Compare median wait and overtime on similar shifts. |
 | Community access: who still needs a call? | Eight of 40 requests lack a callback entry. Phone logs confirm calls for five of the eight. Have a coordinator check the other three and track callbacks within one business day. |
@@ -113,7 +113,7 @@ flowchart LR
     C --> E
 ```
 
-**How the factory measure works.** One row in the inspection log represents one test. A unit can have several tests. Find each unit’s first completed inspection across its history, then assign that result to the week it occurred. Divide the number of units that failed by the number with a known first result.
+**How the factory measure works.** **Fictional example.** Each row in the inspection log represents one test. A unit can have several tests. Find its first completed inspection across its history and assign it to the week it occurred. Divide the number of failed units by the number with a known first result.
 
 #### What the inspection log shows
 
@@ -173,13 +173,13 @@ An **AI agent** is software that can select permitted tools to complete an assig
 | Investigation | Use a read-only comparison tool to examine counts, rates and coverage. Suggest explanations and tests. | Does each explanation fit the evidence? What observation could rule it out? |
 | Reporting | Draft a narrative and propose a chart from approved measures and definitions. | Does each claim match its source? The analyst alone releases the report. |
 
-**Factory example.** An agent flags 18 failures against a review threshold of 15. If its draft says “The failure rate rose 50%,” the analyst must reject it. The count rose 50%, from 12 to 18. The rate fell from 2.0% to 1.5%.
+**Fictional factory example.** An agent flags 18 failures against a review threshold of 15. If its draft says “The failure rate rose 50%,” the analyst must reject it. The count rose 50%, from 12 to 18. The rate fell from 2.0% to 1.5%.
 
 ---
 
 #### 2.3.2 Logical database schema
 
-A **schema** describes what one record represents and how it connects to other records. This example uses a complete copy of the factory log at a specific time, called a snapshot. Every link must stay within one client.
+A **schema** describes what one record represents and how it connects to other records. **Fictional example.** A snapshot is a complete copy of the factory log at a specific time. Every link must stay within one client.
 
 ```mermaid
 erDiagram
@@ -249,7 +249,7 @@ flowchart LR
 
 ##### A test that catches the wrong denominator
 
-The manager wants the share of units that failed their first inspection. The denominator, the number we divide by, must count units rather than tests.
+**Fictional example.** The manager wants the share of units that failed their first inspection. The denominator, the number we divide by, must count units rather than tests.
 
 | Unit | First inspection | Retest | First result counted |
 |---|---|---|---|
@@ -273,7 +273,7 @@ The reviewer needs the release candidate, independent expected answers, a report
 
 Run the candidate in an isolated environment with the same calculation and permission rules planned for production. Use simulated sources, resettable test records and a destination that cannot send reports to clients.
 
-| Test case | Required result |
+| Fictional test case | Required result |
 |---|---|
 | A unit passes a retest next week. | Count the unit once, in its original week. Preserve the failed first result. |
 | A total disagrees with the source. | Flag the difference, record the affected period and hold the finding. Never treat missing data as zero. |
@@ -289,7 +289,7 @@ Run the candidate in an isolated environment with the same calculation and permi
 
 Acceptance is the client’s opportunity to check that the proposed report supports a real decision. Use a private preview with fictional records. The client confirms the definitions, report recipients, review schedule and action owner. ThroughLine records any changes and repeats the affected tests.
 
-**Example: patient access.** Check-in starts at 9:08 a.m. With no arrival time, the report must show the wait in line as unknown. Add a 9:00 a.m. arrival to the same test visit. The report must now show eight minutes. A zero in either case fails the test.
+**Fictional example: patient access.** Check-in starts at 9:08 a.m. With no arrival time, the report must show the wait in line as unknown. Add a 9:00 a.m. arrival to the same test visit. The report must now show eight minutes. A zero in either case fails the test.
 
 #### 3.3.1 Production configuration
 
@@ -310,3 +310,5 @@ flowchart LR
 Compare analyst-only and AI-assisted work on the same approved summaries. Count preparation time, corrections and reviewer effort per accepted report. Separate one-time setup and connection costs from recurring analysis, support, AI, hosting and integration costs.
 
 Expand automation only when it passes the access and accuracy tests and saves enough work to justify its cost. If correcting drafts takes longer than writing them, keep the analyst-led process.
+
+**Contact:** Richard Casimir and Lloyd Walter · throughline@usa.com

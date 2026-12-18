@@ -21,3 +21,4 @@
 | Orchestration | Coordinating tasks, such as checking data before generating a report and routing exceptions for review. |
 | Database schema | A description of the records in a database and how they relate. One factory unit can have several inspection records. |
 | Acceptance testing | The client checks a proposed report against a real decision using fictional records before authorizing live use. |
+| Leading question | A question that suggests the answer you want. “Would a dashboard save you time?” steers the conversation toward a dashboard. “How did you get that answer last time?” leaves the solution open. |

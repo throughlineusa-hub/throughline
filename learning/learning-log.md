@@ -35,3 +35,11 @@ In the [technical report](../business/technical-background.md), a factory record
 In the [technical report](../business/technical-background.md#33-acceptance-environment), the first recorded event is check-in. A clinic manager considering another receptionist needs the wait **before** check-in. The correct report marks that wait as unknown. A zero would incorrectly suggest that nobody stood in line.
 
 **Try it:** What extra observation would make the wait measurable? Record arrival and check-in start for the same visit, then subtract the arrival time from the check-in start time.
+
+## 2026-12-18 — From an interview to a first test
+
+The [interview guide](../discovery/interview-guide.md) starts with what the organization does, who it serves and how it delivers one product or service. Ask where the person fits into that work, then explore their priorities and one recent decision before suggesting a solution.
+
+**Fictional practice case:** A planner asks for a weekly inventory chart. Ask, “When did you last change a production order? What did you know at that point?” If orders lock on Monday and stock counts arrive on Tuesday, even a perfect Tuesday chart comes too late. Check the timing with the people who prepare the counts.
+
+**Try it:** Use fictional orders to compare what the planner could have known before Monday’s deadline with what became clear later. If the same order would have been placed either way, ask what else mattered before building a chart.

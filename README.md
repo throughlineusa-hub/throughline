@@ -12,7 +12,7 @@ ThroughLine helps leaders of small and growing organizations use their data to d
 
 1. Read the [working rules](AGENTS.md) to see how OpenCode collaborates with you.
 2. Review the [business brief](business/brief.md) and [pilot terms](business/pricing.md).
-3. Use the [interview guide](discovery/interview-guide.md) to explore a real decision with a prospective client.
+3. Use the [interview guide](discovery/interview-guide.md) or [print the two-page guide](discovery/ThroughLine-Interview-Guide.pdf). Ask about one recent decision, then choose follow-ups that fit the person’s work.
 4. Compare the evidence with the [15 architecture questions](architecture/00-system-overview.md).
 
 ## How to read these files
