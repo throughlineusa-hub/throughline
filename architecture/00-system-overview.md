@@ -2,6 +2,8 @@
 
 **Status:** Discovery. These questions guide interviews and prototypes. Technology choices remain open.
 
+The [Technical Background & AI Architecture report](../business/technical-background.md) explains the proposed design to prospective clients. It uses a fictional factory to show how development agents work with synthetic records and how an analyst can review verified measures with or without AI assistance.
+
 ## A working example
 
 A clinic manager asks, “Where are patients waiting?” Map arrival, check-in, rooming, nursing and clinician contact to one visit. Check when the events actually happened versus when someone entered them in the record.

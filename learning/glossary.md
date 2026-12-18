@@ -15,4 +15,9 @@
 | Join | A way to link related records, such as a time entry and its contract, using a shared identifier. |
 | MCP | Model Context Protocol: a standard way for an AI application to use tools and retrieve context. The connected systems still need to enforce permissions. |
 | Synthetic data | Invented records designed to exercise realistic situations without using client information. |
+| AI agent | Software that can choose among permitted tools to complete an assigned task, such as checking whether a change in the number of failures also appears in the failure rate. |
+| Denominator | The number below the line in a fraction. For a first-inspection failure rate, it counts all units with a known first result, including both passes and failures. |
+| Percentage point | The difference between percentages. A drop from 2.0% to 1.5% is a decrease of 0.5 percentage points. |
 | Orchestration | Coordinating tasks, such as checking data before generating a report and routing exceptions for review. |
+| Database schema | A description of the records in a database and how they relate. One factory unit can have several inspection records. |
+| Acceptance testing | The client checks a proposed report against a real decision using fictional records before authorizing live use. |

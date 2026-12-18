@@ -23,3 +23,15 @@ Open [AGENTS.md](../AGENTS.md). The title names the document, section headings g
 Use the [Product Overview](../business/product-overview.md) for introductions. A clinic director and a factory manager can both see how ThroughLine would investigate delays and measure the effect of a change.
 
 If the clinic director later asks, “Should we expand the handoff test to every shift?”, an executive summary of the pilot report would give the recommendation, wait times, staffing tradeoffs and limits of the evidence. That decision would require actual pilot results.
+
+## 2026-12-17 — Checking a calculation before trusting an AI draft
+
+In the [technical report](../business/technical-background.md), a factory records four inspections for three units. One unit fails its first inspection and passes a retest. Counting events gives 1 failure in 4 inspections (25%). Counting first results gives 1 failure in 3 units (33.3%). The manager asked about units.
+
+**Try it:** Move the retest into the next week. Should that week gain another first inspection? No. Select the first completed inspection for each unit across its history, then group by week. Filtering to the new week first can make the retest look like a first inspection.
+
+## 2026-12-18 — Testing a report against the client’s decision
+
+In the [technical report](../business/technical-background.md#33-acceptance-environment), the first recorded event is check-in. A clinic manager considering another receptionist needs the wait **before** check-in. The correct report marks that wait as unknown. A zero would incorrectly suggest that nobody stood in line.
+
+**Try it:** What extra observation would make the wait measurable? Record arrival and check-in start for the same visit, then subtract the arrival time from the check-in start time.

@@ -4,6 +4,8 @@ ThroughLine helps leaders of small and growing organizations use their data to d
 
 **Product Overview:** [Share the PDF](business/ThroughLine-Product-Overview.pdf) or [read the editable Markdown](business/product-overview.md). It explains the service through examples in healthcare, manufacturing, digital marketing and professional services.
 
+**Technical Background & AI Architecture:** [Read the editable Markdown](business/technical-background.md) or [share the PDF](business/ThroughLine-Technical-Background.pdf). Follow a fictional factory’s inspection results from source records to a management decision. The report covers client control, AI responsibilities, the data model and the checks required before release.
+
 **First proposed pilot:** Patient wait times at one small health center. Read the [healthcare overview](business/overview.md), [healthcare PDF](business/ThroughLine-Healthcare-Overview.pdf) or [market research and sources](business/healthcare-research.md).
 
 ## Start here
