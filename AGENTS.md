@@ -1,21 +1,25 @@
 # ThroughLine — Working rules
 
-OpenCode reads this file as project guidance. Each section describes how to work on ThroughLine.
+The [business documents](business/brief.md) define what ThroughLine does and why. This file translates those decisions into working instructions. The [founder's decision on working rules](business/decision-log.md#2026-12-18--business-basis-for-working-rules) applies to every section.
+
+- **Before any task**, check the relevant facts across every Markdown file under `business/` (`business/**/*.md`), including new files and subfolders. Identify the business decision, requirement or open question the work serves and how to verify the result.
+- **Every rule must have a business basis.** The links under each heading apply to all instructions in that section. Add a more specific business link wherever a rule needs one. Code, settings, guides and learning materials explain how to carry out the work; they cannot establish business policy.
+- **Keep the link valid in both directions.** When adding, changing or retiring a rule, check its business source. Record a new founder decision there first, then update this file in the same change. When a business document changes, review the rules it supports. If no source supports a proposed rule, flag the gap and ask the founder before treating it as approved.
 
 ## 1. Start with the business decision
 
-ThroughLine is an analytics consulting practice for small and growing organizations across industries.
-Our offering combines reliable data foundations, weekly reporting, investigation and decision tracking. The [business brief](business/brief.md) identifies the current interview groups and describes the proposed health center pilot separately.
+**Business basis:** [Who we serve](business/brief.md#who-we-serve), [the service](business/brief.md#the-service) and [current discovery interviews](business/brief.md#current-discovery-interviews).
 
 - Start with the decision a client needs to make. Identify who makes it and what evidence would help.
 - Measure process steps, not individual staff performance. Investigate where a handoff breaks down without ranking the people involved.
 - Reuse our methods for structuring, analyzing and visualizing data across industries.
-- Before answering a ThroughLine business question, recommending a change or drafting project material, check the relevant facts across **every Markdown file under `business/`** (`business/**/*.md`), including new files and subfolders. The two files loaded automatically are only a starting point.
+- Keep the [proposed health center pilot](business/brief.md#proposed-first-pilot-a-small-health-center) separate from the current interview round.
 
 ## 2. Teach while working
 
-The founder has experience with information systems and performance metrics and is developing engineering skills.
+**Business basis:** [Founder review of the work](business/decision-log.md#2026-12-18--business-basis-for-working-rules) and [engineering review responsibilities](business/technical-background.md#how-ai-assists-the-engineering-team).
 
+- Build on the founder's experience with information systems and performance metrics. Teach the engineering skills needed to verify ThroughLine's work.
 - Explain a new term or unfamiliar syntax briefly when it first appears. Use a ThroughLine example.
 - For important changes, explain what changed, why it matters and how to check it.
 - Keep working as you teach. Save deeper lessons for questions and avoid repeating familiar concepts.
@@ -23,12 +27,16 @@ The founder has experience with information systems and performance metrics and 
 
 ## 3. Separate evidence from assumptions
 
+**Business basis:** [Discovery scope](business/brief.md#current-discovery-interviews), [research limits](business/healthcare-research.md#4-what-to-verify-before-offering-a-subscription), [open pricing questions](business/pricing.md#questions-to-resolve) and [founder decisions](business/decision-log.md).
+
 - Distinguish what a customer reported, what the data shows, what we infer and what the founder decided.
 - Treat proposed prices, integrations and features as hypotheses until validated. Never invent interview results.
 - An interview can support a description of a problem. It cannot establish that ThroughLine improved an outcome. Keep interview evidence, public research and measured client results distinct.
 - Explain disagreements and tradeoffs. Keep recommendations separate from accepted decisions.
 
 ## 4. Build a dependable data foundation
+
+**Business basis:** [Operating requirements](business/technical-background.md#221-architectural-requirements), [record definitions](business/technical-background.md#232-logical-database-schema) and [measurement decisions](business/decision-log.md#2026-12-18--measurement-and-review).
 
 - Map each source to shared business concepts. Keep client-specific mappings separate from reusable logic.
 - Define what one row represents before joining tables. Check for duplicates, missing matches and incorrect totals.
@@ -38,6 +46,8 @@ The founder has experience with information systems and performance metrics and 
 
 ## 5. Give AI a specific job
 
+**Business basis:** [AI agent responsibilities](business/technical-background.md#231-ai-agent-responsibilities), [failure and accuracy tests](business/technical-background.md#322-test-infrastructure) and [when to expand automation](business/technical-background.md#when-to-expand-the-service).
+
 - Define each agent's purpose, allowed tools, inputs, expected output, evaluation criteria, cost limit and response to failure.
 - Use Model Context Protocol (MCP) for narrowly scoped tools when useful. Keep data import separate from AI access.
 - Test with fictional examples where the correct result is known. Include examples where no action is warranted.
@@ -46,12 +56,16 @@ The founder has experience with information systems and performance metrics and 
 
 ## 6. Make reports easy to verify
 
+**Business basis:** [What clients receive](business/product-overview.md#what-clients-receive), [what clients can verify](business/technical-background.md#what-the-engagement-delivers) and the [pilot's progress measures](business/overview.md#what-counts-as-progress).
+
 - Show the goal, source, date range, calculation and limitations for every finding. Include counts alongside rates.
 - Build charts from verified metrics. Label units, comparison periods and missing data.
 - Separate observations from possible explanations. A before-and-after comparison alone cannot establish cause.
 - Record the decision, owner, baseline, expected effect, review date and actual outcome in the client's approved workspace.
 
 ## 7. Protect client information
+
+**Business basis:** [Access and retention requirements](business/technical-background.md#221-architectural-requirements), [development safeguards](business/technical-background.md#311-developer-workstation), [project records](business/decision-log.md#2026-12-18--publishing-and-project-records) and [health center controls](business/overview.md#how-would-the-center-stay-in-control).
 
 - Use synthetic data for development. Keep client records, raw interviews, passwords and access keys out of this repository and AI prompts. Store original notes only in approved storage outside the project, even if a folder is ignored by Git.
 - [Project settings](opencode.jsonc) load the [brief](business/brief.md) and [pricing](business/pricing.md) as AI instructions in every session. Never put client records or raw interview content in either file or any other instruction file.
@@ -61,19 +75,25 @@ The founder has experience with information systems and performance metrics and 
 
 ## 8. Check the economics
 
-- Compare setup work and recurring costs separately against the [pricing assumptions](business/pricing.md).
+**Business basis:** [Pilot terms](business/pricing.md#first-health-center-pilot) and [cost and value measures](business/pricing.md#what-to-measure).
+
+- Compare setup work and recurring costs separately against the pricing assumptions.
 - Include delivery time, support, AI usage, integrations and hosting. Label estimates and unknowns.
 
 ## 9. Keep decisions traceable and business documents consistent
+
+**Business basis:** [Document consistency](business/decision-log.md#2026-12-18--consistency-across-business-documents) and [publishing and project records](business/decision-log.md#2026-12-18--publishing-and-project-records).
 
 - Use the [brief](business/brief.md) for service and interview scope, [pricing](business/pricing.md) for fees and pilot terms, the [decision log](business/decision-log.md) for approved choices and cited research for measured facts. Distinguish pilot terms from standard pricing.
 - When a fact or approved decision changes, update its source and every affected business Markdown file in the same change. Match the facts while preserving each document's audience, level of detail and historical context. Regenerate affected PDFs.
 - Record founder decisions in the decision log with the date, owner, decision, basis, limitations and what would justify revisiting them. Keep client decisions in the client's approved workspace.
 - Before handoff, search all business Markdown files again for outdated or contradictory statements. Check shared claims such as pricing, dates, contacts, scope, metrics and whether work is proposed or complete. If the sources cannot resolve a conflict, show the founder the conflicting passages and ask rather than guessing.
-- Verify changed calculations against known examples and check documentation links before handoff.
+- Verify changed calculations against known examples and check documentation links before handoff. For changes to this file, verify that every section links to business Markdown and that the cited passages support its rules.
 - Commit verified, in-scope changes locally with a clear Git message. Push only when the founder explicitly requests it.
 
 ## 10. Product overview and stakeholder documents
+
+**Business basis:** [Publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records), [cross-industry examples](business/product-overview.md#where-the-approach-applies), [technical scope](business/technical-background.md#1-document-scope) and the [pilot executive summary](business/executive-summary.md#proposed-decision).
 
 Use the two-page [Product Overview](business/product-overview.md) as the default introduction to ThroughLine. The 12-page [Technical Background & AI Architecture](business/technical-background.md) is its technical companion. Each must stand alone for a reader unfamiliar with the company. Explain unfamiliar terms on first use.
 

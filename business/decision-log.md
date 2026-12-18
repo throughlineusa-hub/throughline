@@ -20,9 +20,9 @@ Measure process steps, not individual staff performance. A ThroughLine analyst v
 
 ## 2026-12-18 — Publishing and project records
 
-**Owner:** ThroughLine founder. **Basis:** Approved [working rules](../AGENTS.md).
+**Owner:** ThroughLine founder. **Basis:** Founder approval of the stakeholder formats, contact details and publishing process.
 
-Use a two-page [Product Overview](product-overview.md) and a 12-page [Technical Background](technical-background.md). Label fictional examples, protect identities, and include version, revision date, status and the shared contact address, throughlineusa@gmail.com. Keep client records and raw interviews out of the project, including documents loaded as AI instructions.
+Use a two-page [Product Overview](product-overview.md) and a 12-page [Technical Background](technical-background.md). Label fictional examples, protect identities, and include version, revision date, status and the shared contact line: Richard Casimir and Lloyd Walter · throughlineusa@gmail.com. Keep client records and raw interviews out of the project, including documents loaded as AI instructions.
 
 Keep the [PDF generation tools](../scripts/pdf/README.md) with the editable text so a later revision can be reproduced and checked. Commit verified changes locally and push only on explicit request.
 
@@ -35,3 +35,11 @@ Keep the [PDF generation tools](../scripts/pdf/README.md) with the editable text
 The [working rules](../AGENTS.md) require checking the full `business/` folder before giving business advice and updating every affected document and PDF when a shared fact changes. This prevents an old price, contact or service description from surviving in another report.
 
 **Limits and review:** Preserve historical decisions and audience-specific detail. Revisit the rule if authoritative business records move outside `business/`.
+
+## 2026-12-18 — Business basis for working rules
+
+**Owner:** ThroughLine founder. **Basis:** Founder direction that every rule and action in [AGENTS.md](../AGENTS.md) must serve a documented business purpose.
+
+Each rule must link to the business decision, requirement or question it serves. This includes internal work. For example, the founder needs to understand how a calculation was made to check a [weekly report](product-overview.md#what-clients-receive). Explain unfamiliar steps with a ThroughLine example and record useful definitions and exercises so the founder can repeat the check.
+
+**Limits and review:** A working instruction cannot turn a proposal into an approved commitment. Review the links whenever a rule or its business source changes. If a decision is missing or disputed, record the founder's resolution before adopting a new rule.
