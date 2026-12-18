@@ -4,6 +4,8 @@
 
 ThroughLine is an analytics consulting practice for small and growing organizations. We help leaders decide where to invest staff time and money, then measure the result.
 
+This report uses fictional examples to explain the proposed design.
+
 ### What a client can expect
 
 Every weekly review starts with three questions: **What changed? What evidence supports a decision? How will we know whether it helped?** ThroughLine connects approved records, checks the numbers with staff and presents the findings in a visual report. The client chooses what to do. We record that choice and review the outcome together.
@@ -11,18 +13,6 @@ Every weekly review starts with three questions: **What changed? What evidence s
 ### Who stands behind the analysis
 
 Software calculates the measures. With the client’s permission, artificial intelligence (AI) agents can investigate patterns and draft explanations. A ThroughLine analyst must verify every finding before release. Only the client can authorize a change to its operations.
-
-> **Our standard for evidence.** If we cannot reproduce a figure, we withhold it. If the evidence supports several explanations, we identify the next check that would distinguish them.
-
-### Document approval
-
-This document defines design requirements. The examples are fictional. No approval has been recorded. A signature confirms agreement with this revision; access to client systems requires separate authorization.
-
-| Approver name | Title | Signature | Date |
-|---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
 
 ---
 
@@ -76,8 +66,6 @@ This document explains how ThroughLine proposes to build, test and operate its a
 
 The method fits decisions about staffing, production, marketing and contract terms. ThroughLine can work through the client’s existing reporting tools. The proposed first health center pilot would test the method on patient waiting time.
 
-> **Scope of this revision.** This design sets the requirements for a future implementation. ThroughLine and the client must agree on access, reporting deadlines, capacity and recovery targets before live use. Technology choices remain open.
-
 ---
 
 ## 2. Overall technical architecture
@@ -105,8 +93,6 @@ flowchart LR
 | Community access: change follow-up? | Compare requests, callbacks and bookings. Assign stalled requests to a coordinator. Count how many eligible requests receive a timely offer and flag gaps in the records. |
 | Digital marketing: move spending? | Check cookie behavior against consent choices. Match recorded submissions to sales inquiries, fix duplicate events and recheck how many eligible leads have a reliable source. |
 | Professional services: change a fee? | Compare contract terms, revisions and labor costs. Test an approval step for extra work. Review unbilled hours, margin and client feedback at renewal. |
-
-> **The client can decline AI assistance.** An analyst can prepare the same measures, review the evidence and deliver the report without sending any information to an AI service.
 
 ---
 
@@ -136,8 +122,6 @@ Fictional inspection log, December 2026. Both weeks cover the same line, product
 
 **Recommendation.** Keep the line running while the shift lead verifies the test settings and checks the repair queue. If failures cluster around one machine or a recent change in materials, investigate that pattern before scheduling a shutdown.
 
-> **Decision record · December 15.** The plant manager keeps the settings for one week to avoid downtime without raising the failure rate. On December 22, compare December 15–21 with the baseline of 18 failures in 1,200 units (1.5%). Record repair hours separately. Outcome pending.
-
 ---
 
 #### 2.2.1 Architectural requirements
@@ -159,8 +143,6 @@ The design must protect each client’s records, expose errors early and give th
 ##### When a control fails
 
 If an access check fails, deny the request and log the reason. If a calculation fails, hold the affected finding. If an AI tool fails, the analyst can continue from verified measures. A missed deadline never justifies publishing an unchecked figure.
-
-> **Approval before connection.** The client must agree to the purpose, fields, storage, outside services, access and deletion rules. Live processing remains blocked until those decisions are recorded.
 
 ---
 
@@ -186,8 +168,6 @@ An **AI agent** is software that can select permitted tools to complete an assig
 | Reporting | Draft a narrative and propose a chart from approved measures and definitions. | Does each claim match its source? The analyst alone releases the report. |
 
 **Factory example.** A fictional threshold of 15 failed units prompts a review when the count reaches 18. The comparison tool returns both weeks’ totals. The draft must explain why a higher count can accompany a lower rate.
-
-> **Agent limits.** Every task needs a spending cap, time limit and maximum number of tool calls. Missing evidence, denied access or an exhausted budget stops the task. Return the reason to the analyst. Agents cannot query raw client records, alter source data or publish findings.
 
 ---
 
@@ -218,8 +198,6 @@ Each line connects one parent record to zero or more related records. For exampl
 | Decision | One choice by the client | Baseline result, action, owner, expected effect, cost and review date. |
 | Review | One follow-up on a choice | Decision, comparison result, date, actual outcome and next step. |
 
-> **Prevent double counting.** Use one complete snapshot for each calculation. Reject duplicate event identifiers within it. If a first result is missing, a later pass cannot replace it. Count affected units and withhold a comparison if the gaps could reverse the conclusion.
-
 ---
 
 ## 3. System construction environments
@@ -243,8 +221,6 @@ The developer works in an isolated copy of the project with a code editor, chang
 | Coding | Edit a working copy of the import and calculation code. Explain the change. | The developer reviews logic, permissions and the effect on prior reports. |
 | Testing | Run tests for missing results, duplicate events and denied access. | A reviewer compares outputs with independently calculated answers. |
 | Maintenance | Suggest fixes from error reports stripped of client details. | The engineer reviews the fix and verifies that it corrects the original failure. |
-
-> **Limits on development agents.** Allow only the files and test tools needed for the task. Set time, tool and spending limits before work starts. On failure, preserve the proposed changes and the test evidence for a developer. An agent cannot approve or deploy its own work.
 
 ---
 
@@ -277,8 +253,6 @@ The manager wants the share of units that failed their first inspection. The den
 
 **Expected result: 1 of 3 units failed (33.3%).** Counting all four inspection events produces 1 of 4 (25%). That answers a different question and must fail the test.
 
-> **Test the week boundary.** Move the retest into the following week. It must add zero first inspections to that week. Filtering by week before finding the first inspection would incorrectly count the retest as a new unit.
-
 ---
 
 ### 3.2 Quality assurance environment
@@ -302,8 +276,6 @@ Run the candidate in an isolated environment with the same calculation and permi
 | Results stay within the agreed range. | With complete records and no other exception, report no action warranted. |
 | A draft invents a cause or a figure. | Reject the draft. Identify the unsupported claim and send it to the analyst. |
 | An agent stops or exceeds its budget. | Preserve verified figures. The analyst must be able to complete the review without the agent. |
-
-> **Release test.** Every required case must pass. Track supported claims out of all claims checked, missed issues out of known issues and false alarms out of no-action cases. Unauthorized access or an incorrect calculation blocks release until the reviewer verifies the fix.
 
 ---
 
@@ -332,5 +304,3 @@ flowchart LR
 Compare analyst-only and AI-assisted work on the same approved summaries. Count preparation time, corrections and reviewer effort per accepted report. Separate one-time setup and connection costs from recurring analysis, support, AI, hosting and integration costs.
 
 Expand automation only when it passes the access and accuracy tests and saves enough work to justify its cost. If correcting drafts takes longer than writing them, keep the analyst-led process.
-
-> **The client’s test of value.** Did the report change a decision, and did the outcome justify the cost? A clinic needs to know whether shorter waits came with more staff overtime. Compare both with the starting point and check for other explanations. A before-and-after comparison alone cannot establish cause.
