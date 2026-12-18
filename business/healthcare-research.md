@@ -1,5 +1,7 @@
 # Small healthcare organizations | Market research and sources
 
+**Version:** 0.1 · **Revision date:** December 18, 2026 · **Status:** Public data review
+
 **Research date: December 17, 2026.** This research covers the [healthcare application](overview.md) of ThroughLine’s [cross-industry consulting service](product-overview.md). It estimates how many health centers and physician offices meet two working definitions of “small.” Interviews are needed to assess recurring problems, purchasing authority and budgets for outside analysis.
 
 ## 1. Community health centers: count organizations, not locations
@@ -48,4 +50,6 @@ For a different perspective, the [2024 physician practice survey](https://www.am
 
 ## 4. What to verify before offering a subscription
 
-Ask the [interview questions](../discovery/interview-guide.md) with the person who can approve spending and someone who handles the workflow. Confirm which event times are reliable, whether a weekly review would change a decision, how much staff time the work takes and what existing budget could cover a recurring service. Track those answers separately from the public counts.
+Healthcare is outside the [current interview round](brief.md#current-discovery-interviews). If healthcare discovery begins, ask the [interview questions](../discovery/interview-guide.md) with the person who can approve spending and someone who handles the workflow. Confirm which event times are reliable, whether a weekly review would change a decision, how much staff time the work takes and what existing budget could cover a recurring service. Track those answers separately from the public counts.
+
+**Contact:** Richard Casimir and Lloyd Walter · throughlineusa@gmail.com

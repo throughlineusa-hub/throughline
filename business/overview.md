@@ -1,12 +1,14 @@
 # ThroughLine | Healthcare overview
 
+**Version:** 0.1 · **Revision date:** December 18, 2026 · **Status:** Proposed pilot
+
 ## Where do patients wait?
 
-ThroughLine is a data analytics consulting practice for small and growing organizations. In outpatient care, we help clinic leaders locate delays, decide what to change and check whether patients spend less time waiting.
+ThroughLine is an analytics consulting practice for small and growing organizations. We would help clinic leaders locate delays, test a change and check whether waits fall. We measure process steps, not individual staff performance.
 
 ## First health center pilot
 
-**Two months free, including setup.** The proposed pilot covers one team, one workflow and one change to test. A monthly subscription after the pilot is optional. [Standard pricing has not been set.](pricing.md)
+**Two months free, including setup, for the first health center only.** The proposed pilot covers one team, one workflow and one change to test. A monthly subscription after the pilot is optional. [Standard pricing has not been set.](pricing.md)
 
 ## Who makes the decision?
 
@@ -14,7 +16,7 @@ An executive director, physician owner or practice administrator approves a chan
 
 ## Should the clinic add another receptionist?
 
-A complaint about a long wait does not tell the clinic where the delay occurred. In this fictional visit, 62 minutes pass before the clinician arrives: 12 minutes of active registration and nursing care, plus 50 minutes of waiting.
+**Fictional example.** A complaint about a long wait does not tell the clinic where the delay occurred. In this visit, 62 minutes pass before the clinician arrives: 12 minutes of active registration and nursing care, plus 50 minutes of waiting.
 
 | Where the patient waits | Minutes |
 |---|---:|
@@ -40,7 +42,7 @@ Compare median waiting time for similar visits. Count notifications out of eligi
 
 ## Who never makes it to the waiting room?
 
-Completed visits leave out people who asked for care but never booked. Compare recorded requests, callbacks, offers and bookings. If follow-up stalls between teams, assign a callback owner and track timely offers. Missing records alone cannot establish that a request went unanswered.
+**Fictional example.** Compare recorded requests, callbacks, offers and bookings. If follow-up stalls between teams, assign a callback owner and track timely offers. Missing records alone cannot establish that a request went unanswered.
 
 ## How many organizations meet the size criteria?
 
@@ -50,8 +52,12 @@ In 2025, these federally funded health center organizations reported serving 10,
 - **28 of 99** in New England
 - **6 of 37** in Massachusetts
 
-Separately, the 2022 U.S. Census Bureau data show that **1,689 of 2,072** Massachusetts physician-office firms had fewer than 20 employees. Neither count establishes demand for a paid service. [Market research and sources](healthcare-research.md)
+Separately, the 2022 U.S. Census Bureau data show that **1,689 of 2,072** Massachusetts physician-office firms had fewer than 20 employees. Neither count establishes demand for a paid service.
 
 ## How would the center stay in control?
 
-The center approves access and can share only approved summaries. Patient records stay out of AI prompts. We explain each calculation and suppress small groups under the center’s rules.
+We would obtain professional privacy advice before the center shares patient information. The center controls access and can share only approved totals. We explain each calculation, suppress small groups under the center’s rules and keep patient records out of AI prompts.
+
+[Market research and sources](healthcare-research.md): [2025 awardee data](https://data.hrsa.gov/DataDownload/StaticDocuments/H80-2025.xlsx) · [National totals](https://data.hrsa.gov/topics/healthcenters/uds/overview/national) · [Massachusetts totals](https://data.hrsa.gov/topics/healthcenters/uds/overview/state/ma) · [Census firm counts](https://www.census.gov/data/datasets/2022/econ/susb/2022-susb.html)
+
+**Contact:** Richard Casimir and Lloyd Walter · throughlineusa@gmail.com

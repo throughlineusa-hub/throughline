@@ -4,6 +4,7 @@
 !.env.example
 *.pem
 *.key
+# Accidental-file safeguard only. Store real data and raw notes outside the project.
 /client-data/
 /private/
 /discovery/raw/

@@ -1,0 +1,37 @@
+# Rebuild and check ThroughLine PDFs
+
+The Markdown files hold the wording. The Swift **renderers** turn that wording into pages, charts and links using the approved layouts. These tools run locally on macOS with the Xcode Command Line Tools (`swiftc`), AppKit, PDFKit, Helvetica and Georgia. No extra packages or online conversion service are required.
+
+## Update one document
+
+From the project root, edit the Markdown, then run:
+
+```sh
+sh scripts/pdf.sh product
+sh scripts/pdf.sh --check product
+```
+
+Replace `product` with any name below. You can pass several names separated by spaces. Omit the names to build or check all five PDFs.
+
+| Name | Editable source | Output | Pages |
+|---|---|---|---:|
+| `product` | [Product Overview](../../business/product-overview.md) | [PDF](../../business/ThroughLine-Product-Overview.pdf) | 2 |
+| `technical` | [Technical Background & AI Architecture](../../business/technical-background.md) | [PDF](../../business/ThroughLine-Technical-Background.pdf) | 12 |
+| `healthcare` | [Healthcare overview](../../business/overview.md) | [PDF](../../business/ThroughLine-Healthcare-Overview.pdf) | 2 |
+| `summary` | [Pilot executive summary](../../business/executive-summary.md) | [PDF](../../business/ThroughLine-Executive-Summary.pdf) | 1 |
+| `interview` | [Internal interview guide](../../discovery/interview-guide.md) | [PDF](../../discovery/ThroughLine-Interview-Guide.pdf) | 2 |
+
+The [command](../pdf.sh) compiles the tools in a temporary directory. A build checks all selected documents before replacing any PDFs. `--check` renders in memory and exits with an error if a PDF is missing or differs. It does not write project files. A matching PDF is left in place even if its creation timestamp differs.
+
+## Before sharing
+
+1. Update the version, revision date and status under each stakeholder document's title. Keep the contact line last. The renderer builds the email link from that address and checks it against [AGENTS.md](../../AGENTS.md).
+2. Run `sh scripts/pdf.sh --check`. The [checks](Checks.swift) compare the Markdown and PDF word and number counts, page counts and contact links. They also check the technical report's bookmarks and contents links, and compare the saved pages, text and link destinations with the new render.
+3. Open the changed pages in Preview. Read the columns in order, check headings and margins, compare the figures and diagram arrows with the source, and test the email and source links. Word counts alone cannot catch a misplaced label, a mistaken calculation or a broken external site.
+4. Review the Git changes. Commit the Markdown, PDF and any template changes together.
+
+## Changing a layout
+
+These are document-specific templates. Keep the existing heading order, blank lines between blocks and `---` page breaks. For structural edits, update the relevant template: [Product](Product.swift), [Technical](Technical.swift), [Healthcare](Healthcare.swift), [Summary](Summary.swift) or [Interview](Interview.swift). If text overflows, shorten it or adjust the layout before publishing.
+
+[Report.swift](Report.swift) handles shared typography, page headers and links. [Diagrams.swift](Diagrams.swift) positions the five technical diagrams: their labels come from the Markdown, but a change to the connections also requires updating the arrows in that file. [main.swift](main.swift) maps document names to templates and output paths.

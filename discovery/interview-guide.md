@@ -72,15 +72,15 @@ Before the call, review the organization’s public description if available. Le
 
 **Access.** The last time you shared a summary outside your team, what needed approval?
 
-### Only if they bring it up
+### Follow-ups for this round
 
-**Healthcare.** When does the recorded time differ from when the step happened? What happens to requests that never turn into appointments?
+**Professional services consulting.** How did you decide what the client’s fee covered?
 
-**Manufacturing.** When a unit gets tested twice, how does it appear in the totals?
+**Business operations.** What did you know by the deadline? What came in later?
 
-**Marketing.** How did you check which inquiries turned into customers?
+**Product marketing.** What evidence led you to keep or change the message after your last launch?
 
-**Professional services.** How did you decide which work the agreed fee covered?
+**Senior software engineering.** The last time a report looked wrong, what did you check first?
 
 ### Capture one decision per interview
 

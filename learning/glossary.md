@@ -5,6 +5,9 @@
 | Markdown (`.md`) | Plain text with formatting marks for titles, lists, links and tables. |
 | JSONC | A settings format that allows comments. OpenCode reads `opencode.jsonc` for project settings. |
 | Git | A tool for recording versions of project files. A saved version is called a commit. |
+| Push | Sending local Git commits to a remote repository. A local commit saves the work on this computer; pushing shares the commits with the remote. |
+| Renderer | A program that turns source material into a finished document. Our PDF renderers lay out the text, tables and diagrams from Markdown. |
+| Decision log | A record of what was decided, by whom, why and when to reconsider. ThroughLine's project log is separate from clients’ decision records. |
 | Repository | The project files and the version history Git manages. |
 | Product overview | A standalone introduction to an offering. It explains who it helps, how it works and when to use it. |
 | Executive summary | A short account of a specific report or proposal. It highlights the main finding or recommendation, the evidence, tradeoffs and the decision requested. |

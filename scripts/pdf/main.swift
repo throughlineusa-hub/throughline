@@ -1,0 +1,47 @@
+import Foundation
+import PDFKit
+
+let templates: [(id: String, md: String, pdf: String, count: Int, layout: Report.Type)] = [
+    ("product", "business/product-overview.md", "business/ThroughLine-Product-Overview.pdf", 2, Product.self),
+    ("technical", "business/technical-background.md", "business/ThroughLine-Technical-Background.pdf", 12, Technical.self),
+    ("healthcare", "business/overview.md", "business/ThroughLine-Healthcare-Overview.pdf", 2, Healthcare.self),
+    ("summary", "business/executive-summary.md", "business/ThroughLine-Executive-Summary.pdf", 1, Summary.self),
+    ("interview", "discovery/interview-guide.md", "discovery/ThroughLine-Interview-Guide.pdf", 2, Interview.self)
+]
+
+var args = CommandLine.arguments.dropFirst()
+let check = args.first == "--check"
+if check { args = args.dropFirst() }
+let selected = templates.filter { args.isEmpty || args.contains($0.id) }
+require(args.isEmpty || args.count == selected.count,
+        "Usage: sh scripts/pdf.sh [--check] [product technical healthcare summary interview]")
+
+do {
+    let rules = try String(contentsOfFile: "AGENTS.md", encoding: .utf8)
+    var updates: [(URL, Data)] = []
+    for item in selected {
+        try autoreleasepool {
+            let report = try item.layout.init(source: item.md)
+            let url = URL(fileURLWithPath: item.pdf)
+            let data = report.render().dataRepresentation()!
+            let built = PDFDocument(data: data)!
+            verify(built, report, item.count, rules)
+            if matches(PDFDocument(url: url), built) {
+                print("OK  \(item.pdf) (\(item.count) \(item.count == 1 ? "page" : "pages"))")
+            } else {
+                updates.append((url, data))
+            }
+        }
+    }
+    if check && !updates.isEmpty {
+        for (url, _) in updates { print("Out of date: \(url.lastPathComponent)") }
+        require(false, "Run sh scripts/pdf.sh to regenerate the affected PDFs.")
+    }
+    for (url, data) in updates {
+        try data.write(to: url, options: .atomic)
+        print("Updated  \(url.lastPathComponent)")
+    }
+} catch {
+    fputs("PDF: \(error.localizedDescription)\n", stderr)
+    exit(1)
+}

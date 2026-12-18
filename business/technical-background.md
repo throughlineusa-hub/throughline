@@ -311,4 +311,4 @@ Compare analyst-only and AI-assisted work on the same approved summaries. Count 
 
 Expand automation only when it passes the access and accuracy tests and saves enough work to justify its cost. If correcting drafts takes longer than writing them, keep the analyst-led process.
 
-**Contact:** Richard Casimir and Lloyd Walter · throughline@usa.com
+**Contact:** Richard Casimir and Lloyd Walter · throughlineusa@gmail.com

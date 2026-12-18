@@ -43,3 +43,9 @@ The [interview guide](../discovery/interview-guide.md) starts with what the orga
 **Fictional practice case:** A planner asks for a weekly inventory chart. Ask, “When did you last change a production order? What did you know at that point?” If orders lock on Monday and stock counts arrive on Tuesday, even a perfect Tuesday chart comes too late. Check the timing with the people who prepare the counts.
 
 **Try it:** Use fictional orders to compare what the planner could have known before Monday’s deadline with what became clear later. If the same order would have been placed either way, ask what else mattered before building a chart.
+
+## 2026-12-18 — Checking a published report
+
+The contact address appears twice in a PDF: as visible text and as the destination of a clickable email link. Our [PDF renderers](../scripts/pdf/README.md) use the Markdown contact line for both. The [decision log](../business/decision-log.md) explains why the team keeps these tools with the reports.
+
+**Try it:** Run `sh scripts/pdf.sh --check product` from the project folder. Open the [Product Overview](../business/ThroughLine-Product-Overview.pdf) and click the address on page 2. Check the recipient in the draft, then close it without sending.

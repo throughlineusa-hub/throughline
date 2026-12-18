@@ -1,6 +1,6 @@
 # ThroughLine | Product Overview
 
-**Version:** 0.1 · **Revision date:** December 18, 2026
+**Version:** 0.2 · **Revision date:** December 18, 2026 · **Status:** Customer discovery
 
 ThroughLine is a data analytics consulting service for small and growing organizations. We help leaders decide where to invest time and money by connecting records across departments, investigating what changed and tracking whether a decision helped.
 
@@ -26,7 +26,7 @@ ThroughLine is for founders, CEOs, general managers and department heads who can
 
 ## Where the approach applies
 
-These fictional examples illustrate decisions a team could investigate. They are not client results.
+All examples are fictional. Planned interviews may inform the consulting and marketing examples. Healthcare and manufacturing are outside this round. No client results are shown.
 
 ### Healthcare | Where do patients wait?
 
@@ -54,8 +54,8 @@ These fictional examples illustrate decisions a team could investigate. They are
 
 ## How the service is delivered
 
-ThroughLine is in customer discovery. We plan to tailor dashboards in clients’ existing tools and have analysts verify AI suggestions. We measure process steps, not individual staff performance. Clients control data access and decide what to change.
+We plan to tailor dashboards in clients’ existing tools. An analyst checks any work assisted by artificial intelligence (AI) before sharing it. We measure process steps, not individual staff performance. Clients control data access and decide what to change.
 
 **Pricing:** An optional monthly subscription would cover ongoing analysis and reporting. Standard pricing has not been set.
 
-**Contact:** Richard Casimir and Lloyd Walter · throughline@usa.com
+**Contact:** Richard Casimir and Lloyd Walter · throughlineusa@gmail.com

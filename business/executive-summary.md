@@ -1,8 +1,10 @@
 # Executive Summary
 
+**Version:** 0.1 · **Revision date:** December 18, 2026 · **Status:** Proposed pilot
+
 **Project title:** Reducing patient wait times at a small health center
 
-**Date:** December 17, 2026
+**Original date:** December 17, 2026
 
 **Prepared by:** ThroughLine
 
@@ -12,7 +14,7 @@ Should the clinic test a workflow change before adding staff? ThroughLine is a d
 
 ## Project background
 
-When patients report long waits, a clinic director may consider adding a receptionist. Would that shorten the visit? In a hypothetical visit with 50 minutes of waiting, 24 minutes pass after the nurse finishes and before the clinician arrives. Before hiring, the director needs to know whether that pattern recurs and whether scheduling or a missed handoff could explain it.
+**Fictional example.** Would hiring a receptionist shorten a visit? Of 50 minutes spent waiting, 24 pass after the nurse finishes and before the clinician arrives. Before hiring, the director needs to know whether that pattern recurs and whether scheduling or a missed handoff could explain it.
 
 ## Project objectives
 
@@ -26,6 +28,8 @@ When patients report long waits, a clinic director may consider adding a recepti
 
 **Month 2 — Test one change.** If staff confirm missed handoffs, the team could test a room-ready notification on one shift. ThroughLine provides a weekly chart showing wait times, visit counts and gaps in the data. The clinic lead records the decision, owner and review date.
 
-The center can keep records in-house and share only approved summaries. Any subscription after the pilot is optional. Pricing is not yet set; both parties would agree on scope and fees in writing before paid work begins.
+We measure process steps, not individual staff performance. The center can share only approved summaries. A subscription after the pilot is optional. Standard pricing is unset; both parties would agree on scope and fees in writing before paid work begins.
 
-**Next step:** Before approving a test, the clinic director and team lead should agree on the workflow, staff time limit and review date.
+**Next step:** The clinic director and team lead should agree on the workflow, staff time limit and review date. ThroughLine must obtain professional privacy advice before the center shares patient information.
+
+**Contact:** Richard Casimir and Lloyd Walter · throughlineusa@gmail.com
