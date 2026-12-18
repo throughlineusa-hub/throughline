@@ -8,13 +8,13 @@ This report uses fictional examples to show how we verify the evidence behind a 
 
 ### What to expect each week
 
-A ThroughLine analyst prepares a visual report that answers three questions:
+Should a design studio raise its base fee? The weekly report shows where the extra hours went.
 
-**What changed?** We use approved records to chart this week’s results alongside past performance and the client’s goal.
+**What changed?** Three projects ran 30 hours over budget in total. Time sheets and invoices trace 24 of those hours to unbilled revisions.
 
-**What evidence supports a decision?** We check the numbers with staff, test possible explanations and flag gaps in the records that could change our recommendation.
+**What evidence supports a decision?** Each contract covers two rounds of edits. All 24 hours came after round two. The owner could keep the base fee and quote extra rounds separately.
 
-**How will we know whether it helped?** The client chooses what to do. We record the decision, the starting point and the expected result. On the review date, we assess the outcome together.
+**How will we know whether it helped?** Unbilled revisions averaged eight hours per project. On the next three similar projects, the owner can check whether that average falls without more missed deadlines.
 
 ### Who stands behind the analysis
 
@@ -46,7 +46,7 @@ A ThroughLine analyst checks every finding against the source data and the agree
 
 ### Should the factory stop the line?
 
-A plant manager sees more units failing inspection. Page 5 shows how the inspection volume changes the interpretation. Page 8 shows which records support the calculation. Page 10 shows how a reviewer can catch a counting error before it influences the decision.
+More units failed inspection, yet the failure rate fell. Page 5 shows why the repair team and the plant manager need different numbers. Page 8 traces those numbers to the inspection log. Page 10 shows how counting one retest can make quality look better than it is.
 
 ---
 
@@ -56,9 +56,9 @@ This document explains how ThroughLine proposes to build, test and operate its a
 
 ### Two ways an investigation starts
 
-**A leader brings a question.** A plant manager sees 18 failed units this week, up from 12. Stopping the line costs production time. Before recommending an adjustment, the analyst must compare the volume inspected, the test conditions and the repair workload.
+**A leader brings a question.** “We had 18 failures this week, up from 12. Should we stop the line?” The plant manager needs to know whether one machine’s failure rate has risen. The repair supervisor needs to know how many hours it will take to clear the backlog.
 
-**The weekly review exposes a problem.** A factory meets its output target while unsold inventory grows. Comparing production, shipments and stock by product can reveal a mismatch that each department’s report misses. The manager can test smaller batches and monitor unfilled orders.
+**The weekly review exposes a problem.** A supplier builds 500 pumps as planned but ships only 350. Warehouse records show 150 more on hand. After checking open orders, the planner can test a smaller batch and see whether stock falls without delaying deliveries.
 
 ### What the engagement delivers
 
@@ -95,10 +95,10 @@ flowchart LR
 
 | Decision | Evidence, possible action and follow-up |
 |---|---|
-| Healthcare: add reception staff? | Compare waits before check-in and after nursing. If staff confirm missed handoffs, test a room-ready signal. Review median wait and overtime together. |
-| Community access: change follow-up? | Compare requests, callbacks and bookings. Assign stalled requests to a coordinator. Count how many eligible requests receive a timely offer and flag gaps in the records. |
-| Digital marketing: move spending? | Check cookie behavior against consent choices. Match recorded submissions to sales inquiries, fix duplicate events and recheck how many eligible leads have a reliable source. |
-| Professional services: change a fee? | Compare contract terms, revisions and labor costs. Test an approval step for extra work. Review unbilled hours, margin and client feedback at renewal. |
+| Healthcare: hire a receptionist? | One patient waited 8 minutes in line and 24 after nursing. If staff confirm repeated missed handoffs, test a room-ready alert. Compare median wait and overtime on similar shifts. |
+| Community access: who still needs a call? | Eight of 40 requests lack a callback entry. Phone logs confirm calls for five of the eight. Have a coordinator check the other three and track callbacks within one business day. |
+| Digital marketing: increase ad spending? | A $1,200 campaign reports 60 leads at $20 each. Sales finds 20 duplicates. The 40 unique leads cost $30 each, above the $25 target. Fix tracking and recheck before spending more. |
+| Professional services: raise the support fee? | One recurring login problem took 10 of 16 support hours last month. Test a fix before renewal. Compare monthly support hours and missed response deadlines before setting the fee. |
 
 ---
 
@@ -124,9 +124,9 @@ Fictional inspection log, December 2026. Both weeks cover the same line, product
 | December 1–7 | 12 | 600 | 2.0% |
 | December 8–14 | 18 | 1,200 | 1.5% |
 
-**Finding.** Six more units failed, yet the failure rate fell by **0.5 percentage points** as volume doubled. Two weeks of inspection results cannot establish a machine fault or tell us how long the repairs took.
+**Finding.** The repair team has six more units to assess. Yet failures fell from 20 to 15 per 1,000 units inspected, a drop of **0.5 percentage points**. The line average can hide a fault on one machine.
 
-**Recommendation.** Keep the line running while the shift lead verifies the test settings and checks the repair queue. If failures cluster around one machine or a recent change in materials, investigate that pattern before scheduling a shutdown.
+**Recommendation.** Compare failure rates by machine under the same test conditions before stopping the line. If one machine’s rate rose, inspect it first. To decide on overtime, compare the estimated repair hours with the crew’s available hours.
 
 ---
 
@@ -173,7 +173,7 @@ An **AI agent** is software that can select permitted tools to complete an assig
 | Investigation | Use a read-only comparison tool to examine counts, rates and coverage. Suggest explanations and tests. | Does each explanation fit the evidence? What observation could rule it out? |
 | Reporting | Draft a narrative and propose a chart from approved measures and definitions. | Does each claim match its source? The analyst alone releases the report. |
 
-**Factory example.** A fictional threshold of 15 failed units prompts a review when the count reaches 18. The comparison tool returns both weeks’ totals. The draft must explain why a higher count can accompany a lower rate.
+**Factory example.** An agent flags 18 failures against a review threshold of 15. If its draft says “The failure rate rose 50%,” the analyst must reject it. The count rose 50%, from 12 to 18. The rate fell from 2.0% to 1.5%.
 
 ---
 
@@ -257,7 +257,7 @@ The manager wants the share of units that failed their first inspection. The den
 | B | Pass | None | Pass |
 | C | Pass | None | Pass |
 
-**Expected result: 1 of 3 units failed (33.3%).** Counting all four inspection events produces 1 of 4 (25%). That answers a different question and must fail the test.
+**Expected result: 1 of 3 units failed (33.3%).** Unit A’s retest adds a fourth inspection. Counting it as a fourth unit gives 1 of 4 (25%) and understates the first-inspection failure rate by 8.3 percentage points.
 
 ---
 
@@ -289,7 +289,7 @@ Run the candidate in an isolated environment with the same calculation and permi
 
 Acceptance is the client’s opportunity to check that the proposed report supports a real decision. Use a private preview with fictional records. The client confirms the definitions, report recipients, review schedule and action owner. ThroughLine records any changes and repeats the affected tests.
 
-**Example: patient access.** If the first timestamp is check-in, the report must label the wait before check-in as unknown. The clinic manager can then decide whether to sample arrival times. A claim of zero waiting would fail acceptance.
+**Example: patient access.** Check-in starts at 9:08 a.m. With no arrival time, the report must show the wait in line as unknown. Add a 9:00 a.m. arrival to the same test visit. The report must now show eight minutes. A zero in either case fails the test.
 
 #### 3.3.1 Production configuration
 
