@@ -8,7 +8,13 @@ This report uses fictional examples to explain the proposed design.
 
 ### What a client can expect
 
-Every weekly review starts with three questions: **What changed? What evidence supports a decision? How will we know whether it helped?** ThroughLine connects approved records, checks the numbers with staff and presents the findings in a visual report. The client chooses what to do. We record that choice and review the outcome together.
+Every weekly review starts with three questions:
+
+**What changed?** We connect approved records and use charts to compare this week’s results with earlier weeks and the client’s goal.
+
+**What evidence supports a decision?** We check the numbers with staff, test possible explanations and flag gaps in the records that could change our recommendation.
+
+**How will we know whether it helped?** The client chooses what to do. We record the decision, the starting point and the expected result. On the review date, we assess the outcome together.
 
 ### Who stands behind the analysis
 
