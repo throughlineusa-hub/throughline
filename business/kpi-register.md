@@ -1,11 +1,11 @@
 # ThroughLine | KPI register
 
-**Draft v0.6 · December 20, 2026 · Internal.** A key performance indicator (KPI) connects a measure to a decision someone can make. This catalog supports ThroughLine's [small-business consulting](brief.md#who-we-serve), including property management across residential rentals, multifamily, condominium or community associations, commercial and mixed-use property. HappyCo, Deltek and Buildium are **measure-idea sources only**. ThroughLine definitions below are proposals; source examples, survey findings and benchmarks do not set targets or establish local demand. No client results or data availability are confirmed.
+**Draft v0.7 · December 20, 2026 · Internal.** A key performance indicator (KPI) connects a measure to a decision someone can make. This catalog supports ThroughLine's [small-business consulting](brief.md#who-we-serve), including property management across residential rentals, multifamily, condominium or community associations, commercial and mixed-use property. HappyCo, Deltek and Buildium are **measure-idea sources only**. ThroughLine definitions below are proposals; source examples, survey findings and benchmarks do not set targets or establish local demand. No client results or data availability are confirmed.
 
 ## How to use the catalog
 
 - Start with a decision, its owner and deadline. Keep only measures that could inform that decision and a check for unintended effects.
-- Status labels: **Prototype** means calculated with the fictional maintenance example. **Proposed pilot** means included in the one proposed engagement if authorized data are ready. **Conditional pilot** means a candidate for that engagement only if the firm has reliable records, approves access and the result is safe to report. **Later** requires separate scope and approval. **Excluded** is not used.
+- Status labels: **Prototype** means calculated with fictional records. **Proposed pilot** means included in the one proposed engagement if authorized data are ready. **Conditional pilot** means a candidate for that engagement only if the firm has reliable records, approves access and the result is safe to report. **Later** requires separate scope and approval. **Excluded** is not used.
 - Match definitions to property type. Residential occupancy is usually counted by dwelling units; commercial occupancy is usually calculated by rentable area. Association common areas do not have rental occupancy. Do not mix units, rentable area or unrelated portfolios.
 - Confirm source, unit of work, denominator, eligible period, cutoff, exclusions, missing data and review date. Show counts and coverage beside rates. Unknown is not zero. Suppress small groups and comparisons that could identify a person.
 - The client sets its own target after reviewing its records. This project adopts no vendor benchmark. Match reporting cadence to the decision and the source's update schedule.
@@ -48,7 +48,7 @@ Record the source, group, observation date, rule version, counts, exclusions and
 
 ## Pilot measures from coded maintenance events
 
-The [fictional event file](../synthetic/work-orders.csv) supports only maintenance calculations. The local example calculates them. They are not client results.
+The [one-week fictional file](../synthetic/work-orders.csv) supports only maintenance calculations. The [larger demonstration](../docs/property-backend.md) uses separate fictional records and also calculates selected monthly measures. Neither contains client results.
 
 | Measure | Eligible records and calculation | Measure idea adapted | Status and use |
 |---|---|---|---|
@@ -58,7 +58,7 @@ The [fictional event file](../synthetic/work-orders.csv) supports only maintenan
 | First visit | First visit minus first assignment for closed requests. | Completion time by stage | **Prototype.** Check scheduling and access. |
 | Completion after visit | Final completion minus first visit for closed requests. | Completion time by stage | **Prototype.** Check parts, return visits or closeout. |
 | Work order completion | Final completion minus creation for closed requests. | Work-order completion time | **Prototype / proposed pilot.** Compare like requests and show open work separately. |
-| Missing first visit | Closed requests without a first visit time ÷ all closed requests × 100. Show counts. | Data quality | **Prototype:** counts only. **Proposed pilot:** percentage alongside counts. Check recording before changing workflow. |
+| Missing first visit | Closed requests without a first visit time ÷ all closed requests × 100. Show counts. | Data quality | **Prototype / proposed pilot.** The one-week example shows counts; the backend adds the percentage. Check recording before changing workflow. |
 
 ## Working definitions for the fictional example
 
@@ -69,6 +69,14 @@ The [fictional event file](../synthetic/work-orders.csv) supports only maintenan
 - **Status.** Canceled requests count in volume only. An unfinished request or one reopened without a later completion is open. A reclosed request ends at its final recorded completion; show whether it reopened. Use the first assignment and first visit, regardless of later changes. Acknowledgment is a separate recorded response, not an alias for assignment.
 - **Coverage.** Show known / eligible and missing counts per interval. A missing endpoint makes that interval unknown, never zero. A real same-time pair is zero. Investigate contradictory ordering or totals before publication. Do not sum stage medians, infer fault or treat all elapsed time as idle time.
 - **Summary.** For known values report the median (middle, averaging the middle pair for even counts) and 90th percentile (P90: sorted value at position 0.90 × count, rounded up, starting at 1). With no known values report unknown. In tiny groups P90 can be the maximum; do not infer a pattern or publish identifiable groups.
+
+### Larger fictional exercise
+
+The [working backend](decision-log.md#2026-12-20--fictional-property-reporting-backend) applies the same weekly rules to 26 intake weeks. The chart compares the last four routine weekly medians with the preceding four for one scope. Show open and reopened counts at each week's cutoff alongside the comparison. Investigate if every recent median exceeds every earlier one; hold the comparison if a median is unavailable. This is a teaching rule, not a target or evidence of a cause.
+
+**Prototype coverage of conditional measures.** The [SQL views](../throughline/sql/metrics.sql) calculate monthly rental occupancy and vacancy, renewal, residential turnover, days to lease, make-ready time, collection rate and satisfaction with response coverage. Use month-end stock for residential turnover, eligible expirations for renewal, completed cycles in the month for duration medians and a 1–5 rating scale. The commercial and mixed-use exercises cover occupancy and vacancy only. No commercial lease turnover or association occupancy is calculated. The catalog below describes engagement eligibility; the prototype does not expand the proposed pilot.
+
+The [exercise checks](../synthetic/expected-results.md#fictional-backend-checks) use a demonstration minimum of five requests per weekly group and five observations for a time, cycle, renewal or survey statistic. Withhold related values that would reveal the screened result. The firm would have to confirm its own reporting groups, suppression and audience rules before any live use.
 
 ## HappyCo property KPI catalog (provisional)
 

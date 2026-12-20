@@ -36,6 +36,17 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Baseline | The starting value measured before a change, such as hours spent preparing a report each week. |
 | Balancing measure | A check for an unintended consequence, such as whether repairs reopen more often when they are closed faster. |
 | SQL | Structured Query Language: a way to ask a database for results, such as how many requests closed at one property. |
+| Backend | The code behind the report. In the [fictional exercise](../docs/property-backend.md), Python checks the exports and SQL calculates the measures. |
+| Data pipeline | A repeatable sequence of steps. Generate five fictional files, validate, load, calculate, screen and render a report. Data engineering is the work of making those steps dependable. |
+| SQLite | A database engine that reads and writes a file locally. Python's `sqlite3` module runs the exercise without a separate server. |
+| Grain | What one row means. An event, a whole request and one property's monthly totals each have different grain. |
+| Composite key | Several fields that identify one row together. Within the fictional firm, a scope, request code and sequence identify an event. |
+| SQL view | A saved query you can read like a table. `request_facts` returns one row per request at the weekly cutoff. |
+| Window function | A calculation across related rows that preserves each row. Ranking waits within a property, week, urgency and stage helps find the median. |
+| NULL | A missing database value. A missing visit time makes the wait unknown; a recorded immediate visit gives zero. |
+| Intake cohort | Requests that arrived during a defined period. Open requests from this week are only part of the outstanding workload. |
+| Frequency table | A count for each distinct value. Two leases taking 29 days contribute two observations to a median, even if they occupy one row. |
+| Suppression | Withholding a result and related values that could reveal it. The demonstration hides the small survey group's count, score total, mean and response rate. |
 | Join | Linking related records using shared fields. A request code alone is insufficient if two properties use the same code. |
 | External data API | An application programming interface lets programs exchange information. A separate importer could ask the firm's system for specified maintenance events. |
 | Local interface | A way for programs on the same computer to communicate. A reporting tool could ask a local model to explain a verified summary without contacting an outside service. |

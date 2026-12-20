@@ -6,6 +6,20 @@ ThroughLine helps small business owners and managers use their records to decide
 
 **[All features and pilot workflow](business/mvp-skeleton.md) · [KPI catalog](business/kpi-register.md) · [Running on different machines](docs/running-on-different-machines.md) · [ISM verification standard](verify.md)**
 
+## Run the fictional property review
+
+**Should a manager follow up sooner after assigning a repair?** The [backend walkthrough for Richard and Lloyd](docs/property-backend.md) takes you from five fictional source files through the database to a chart you can check by hand. From this folder, use Python 3.9+ with SQLite 3.28+:
+
+```sh
+python3 -m throughline demo
+python3 -m throughline check
+python3 -m throughline review R01
+```
+
+Open `build/throughline/index.html` in a browser. On a Mac, run `open build/throughline/index.html`. On Windows substitute `py -3` for `python3`. Expect 1,143 requests over 26 weeks and 30 property-month summaries. For R01's final routine week, verify 11 closed, 6 open and 1 canceled, with a median of **37.93 hours** from assignment to first visit among 11 known waits.
+
+The demonstration creates its own fictional data, local database and reports. Regenerate them on each computer. The preview contains all fictional scopes and is for analyst practice only.
+
 ## How the proposed service works
 
 | Step | Responsibility |
@@ -15,7 +29,7 @@ ThroughLine helps small business owners and managers use their records to decide
 | Draft | **Hybrid model:** cloud APIs may support approved external tasks, such as public research. Internal analysis may use local AI on an approved computer, with no external connection, source access or publishing rights. If a draft fails, the analyst finishes manually. |
 | Review | A ThroughLine analyst verifies every finding and recipient. The client decides what to change and reviews the outcome. |
 
-The [founder decisions](business/decision-log.md#2026-12-20--hybrid-model) set the AI boundary and [expanded pilot measure scope](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures). Vendor references are measure ideas only, not targets or evidence of local demand. **Today the project runs an offline maintenance example with fictional records and document checks.** Cloud integrations, source imports and local AI are proposed. The subscriber platform is planned after the pilot.
+The [founder decisions](business/decision-log.md#2026-12-20--hybrid-model) set the AI boundary and [expanded pilot measure scope](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures). Vendor references are measure ideas only, not targets or evidence of local demand. The fictional backend and one-week maintenance example run offline. Cloud integrations, client imports and local AI are proposed. The subscriber platform is planned after the pilot.
 
 ## What to share
 
@@ -33,11 +47,12 @@ The Executive Summary combines a standalone property-management introduction wit
 From the folder containing this README, with Python 3.9 or newer:
 
 ```sh
+python3 -m unittest discover -s tests -v
 python3 scripts/pilot_example.py
 python3 scripts/check_docs.py
 ```
 
-On Windows use `py -3` in place of `python3`. The first command checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). Expect median completion times of 10 hours for rentals and 19 hours for common areas. The second checks local links and selected shared facts. Neither needs a model, a network connection or client records.
+The [backend tests](tests/test_backend.py) build temporary reports and check calculations, failures and repeat runs. The separate December example checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). Expect median completion times of 10 hours for rentals and 19 hours for common areas. The documentation checker checks local links and selected shared facts. None of these commands needs a model, a network connection or client records.
 
 ## Start here
 

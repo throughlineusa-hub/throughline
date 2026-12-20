@@ -1,0 +1,17 @@
+{
+  "fictional_batch": "2026-04-to-09-v1",
+  "first_week": "2026-04-06",
+  "stop_exclusive": "2026-10-05T00:00:00-04:00",
+  "files": {
+    "scopes": [6, "474956813e9523c214dac6fe88f2601b432ddb12ba0042e62c66a2a124875297"],
+    "requests": [1143, "7b35c1409f2bbbe1df25f82c51b6839af21b086ebd62538e0693b97ae4491f1b"],
+    "events": [5816, "cb7f3b318e5f6c0d1166927298ba2833c3fd422068a9d99241b100216f588328"],
+    "monthly": [30, "42bead5af16b7ead20f75233a57c1ea1f190a39158553465220055e63a87b54c"],
+    "durations": [160, "7f5977f67be2cb28b1d18d811bdb8905d48a8d2fa8f89d302b22b0df6dd0753f"]
+  },
+  "requests_and_unique_events": {
+    "R01": [512, 2596],
+    "R02": [345, 1753],
+    "A01": [286, 1447]
+  }
+}

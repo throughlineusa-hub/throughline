@@ -12,12 +12,16 @@ See the [business brief](brief.md), [fixed pilot terms](pricing.md#property-mana
 |---|---|---|
 | Discovery and scoping | Use the [30-minute interview guide](../discovery/interview-guide.md) and ask about one recent decision. | A manual record of evidence, assumptions and questions, kept in approved storage outside this project. |
 | Fictional calculation example | Run the [example](../scripts/pilot_example.py) against the bundled [event log](../synthetic/work-orders.csv). | Checks the event format, duplicates, chronology and status; prints counts, coverage, medians and long waits for two scopes. Compares against [hand calculations](../synthetic/expected-results.md). No client import. |
+| Fictional property reporting backend | Follow the [operator walkthrough](../docs/property-backend.md). Run `python3 -m throughline demo` to generate five source files, check them and build a local database and browser report. | Covers 26 maintenance weeks and six months of totals. The [SQL calculations](../throughline/sql/metrics.sql) support a first-visit review and separate property measures. The preview, spreadsheet tables and structured results are internal exercises. |
+| Reproduce and test a report | Run `python3 -m throughline check`, then `python3 -m unittest discover -s tests -v`. | Checks saved outputs against a fresh run. [Tests](../tests/test_backend.py) compare with known answers and exercise invalid sources, cutoffs, withheld results, recovery and a no-change case. |
 | Documentation checks | Follow [verify.md](../verify.md) and run the [local checker](../scripts/check_docs.py). | Identifies broken internal links and selected inconsistencies in project scope, model use, fees and publication details. A person reviews meaning and external sources. |
 | Stakeholder documents | Use the [Product Overview](product-overview.md) for the broad introduction and the [consolidated Executive Summary](executive-summary-property-management.md) for the service and one proposed pilot. | Editable Markdown and shareable PDFs, including a [technical design](technical-background.md) for reviewers. The [publishing tools](../scripts/pdf/README.md) rebuild and check them on a Mac. |
 
 **Decided:** The [hybrid model](#hybrid-model) uses cloud APIs for external work and local artificial intelligence (AI) for internal work. Analyst review is required with or without AI.
 
-**Proposed software:** Cloud APIs for approved public tasks, a separate importer for authorized source data and local AI for internal drafting. The Python example calculates fictional maintenance measures offline without AI. There is no live connection, integrated model, account system, automatic delivery or subscriber application.
+**Fictional scope.** The [backend decision](decision-log.md#2026-12-20--fictional-property-reporting-backend) covers two rental properties and one condominium association for weekly maintenance. The rentals also have monthly figures. Commercial and mixed-use occupancy are separate denominator exercises outside the proposed engagement. The analyst file contains all six fictional scopes. Choosing a tab changes the display; it does not restrict access.
+
+**Proposed software:** Cloud APIs for approved public tasks, a separate importer for authorized source data and local AI for internal drafting. Both current examples calculate offline without AI. There is no live connection, integrated model, account system, automatic delivery or subscriber application.
 
 ## Adapting the service to a business
 
@@ -118,7 +122,7 @@ The management firm confirms the authorized recipients and boundaries for each a
 | Unsupported AI claim, failed tool or exceeded budget | Reject the draft and continue with reviewed calculations. Record corrections and time. |
 | End-of-pilot review | Can the manager explain each decision and its evidence? Can the analyst repeat the report within the fixed scope? Compare actual delivery cost with [pricing](pricing.md#what-to-measure). Document unavailable measures and unmet conditions. |
 
-Only the bundled calculation and document checks run locally. The remaining acceptance checks require a later implementation or a review with the firm. A single engagement tests feasibility; it cannot establish causation, repeatability across firms or market demand.
+Local checks cover the fictional calculations, source validation, demonstration thresholds, repeat runs and publications. Simulated gaps in the data do not test client permissions. API, AI, access, delivery and client acceptance checks require a later implementation or a review with the firm. A single engagement tests feasibility; it cannot establish causation, repeatability across firms or market demand.
 
 ## After the pilot
 

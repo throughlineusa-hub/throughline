@@ -168,6 +168,18 @@ def check_system_integrity(docs, files, errors):
 
     system_components = {
         "offline calculation example": "scripts/pilot_example.py",
+        "fictional backend guide": "docs/property-backend.md",
+        "fictional source controls": "synthetic/property-controls.json",
+        "offline reporting command": "throughline/__main__.py",
+        "fictional data generator": "throughline/sample.py",
+        "source validation": "throughline/database.py",
+        "exercise schema": "throughline/sql/schema.sql",
+        "property measures": "throughline/sql/metrics.sql",
+        "read-only review": "throughline/sql/review.sql",
+        "report screening": "throughline/results.py",
+        "analyst preview": "throughline/report.py",
+        "preview styles": "throughline/report.css",
+        "backend tests": "tests/test_backend.py",
         "documentation checker": "scripts/check_docs.py",
         "PDF build command": "scripts/pdf.sh",
         "PDF verification logic": "scripts/pdf/Checks.swift",

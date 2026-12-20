@@ -2,6 +2,14 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-20 — Fictional property reporting backend
+
+**Owner:** ThroughLine founder. **Basis:** The founder requested a realistic fictional property dataset, a working backend using Python and SQL, and instructions both founders can use to verify it. Extend the one-week exercise into a repeatable offline demonstration. The manager's question is whether to test earlier follow-up between assignment and first visit. Check open and reopened work alongside elapsed time.
+
+Use the [feature guide](mvp-skeleton.md#what-works-today) and [KPI register](kpi-register.md) to distinguish working demonstrations from conditional pilot measures. Use invented events and property totals only. Keep the [original hand check](../synthetic/expected-results.md), show coverage and gaps, and verify repeat runs and failure cases before demonstrating a report.
+
+**Limits and review:** The development database, fictional scenarios and example reporting thresholds are for learning and testing. They do not select the subscriber platform, authorize client data, change [fees](pricing.md#property-management-pilot) or establish client results. Revisit after discovery confirms a decision, export capabilities, effort and permissions. Review any live implementation separately.
+
 ## 2026-12-20 — Small businesses across industries
 
 **Owner:** ThroughLine founder. **Basis:** Small businesses in different industries face recurring decisions about time, costs and service. The founder wants the market broad enough to learn which problems are worth solving. This supersedes the earlier December 20 restriction to one industry.

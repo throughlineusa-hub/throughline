@@ -8,3 +8,5 @@
 /client-data/
 /private/
 /discovery/raw/
+__pycache__/
+/build/throughline/

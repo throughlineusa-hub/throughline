@@ -79,3 +79,12 @@ The [hybrid design](../business/mvp-skeleton.md#hybrid-model) gives external and
 Property-level collection may use authorized aggregate rent due and rent collected, not tenant ledger entries. A resident-satisfaction mean needs its response count and a safe group size. Without permission, reliable totals or a safe denominator, report the measure as unavailable.
 
 **Fictional ROI check.** A change costs an extra $1,200. The firm verifies $3,600 in benefit from that change over the same period. Using the [return on investment formula](../business/kpi-register.md#evaluating-the-return-on-a-change), the net benefit is $2,400 and the return is 200%. What if the firm only observed a $3,600 improvement after the change? Without evidence linking the two, ROI is unknown.
+
+## 2026-12-20 — From Python and SQL to a decision
+
+**Fictional exercise.** Run the [property review](../docs/property-backend.md). Before reading the answer, predict what should happen if a repair has two assignments, a visit is exported twice or a closure falls exactly at Monday midnight.
+
+1. **Python:** Find `yield "assigned"` in the [generator](../throughline/sample.py). `yield` produces one event and lets the function resume at the next step. A reassignment is a second event, not another request. Compare `_unique_events` in the [loader](../throughline/database.py): an identical copy with the same event key is removed.
+2. **SQL:** Try the [read-only query](../docs/property-backend.md#try-a-sql-query). Why is the sixth wait 2,276 minutes? In [the SQL](../throughline/sql/metrics.sql), `min` picks the earliest assignment. `occurred_at < cutoff` excludes the next Monday at midnight. Look for `count(seconds)` and `count(*)`: the first counts known waits; the second counts eligible requests, even with missing times.
+3. **Data engineering:** Compare April’s `to_lease` rows for R01 with the [worked check](../synthetic/expected-results.md#fictional-backend-checks). The two 29-day leases share a row. What happens if you count each distinct duration only once? You get the wrong median. Joining those rows directly to monthly rent could also count the same rent several times.
+4. **Review:** Tell the other founder what the R01 chart leaves out. An open request can have a long wait that is absent from a closed-work median. Name a question for the coordinator and one outcome you would monitor before recommending a change.

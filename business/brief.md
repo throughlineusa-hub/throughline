@@ -31,7 +31,7 @@ Start with an owner or manager who makes a recurring decision, can act on the an
 
 **Internal work.** Reviewed calculations establish the numbers. With permission, local AI on an approved computer could help an analyst investigate or draft from verified group summaries screened for identifying details. Block model access to source systems, external services and publication. If the model fails, finish manually without cloud fallback. An analyst verifies each release and the business controls recipients. Never send internal analysis to a cloud model.
 
-The [feature guide](mvp-skeleton.md#hybrid-model) describes the proposed safeguards. The current calculation example uses fictional data and calls neither an API nor an AI model.
+The [feature guide](mvp-skeleton.md#hybrid-model) describes the proposed safeguards. The [offline demonstration](../docs/property-backend.md) turns fictional maintenance events and property totals into charts and tables for analyst review. It and the one-week calculation example use neither an API nor an AI model.
 
 ## Current discovery interviews
 

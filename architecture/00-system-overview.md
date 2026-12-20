@@ -55,6 +55,8 @@ A manager asks whether to change follow-up on assigned repairs. The fictional re
 
 Compare the [fictional events](../synthetic/work-orders.csv) with the [known answers](../synthetic/expected-results.md). A missing first visit must not erase a known completion. Formula checks cover property aggregates too. Repeated exports must not inflate counts; conflicting or incomplete inputs block affected results.
 
-The current calculation uses a fictional file only. Future tests should compare that file with simulated API pages, including a missing page and a repeated page. Check the local model with the network disconnected and observe network activity when connected. Stop the model and reproduce the same figures manually.
+The [larger offline demonstration](../docs/property-backend.md) builds a local snapshot from five fictional files. It checks intake and event counts, freezes status at weekly cutoffs and calculates monthly measures from property totals and counts of completed cycles. The analyst preview includes all fictional scopes. Filtering the display does not enforce client or recipient permissions.
+
+Future tests should compare a file with simulated API pages, including a missing page and a repeated page. Check the local model with the network disconnected and observe network activity when connected. Stop the model and reproduce the same figures manually.
 
 The [acceptance checks](../business/mvp-skeleton.md#acceptance-and-review) cover access denial, review, delivery, failure and no-action cases. Repeat them against the proposed implementation before live use. Keep development, quality testing and client preview separate from production; only the latter may use approved live records.

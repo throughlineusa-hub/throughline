@@ -37,6 +37,22 @@ One fictional firm, one routine repair category, two distinct reporting groups. 
 
 These examples check calculations only. They cannot support a claim about a client, a vendor or the relative performance of the two portfolios.
 
+## Fictional backend checks
+
+The [offline backend](../docs/property-backend.md) generates a separate April–October exercise. Do not append the December rows above. The [tests](../tests/test_backend.py) also run the SQL against that small December case in isolation, including a closure at exactly the next week's cutoff. It must stay out of the previous week.
+
+| Fictional check | Expected answer |
+|---|---|
+| Source controls | [Five files](property-controls.json). R01 has 512 requests and 2,596 unique events; R02 has 345 and 1,753; A01 has 286 and 1,447. Total 1,143 requests, 5,816 event rows less 20 identical copies = 5,796 unique events. |
+| R01 routine intake, September 28–October 4, 2026 | 18 requests = 11 closed + 6 open + 1 canceled. Three reopened (overlapping). Cutoff October 5 at 00:00 Boston time, excluded. All 11 closures had visit times. |
+| Assignment to first visit, same group | Sorted minutes: 2,100; 2,114; 2,178; 2,186; 2,203; 2,276; 2,324; 2,348; 2,580; 2,616; 2,790. Median is position 6: 2,276 ÷ 60 = 37.93 hours. P90 is position 10: 2,616 ÷ 60 = 43.6 hours. |
+| R01 routine intake, two four-week periods | August 10–September 6: 41 closed + 22 open + 4 canceled = 67, with 8 reopened. September 7–October 4: 40 + 32 + 3 = 75, with 5 reopened. These sum weekly intake counts, not the entire backlog. |
+| R01 April signed leases | Days: 12, 18, 19, 24, 25, 29, 29, 33. The middle pair gives 24.5 days. Removing the repeated 29 would incorrectly give 24 days. |
+| R01 September rental totals | 22 renewals ÷ 30 eligible = 73.3%; 10 move-outs ÷ 264 homes = 3.8%; $547,154.10 collected ÷ $571,500 due = 95.7%. Median days to lease: 12 for 13 signed leases. Keep 10 unleased listings separate. |
+| R02 and A01 reporting gaps | R02: withhold the August 10 intake week's visit median and associated missing-visit figures. Mark July rent collection unknown and withhold August survey statistics. A01: only four of the final eight weekly visit medians are reportable. |
+
+These checks apply to fictional records only. The [demonstration rule](../business/kpi-register.md#larger-fictional-exercise) uses five observations as a practice minimum. A missing visit does not erase a recorded closure. A small group must not be reconstructed from a hidden count and a visible rate.
+
 ## Future import and local AI checks
 
 These are **fictional acceptance cases**, not features of the [current Python example](../scripts/pilot_example.py). The example reads only the bundled file. A future external data API would be a separate way to retrieve authorized events. The local AI model would see only permitted group summaries, never the event log. A cloud API for an approved external task would receive only cleared material.

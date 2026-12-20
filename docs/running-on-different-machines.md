@@ -2,7 +2,7 @@
 
 Use this guide to move a **specific version of the project** between computers. An environment is the hardware, operating system, installed tools and settings that run the code. Portability means a colleague can reproduce a result in another environment. The test is whether the same fictional records give the same answers.
 
-Start with the [feature guide](../business/mvp-skeleton.md). The repository contains documents, an offline maintenance example, a documentation checker and a PDF builder. The proposed service uses each client's approved channels, such as existing portals for property owners and boards. There is no live dashboard, client database, data API connector, cloud integration, AI integration or subscriber application to install.
+Start with the [feature guide](../business/mvp-skeleton.md). The repository contains an [offline reporting backend](property-backend.md), a one-week maintenance example, tests, documents, a documentation checker and a PDF builder. The proposed service uses each client's approved channels, such as existing portals for property owners and boards. There is no live dashboard, client database, data API connector, cloud integration, AI integration or subscriber application to install.
 
 ## Working together on two Macs
 
@@ -11,7 +11,7 @@ Richard and Lloyd both code and consult. Each Mac can run the fictional calculat
 1. Use individual GitHub accounts and set up OpenCode separately on each Mac. Share a reviewed version through an authorized private GitHub repository when available, or use the ZIP procedure below. Signing up for GitHub does not publish a local commit.
 2. Take separate working copies. For parallel changes, create a branch (a separate line of work) for each task. Have the other founder review the changes and repeat the checks against the same commit ID.
 3. Share code, Markdown, publication PDFs and fictional tests. Do not synchronize client records, original interview notes, report drafts, access keys or local model files through the repository. Live work would need a separately approved environment.
-4. Compare the numbers for each portfolio. Record the Mac chip, memory, system version, Python version and results. A passing check on one Mac does not verify the other.
+4. Regenerate the fictional data and reports on each Mac. Compare the numbers for each portfolio. Record the Mac chip, memory, system version, Python and SQLite versions and results. A passing check on one Mac does not verify the other.
 
 **Coding and client analysis are separate.** [OpenCode's project settings](../opencode.jsonc) select a hosted development model. The founder permits it to receive project code, documents and fictional data only ([decision](../business/decision-log.md#2026-12-20--hosted-coding-assistant-for-project-materials)). Never send client records, interviews or private analyses. Client analysis follows the [hybrid model](../business/decision-log.md#2026-12-20--hybrid-model), where local AI may assist internal work. Running the Python example does not contact the coding assistant.
 
@@ -21,16 +21,17 @@ Richard and Lloyd both code and consult. Each Mac can run the fictional calculat
 |---|---|---|---|
 | Read reports or edit sources | PDF reader, UTF-8 text editor | Same | Same |
 | Run the maintenance example and documentation checks | Python 3.9+ | Python 3.9+ | Python 3.9+ |
+| Run the fictional backend and tests | Python 3.9+ with SQLite 3.28+, writable project folder and browser | Same | Same |
 | Copy a saved version | Git or extract a ZIP | Same | Same |
 | Rebuild or compare the published PDFs | Mac with Apple command-line tools and fonts | Use the checked-in PDFs; send source changes to a Mac | Same as Windows |
 
-The Python scripts use only the standard library, the modules included with Python. No package installation, virtual environment, database, API key, special graphics hardware or internet access is needed once the files and tools are present. Choose a Python installer matching the destination processor (x86-64 or ARM64) and OS. Do not transfer a compiled program or an installed Python environment from the other machine.
+The Python scripts use only the standard library, the modules included with Python. The backend uses Python's `sqlite3` module to create a local database file. It needs no separate database server, package installation, API key or internet access. Choose a Python installer matching the destination processor (x86-64 or ARM64) and OS. Do not transfer a compiled program or an installed Python environment from the other machine.
 
-**Verification record:** On December 20, 2026, the project checks used macOS 26.2, native ARM64 Python 3.12.7 and Apple Swift 5.8.1. The previous revision also passed with native Python 3.13.1 and x86-64 Python 3.9.6 through Rosetta (Apple's Intel translation layer) on that Mac. Windows, Linux and the second Mac have not been verified directly. These results cover the bundled scripts, not a model or a live connection.
+**Verification record:** On December 20, 2026, one ARM64 Mac running macOS 26.2 passed the backend tests with Python 3.9.6 (SQLite 3.51.0), 3.12.7 and 3.13.1 (both SQLite 3.45.3). Project checks used Python 3.12.7 and Apple Swift 5.8.1. The local browser preview was checked across the six fictional scopes. Windows, Linux and the second Mac have not been verified directly. These results cover the bundled exercise, not a model or a live connection.
 
 ## 1. Get the same version
 
-Use a trusted project copy. In Terminal or PowerShell, open the folder containing `README.md`, `business`, `scripts` and `synthetic`. If it is a Git checkout, run:
+Use a trusted project copy. In Terminal or PowerShell, open the folder containing `README.md`, `business`, `scripts`, `synthetic`, `throughline` and `tests`. If it is a Git checkout, run:
 
 ```sh
 git status --short
@@ -71,7 +72,11 @@ On a Mac, install a current [Python 3 release](https://www.python.org/downloads/
 ```sh
 cd "$HOME/Documents/ThroughLine"
 python3 --version
-python3 -c "import platform; print(platform.system(), platform.release(), platform.machine())"
+python3 -c "import platform, sqlite3; print(platform.platform(), sqlite3.sqlite_version)"
+python3 -m throughline demo
+python3 -m throughline check
+python3 -m throughline review R01
+python3 -m unittest discover -s tests -v
 python3 scripts/pilot_example.py
 python3 scripts/check_docs.py
 ```
@@ -83,7 +88,11 @@ Install [Python for Windows](https://www.python.org/downloads/windows/) with the
 ```powershell
 Set-Location "$HOME\Documents\ThroughLine"
 py -3 --version
-py -3 -c "import platform; print(platform.system(), platform.release(), platform.machine())"
+py -3 -c "import platform, sqlite3; print(platform.platform(), sqlite3.sqlite_version)"
+py -3 -m throughline demo
+py -3 -m throughline check
+py -3 -m throughline review R01
+py -3 -m unittest discover -s tests -v
 py -3 scripts\pilot_example.py
 py -3 scripts\check_docs.py
 ```
@@ -92,12 +101,13 @@ If `py` is unavailable but `python --version` reports a suitable Python 3 instal
 
 ### What success looks like
 
-Both commands print results to the terminal, write no reports and exit with code 0 on success. A failure prints an error and exits with a nonzero code. Run them separately and check both results.
+Run the commands separately. Stop on an error. The backend's `demo` writes to `build/throughline/`, which is excluded from Git and must be regenerated after a transfer. Open `index.html` there in a browser. Use the [backend walkthrough](property-backend.md) for a guided review and SQL practice.
 
-1. [The example](../scripts/pilot_example.py) takes no arguments. It reads only the bundled [fictional event log](../synthetic/work-orders.csv) and [expected results](../synthetic/expected-results.md). Expect five rental requests and three condominium requests. Median completion times are **10 hours** and **19 hours**, respectively. The last line is `OK: both portfolios match the hand calculations.` Compare both groups, not a combined average.
-2. [The documentation check](../scripts/check_docs.py) also takes no arguments. Expect `OK:` followed by Markdown and local link counts. It checks local links, headings, navigation, working rules, selected scope wording, status and contact details. It checks the single Executive Summary against the pilot terms and the [return on investment formula](../business/kpi-register.md#evaluating-the-return-on-a-change), and checks the four publication paths and configured page counts. Use the Mac checks below for the actual PDF pages. External websites and the meaning of each claim still need separate review.
+1. **Backend:** Expect 1,143 requests, 5,796 unique events and 30 property-month summaries. `check` reports a match with a fresh run. `review R01` prints eight weeks, latest first. Verify **37.93 hours** for the latest median wait from assignment to first visit. The [test suite](../tests/test_backend.py) finishes with `OK`.
+2. [The one-week example](../scripts/pilot_example.py) reads only the bundled [fictional event log](../synthetic/work-orders.csv) and [expected results](../synthetic/expected-results.md). Expect five rental requests and three condominium requests. Median completion times are **10 hours** and **19 hours**, respectively. The last line is `OK: both portfolios match the hand calculations.` Compare both groups, not a combined average.
+3. [The documentation check](../scripts/check_docs.py) prints `OK:` followed by Markdown and local link counts. It checks local links, headings, navigation, working rules, selected scope wording, status and contact details. It checks the single Executive Summary against the pilot terms and the [return on investment formula](../business/kpi-register.md#evaluating-the-return-on-a-change), and checks the four publication paths and configured page counts. Use the Mac checks below for the actual PDF pages. External websites and the meaning of each claim still need separate review.
 
-If these checks pass on both computers, record the commit ID, operating system, processor, Python version and results together. The two commands test the local calculation and document set only. They cannot establish that production access controls or client delivery work.
+If these checks pass on both computers, record the commit ID, operating system, processor, Python and SQLite versions and results together. They cannot establish that production access controls or client delivery work.
 
 ## 3. Publish or verify PDFs on a Mac
 
@@ -167,7 +177,9 @@ To test a future importer, simulate the [fictional event log](../synthetic/work-
 |---|---|
 | `python3`, `py` or `git` not found | Install the right tool for that machine and reopen the terminal. A ZIP recipient does not need Git. |
 | File not found or broken link | Check the folder, filename capitalization, complete extraction and version. Linux commonly distinguishes upper and lower case. |
-| Wrong counts, time error or conflicting duplicate | Compare the six CSV columns and original time offsets with a clean copy. Spreadsheet software can rewrite codes and dates. Do not adjust the expected results to force a pass. |
+| `No module named throughline` or `sqlite3` missing or too old | Start in the project folder. Check the Python installation includes `sqlite3` and reports SQLite 3.28 or newer. The SQL uses window functions to rank records within groups. |
+| Backend output missing, changed or locked | Close any database or spreadsheet editor. Run `demo` then `check` from the same revision. Refresh the browser. The [walkthrough](property-backend.md#verify-recover-and-decide-what-to-do-next) explains how to diagnose a persistent error. |
+| Wrong counts, time error or conflicting duplicate | Compare the source columns and original time offsets with a clean copy. Spreadsheet software can rewrite codes and dates. Do not adjust the expected results to force a pass. |
 | Pilot terms disagree | Compare the consolidated Executive Summary with [pricing](../business/pricing.md#property-management-pilot). Resolve the source first; rebuild the affected PDF on a Mac. |
 | Script reports a carriage return or a page break is missed | Save text as UTF-8 with LF line endings. The [Git attributes](../.gitattributes) set those endings for the project sources. |
 | Missing Apple frameworks, compiler or font | Confirm you are on a Mac, check the selected developer tools and enable the fonts. A Windows or Linux Swift installation is insufficient. |

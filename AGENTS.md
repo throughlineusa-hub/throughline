@@ -37,12 +37,13 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 4. Build a dependable data foundation
 
-**Business basis:** [Operating requirements](business/technical-background.md#221-architectural-requirements), [record definitions](business/technical-background.md#232-logical-database-schema), [source checks](business/kpi-register.md#which-records-qualify), [property KPI catalog](business/decision-log.md#2026-12-20--broad-property-kpi-catalog), [expanded pilot measures](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures) and [measurement decisions](business/decision-log.md#2026-12-18--measurement-and-review).
+**Business basis:** [Operating requirements](business/technical-background.md#221-architectural-requirements), [record definitions](business/technical-background.md#232-logical-database-schema), [source checks](business/kpi-register.md#which-records-qualify), [fictional property reporting backend](business/decision-log.md#2026-12-20--fictional-property-reporting-backend), [property KPI catalog](business/decision-log.md#2026-12-20--broad-property-kpi-catalog), [expanded pilot measures](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures) and [measurement decisions](business/decision-log.md#2026-12-18--measurement-and-review).
 
 - Map each source to shared business concepts. Keep client-specific mappings separate from reusable logic.
 - Apply the same definitions and completeness checks to approved exports and read-only external data APIs. Reconcile source totals and the reporting cutoff before analysis. Hold affected findings on incomplete, stale or conflicting records.
 - Define what one row represents before joining tables. Check for duplicates, missing matches and incorrect totals.
 - Use reproducible calculations, such as reviewed SQL queries, for business metrics.
+- Use the [offline backend](docs/property-backend.md) only with its fictional data. Check a result against the source rows, repeat the run and test failures. Keep the one-week hand check as an independent reference.
 - Use the provisional KPI register for definitions, eligible records, missing data and exclusions. Choose measures for the workflow and property type. In the pilot, reconcile maintenance events to requests and added property measures to approved aggregate source totals. Do not treat an unknown value as zero.
 - Prefer the simplest design that meets the need. Consult the [architecture overview](architecture/00-system-overview.md) for open questions.
 - Keep architecture documents technology-independent. Describe future requirements, responsibilities and checks without naming vendors, development frameworks or AI models. Choose the platform stack [after the pilot](business/decision-log.md#2026-12-19--offer-and-delivery).
@@ -100,7 +101,7 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 - Record founder decisions in the decision log with the date, owner, decision, basis, limitations and what would justify revisiting them. Keep client decisions in the client's approved workspace.
 - Before handoff, search all project Markdown files again for outdated or contradictory statements. Check shared claims such as pricing, dates, contacts, scope, hybrid model, metrics and whether work is proposed or complete. If the sources cannot resolve a conflict, show the founder the conflicting passages and ask rather than guessing.
 - Verify changed calculations against known examples and check documentation links before handoff. For changes to this file, verify that every section links to business Markdown and that the cited passages support its rules.
-- Follow dependencies into discovery, architecture, learning materials and the README. Keep the [machine guide](docs/running-on-different-machines.md) current when features or prerequisites change. Run the applicable example, document and PDF checks there and report which environments were actually tested.
+- Follow dependencies into discovery, architecture, learning materials and the README. Keep the [machine guide](docs/running-on-different-machines.md) current when features or prerequisites change. Run the applicable example, [backend](business/decision-log.md#2026-12-20--fictional-property-reporting-backend), document and PDF checks there and report which environments were actually tested.
 - Commit verified, in-scope changes locally with a clear Git message. Push only when the founder explicitly requests it.
 
 ## 10. Product overview and stakeholder documents
