@@ -24,7 +24,7 @@ func verify(_ pdf: PDFDocument, _ report: Report, _ count: Int, _ rules: String)
     let source = report.source
     require(pdf.pageCount == count, "\(source): expected \(count) pages")
     var blocks = report.pages.flatMap { $0 }
-    blocks[0] = report is Healthcare ? "" : report.title
+    blocks[0] = report.title
     if report is Summary { blocks.append("ThroughLine") } // wordmark beside the title
     let expected = words(blocks.map(printedBlock).joined(separator: "\n"))
     let printed = (0..<count).map { p -> String in

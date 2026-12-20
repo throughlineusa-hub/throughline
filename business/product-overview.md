@@ -1,61 +1,61 @@
 # ThroughLine | Product Overview
 
-**Version:** 0.3 · **Revision date:** December 19, 2026 · **Status:** Customer discovery
+**Version:** 0.4 · **Revision date:** December 20, 2026 · **Status:** Customer discovery
 
-ThroughLine is a data analytics consulting service for small and growing organizations. We help leaders decide where to invest time and money by connecting records across departments, investigating what changed and tracking whether a decision helped.
+ThroughLine helps residential property managers decide when to follow up on a repair, what to change in the maintenance process and how to tell whether the change helped. Our analysts use the records the firm already keeps.
 
 ## Who is it for?
 
-We are starting with full-service residential property managers with 2–10 employees in Greater Boston and nearby Massachusetts communities. We work with leaders who can change how work gets done.
+We focus on full-service residential property management firms with 2–10 employees in Greater Boston and nearby Massachusetts communities. The firm hires us and decides what to change.
 
-**Fictional example.** A manager oversees rental homes and condominium associations. Which repairs need earlier follow-up? The answer may differ for rental units and shared building systems.
+**Fictional example.** A manager handles both rental homes and condominium associations. A leaking faucet and a shared entry door may need different approvals. The manager needs to see each process separately.
 
 ## Two ways an investigation starts
 
-**Fictional example: a known problem.** Owners report slow repairs. Compare the time to assign work with the time from assignment to the first visit. Check possible reasons with staff before changing the process.
+**Fictional example: a known problem.** Owners report slow repairs. Does the delay come before assignment or before the first visit? Check both intervals with the coordinator before testing a reminder.
 
-**Fictional example: an overlooked problem.** Completion times improve while older requests remain open. A report on finished work alone can hide a growing queue. Review overdue work alongside closed requests.
+**Fictional example: an overlooked problem.** Completed jobs look faster, yet older requests remain open. Review outstanding work alongside closures to see whether the queue is growing.
 
 ## What clients receive
 
-**A reliable data foundation.** We map approved records from existing systems, agree on how to calculate each measure and check totals against the original sources. We flag missing information that could change a decision.
+**A check of the firm’s records.** We can work from an approved file. Where available, a read-only connection called an application programming interface (API) could retrieve the same coded maintenance events. We check totals and flag missing steps.
 
-**A weekly visual report.** Charts show progress toward the client’s goals. The report highlights what deserves attention, what still needs testing and which action the evidence supports.
+**A weekly visual report.** Charts show how many requests are open, how long completed work took and which times are unknown. We check possible explanations with staff before recommending a change.
 
-**A record of decisions and results.** The client chooses what to try. We document the starting point, expected benefit, cost, owner and review date. At follow-up, the team can see what worked, what remains uncertain and what to do next.
+**A record of decisions and results.** The manager chooses what to try. We record the starting point, expected benefit, cost, person responsible and review date. At follow-up, we compare results and look for unintended effects.
 
 ## Where the approach applies
 
-All examples are fictional. Current discovery focuses on property management. Other industries illustrate the method. No client results are shown.
+These fictional examples show decisions a manager could investigate. They are not client results. Each question depends on what the firm records.
 
 ### Rental properties | When should we follow up?
 
-**Fictional example.** Compare assignments with confirmed visits. If scheduling repeatedly stalls, test a reminder for unconfirmed visits. Track time to completion and the number of jobs that reopen.
+**Fictional example.** Check assignments against first visits. If scheduling repeatedly stalls, test a reminder. Track time to the first visit and how many requests remain open.
 
-### Condominium boards | Are inspections on time?
+### Condo common areas | Are approvals delaying work?
 
-**Fictional example.** Compare due dates with completed common-area inspections for one association. If approvals stall, test an earlier review. Track on-time inspections out of those due and any extra staff time.
+**Fictional example.** Check approval dates against repair requests for one association. If work waits for a meeting, test earlier review. Compare elapsed time and extra board effort.
 
-### Healthcare | Where do patients wait?
+### First response | Are requests acknowledged?
 
-**Fictional example.** Before hiring another receptionist, compare time in line, in the waiting room and after nursing assessment. If staff confirm missed handoffs, test a room-ready notification. Track median waiting time alongside staff overtime.
+**Fictional example.** Check when staff first respond to rental requests. If weekend requests wait until Monday, test a weekend check. Compare response times and staff hours.
 
-### Manufacturing | Which fix is worth funding?
+### Repeat repairs | Are jobs closing too soon?
 
-**Fictional example.** Use inspection logs to check whether defects cluster at one station or in a supplier lot. Test a fix on one line. Track defects per 1,000 units and cost per finished unit. Weigh savings in scrap and rework against the cost of the fix.
+**Fictional example.** Check which repairs reopen after closure. If staff confirm unfinished work, test a completion check. Track reopened requests alongside completion time.
 
-### Digital marketing | Can we trust the conversion numbers?
+### Visit records | Can we trust the timing?
 
-**Fictional example.** Check cookies and tracking events against visitor consent choices. Match form submissions to sales records. Fix duplicate events or missing source labels and recheck the share of eligible leads with a known source before shifting spend.
+**Fictional example.** Compare closed work orders with recorded visits. If a time is often left blank, clarify when to enter it. Recheck the missing count and share of closed jobs.
 
-### Professional services | Which contracts need attention?
+### Board reporting | Are inspections on time?
 
-**Fictional example.** An IT services firm compares recurring fees with support hours and repeat tickets by account. If one issue drives repeated calls, test a preventive fix. Review support costs and on-time responses before changing contract terms.
+**Fictional example.** Compare due dates with completed common-area inspections. If bookings start too late, test earlier scheduling. Track on-time inspections out of all those due.
 
 ## How the service is delivered
 
-One proposed pilot covers rentals and condos at the same firm, using its existing portals. An analyst verifies each report, including any work assisted by artificial intelligence (AI). We measure processes, not people. Clients control access and decide what to change.
+One proposed pilot covers rentals and condos at one firm. Owners and boards receive only their approved summaries through existing portals. We review processes, not individual employees.
 
-**After the pilot:** We plan a subscriber platform alongside consulting. Features and standard pricing remain open.
+**Local AI only.** With permission, artificial intelligence (AI) could draft text on an approved computer from verified group totals. It cannot access source systems or send data to a cloud model. An analyst checks every report and can finish without AI. A subscriber platform is planned after the pilot.
 
 **Contact:** Richard Casimir and Lloyd Walter · throughlineusa@gmail.com

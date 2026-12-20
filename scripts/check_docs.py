@@ -95,7 +95,7 @@ def check_pilot(docs, errors):
             continue
         if re.search(r"\b(two|2) (?:\w+ )?pilots\b|\bpilot [12]\b", text, re.IGNORECASE):
             errors.append(f"{name}: review possible reference to multiple pilots")
-        if name.startswith("business/executive-summary") or name == "business/overview.md":
+        if name.startswith("business/executive-summary"):
             proposed = "**Status:** Proposed pilot" in text
             if proposed != (name == PROPOSAL):
                 errors.append(f"{name}: check which summary is the active proposal")

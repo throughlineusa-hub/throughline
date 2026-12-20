@@ -1,8 +1,21 @@
-# ThroughLine | Maintenance KPI register
+# ThroughLine | Residential property maintenance KPI register
 
-**Draft v0.1 · December 19, 2026 · Internal.** A key performance indicator (KPI) connects a measure to a management decision. These are provisional definitions for [one mixed-portfolio pilot](brief.md#proposed-pilot-one-firm-managing-rentals-and-condos). No targets, measured results or data availability have been confirmed.
+**Draft v0.2 · December 20, 2026 · Internal.** A key performance indicator (KPI) connects a measure to a management decision. These are provisional definitions for [one mixed-portfolio pilot](brief.md#proposed-pilot-one-firm-managing-rentals-and-condos). No targets, measured results or data availability have been confirmed.
 
 The [HappyCo guide](sources.md#maintenance-measures) suggests candidates. The time rules, exclusions and summaries below are ThroughLine proposals. The firm's decision owner confirms meaning and targets with staff. The analyst records the source, group, observation date, rule version, counts, exclusions and gaps with each result. Revisit after interviews and the assessment. Version any change and recalculate comparisons consistently.
+
+## Which records qualify
+
+Use the same definitions for an approved file export and an external data API (a software connection that reads selected source records). Confirm the [source and access rules](mvp-skeleton.md#external-data-and-local-ai) before retrieval. Restrict pilot inputs to coded maintenance events.
+
+| Source question | Measurement consequence |
+|---|---|
+| Does the source preserve each change or only the current status? | A latest-status report cannot establish first assignment, the first actual visit or a prior reopening without that history. Flag unavailable measures. |
+| Does the recorded time mean scheduled, entered or performed? | Use the agreed event time with its time-zone offset. A planned appointment is not a completed visit. |
+| Did the export or API return all pages for the same period and scope? | Reconcile source rows, unique events and distinct requests to the firm's counts. Hold affected measures on partial results, unexplained differences or stale data. |
+| Can a request code repeat across properties or associations? | Use the full request key below. Reconcile before combining events from different systems. |
+
+Reviewed calculations establish each number. Optional **local AI** may help describe an approved, non-identifying summary. It cannot fill a missing time, select the denominator, change a result or call an external API. With AI turned off, the figures must be identical.
 
 ## Working definitions for the fictional example
 
@@ -26,7 +39,7 @@ The [HappyCo guide](sources.md#maintenance-measures) suggests candidates. The ti
 
 ## Additional candidates to validate
 
-These measures are not calculated by the local example. Use a rate only with a known, nonzero denominator. State the reporting period, units, coverage and count beside each rate. A scheduled task is not necessarily a service request.
+These measures are not calculated by the local example. The availability of a field through an API does not expand the pilot. Conditional measures need reliable, authorized maintenance records; later measures require a separate scope. Use a rate only with a known, nonzero denominator. State the reporting period, units, coverage and count beside each rate. A scheduled task is not necessarily a service request.
 
 | Candidate and timing | Definition and required source | Decision or limit |
 |---|---|---|

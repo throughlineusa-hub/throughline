@@ -1,10 +1,13 @@
-# ThroughLine glossary
+# ThroughLine | Property management and engineering glossary
+
+Use the [pilot feature guide](../business/mvp-skeleton.md) to see which features work today. The terms below also describe proposed controls for reading maintenance records and drafting reports locally.
 
 | Term | Meaning in this project |
 |---|---|
 | Markdown (`.md`) | Plain text with formatting marks for titles, lists, links and tables. |
 | JSONC | A settings format that allows comments. OpenCode reads `opencode.jsonc` for project settings. |
 | Git | A tool for recording versions of project files. A saved version is called a commit. |
+| Private GitHub repository | A shared copy of project history limited to invited users. It can carry code, documents and fictional tests between the founders' Macs. It is not a client workspace. |
 | Commit ID | The identifier of one saved version. Compare it on two machines before investigating different results. |
 | Environment | The hardware, operating system, tools and settings available to run a program. |
 | Portability | How easily the same source runs in another environment. The fictional calculation uses standard Python; the PDF builder needs Mac frameworks. |
@@ -19,17 +22,30 @@
 | MVP | Minimum viable product: the smallest service or product that can test a useful decision. Here, one firm's maintenance review covers two portfolios. |
 | Data-readiness assessment | A check during setup of whether approved records contain reliable information for the decision. |
 | Work order | A request to perform maintenance. One request can have many recorded steps, including reassignments. |
+| Scope | The records an analysis or recipient is allowed to include. A rental owner may see one property; a board sees only its association’s common-area work. |
+| Common area | A shared part of a condominium property, such as a lobby, roof or elevator. Its repairs are tracked separately from rental-unit work. |
+| Event | One recorded step, such as assigning a repair. Two assignments of one request are two events, but still one work order. |
+| Snapshot | A fixed copy of the approved records as of a stated cutoff. It lets an analyst reproduce the same report after the source changes. |
 | Timestamp | The date and time a step occurred, including its time zone or offset. It may differ from when someone entered it. |
 | Median | Middle of sorted values, averaging the middle pair if there is an even number. The median of 8, 10 and 28 hours is 10 hours. |
 | P90 | The 90th percentile. For this project, sort known durations and take the value at 90% of the count rounded up, counting from 1. |
 | KPI | Key performance indicator: a measure chosen to track progress toward a goal. |
 | Baseline | The starting value measured before a change, such as hours spent preparing a report each week. |
 | Balancing measure | A check for an unintended consequence, such as whether repairs reopen more often when they are closed faster. |
-| SQL | Structured Query Language: a way to ask a database for results, such as hours per contract. |
-| Join | A way to link related records, such as a time entry and its contract, using a shared identifier. |
-| MCP | Model Context Protocol: a standard way for an AI application to use tools and retrieve context. The connected systems still need to enforce permissions. |
+| SQL | Structured Query Language: a way to ask a database for results, such as how many requests closed at one property. |
+| Join | Linking related records using shared fields. A request code alone is insufficient if two properties use the same code. |
+| External data API | An application programming interface lets programs exchange information. A separate importer could ask the firm's system for specified maintenance events. |
+| Local interface | A way for programs on the same computer to communicate. A reporting tool could ask a local model to explain a verified summary without contacting an outside service. |
+| Read-only access | Permission to retrieve allowed records without changing them. The importer cannot close a work order or publish a report. |
+| Pagination | A source returns results in several pages. An importer that reads just the first page can undercount requests. |
+| Reconciliation | Comparing imported rows, distinct events and requests with independent source totals and explaining the differences. |
+| Aggregate | A group result such as the share of closed requests missing a visit time. A very small group can still reveal a person, so check before use. |
 | Synthetic data | Invented records designed to exercise realistic situations without using client information. |
-| AI agent | Software that can choose among permitted tools to complete an assigned task, such as comparing missing counts with the share missing. |
+| Local AI | Artificial intelligence running on an approved computer. In ThroughLine's proposed service, the model receives only permitted summaries and cannot reach external services. |
+| Inference | Using a trained model to produce an answer, such as drafting one sentence about a change in response times. This is different from training a model. |
+| Cloud fallback | Sending a task to a remote model when the local one fails. ThroughLine requires the analyst to finish manually instead. |
+| AI agent | Software that can select permitted tools for a specific job, such as comparing missing counts with the share missing. It has no access to the external data API. |
+| MCP | Model Context Protocol: a standard for connecting an AI application to tools. A connection does not grant permission to access property records. |
 | Denominator | The number below the line in a fraction. For the share of closed requests missing a visit time, count all closed requests, not assignment events. |
 | Percentage point | The difference between percentages. A drop from 20% to 15% is a decrease of 5 percentage points. |
 | Orchestration | Coordinating tasks, such as checking data before generating a report and routing exceptions for review. |

@@ -1,4 +1,4 @@
-# Fictional maintenance records | Hand calculations
+# Fictional property maintenance records | Hand calculations
 
 One fictional firm, one routine repair category, two distinct reporting groups. The [CSV file](work-orders.csv) is a comma-separated table. Each row is an event, not a work order. `portfolio` and `scope` distinguish rental property P1 from condominium association A1. `request` codes repeat across groups. `event_id` is the sequence within a request. `event` is the step and `occurred_at` includes the local offset from universal time.
 
@@ -36,3 +36,17 @@ One fictional firm, one routine repair category, two distinct reporting groups. 
 - **Condo A1:** W1 took 32 hours through its final closure, including 27 hours after the first visit. W2 was acknowledged immediately (zero hours) and closed after 6 hours. The median completion time is (6 + 32) / 2 = 19 hours. W3 reopened and has no final closure or recorded acknowledgment. It stays open; its response time is unknown.
 
 These examples check calculations only. They cannot support a claim about a client, a vendor or the relative performance of the two portfolios.
+
+## Future import and local AI checks
+
+These are **fictional acceptance cases**, not features of the [current Python example](../scripts/pilot_example.py). The example reads only the bundled file. A future external data API would be a separate way to retrieve authorized events. The local AI model would see only permitted group summaries, never the event log.
+
+| Test | Expected result |
+|---|---|
+| Return the 19 rental rows and 17 condominium rows as two simulated API pages. | Reconcile 36 source rows to 35 unique events after removing the repeated rental visit. Count five rental requests and three condo requests. Both tables above must match. |
+| Omit the second page. | Detect an incomplete import. The missing association has an unknown count, not zero requests. Withhold the affected results. |
+| Receive the second page again after retrying. | Detect the repeated page. Do not count the 17 events twice. Verify the source totals before accepting the snapshot. |
+| Withhold local AI permission or stop the model. | No cloud fallback. The analyst can still verify the rental median of 10 hours for three closed requests and condo median of 19 hours for two. |
+| A draft claims condo staff were slower. | Reject it. These tiny, different groups cannot establish a performance difference or a cause. Do not rank staff. |
+
+For a separate [local drafting exercise](../docs/running-on-different-machines.md#4-optional-local-ai-evaluation-on-the-macs), use the fictional November totals from the technical report. Do not combine them with these December records.

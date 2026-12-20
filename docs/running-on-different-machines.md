@@ -2,7 +2,18 @@
 
 Use this guide to move a **specific version of the project** between computers. An environment is the hardware, operating system, installed tools and settings that run the code. Portability means a colleague can reproduce a result in another environment. The test is whether the same fictional records give the same answers.
 
-Start with the [feature guide](../business/mvp-skeleton.md). The repository contains documents, an offline maintenance example, a documentation checker and a PDF builder. The proposed service uses the firm's existing portals. There is no live dashboard, client database, AI integration or subscriber application to install.
+Start with the [property management feature guide](../business/mvp-skeleton.md). The repository contains documents, an offline maintenance example, a documentation checker and a PDF builder. The proposed service uses the firm's existing portals. There is no live dashboard, client database, data API connector, AI integration or subscriber application to install.
+
+## Working together on two Macs
+
+Richard and Lloyd both code and consult. Each Mac can run the fictional calculations independently. Neither has to act as the other’s server.
+
+1. Use individual GitHub accounts and set up OpenCode separately on each Mac. Share a reviewed version through an authorized private GitHub repository when available, or use the ZIP procedure below. Signing up for GitHub does not publish a local commit.
+2. Take separate working copies. For parallel changes, create a branch (a separate line of work) for each task. Have the other founder review the changes and repeat the checks against the same commit ID.
+3. Share code, Markdown, publication PDFs and fictional tests. Do not synchronize client records, original interview notes, report drafts, access keys or local model files through the repository. Live work would need a separately approved environment.
+4. Compare the numbers for each portfolio. Record the Mac chip, memory, system version, Python version and results. A passing check on one Mac does not verify the other.
+
+**Coding and client analysis are separate.** [OpenCode's project settings](../opencode.jsonc) currently select a hosted development model. Use only project code, instructions and fictional examples there. The [local AI decision](../business/decision-log.md#2026-12-20--local-ai-and-external-data-access) governs ThroughLine analysis and reporting. Running the Python example does not contact the coding assistant.
 
 ## Choose the task
 
@@ -15,7 +26,7 @@ Start with the [feature guide](../business/mvp-skeleton.md). The repository cont
 
 The Python scripts use only the standard library, the modules included with Python. No package installation, virtual environment, database, API key, special graphics hardware or internet access is needed once the files and tools are present. Choose a Python installer matching the destination processor (x86-64 or ARM64) and OS. Do not transfer a compiled program or an installed Python environment from the other machine.
 
-**Verification record, December 19, 2026:** Both scripts passed on macOS 26.2 with native ARM64 Python 3.12.7 and 3.13.1, and with x86-64 Python 3.9.6 through Rosetta (Apple's Intel translation layer). The PDF checks used Apple Swift 5.8.1 on that Mac. The Windows and Linux commands are provided for reproduction; those systems have not been tested directly.
+**Verification record:** On December 20, 2026, the project checks used macOS 26.2, native ARM64 Python 3.12.7 and Apple Swift 5.8.1. The previous revision also passed with native Python 3.13.1 and x86-64 Python 3.9.6 through Rosetta (Apple's Intel translation layer) on that Mac. Windows, Linux and the second Mac have not been verified directly. These results cover the bundled scripts, not a model or a live connection.
 
 ## 1. Get the same version
 
@@ -103,7 +114,7 @@ swiftc --version
 sh scripts/pdf.sh --check
 ```
 
-Expect seven `OK` lines. The script compiles from source in a temporary directory and removes the executable when done. A writable temporary directory is required. The comparison checks text, page counts, matching renders and link destinations. A different OS or font version may change layout even with identical source.
+Expect five `OK` lines. The script compiles from source in a temporary directory and removes the executable when done. A writable temporary directory is required. The comparison checks text, page counts, matching renders and link destinations. A different OS or font version may change layout even with identical source.
 
 3. After editing a stakeholder document, rebuild its PDF and verify it. For the current pilot proposal:
 
@@ -113,6 +124,42 @@ sh scripts/pdf.sh --check condos
 ```
 
 For all documents run `sh scripts/pdf.sh` then `sh scripts/pdf.sh --check`. Review the pages visually and check the email link. See [all PDF commands and output names](../scripts/pdf/README.md). Send the updated sources and verified PDFs together. If PDF work happens on another computer, review the returned revision before sharing it.
+
+## 4. Optional local AI evaluation on the Macs
+
+**Proposed experiment, separate from the project scripts.** Local inference means running a downloaded model on the computer to produce a response. The first Mac has an Apple M1 and 8 GB of memory. Check the other Mac under **Apple menu → About This Mac**. [Ollama](https://ollama.com/download/mac) and [Qwen3 4B](https://ollama.com/library/qwen3:4b) are candidates for a fictional test. The model download is about 2.5 GB; running it needs additional memory. Neither the model nor its performance on either Mac has been validated for ThroughLine.
+
+1. Check the [Mac requirements](https://docs.ollama.com/macos) and model license. Ollama currently requires macOS 14 or newer. Install the same tool version on each Mac. Quit any already running Ollama app or server first so the test uses the settings below.
+2. In Terminal, start a local-only server. `127.0.0.1` means this computer. `OLLAMA_NO_CLOUD=1` disables Ollama cloud features for this process. Check startup output for `Ollama cloud disabled: true` as described in the [local FAQ](https://docs.ollama.com/faq). Stop if the setting is not confirmed.
+
+```sh
+OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NO_CLOUD=1 ollama serve
+```
+
+3. In a second Terminal window, use the local server. The initial model download requires internet access. Compare `ollama --version` and the model ID in `ollama list` on both computers; the name alone can refer to a newer build.
+
+```sh
+export OLLAMA_HOST=127.0.0.1:11434
+ollama --version
+ollama pull qwen3:4b
+ollama list
+```
+
+4. Disconnect from the network after downloading. Keep the first window open. In the second, give the model a short **fictional** summary, never a work-order file.
+
+```sh
+ollama run qwen3:4b "Fictional rental repairs. Missing visit times: week 1, 2 of 10 closed (20%); week 2, 3 of 20 (15%). Describe the change in one sentence. Do not infer a cause."
+```
+
+5. Check the answer: the count rose by one and the share fell by five percentage points. Reject a claim that a visit never happened. Record elapsed time, memory use and corrections. Stop the model with `ollama stop qwen3:4b` and stop the server with Control-C in its window. Rerun the ordinary Python example; all figures must still match.
+
+An offline response alone does not verify isolation. Before any use beyond this experiment, restrict external connections at the system level, check network activity with the computer online, review local logs and temporary storage, and test a stopped model. The [acceptance criteria](../business/mvp-skeleton.md#acceptance-and-review) require manual completion without cloud fallback. Confirm each machine independently.
+
+## 5. External data is a separate test
+
+An external **data API** would let an authorized importer retrieve coded events from property management software. It may need network access. The model must have no access to that connection, its credentials or raw responses. There is no command in this project to fetch client data.
+
+To test a future importer, simulate the [fictional event log](../synthetic/work-orders.csv) in multiple pages and compare the result with the file using the same cutoff. Remove a page, repeat a page and simulate an expired permission. Incomplete imports must be held, repeated events must not inflate totals and no failure should cause the model to request records. See the [worked checks](../synthetic/expected-results.md#future-import-and-local-ai-checks).
 
 ## Troubleshooting
 

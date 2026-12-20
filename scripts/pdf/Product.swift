@@ -52,7 +52,7 @@ final class Product: Report {
 
     private func application(_ r: Int, _ top: CGFloat) -> CGFloat {
         let cols = rows[r].components(separatedBy: " | ")
-        require(cols.count == 2, "\(source): use 'Industry | Question' for each example")
+        require(cols.count == 2, "\(source): use 'Maintenance topic | Question' for each example")
         box(left, top, width, 0.7, rule)
         let label = text(cols[0].uppercased(), left, top+8, 173, 8.5, 11, teal, bold, 0.8)
         let a = text(cols[1], left, top+12+label, 162, 14, 17, ink, serif) + label + 4

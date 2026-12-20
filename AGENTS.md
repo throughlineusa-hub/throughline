@@ -8,12 +8,12 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 1. Start with the business decision
 
-**Business basis:** [Who we serve](business/brief.md#who-we-serve), [the service](business/brief.md#the-service), [current discovery interviews](business/brief.md#current-discovery-interviews) and [one property management pilot](business/decision-log.md#2026-12-19--one-property-management-pilot).
+**Business basis:** [Who we serve](business/brief.md#who-we-serve), [the service](business/brief.md#the-service), [current discovery interviews](business/brief.md#current-discovery-interviews), [residential property management only](business/decision-log.md#2026-12-20--residential-property-management-only) and [one property management pilot](business/decision-log.md#2026-12-19--one-property-management-pilot).
 
 - Start with the decision a client needs to make. Identify who makes it and what evidence would help.
 - Measure process steps, not individual staff performance. Investigate where a handoff breaks down without ranking the people involved.
-- Reuse our methods for structuring, analyzing and visualizing data across industries.
-- Plan for [one proposed pilot](business/brief.md#proposed-pilot-one-firm-managing-rentals-and-condos) with one firm managing both rentals and condominium associations. Keep rental and common-area results separate. The prospect is unconfirmed. The [healthcare proposal](business/executive-summary.md#proposed-decision) is deferred; its [market research](business/healthcare-research.md) does not describe the property management market.
+- Focus all business materials, discovery, examples and training on residential property management. Reuse methods across property and association workflows.
+- Plan for [one proposed pilot](business/brief.md#proposed-pilot-one-firm-managing-rentals-and-condos) with one firm managing both rentals and condominium associations. Keep rental and common-area results separate. The prospect is unconfirmed.
 
 ## 2. Teach while working
 
@@ -36,9 +36,10 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 4. Build a dependable data foundation
 
-**Business basis:** [Operating requirements](business/technical-background.md#221-architectural-requirements), [record definitions](business/technical-background.md#232-logical-database-schema), [measurement decisions](business/decision-log.md#2026-12-18--measurement-and-review) and [pilot measures](business/kpi-register.md).
+**Business basis:** [Operating requirements](business/technical-background.md#221-architectural-requirements), [record definitions](business/technical-background.md#232-logical-database-schema), [source checks](business/kpi-register.md#which-records-qualify) and [measurement decisions](business/decision-log.md#2026-12-18--measurement-and-review).
 
 - Map each source to shared business concepts. Keep client-specific mappings separate from reusable logic.
+- Apply the same definitions and completeness checks to approved exports and read-only external data APIs. Reconcile source totals and the reporting cutoff before analysis. Hold affected findings on incomplete, stale or conflicting records.
 - Define what one row represents before joining tables. Check for duplicates, missing matches and incorrect totals.
 - Use reproducible calculations, such as reviewed SQL queries, for business metrics.
 - Use the provisional KPI register for definitions, eligible records, missing data and exclusions. Reconcile events to distinct requests within the correct property or association. Do not treat an unknown time as zero.
@@ -47,10 +48,11 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 5. Give AI a specific job
 
-**Business basis:** [AI agent responsibilities](business/technical-background.md#231-ai-agent-responsibilities), [failure and accuracy tests](business/technical-background.md#322-test-infrastructure), [property boundaries](business/decision-log.md#2026-12-19--property-data-and-review-boundaries) and [when to expand automation](business/technical-background.md#when-to-expand-the-service).
+**Business basis:** [Local AI and external data access](business/decision-log.md#2026-12-20--local-ai-and-external-data-access), [AI agent responsibilities](business/technical-background.md#231-ai-agent-responsibilities), [failure and accuracy tests](business/technical-background.md#322-test-infrastructure), [property boundaries](business/decision-log.md#2026-12-19--property-data-and-review-boundaries) and [when to expand automation](business/technical-background.md#when-to-expand-the-service).
 
 - Define each agent's purpose, allowed tools, inputs, expected output, evaluation criteria, cost limit and response to failure.
-- Expose only narrowly scoped tools and approved summaries. Keep data import separate from AI access. The analyst must be able to finish without AI.
+- For client analysis and reporting, use local AI only, with the firm's permission. Run on an approved computer with no external model connections, web access or cloud fallback. Verify offline operation and check for external requests when connected.
+- Provide only reviewed, authorized group summaries and narrowly scoped local tools. Suppress small groups and revealing comparisons. Never give the model source credentials, individual records, importer access or publishing rights. The analyst must be able to finish without AI.
 - Never use AI for tenant screening, eviction, decisions about an individual tenant or unit owner, or ranking employees.
 - Test with fictional examples where the correct result is known. Include examples where no action is warranted.
 - Reviewed calculations establish the numbers. A ThroughLine analyst must check every AI-assisted finding, chart and explanation against the approved evidence before releasing it to a client.
@@ -68,12 +70,13 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 7. Protect client information
 
-**Business basis:** [Access and retention requirements](business/technical-background.md#221-architectural-requirements), [development safeguards](business/technical-background.md#311-developer-workstation), [project records](business/decision-log.md#2026-12-18--publishing-and-project-records), [property data limits](business/decision-log.md#2026-12-19--property-data-and-review-boundaries) and [deferred health center controls](business/overview.md#how-would-the-center-stay-in-control).
+**Business basis:** [Access and retention requirements](business/technical-background.md#221-architectural-requirements), [development safeguards](business/technical-background.md#311-developer-workstation), [project records](business/decision-log.md#2026-12-18--publishing-and-project-records), [property data limits](business/decision-log.md#2026-12-19--property-data-and-review-boundaries) and [authorized data intake](business/mvp-skeleton.md#external-data-and-local-ai).
 
 - Use synthetic data for development. Keep client records, raw interviews, passwords and access keys out of this repository and AI prompts. Store original notes only in approved storage outside the project, even if a folder is ignored by Git.
 - [Project settings](opencode.jsonc) load the [brief](business/brief.md) and [pricing](business/pricing.md) as AI instructions in every session. Never put client records or raw interview content in either file or any other instruction file.
 - Use coded maintenance events only for the pilot. Exclude free text, photos, personal identifiers and financial records. Unit-level delinquency is outside the pilot and restricted to authorized firm staff and board officers in any future reporting.
-- Obtain professional healthcare privacy advice before any health organization shares patient-related information with ThroughLine.
+- Keep development assistants separate from client analysis. Share code, documentation and fictional tests between the two development machines. Keep client workspaces and secrets out of the handoff.
+- Only a separate importer may request approved fields from an authorized external data API. Use read-only credentials, restrict the request to the agreed source and scope, and never send analysis or prompts to that source.
 - Isolate clients and enforce permissions in the application and database. Give tools only the access needed, read-only by default.
 - Confirm approved data use, storage, external services, access and deletion rules before connecting any client system.
 
@@ -83,7 +86,7 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 - Compare setup work and recurring costs separately against the pricing assumptions.
 - Include the assessment in setup and count the fixed service fee once for both months and both portfolios. Never count pilot fees as recurring revenue.
-- Include delivery time, support, AI usage, integrations and hosting. Label estimates and unknowns.
+- Include delivery time, corrections, support, local computing costs, data API fees, integrations and hosting. Compare local drafting with manual review on the same evidence. Label estimates and unknowns.
 
 ## 9. Keep decisions traceable and business documents consistent
 
@@ -99,13 +102,13 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 10. Product overview and stakeholder documents
 
-**Business basis:** [Publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records), [cross-industry examples](business/product-overview.md#where-the-approach-applies), [technical scope](business/technical-background.md#1-document-scope), [general property summary](business/executive-summary-property-management.md#the-decision) and [mixed-portfolio proposal](business/executive-summary-property-condos.md#proposed-decision).
+**Business basis:** [Publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records), [property management examples](business/product-overview.md#where-the-approach-applies), [information flow](business/brief.md#how-information-would-move), [technical scope](business/technical-background.md#1-document-scope), [general property summary](business/executive-summary-property-management.md#the-decision) and [mixed-portfolio proposal](business/executive-summary-property-condos.md#proposed-decision).
 
 Use the two-page [Product Overview](business/product-overview.md) as the default introduction to ThroughLine. The 12-page [Technical Background & AI Architecture](business/technical-background.md) is its technical companion. Each must stand alone for a reader unfamiliar with the company. Explain unfamiliar terms on first use.
 
 1. Explain who the service helps, the recurring decisions they face and what they receive. Lead with property management consulting. Describe the subscriber platform as planned after the pilot.
 2. Cover both starting points: investigating a known problem and discovering a problem nobody has asked about. Show how trusted data, visual reporting and follow-up connect the two.
-3. Demonstrate the same method across industries. For each example, connect a business question to evidence, a possible action and a way to measure the outcome. Include healthcare, manufacturing, digital marketing and professional services. Use the brief to distinguish examples the current interviews can inform from illustrations outside that round.
+3. Demonstrate the method with rental maintenance and condominium common-area decisions. Connect each question to evidence, a possible action and a way to measure the outcome. Explain how approved exports or external data APIs would feed calculations separately from optional local AI drafting.
 4. Distinguish proposed capabilities, illustrative examples and measured client results. Use the mixed-portfolio summary for the one proposed pilot. The general property summary does not propose a second engagement. Never present pilot terms as a general offer.
 
 In the technical report, cover AI assistance during development and testing as well as ongoing client analysis. Preserve the linked contents, five diagrams and the distinction between a proposed design and an implemented service.

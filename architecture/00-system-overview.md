@@ -1,6 +1,6 @@
-# ThroughLine — Architecture questions
+# ThroughLine — Property management architecture questions
 
-**Status:** Proposed design. One firm, one pilot covering rentals and condominium associations. The [feature guide](../business/mvp-skeleton.md) distinguishes available project tools from proposed services. Platform technology choices follow the pilot.
+**Status:** Proposed design for one firm managing rentals and condominium associations. The [founder decision](../business/decision-log.md#2026-12-20--local-ai-and-external-data-access) requires local AI only for analysis and reporting. External data retrieval is a separate, optional capability. The [feature guide](../business/mvp-skeleton.md) distinguishes these requirements from what runs today. Platform technology choices follow the pilot.
 
 The [Technical Background & AI Architecture report](../business/technical-background.md) shows how a manager could trace a maintenance finding to records and an analyst could complete the review with or without AI. The [KPI register](../business/kpi-register.md) defines the proposed calculations. The [machine guide](../docs/running-on-different-machines.md) covers the tools that actually run.
 
@@ -12,11 +12,20 @@ A manager asks whether to change follow-up on assigned repairs. The fictional re
 
 ## Proposed flow
 
-1. Agree on a decision, approved fields, destination, audience, deletion schedule and independent source totals. Keep personal details, notes, photos and financial records out of the pilot.
-2. Preserve a fixed export. Map each source to events. Check time offsets, duplicates, missing matches and totals before calculating one result per measure, group and period. Keep incomplete work visible.
-3. Grant access only to approved results within the audience's scope. Optional AI can explain approved aggregates. A failed tool must not prevent manual review.
-4. An analyst verifies figures, explanations and recipients. The firm uses its existing portals for approved summaries. Do not automate release.
-5. Link the manager's decision to its baseline and review date in the approved workspace. Record implementation separately from acceptance and later outcomes.
+1. **Approve the scope.** Agree on the decision, source, fields, properties, dates, storage, recipients, deletion schedule and independent source totals. Keep personal details, notes, photos and financial records out of the pilot.
+2. **Retrieve coded events.** Accept an approved file or use a separate importer to read an external application programming interface (API), a defined way to request records from the source system. Restrict calls to the agreed system and fields. Only the importer holds read-only source credentials. It cannot change records or send reports.
+3. **Verify the snapshot.** Preserve a fixed copy for the reporting period. Check every page of results, time offsets, duplicate events, missing matches and independent totals. Map each source to the same definitions. Calculate one result per measure, group and period and keep incomplete work visible.
+4. **Prepare a summary.** Enforce the permitted audience and hide small groups and comparisons that could reveal someone. If the firm agrees, local artificial intelligence (AI) may draft text from that summary on an approved device. Block external access, raw records and publication by the model. A local draft must work offline.
+5. **Review and follow up.** An analyst verifies figures, explanations and recipients. The firm posts approved summaries in its existing portals. Record the manager’s decision, owner, baseline, expected effect, review date, implementation and actual outcome in the approved workspace.
+
+### What happens when a step fails?
+
+| Condition | Required response |
+|---|---|
+| No API access | Use a permitted export if it preserves the needed history and passes the same checks. |
+| Partial import, changed fields or inconsistent totals | Hold affected figures. Investigate the discrepancy before any analysis or drafting. |
+| The firm declines AI, the model fails or a draft invents a cause | Finish from verified figures manually. Never reroute to a cloud AI service. |
+| Unclear audience or failed authorization | Withhold the summary. Confirm the recipient and scope before release. |
 
 ## What to investigate
 
@@ -25,21 +34,23 @@ A manager asks whether to change follow-up on assigned repairs. The fictional re
 | 01. Frontend | What can each existing portal display? What does the manager present to a board? |
 | 02. Backend | What must run on a schedule, and what happens if a report fails? |
 | 03. Records and calculations | Does a row represent a request, event or visit? How do we avoid counting reassignments as new jobs? |
-| 04. AI tool access | Which approved tools would AI need, and what may each return? |
-| 05. AI agent orchestration | Which tasks need reasoning, which need fixed rules, and when should a person review the result? |
-| 06. Third-party integrations | Which system holds the history? Can an approved export preserve event times without personal details? |
+| 04. AI tool access | How do we prove the local model sees only approved summaries and cannot reach the importer, network or portals? |
+| 05. AI task limits | Which comparisons help the analyst? What time and cost limits should stop a run? |
+| 06. Third-party integrations | Can the export or data API expose only coded event history? What are its permissions, page limits, fees and update delays? |
 | 07. Dynamic dashboards | Which charts answer each role's questions using verified metrics? |
 | 08. Decisions and KPIs | Who owns each target, what is the baseline and when will results be reviewed? |
 | 09. Security and privacy | Can we deny access across firms, properties and associations and verify record deletion? |
-| 10. Infrastructure and scaling | Where should the work run, and how will we handle more clients, failures and recovery? |
-| 11. Costs | Which hours belong to assessment and setup, which to delivery, and how much time does each audience add? |
+| 10. Infrastructure and scaling | Can each test machine reproduce the figures? Which approved device could meet the report deadline and recovery requirements? |
+| 11. Costs | Which costs belong to setup? Does local drafting save time after checks and corrections? What would a data connection add each month? |
 | 12. Organizational context | Who approves goals, definitions and relevant decision history as they change? |
 | 13. Data quality | How do we detect missing, stale, duplicate or unmatched records? |
-| 14. AI evaluation | Can the system identify the longest delay without inventing a cause? |
-| 15. Onboarding and maintenance | What can we reuse when the next organization uses different tools? |
+| 14. AI evaluation | Can a draft distinguish missing evidence from no action needed, preserve the numbers and avoid inventing a cause? |
+| 15. Onboarding and maintenance | Which tests and measures carry over when another property manager uses a different system? |
 
 ## Prototype check for the fictional example
 
 Compare the [fictional events](../synthetic/work-orders.csv) with the [known answers](../synthetic/expected-results.md). A missing first visit must not erase a known completion. Repeated exports must not inflate counts. A conflicting duplicate or reversed interval must block the affected result.
 
-The separate [acceptance checks](../business/mvp-skeleton.md#acceptance-and-review) cover access denial, review, delivery, failure and no-action cases. Repeat them against the proposed implementation before live use. Keep development, quality testing and client preview separate from production; only the latter may use approved live records.
+The current calculation uses a fictional file only. Future tests should compare that file with simulated API pages, including a missing page and a repeated page. Check the local model with the network disconnected and observe network activity when connected. Stop the model and reproduce the same figures manually.
+
+The [acceptance checks](../business/mvp-skeleton.md#acceptance-and-review) cover access denial, review, delivery, failure and no-action cases. Repeat them against the proposed implementation before live use. Keep development, quality testing and client preview separate from production; only the latter may use approved live records.

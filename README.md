@@ -1,10 +1,21 @@
-# ThroughLine
+# ThroughLine | Residential property management
 
-ThroughLine helps leaders use their data to decide what needs attention, what to change and how to measure the result. We are starting with small full-service residential property management firms in Greater Boston and nearby Massachusetts communities.
+ThroughLine helps property managers decide when to follow up on a repair, which handoff needs attention and whether a change helped. We focus on full-service residential property management firms with 2–10 employees in Greater Boston and nearby Massachusetts communities.
 
 **One proposed pilot.** One firm manages rental properties and condominium associations. The two-month consulting engagement would investigate maintenance delays and test one change if warranted. Results stay separate by property and association. The [pilot terms](business/pricing.md#property-management-pilot) cover both portfolios. Participation and results are unconfirmed.
 
 **[All features and pilot workflow](business/mvp-skeleton.md) · [Running on different machines](docs/running-on-different-machines.md) · [KPI definitions](business/kpi-register.md)**
+
+## How the proposed service works
+
+| Step | Responsibility |
+|---|---|
+| Retrieve | The firm approves a coded maintenance export or a read-only connection to an external data API, a way to request selected fields from another system. A separate importer handles the connection. |
+| Calculate | Reconcile source counts. Calculate response, assignment, first visit and completion times. Keep open, canceled and reopened work visible. Mark missing times as unknown. |
+| Draft | If authorized, **local AI only** may help explain verified group summaries on an approved computer. The model gets no individual records, internet access, source credentials or publishing rights. If it fails, finish manually. |
+| Review | A ThroughLine analyst verifies every finding and recipient. The firm posts approved summaries in its existing portals, decides what to change and reviews the outcome. |
+
+The [founder decision](business/decision-log.md#2026-12-20--local-ai-and-external-data-access) sets the privacy requirement. The [design and checks](business/mvp-skeleton.md#external-data-and-local-ai) describe how to meet it. **Today the project runs an offline example with fictional records and document checks.** Local AI and external data imports are proposed features. The subscriber platform is planned after the pilot.
 
 ## What to share
 
@@ -16,7 +27,7 @@ ThroughLine helps leaders use their data to decide what needs attention, what to
 | Technical reviewers | [Technical Background & AI Architecture](business/technical-background.md) | [12-page PDF](business/ThroughLine-Technical-Background.pdf) |
 | Interviewers, internal | [Discovery interview guide](discovery/interview-guide.md) | [2-page PDF](discovery/ThroughLine-Interview-Guide.pdf) |
 
-The general summary introduces the service. Only the mixed-portfolio proposal quotes the pilot. The [healthcare overview](business/overview.md), [earlier summary](business/executive-summary.md) and [healthcare research](business/healthcare-research.md) are deferred reference material.
+Use the general summary for an introduction and the mixed-portfolio proposal for the prospective firm. Only the latter quotes this engagement.
 
 ## Run the local checks
 
@@ -27,7 +38,7 @@ python3 scripts/pilot_example.py
 python3 scripts/check_docs.py
 ```
 
-On Windows use `py -3` in place of `python3`. The first command checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). The second checks local links and selected shared facts. Neither needs client records or a network connection. A subscriber platform is planned after the pilot; there is no web server to start.
+On Windows use `py -3` in place of `python3`. The first command checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). Expect median completion times of 10 hours for rentals and 19 hours for common areas. The second checks local links and selected shared facts. Neither needs a model, a network connection or client records.
 
 ## Start here
 
@@ -39,7 +50,7 @@ On Windows use `py -3` in place of `python3`. The first command checks [fictiona
 
 ## Updating PDFs
 
-Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all seven documents, layout checks and individual commands.
+Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all five documents, layout checks and individual commands.
 
 ## How to read these files
 
@@ -55,8 +66,8 @@ Markdown (`.md`) is plain text with formatting marks. In a preview, you see the 
 
 Look up terms in the [glossary](learning/glossary.md) or try an example in the [learning log](learning/learning-log.md).
 
-## Project settings
+## Working from two Macs
 
-[opencode.jsonc](opencode.jsonc) selects the default development model and adds the brief and pricing to OpenCode's project instructions. `AGENTS.md` is discovered automatically.
+Richard and Lloyd both develop software and consult. Use the [machine guide](docs/running-on-different-machines.md#working-together-on-two-macs) to share the same version through an authorized private GitHub repository or ZIP. Compare the fictional calculations on both Macs before testing any local drafting tool.
 
-Keep real client data and original interview notes in approved storage outside this project. Keep them out of AI instructions and prompts. Use fictional examples here.
+[opencode.jsonc](opencode.jsonc) selects the development assistant and adds the brief and pricing to OpenCode's project instructions. `AGENTS.md` is discovered automatically. These settings do not run ThroughLine's proposed local AI. Use fictional examples here. Keep client records, interview notes, reports and credentials out of the shared project and coding assistant.
