@@ -105,14 +105,14 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 10. Product overview and stakeholder documents
 
-**Business basis:** [Publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records), [small business examples](business/product-overview.md#where-the-approach-applies), [property KPI scope](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures), [information flow](business/brief.md#how-information-would-move), [technical scope](business/technical-background.md#1-document-scope), [general property summary](business/executive-summary-property-management.md#the-decision) and [mixed-portfolio proposal](business/executive-summary-property-condos.md#proposed-decision).
+**Business basis:** [Publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records), [consolidated executive summary](business/decision-log.md#2026-12-20--consolidated-property-management-executive-summary), [small business examples](business/product-overview.md#where-the-approach-applies), [property KPI scope](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures), [information flow](business/brief.md#how-information-would-move) and [technical scope](business/technical-background.md#1-document-scope).
 
 Use the two-page [Product Overview](business/product-overview.md) as the default introduction to ThroughLine. The 12-page [Technical Background & AI Architecture](business/technical-background.md) is its technical companion. Each must stand alone for a reader unfamiliar with the company. Explain unfamiliar terms on first use.
 
 1. Explain who the service helps, the recurring decisions they face and what they receive. Lead with consulting for small businesses across industries. Describe the subscriber platform as planned after the pilot.
 2. Cover both starting points: investigating a known problem and discovering a problem nobody has asked about. Show how trusted data, visual reporting and follow-up connect the two.
 3. Show how the method applies to small businesses and broad property management, including rental, commercial, mixed-use and association decisions. Connect questions to evidence, action and an outcome measure. For the proposed pilot, cover maintenance plus available, authorized aggregate leasing, turnover, rent collection and resident measures. Distinguish external cloud APIs, source retrieval, verified calculations and internal local AI.
-4. Distinguish proposed capabilities, illustrative examples and measured client results. Use the mixed-portfolio summary for the one proposed pilot. The general property summary does not propose a second engagement. Never present pilot terms as a general offer.
+4. Distinguish proposed capabilities, illustrative examples and measured client results. Use the consolidated Executive Summary for the one proposed pilot; use the Product Overview for the general introduction. Never present pilot terms as a general offer.
 
 In the technical report, cover AI assistance during development and testing as well as ongoing client analysis. Preserve the linked contents, five diagrams and the distinction between a proposed design and an implemented service.
 

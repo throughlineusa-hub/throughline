@@ -29,7 +29,7 @@ func verify(_ pdf: PDFDocument, _ report: Report, _ count: Int, _ rules: String)
     let expected = words(blocks.map(printedBlock).joined(separator: "\n"))
     let printed = (0..<count).map { p -> String in
         let text = pdf.page(at: p)!.string ?? ""
-        if report is Summary { return text }
+        if report is Summary && p == 0 { return text }
         return text.split(separator: "\n").dropFirst().dropLast().joined(separator: "\n")
     }.joined(separator: "\n")
     let actual = words(printed)

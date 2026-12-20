@@ -22,12 +22,11 @@ The [founder decisions](business/decision-log.md#2026-12-20--hybrid-model) set t
 | Reader | Editable source | Ready to read |
 |---|---|---|
 | First introduction | [Product Overview](business/product-overview.md) | [2-page PDF](business/ThroughLine-Product-Overview.pdf) |
-| The prospective firm | [Rental and condominium pilot proposal](business/executive-summary-property-condos.md) | [1-page PDF](business/ThroughLine-Executive-Summary-Property-Condos.pdf) |
-| General property management audience | [Service introduction](business/executive-summary-property-management.md) | [1-page PDF](business/ThroughLine-Executive-Summary-Property-Management.pdf) |
+| Property managers and the pilot prospect | [Consolidated Executive Summary](business/executive-summary-property-management.md) | [2-page PDF](business/ThroughLine-Executive-Summary-Property-Management.pdf) |
 | Technical reviewers | [Technical Background & AI Architecture](business/technical-background.md) | [12-page PDF](business/ThroughLine-Technical-Background.pdf) |
 | Interviewers, internal | [Discovery interview guide](discovery/interview-guide.md) | [2-page PDF](discovery/ThroughLine-Interview-Guide.pdf) |
 
-Use the general summary for an introduction and the mixed-portfolio proposal for the prospective firm. Only the latter quotes this engagement.
+The Executive Summary combines a standalone property-management introduction with the single proposed pilot and approved terms. The Product Overview remains the broader company introduction.
 
 ## Run the local checks
 
@@ -50,7 +49,7 @@ On Windows use `py -3` in place of `python3`. The first command checks [fictiona
 
 ## Updating PDFs
 
-Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all five documents, layout checks and individual commands.
+Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all four documents, layout checks and individual commands.
 
 ## How to read these files
 

@@ -97,6 +97,7 @@ For the current property pilot, the cross-document contract is:
 
 - The target market is small businesses across industries. Property management covers residential rentals, multifamily, condominium/community associations, commercial and mixed-use portfolios.
 - The one proposed pilot is one firm managing rentals and condominium associations. The terms remain $500 setup plus $500 for both months, $1,000 total.
+- The Product Overview is the broad introduction. One consolidated property-management Executive Summary covers the service and this pilot; do not keep a second, overlapping executive-summary source or PDF target.
 - Maintenance is the base measure set. Occupancy/leasing, turnover, rent collection and resident satisfaction are conditional additions only when existing records are authorized, reliable, reconciled, safe to aggregate and within the agreed effort.
 - Rent collection may use property-level rent-due and rent-collected totals only. No transaction ledger, tenant balance, account number, payment history or unit-level delinquency enters the pilot report.
 - No personal identifiers, free text, photos, individual survey responses or unsafe small groups enter reports or AI inputs.
@@ -138,7 +139,7 @@ sh scripts/pdf.sh
 sh scripts/pdf.sh --check
 ```
 
-Use `py -3` instead of `python3` on Windows. The PDF renderer requires macOS and the repository's Apple toolchain. A passing link checker does not verify claims, external websites, authorization, privacy, AI isolation, mathematical definitions outside its test set or visual readability. Record manual checks as well.
+Use `py -3` instead of `python3` on Windows. The PDF renderer requires macOS and the repository's Apple toolchain. The automated checker covers selected links, project controls and fictional formula examples; it does not verify every claim, external website, client authorization, privacy control, AI isolation or visual readability. Record manual checks as well.
 
 ## 7. Exceptions, evidence and sign-off
 

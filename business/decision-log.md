@@ -56,6 +56,14 @@ Keep client analysis on the approved internal path in the [hybrid-model decision
 
 **Limits and review:** This approves the current hosted development assistant for the stated project materials; it does not select or approve a client-analysis model or provider. Revisit if the coding assistant receives different data or its service terms change.
 
+## 2026-12-20 — Consolidated property-management executive summary
+
+**Owner:** ThroughLine founder. **Decision:** Combine the general property-management introduction and the rental/condominium pilot proposal into one standalone [Executive Summary](executive-summary-property-management.md). The [Product Overview](product-overview.md) remains the general introduction across small businesses and property-management asset types.
+
+The consolidated summary introduces the service and KPI framework, then presents the single proposed pilot, its conditional measures, ROI approach, data limits, approved terms and next step. Keep one editable executive-summary Markdown file and one generated PDF. Retire the duplicate mixed-portfolio summary and its separate PDF selector.
+
+**Limits and review:** The summary does not promise outcomes, ROI, data availability or buyer acceptance. The pilot remains unconfirmed and costs $1,000 under the [approved pricing](pricing.md#property-management-pilot). Property measures and ROI remain conditional on authorized, reliable evidence. Revisit this format if the audience or offer changes.
+
 ## 2026-12-19 — One property management pilot
 
 **Owner:** ThroughLine founder. **Basis:** The prospective firm manages both rentals and condominium associations. The same management team could act on findings for either portfolio.
@@ -68,7 +76,7 @@ Propose **one pilot with one firm**, covering both portfolios. Start discovery w
 
 **Owner:** ThroughLine founder. **Basis:** Final fee clarification and preference to use the firm's existing tools while testing the service.
 
-Charge one setup fee including the assessment and one fixed fee covering both months, as specified in [pricing](pricing.md#property-management-pilot). Offer consulting first. Use the firm's existing portals for approved owner and board summaries. The [general property introduction](executive-summary-property-management.md) and [mixed-portfolio proposal](executive-summary-property-condos.md) serve different readers of the same service. Only the latter asks the prospect to consider this pilot.
+Charge one setup fee including the assessment and one fixed fee covering both months, as specified in [pricing](pricing.md#property-management-pilot). Offer consulting first. Use the firm's existing portals for approved owner and board summaries. The [Product Overview](product-overview.md) introduces ThroughLine. The consolidated [Executive Summary](executive-summary-property-management.md) presents the one proposed pilot and approved terms.
 
 **Limits and review:** Select the subscriber platform's technology after the pilot. Follow the current [hybrid model](#2026-12-20--hybrid-model) regardless of that choice. The monthly amount in pricing is a hypothesis. Review it against buyer feedback, measured setup and delivery effort, and value to the firm. The two founders each have 15 hours per week across the business; that is not a billable allowance.
 

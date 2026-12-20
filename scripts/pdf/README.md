@@ -13,14 +13,13 @@ sh scripts/pdf.sh product
 sh scripts/pdf.sh --check product
 ```
 
-Replace `product` with any name below. You can pass several names separated by spaces. Omit the names to build or check all five PDFs. For the single pilot prospect use `condos`. The `property` summary is a general introduction.
+Replace `product` with any name below. You can pass several names separated by spaces. Omit the names to build or check all four PDFs. The `property` summary combines the property-management introduction and the single proposed pilot.
 
 | Name | Editable source | Output | Pages |
 |---|---|---|---:|
 | `product` | [Product Overview](../../business/product-overview.md) | [PDF](../../business/ThroughLine-Product-Overview.pdf) | 2 |
 | `technical` | [Technical Background & AI Architecture](../../business/technical-background.md) | [PDF](../../business/ThroughLine-Technical-Background.pdf) | 12 |
-| `condos` | [Rental and condominium pilot proposal](../../business/executive-summary-property-condos.md) | [PDF](../../business/ThroughLine-Executive-Summary-Property-Condos.pdf) | 1 |
-| `property` | [General property management summary](../../business/executive-summary-property-management.md) | [PDF](../../business/ThroughLine-Executive-Summary-Property-Management.pdf) | 1 |
+| `property` | [Consolidated property management Executive Summary](../../business/executive-summary-property-management.md) | [PDF](../../business/ThroughLine-Executive-Summary-Property-Management.pdf) | 2 |
 | `interview` | [Internal interview guide](../../discovery/interview-guide.md) | [PDF](../../discovery/ThroughLine-Interview-Guide.pdf) | 2 |
 
 The [command](../pdf.sh) compiles the tools in a temporary directory. A build checks all selected documents before replacing any PDFs. `--check` renders in memory and exits with an error if a PDF is missing or differs. It does not write project files. A matching PDF is left in place even if its creation timestamp differs.
@@ -34,6 +33,6 @@ The [command](../pdf.sh) compiles the tools in a temporary directory. A build ch
 
 ## Changing a layout
 
-These are document-specific templates. Keep the existing heading order, blank lines between blocks and `---` page breaks. For structural edits, update the relevant template: [Product](Product.swift), [Technical](Technical.swift), [Summary](Summary.swift) or [Interview](Interview.swift). Both executive summaries use the same template. If text overflows, shorten it or adjust the layout before publishing.
+These are document-specific templates. Keep the existing heading order, blank lines between blocks and `---` page breaks. For structural edits, update the relevant template: [Product](Product.swift), [Technical](Technical.swift), [Summary](Summary.swift) or [Interview](Interview.swift). The consolidated property-management Executive Summary uses the Summary template. If text overflows, shorten it or adjust the layout before publishing.
 
 [Report.swift](Report.swift) handles shared typography, page headers and links. [Diagrams.swift](Diagrams.swift) positions the five technical diagrams: their labels come from the Markdown, but a change to the connections also requires updating the arrows in that file. [main.swift](main.swift) maps document names to templates and output paths.

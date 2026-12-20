@@ -9,7 +9,7 @@ from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PROPOSAL = "business/executive-summary-property-condos.md"
+PROPOSAL = "business/executive-summary-property-management.md"
 VERIFY = "verify.md"
 
 
@@ -77,6 +77,9 @@ def check_pilot(docs, errors):
         errors.append("Missing project files: " + ", ".join(sorted(missing)))
         return
     rules = docs["AGENTS.md"]
+    summaries = sorted(name for name in docs if name.startswith("business/executive-summary"))
+    if summaries != [PROPOSAL]:
+        errors.append("Project structure: keep one consolidated property-management Executive Summary")
     sections = re.split(r"^## ", rules, flags=re.MULTILINE)[1:]
     if not sections:
         errors.append("AGENTS.md: missing working rules")
@@ -99,7 +102,8 @@ def check_pilot(docs, errors):
         if re.search(r"\b(two|2) (?:\w+ )?pilots\b|\bpilot [12]\b", text, re.IGNORECASE):
             errors.append(f"{name}: review possible reference to multiple pilots")
         if name.startswith("business/executive-summary"):
-            proposed = "**Status:** Proposed pilot" in text
+            status = re.search(r"\*\*Status:\*\* ([^\n]+)", text)
+            proposed = bool(status and "proposed pilot" in status[1].lower())
             if proposed != (name == PROPOSAL):
                 errors.append(f"{name}: check which summary is the active proposal")
         if "**Version:**" in text:
@@ -167,11 +171,33 @@ def check_system_integrity(docs, files, errors):
         "documentation checker": "scripts/check_docs.py",
         "PDF build command": "scripts/pdf.sh",
         "PDF verification logic": "scripts/pdf/Checks.swift",
+        "PDF template registry": "scripts/pdf/main.swift",
         "OpenCode project settings": "opencode.jsonc",
     }
     for label, path in system_components.items():
         if path not in files:
             errors.append(f"System inventory: missing {label} at {path}")
+
+    pdf_main_path = ROOT / "scripts/pdf/main.swift"
+    if not pdf_main_path.is_file():
+        errors.append("System inventory: missing PDF template registry at scripts/pdf/main.swift")
+    else:
+        pdf_main = pdf_main_path.read_text(encoding="utf-8")
+        template_ids = re.findall(r'^\s*\("([^"]+)",', pdf_main, re.MULTILINE)
+        if template_ids != ["product", "technical", "property", "interview"]:
+            errors.append("scripts/pdf/main.swift: keep the four-document publication registry in sync")
+        if "executive-summary-property-condos.md" in pdf_main or "ThroughLine-Executive-Summary-Property-Condos.pdf" in pdf_main:
+            errors.append("scripts/pdf/main.swift: remove the retired duplicate summary target")
+
+    expected_pdf_paths = {
+        "business/ThroughLine-Product-Overview.pdf",
+        "business/ThroughLine-Technical-Background.pdf",
+        "business/ThroughLine-Executive-Summary-Property-Management.pdf",
+        "discovery/ThroughLine-Interview-Guide.pdf",
+    }
+    actual_pdf_paths = {path for path in files if path.endswith(".pdf")}
+    if actual_pdf_paths != expected_pdf_paths:
+        errors.append("Publication inventory: expected one consolidated Executive Summary and four PDFs total")
 
     rules = docs[VERIFY].lower()
     if "information systems manager" not in rules or "source-of-truth register" not in rules:

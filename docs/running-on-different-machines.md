@@ -114,13 +114,13 @@ swiftc --version
 sh scripts/pdf.sh --check
 ```
 
-Expect five `OK` lines. The script compiles from source in a temporary directory and removes the executable when done. A writable temporary directory is required. The comparison checks text, page counts, matching renders and link destinations. A different OS or font version may change layout even with identical source.
+Expect four `OK` lines. The script compiles from source in a temporary directory and removes the executable when done. A writable temporary directory is required. The comparison checks text, page counts, matching renders and link destinations. A different OS or font version may change layout even with identical source.
 
-3. After editing a stakeholder document, rebuild its PDF and verify it. For the current pilot proposal:
+3. After editing a stakeholder document, rebuild its PDF and verify it. For the consolidated property management Executive Summary:
 
 ```sh
-sh scripts/pdf.sh condos
-sh scripts/pdf.sh --check condos
+sh scripts/pdf.sh property
+sh scripts/pdf.sh --check property
 ```
 
 For all documents run `sh scripts/pdf.sh` then `sh scripts/pdf.sh --check`. Review the pages visually and check the email link. See [all PDF commands and output names](../scripts/pdf/README.md). Send the updated sources and verified PDFs together. If PDF work happens on another computer, review the returned revision before sharing it.
@@ -168,7 +168,7 @@ To test a future importer, simulate the [fictional event log](../synthetic/work-
 | `python3`, `py` or `git` not found | Install the right tool for that machine and reopen the terminal. A ZIP recipient does not need Git. |
 | File not found or broken link | Check the folder, filename capitalization, complete extraction and version. Linux commonly distinguishes upper and lower case. |
 | Wrong counts, time error or conflicting duplicate | Compare the six CSV columns and original time offsets with a clean copy. Spreadsheet software can rewrite codes and dates. Do not adjust the expected results to force a pass. |
-| Pilot terms disagree | Compare the mixed-portfolio summary with [pricing](../business/pricing.md#property-management-pilot). Resolve the source first; rebuild the affected PDF on a Mac. |
+| Pilot terms disagree | Compare the consolidated Executive Summary with [pricing](../business/pricing.md#property-management-pilot). Resolve the source first; rebuild the affected PDF on a Mac. |
 | Script reports a carriage return or a page break is missed | Save text as UTF-8 with LF line endings. The [Git attributes](../.gitattributes) set those endings for the project sources. |
 | Missing Apple frameworks, compiler or font | Confirm you are on a Mac, check the selected developer tools and enable the fonts. A Windows or Linux Swift installation is insufficient. |
 | PDF marked out of date | Check the source revision and Mac environment first. Review any changed layout, then rebuild and check again on the publishing Mac. |

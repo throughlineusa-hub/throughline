@@ -22,7 +22,7 @@ Open [AGENTS.md](../AGENTS.md). The title names the document, section headings g
 
 ## 2026-12-17 — Choosing a stakeholder document
 
-Use the [Product Overview](../business/product-overview.md) for introductions. The [general property management summary](../business/executive-summary-property-management.md) explains what a report on completed jobs can miss. The [mixed-portfolio proposal](../business/executive-summary-property-condos.md) asks one firm to consider an engagement covering rentals and condominium associations.
+Use the [Product Overview](../business/product-overview.md) for the broad introduction. The consolidated [Executive Summary](../business/executive-summary-property-management.md) introduces property management and presents the one proposed rental and condominium pilot.
 
 **Try it:** Which document belongs in a first conversation about maintenance follow-up? Which one quotes the fee? A proposal states what the team would test. A future report on whether the change helped would require measured results.
 
