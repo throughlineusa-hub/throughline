@@ -13,7 +13,7 @@ Richard and Lloyd both code and consult. Each Mac can run the fictional calculat
 3. Share code, Markdown, publication PDFs and fictional tests. Do not synchronize client records, original interview notes, report drafts, access keys or local model files through the repository. Live work would need a separately approved environment.
 4. Compare the numbers for each portfolio. Record the Mac chip, memory, system version, Python version and results. A passing check on one Mac does not verify the other.
 
-**Coding and client analysis are separate.** [OpenCode's project settings](../opencode.jsonc) currently select a hosted development model. Under the [hybrid model](../business/decision-log.md#2026-12-20--hybrid-model), that is an external cloud API. It may receive only project code, instructions and fictional examples. Client analysis stays on approved local systems, where [local AI](../business/decision-log.md#2026-12-20--hybrid-model) may assist internal work only. Running the Python example does not contact the coding assistant.
+**Coding and client analysis are separate.** [OpenCode's project settings](../opencode.jsonc) select a hosted development model. The founder permits it to receive project code, documents and fictional data only ([decision](../business/decision-log.md#2026-12-20--hosted-coding-assistant-for-project-materials)). Never send client records, interviews or private analyses. Client analysis follows the [hybrid model](../business/decision-log.md#2026-12-20--hybrid-model), where local AI may assist internal work. Running the Python example does not contact the coding assistant.
 
 ## Choose the task
 
@@ -157,9 +157,9 @@ An offline response alone does not verify isolation. Before any use beyond this 
 
 ## 5. External services and source retrieval are separate tests
 
-Two outside connections need separate tests. An **external cloud API** receives only cleared material for approved public tasks. A **source retrieval** connection lets an authorized importer read coded events from property management software. The model must have no access to either connection, its credentials or raw responses. There is no command in this project to call an external service or fetch client data.
+Two outside connections need separate tests. An **external cloud API** receives only cleared material for approved public tasks. A **source retrieval** connection lets an authorized importer read coded maintenance events and specifically approved aggregate property measures. Rent collection input is limited to reconciled property-level rent-due and rent-collected totals. The model must have no access to either connection, its credentials or raw responses. There is no command in this project to call an external service or fetch client data.
 
-To test a future importer, simulate the [fictional event log](../synthetic/work-orders.csv) in multiple pages and compare the result with the file using the same cutoff. Remove a page, repeat a page and simulate an expired permission. Incomplete imports must be held, repeated events must not inflate totals and no failure should cause the model to request records. To test outbound requests, inspect each simulated cloud request. Block it if it contains an internal figure, prompt, finding or draft. See the [worked checks](../synthetic/expected-results.md#future-import-and-local-ai-checks).
+To test a future importer, simulate the [fictional event log](../synthetic/work-orders.csv) in multiple pages and compare the result with the file using the same cutoff. Test separate property-level occupancy, lease, collection and satisfaction aggregates with known answers; reject unit-level financial data and individual survey responses. Remove a page, repeat a page and simulate an expired permission. Hold incomplete imports and do not inflate totals on retry. Inspect each simulated cloud request; block internal figures, prompts, findings and drafts. See the [worked checks](../synthetic/expected-results.md#future-import-and-local-ai-checks) and [property KPI formula checks](../synthetic/expected-results.md#property-kpi-formula-checks-fictional).
 
 ## Troubleshooting
 

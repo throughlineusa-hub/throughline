@@ -54,7 +54,7 @@ For a separate [local drafting exercise](../docs/running-on-different-machines.m
 
 ## Property KPI formula checks (fictional)
 
-These hand-checked examples test formulas in the [KPI register](../business/kpi-register.md#happyco-property-kpi-catalog-provisional) and the [Deltek business measures](../business/kpi-register.md#deltek-business-kpis). They use invented numbers, not pilot results, client data or a performance comparison. Each rejected answer shows a common mistake. A reviewer still confirms each definition with the firm before use.
+These hand-checked examples test formulas in the [KPI register](../business/kpi-register.md#happyco-property-kpi-catalog-provisional) and the [Deltek business measures](../business/kpi-register.md#deltek-business-kpis). They use invented numbers, not pilot results, client data or a performance comparison. Vendor sources are used only for measure ideas, not targets or evidence. Each rejected answer shows a common mistake. A reviewer still confirms each definition with the firm before use.
 
 | Measure | Fictional inputs | Expected result | Reject |
 |---|---|---|---|
@@ -65,6 +65,12 @@ These hand-checked examples test formulas in the [KPI register](../business/kpi-
 | Preventive vs. reactive | 60 preventive tasks; 40 reactive repairs; 8 unclassified. | Ratio 1.5 (60 ÷ 40); 60% of classified work; 8 shown separately. | 150% preventive, which turns a ratio into a percentage of all work. |
 | Common-area compliance | 20 scheduled tasks in the period; 2 not yet due at the cutoff; 15 completed by their due date. | 83.3% (15 ÷ 18 eligible). | 75.0% (15 ÷ 20), which counts tasks not yet due as missed. |
 | Days to lease | Three units leased in the period at 12, 20 and 33 days; one listed unit still unleased at the cutoff. | Median 20 days for 3 leased units; 1 unfinished interval shown separately. | Median 16 days, which treats the unfinished unit as 0 days. |
+| Commercial occupancy | 7,200 sq ft leased; 800 sq ft vacant; 500 sq ft has unknown status. | 90% of known rentable area (7,200 ÷ 8,000); coverage 8,000 of 8,500 sq ft. | 84.7% (7,200 ÷ 8,500), which treats unknown area as vacant. |
+| Commercial lease nonrenewal | 5 leases due to expire; 1 ends without renewal. | 20% (1 ÷ 5) for this fictional cohort. | Divide by all leases, including leases not due to expire. |
+| Rent collection | Authorized property-level totals: $45,600 collected and $48,000 due for the period. | 95% (45,600 ÷ 48,000), reported only for an approved property and period. | Use tenant ledger rows or include tenant-level balances. |
+| Resident satisfaction | Existing aggregate survey: 40 valid responses; scores sum to 168 on a 1–5 scale; 50 invitations. | Mean 4.2/5; response coverage 80% (40 ÷ 50). Suppress if the group is below the firm's safe threshold. | Publish responses without invitation count or expose individual scores/comments. |
 | Net operating income | Revenue $120,000; operating expenses $78,000; debt service $30,000. | NOI $42,000, before debt service. | $12,000, which subtracts debt service. |
 | Win rate | 15 decided proposals, 6 won; 4 proposals still open. | 40.0% (6 ÷ 15). | 31.6% (6 ÷ 19), which counts open proposals as lost. |
 | Projects on budget | Budgeted cost $50,000; actual cost $53,000. | Ratio 0.94 (50,000 ÷ 53,000), a 6.0% overrun. | “94% on budget”, which misreads the ratio. |
+
+**Fictional ROI arithmetic—not a client result.** If the firm separately verifies $3,600 in benefit and $1,200 in incremental change cost, ROI = ($3,600 − $1,200) ÷ $1,200 × 100 = 200%. This arithmetic alone does not establish that the change caused the benefit. If benefit, attribution or cost is unknown—or incremental cost is zero—report ROI as unknown.

@@ -2,7 +2,7 @@
 
 **Version:** 0.6 · **Revision date:** December 20, 2026 · **Status:** Proposed design
 
-ThroughLine helps small businesses across industries use existing records to decide where work slows down, what to change and whether it helped.
+ThroughLine helps small businesses across industries use existing records to decide where work slows down, what to change and whether it helped. Property-management work can cover residential, commercial, mixed-use and association portfolios.
 
 This consulting design uses a property management proposal to show how a review would work. The current example runs on fictional records. Live connections and artificial intelligence (AI) integrations are proposed. A subscriber platform is planned after the pilot.
 
@@ -70,7 +70,7 @@ Start with a decision an owner or manager can make. Define the unit of work, the
 
 ### Where the design applies
 
-One proposed pilot would review maintenance weekly at a firm managing rentals and condominium associations. Report rentals by property and common-area work by association. Use existing portals for approved owner and board summaries. Participation and source access are unconfirmed. The [KPI register](kpi-register.md) adapts the provisional HappyCo property list into pilot, conditional, later and excluded measures. The pilot uses coded maintenance events only.
+One proposed pilot would review a firm managing rentals and condominium associations. Maintenance is reviewed weekly; where available and authorized, the pilot may also report occupancy/leasing, turnover, rent collection and aggregate resident satisfaction at a suitable cadence. Keep units, rentable area, property types and associations separate. The [KPI register](kpi-register.md) defines these conditional measures. Participation and source access are unconfirmed.
 
 ---
 
@@ -83,7 +83,7 @@ The business controls the records and recipients. The diagram follows a private 
 ```mermaid
 flowchart LR
     A[Client business] -->|Goals and definitions| C[Internal analysis]
-    B[Work orders] -->|Approved data| C
+    B[Approved records] -->|Approved data| C
     C -->|Weekly report| D[Decision owner]
     D -->|Choice and owner| E[Client workspace]
     E -->|Outcomes| C
@@ -91,7 +91,7 @@ flowchart LR
 
 **External work.** An application programming interface (API) lets software request a service. An approved cloud API could look up public guidance. A cloud AI API could draft public text from cleared sources. A person checks the request, sources and result.
 
-**Private records.** Agree on source, fields, dates, storage, access and deletion. Use an export or a separate read-only data API. For the pilot accept coded events without personal details, addresses, notes, photos or financial records. Limit each owner to their properties and each board to its association.
+**Private records.** Agree on source, fields, dates, storage, access and deletion. Use an export or a separate read-only data API. For the pilot accept coded maintenance events and authorized property-level aggregates. Rent collection is limited to reconciled rent-due and rent-collected totals by property and period. Exclude tenant balances, transaction ledgers, unit-level delinquency, personal details, addresses, notes, photos and individual survey answers. Limit every audience to its permitted properties or association.
 
 #### Maintenance decisions by audience
 
@@ -141,10 +141,10 @@ Trace every finding to the source, period and calculation. Choose the route by t
 | Area | Required behavior |
 |---|---|
 | External cloud APIs | Approve the task, provider, inputs, retention and cost limit. Send only cleared material to cloud AI. Block private summaries, internal prompts and drafts. Check outputs before use. |
-| Source connections | Keep each firm’s mapping separate. Restrict the importer to authorized sources, fields and dates. Send only read-only authentication and required query parameters. |
+| Source connections | Keep each firm’s mapping separate. Restrict the importer to authorized sources, fields and dates, including property-level aggregate totals only where approved. Send only read-only authentication and required query parameters. |
 | Internal local AI | Require permission. Block external requests and cloud fallback. Keep source files, credentials and publishing tools inaccessible to the model. |
 | Security | Verify identity with a second factor. Enforce firm, role and property or association limits in the application and database. Encrypt records in transit and storage. |
-| Completeness | Check freshness, all pages of API results, row counts, duplicates, missing matches and independent totals. Hold the period until the records reconcile. |
+| Completeness | Check freshness, all pages of API results, row counts, unit/area denominators, duplicates, missing matches and independent totals. Hold affected measures until sources reconcile. |
 | Storage and deletion | Track source and rule versions, exclusions and reviewers. Keep sensitive values out of logs. Include temporary files, prompts and drafts in retention and deletion checks. Revoke unused access. |
 | Reliability and recovery | Repeating an import must not increase counts. Test recovery from a protected backup. Agree on tolerable data loss and interruption. |
 | Capacity and speed | Test peak volume, memory use and elapsed time through analyst review. Confirm the report arrives before the decision deadline. |
@@ -163,7 +163,7 @@ External services have no access to internal analysis. The importer checks files
 | Component | Responsibility and output |
 |---|---|
 | External requests | Check the approved destination and outgoing fields. Return public material for review. Keep this connection separate from the importer. |
-| Import and validation | Read the authorized file or API response. Map events, check totals and separate each firm’s records. |
+| Import and validation | Read the authorized file, API response or aggregate return. Map events and measures, reconcile totals and separate each firm’s records. |
 | Calculation engine | Run reviewed database queries, the saved instructions for selecting and counting records. Return the period, counts, units, exclusions, rule version and source reference. |
 | Access controls | Check the firm, recipient and permitted detail. Before local AI or release, suppress small groups and comparisons that might identify a person. |
 | Reporting workspace | Show verified charts and supporting evidence to the analyst. Record the approved report, the client’s decision and subsequent reviews. |
@@ -203,7 +203,7 @@ Each line connects one parent record to zero or more related records. A request 
 |---|---|---|
 | Request | One maintenance request | Portfolio, property or association code and request code. Include type and urgency if available. |
 | Event | One recorded step in a snapshot | Snapshot, request, event code, step and time with local offset. |
-| Snapshot | One fixed file or API extract | Source, version, capture time, coverage dates and original totals. |
+| Snapshot | One fixed file, API extract or approved aggregate return | Source, version, capture time, coverage dates, unit/area basis and original totals. |
 | Rule | One version of a measure | Definition, eligible records, exclusions, calculation and effective date. |
 | Result | One measure for a group and period | Snapshot, rule version, audience scope, dates, value, units, eligible and missing counts. |
 | Decision | One choice by the client | Baseline result, action, owner, expected effect, cost and review date. |
@@ -217,7 +217,7 @@ Development, quality assurance, acceptance and production serve different purpos
 
 ### 3.1 Development environment
 
-Engineers build and test with **synthetic data**: invented records with known answers. A hosted coding assistant may receive only project material cleared for external use. Keep private analysis on the approved local system. A developer checks the code and authorizes a release.
+Engineers build and test with **synthetic data**: invented records with known answers. The founder approves a hosted coding assistant for project code, documentation and fictional data only. It must not receive client records, interviews or private analyses. A developer checks the code and authorizes a release.
 
 #### 3.1.1 Developer workstation
 
@@ -281,6 +281,7 @@ Simulate exports and cloud APIs. Inspect outgoing requests without contacting re
 | Fictional test case | Required result |
 |---|---|
 | Public draft includes internal figures. | Block the cloud request before transmission. Retry only with cleared public material and a reviewer. |
+| An aggregate is unauthorized, incomplete or identifying. | Reject source details, reconcile approved totals, show coverage and suppress unsafe groups. |
 | A closed request reopens. | Count it once in its original group. Show it as open until closed again. Preserve earlier events. |
 | An API page is missing or totals differ. | Hold affected results. Retrieve a complete, authorized copy and reconcile. A retry must not inflate counts. |
 | A field or permission changes. | Stop the import. Record the issue without storing the unexpected value. |

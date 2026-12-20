@@ -1,22 +1,156 @@
-# Verify every Markdown update
+# ThroughLine Information Systems Management & Verification Standard
 
-**Standing rule:** Whenever a shared fact, decision, requirement or instruction changes, apply it across **all project Markdown files in the same change**. Follow the [founder’s decision](business/decision-log.md#2026-12-20--verify-every-markdown-file) and [working rules](AGENTS.md). This file is loaded by [OpenCode](opencode.jsonc); it is a review procedure, not a background file editor.
+**Role:** Project Information Systems Manager (ISM) control standard. This file is the main change-control and consistency authority for ThroughLine's project structure. It is loaded into OpenCode through [project settings](opencode.jsonc) and referenced by [working rules](AGENTS.md). Its job is to keep business decisions, data, measures, architecture, access, instructions, code, tests and published documents aligned.
 
-## Before editing
+**Authority boundary:** `verify.md` governs how changes are checked; it does not invent business policy, authorize client access, approve a price change, sign a client agreement or release a report. The founder's current decision in [decision-log.md](business/decision-log.md) and its governing business source remain authoritative. If the sources conflict or a material fact is missing, stop and ask the founder. Do not mark the change verified by assumption.
 
-1. Identify what changed, what it replaces and how to check it. Read the relevant passages across **every** `business/**/*.md` file, including newly added subfolders. Record a founder decision in the [decision log](business/decision-log.md) first. Ask the founder about unresolved conflicts rather than guessing.
-2. Use the [brief](business/brief.md) for audience and service, [pricing](business/pricing.md) for terms, the [feature guide](business/mvp-skeleton.md) for what works, the [KPI register](business/kpi-register.md) for calculations and [sources](business/sources.md) for research. Keep plans, examples and measured results distinct.
-3. Inventory `**/*.md` recursively from the project root, including root files, new files and nested project folders. Include this file and `AGENTS.md`. Use the current tree, not a saved list or only the files Git says changed. Exclude private data, dependencies and version-control internals.
+## 1. Information Systems Manager responsibilities
 
-## Apply the change everywhere
+For each project change, the ISM control function must:
 
-- Review every file for the old wording, synonyms, implied assumptions, headings, links, diagrams, examples and numbers. Update each affected passage for its audience. Preserve useful history by marking replaced decisions as superseded.
-- Carry changes through business documents, discovery, architecture, learning, fictional examples, setup, publishing and project instructions. Check related code, settings and templates. Keep focused proposals specific; avoid pasting generic text into unrelated sections.
-- **Example:** ThroughLine serves small businesses across industries. The property management proposal covers one firm. The hybrid model uses cloud APIs for approved external work and local AI for internal work. A client report stays internal during analysis even if a client will receive it. Check both the general introduction and the scoped proposal against those distinctions.
+1. Maintain an accurate inventory of project information, systems, interfaces, owners, status, dependencies, permissions and verification methods.
+2. Record the requested change, its business authority, its owner, affected systems and documents, its risks and its acceptance checks.
+3. Keep one authoritative source for each business decision. Propagate approved changes to every affected Markdown file, code path, configuration, example, test, renderer and PDF.
+4. Verify that data meanings, calculation rules, AI boundaries, privacy, access, costs, publication and current-versus-proposed status remain consistent end to end.
+5. Record test evidence and unresolved exceptions. A passing script is evidence about the checks it runs, not a certificate that the service is secure, legally approved or ready for a client.
 
-## Before handoff
+The founder is the decision owner. A named reviewer verifies the change. These roles can be performed by the same founder on a small change, but a second-person review is preferable for material pricing, privacy, access, financial or production changes.
 
-1. Repeat the inventory and search the full Markdown set for conflicts and old links. Check scope, prices, dates, contacts, permissions, calculations and implementation status against the sources. Review every [business basis](AGENTS.md#9-keep-decisions-traceable-and-business-documents-consistent) when changing rules.
-2. Run `python3 scripts/check_docs.py` and compare its file count with the inventory. Run `python3 scripts/pilot_example.py` for the fictional calculations. Verify new examples independently. The checker covers selected patterns and links; a person must still review meaning.
-3. Rebuild affected PDFs from Markdown on macOS with `sh scripts/pdf.sh`, then run `sh scripts/pdf.sh --check`. Inspect layout, figures, page counts, navigation and contact links using the [publishing guide](scripts/pdf/README.md). See the [machine guide](docs/running-on-different-machines.md) for other environments.
-4. Review the complete diff and `git diff --check`. Fix failures or report explicitly what remains unverified. Commit verified in-scope changes together locally. Push only on explicit request. Report the change, files reviewed, checks, tested environment and any unresolved conflicts.
+## 2. Source-of-truth register
+
+Use the source in the first column to decide what is approved. The other systems and documents must agree with it; they do not silently override it.
+
+| Information area | Authoritative source | Required consistency checks |
+|---|---|---|
+| Audience and service | [Business brief](business/brief.md) and [founder decision log](business/decision-log.md) | Small businesses across industries; property management across asset types; no invented customer evidence. |
+| Approved decision and limits | [Decision log](business/decision-log.md) | Owner, date, basis, limitations, affected files and review trigger are recorded. |
+| Fees and offer | [Pricing](business/pricing.md) | Executive proposal copies the single approved Pilot terms line. Do not infer new fees or service commitments. |
+| Feature and operating status | [Feature guide](business/mvp-skeleton.md) | Label implemented, proposed, conditional, later and excluded accurately. |
+| Client measures | [KPI register](business/kpi-register.md) | Definitions, property type, denominator, source, status, missing values, access, cadence and audience agree. |
+| Evidence and research limits | [Sources](business/sources.md) | HappyCo, Deltek and Buildium are measure-idea sources only, not targets or evidence of demand, results or buyer priorities. |
+| Data and AI requirements | Decision log, [brief](business/brief.md) and [technical design](business/technical-background.md) | Cloud APIs are restricted to cleared external tasks; local AI is for approved internal analysis; source import is separately authorized and read-only. |
+| Architecture and system lifecycle | [Technical design](business/technical-background.md), [architecture questions](architecture/00-system-overview.md) and feature guide | Diagrams, interfaces, current/proposed states, failure modes, permissions and tests agree. |
+| Stakeholder publications | Approved business Markdown | PDFs are generated copies; their version, contact, links, contents, page counts and wording match the sources. |
+
+If two authoritative business sources conflict, do not choose whichever is newer or more convenient. Show the founder both passages and obtain a decision before editing downstream material.
+
+## 3. Controlled system inventory
+
+Keep the following status accurate in the [feature guide](business/mvp-skeleton.md), [technical design](business/technical-background.md) and any affected handoff.
+
+| System or component | Present status | ISM control |
+|---|---|---|
+| Project Markdown and decision records | Present; editable sources | Inventory recursively. Never store client records or raw interview notes here. |
+| Python maintenance example | Present; fictional data only; offline | Verify against hand calculations. It is not a client importer or production KPI engine. |
+| Documentation checker | Present; checks selected links, structure and facts | Run it, inspect its scope and supplement it with human review. |
+| PDF publication renderers | Present; macOS/Swift tools | Rebuild from Markdown and verify page text, counts, links and layout. |
+| OpenCode development assistant | Hosted; founder-approved for project code, documentation and fictional data only | Check prompt and attachments before sending. Never include client records, interviews, private reports, credentials or analysis. |
+| Authorized client-source importer | Proposed; not implemented | Requires written permission, least privilege, approved fields, complete reconciliation, retention and deletion controls. |
+| Local AI for internal client analysis | Required design direction; not implemented | Requires separate client permission, approved device, external-network isolation, non-identifying aggregates, analyst review and manual fallback. |
+| Subscriber platform or live client workspace | Planned after pilot validation; not implemented here | Do not imply authentication, isolation, reporting, storage or delivery exists until built and independently tested. |
+
+Do not treat an external data API, cloud AI API and hosted coding assistant as the same interface. Each has a separate purpose, data classification, approval and control.
+
+## 4. Change-control procedure
+
+### A. Register the request
+
+Write down:
+
+- The exact requested change, who requested it and the business decision it serves.
+- The previous approved state and the new requested state.
+- The founder decision that authorizes it, or the unanswered question requiring approval.
+- The affected business, systems, data classes, user roles, interfaces, calculations, fees and publications.
+- The tests or evidence that will demonstrate the change is correctly applied.
+
+For a new business decision, update the decision log first. Do not silently convert a proposal, source idea or interview statement into policy.
+
+### B. Inventory and trace dependencies
+
+Enumerate **every project Markdown file recursively**, including new files, nested directories, this file and `AGENTS.md`. Also inspect affected non-Markdown project files. Exclude `.git`, dependencies, caches, virtual environments and all private/client-data locations. Never read or copy private data as part of the inventory.
+
+For each shared fact, trace its path through:
+
+`decision/source → business brief and pricing → feature/KPI definitions → architecture and access rules → implementation/settings → tests/examples → stakeholder Markdown → generated PDF`
+
+Not every change affects every stage. Mark each stage affected or not affected and give a reason; do not omit a stage by habit.
+
+### C. Assess impact and risk
+
+Review at least the following:
+
+- Audience, asset types, workflow and engagement scope.
+- Fee, included work, founder capacity and delivery costs.
+- KPI names, formula, numerator, denominator, units, source, cadence, cutoff and missing data.
+- Data categories, identifiability, permissions, retention, deletion and audience visibility.
+- Cloud API destination and inputs; local AI inputs and isolation; source-import credentials and read-only scope.
+- Report claims, ROI assumptions, causality limits and whether the result is an idea, proposal, test or measured outcome.
+- Code, configuration, paths, OpenCode instructions, links, diagrams, PDF layout and machine portability.
+
+If a change adds a data type, recipient, integration, workflow, automation or cost beyond an approved scope, pause for founder approval and, where applicable, client authorization.
+
+### D. Propagate from the authority
+
+Edit the authoritative decision/source first, then update all dependent files in the same change. Preserve meaningful history with an explicit “superseded” label and link. Keep audience-specific detail, but do not let an executive summary, interview guide, architecture, README or learning example contradict the decision.
+
+For the current property pilot, the cross-document contract is:
+
+- The target market is small businesses across industries. Property management covers residential rentals, multifamily, condominium/community associations, commercial and mixed-use portfolios.
+- The one proposed pilot is one firm managing rentals and condominium associations. The terms remain $500 setup plus $500 for both months, $1,000 total.
+- Maintenance is the base measure set. Occupancy/leasing, turnover, rent collection and resident satisfaction are conditional additions only when existing records are authorized, reliable, reconciled, safe to aggregate and within the agreed effort.
+- Rent collection may use property-level rent-due and rent-collected totals only. No transaction ledger, tenant balance, account number, payment history or unit-level delinquency enters the pilot report.
+- No personal identifiers, free text, photos, individual survey responses or unsafe small groups enter reports or AI inputs.
+- Show counts and coverage. Keep property types, unit and area denominators, reporting periods and audiences separate. Mark unknown values unknown.
+- Use vendor sources only to generate measure ideas. They do not set targets, prove demand or establish results.
+- Cloud APIs are for approved external tasks with cleared material. Local AI is for approved internal analysis only. The hosted development assistant may receive project code, documentation and fictional data only.
+- An analyst verifies every result and can complete internal work manually. ROI is a conditional calculation from verified benefit and cost, not a promised outcome; before/after comparison alone does not establish cause.
+
+If the founder changes any item above, update this contract and its source documents in the same change.
+
+## 5. Verification gates
+
+The change is ready for handoff only after all applicable gates pass:
+
+1. **Authority:** The change is supported by a current founder decision or clearly marked as a proposal. Buyer acceptance and client permission are not assumed.
+2. **Completeness:** Every Markdown file was inventoried; each affected path was updated; old wording, broken links and contradictory values were searched across the full tree.
+3. **Data and access:** Every new input and output has an owner, purpose, scope, permission, storage and deletion rule. Client data do not enter project files, instructions or hosted development prompts.
+4. **Measures and economics:** Recalculate examples independently. Verify denominators, periods, units, unknown cases, costs and ROI arithmetic. Label benefit assumptions and attribution limits.
+5. **AI and interfaces:** Test the correct route for each task. Cloud requests contain only cleared external material; internal local AI cannot reach outside services or source credentials; imports are read-only and reconciled. A failed model never triggers cloud fallback for internal work.
+6. **Current status:** Tests and documents distinguish what runs today from planned and conditional capabilities.
+7. **Publications:** Rebuild affected PDFs from Markdown; run the PDF checker; inspect layout, page counts, links, contents navigation, diagrams, contact details and KPI/ROI wording.
+8. **Handoff:** Run the commands below, inspect the complete diff, record the tested environment and unresolved exceptions, and commit verified in-scope changes locally. Push only when explicitly requested.
+
+## 6. Required project checks
+
+From the project root:
+
+```sh
+python3 scripts/check_docs.py
+python3 scripts/pilot_example.py
+git diff --check
+sh scripts/pdf.sh --check
+```
+
+After changing publication sources, render affected PDFs first:
+
+```sh
+sh scripts/pdf.sh
+sh scripts/pdf.sh --check
+```
+
+Use `py -3` instead of `python3` on Windows. The PDF renderer requires macOS and the repository's Apple toolchain. A passing link checker does not verify claims, external websites, authorization, privacy, AI isolation, mathematical definitions outside its test set or visual readability. Record manual checks as well.
+
+## 7. Exceptions, evidence and sign-off
+
+Maintain a short change record in the handoff or commit description:
+
+| Field | Record |
+|---|---|
+| Decision/source | Link to the founder decision and authoritative business document. |
+| Impact | Markdown inventory; systems, interfaces, settings, code and PDFs affected. |
+| Evidence | Commands, calculated examples, visual/PDF checks and environment tested. |
+| Reviewer | Person who checked the work and any independent review performed. |
+| Exceptions | Conflicts, untested platforms, unverified assumptions or remaining approvals. |
+| Release state | Local commit ID; whether the working tree is clean; push status. |
+
+If a gate fails, mark the change **not verified**, explain why, and do not describe the affected system or report as ready. Only the founder can accept a business risk or approve a scope change. Client data-use permissions must come from the client through its approved process.

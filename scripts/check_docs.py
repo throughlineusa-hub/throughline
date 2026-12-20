@@ -1,4 +1,4 @@
-"""Check local Markdown references and shared pilot facts without network access."""
+"""Check project documentation, system controls and shared business facts offline."""
 
 import os
 import posixpath
@@ -10,13 +10,16 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PROPOSAL = "business/executive-summary-property-condos.md"
+VERIFY = "verify.md"
 
 
 def project_files():
     """Keep original path casing even on case-insensitive machines."""
     for folder, directories, names in os.walk(ROOT):
-        directories[:] = [d for d in directories if not d.startswith(".") and
-                          d not in {"client-data", "private", "raw", "__pycache__", "node_modules", "venv"}]
+        directories[:] = [d for d in directories if d not in {
+            ".git", "client-data", "private", "raw", "__pycache__", "node_modules",
+            ".venv", "venv", "dist", "build"
+        }]
         for name in names:
             yield (Path(folder) / name).relative_to(ROOT).as_posix()
 
@@ -105,15 +108,125 @@ def check_pilot(docs, errors):
                 errors.append(f"{name}: contact differs from the working rules or founder decision")
 
 
+def check_formula_examples(docs, errors):
+    """Recalculate fictional property KPI and ROI examples against their table."""
+    name = "synthetic/expected-results.md"
+    if name not in docs:
+        errors.append(f"Missing project file: {name}")
+        return
+    table = docs[name]
+    def pct(numerator, denominator):
+        return f"{100 * numerator / denominator:.1f}%"
+
+    cases = {
+        "Occupancy and vacancy": (
+            "48 rental homes: 44 occupied, 2 vacant, 2 with unknown status.",
+            [pct(44, 46), pct(2, 46), "46 of 48"],
+        ),
+        "Turnover rate": ("6 move-outs in one quarter; 48 rental homes", [pct(6, 48)]),
+        "Maintenance cost per rental home": ("$9,600 for 48 homes", ["$200.00"]),
+        "First-time fix rate": ("9 fixed on the first visit", [pct(9, 12)]),
+        "Preventive vs. reactive": ("60 preventive tasks; 40 reactive repairs; 8 unclassified.", ["1.5", "60%"]),
+        "Common-area compliance": ("15 completed by their due date.", [pct(15, 18)]),
+        "Days to lease": ("12, 20 and 33 days", ["Median 20 days"]),
+        "Net operating income": ("Revenue $120,000; operating expenses $78,000", ["$42,000"]),
+        "Win rate": ("15 decided proposals, 6 won", [pct(6, 15)]),
+        "Projects on budget": ("Budgeted cost $50,000; actual cost $53,000.", ["0.94", "6.0%"]),
+        "Commercial occupancy": ("7,200 sq ft leased; 800 sq ft vacant; 500 sq ft has unknown status.", ["90%", "8,000 of 8,500"]),
+        "Commercial lease nonrenewal": ("5 leases due to expire; 1 ends without renewal.", ["20%"]),
+        "Rent collection": ("$45,600 collected and $48,000 due", [f"{100 * 45_600 / 48_000:.0f}%"]),
+        "Resident satisfaction": ("40 valid responses; scores sum to 168", ["4.2/5", f"{100 * 40 / 50:.0f}%"]),
+    }
+    for measure, (inputs, outputs) in cases.items():
+        row = next((line for line in table.splitlines() if line.startswith(f"| {measure} |")), "")
+        if not row or inputs not in row or not all(value in row for value in outputs):
+            errors.append(f"{name}: recalculate or update the fictional {measure} formula example")
+
+    roi = (3_600 - 1_200) / 1_200 * 100
+    if ("If the firm separately verifies $3,600 in benefit and $1,200 in incremental change cost" not in table or
+            f"{roi:.0f}%" not in table):
+        errors.append(f"{name}: check the fictional ROI arithmetic")
+
+
+def check_system_integrity(docs, files, errors):
+    """Verify key cross-file policy, pilot measures and the ISM control path."""
+    required = {
+        "AGENTS.md", VERIFY, "business/brief.md",
+        "business/decision-log.md", "business/kpi-register.md",
+        "business/mvp-skeleton.md", "business/pricing.md",
+        "business/sources.md", "business/executive-summary-property-management.md",
+        PROPOSAL, "business/product-overview.md",
+    }
+    missing = required - docs.keys()
+    if missing:
+        errors.append("System integrity check missing files: " + ", ".join(sorted(missing)))
+        return
+
+    system_components = {
+        "offline calculation example": "scripts/pilot_example.py",
+        "documentation checker": "scripts/check_docs.py",
+        "PDF build command": "scripts/pdf.sh",
+        "PDF verification logic": "scripts/pdf/Checks.swift",
+        "OpenCode project settings": "opencode.jsonc",
+    }
+    for label, path in system_components.items():
+        if path not in files:
+            errors.append(f"System inventory: missing {label} at {path}")
+
+    rules = docs[VERIFY].lower()
+    if "information systems manager" not in rules or "source-of-truth register" not in rules:
+        errors.append("verify.md: establish the ISM role and source-of-truth controls")
+    config_path = ROOT / "opencode.jsonc"
+    if not config_path.is_file() or '"verify.md"' not in config_path.read_text(encoding="utf-8"):
+        errors.append("opencode.jsonc: load verify.md as a persistent project instruction")
+
+    decision = docs["business/decision-log.md"].lower()
+    brief = docs["business/brief.md"].lower()
+    kpis = docs["business/kpi-register.md"].lower()
+    feature = docs["business/mvp-skeleton.md"].lower()
+    sources = docs["business/sources.md"].lower()
+    proposal = docs[PROPOSAL].lower()
+    introduction = docs["business/executive-summary-property-management.md"].lower()
+    product = docs["business/product-overview.md"].lower()
+
+    for token in ("residential", "commercial", "mixed-use", "association"):
+        if token not in brief or token not in kpis or token not in product:
+            errors.append(f"Property scope: {token!r} missing from brief, KPI register or product overview")
+
+    for token in ("occupancy", "turnover", "rent collection", "resident satisfaction"):
+        if token not in proposal or token not in introduction or token not in kpis:
+            errors.append(f"Pilot KPI coverage: {token!r} missing from an executive summary or KPI register")
+
+    if "roi" not in proposal or "roi" not in introduction:
+        errors.append("Executive summaries: include proposed ROI/value indicators and their limitations")
+    if "rent-due and rent-collected totals" not in decision or "rent-due and rent-collected totals" not in feature:
+        errors.append("Rent-collection exception: document aggregate-only boundary in decision and feature guide")
+    if "tenant balances" not in feature or "unit-level delinquency" not in feature:
+        errors.append("Feature guide: exclude tenant balances and unit-level delinquency")
+    if "only for kpi ideas" not in sources:
+        errors.append("business/sources.md: state vendor sources are for measure ideas only")
+    if "hosted coding assistant" not in decision or "project code" not in decision or "fictional data" not in decision:
+        errors.append("Decision log: record the approved hosted development-assistant boundary")
+
+    for status in ("prototype", "proposed pilot", "conditional pilot", "later", "excluded"):
+        if status not in kpis:
+            errors.append(f"business/kpi-register.md: missing status label {status!r}")
+
+    if not re.search(r"^\*\*Pilot terms:\*\* ", docs[PROPOSAL], re.MULTILINE):
+        errors.append(f"{PROPOSAL}: include the authoritative pilot terms line")
+
+
 def main():
     files = set(project_files())
     docs = {name: (ROOT / name).read_text(encoding="utf-8") for name in sorted(files) if name.endswith(".md")}
     errors = []
     count = check_links(docs, files, errors)
     check_pilot(docs, errors)
+    check_system_integrity(docs, files, errors)
+    check_formula_examples(docs, errors)
     if errors:
         raise SystemExit("\n".join(errors))
-    print(f"OK: {len(docs)} Markdown files, {count} local links, business references and pilot terms.")
+    print(f"OK: {len(docs)} Markdown files, {count} local links, ISM controls, pilot scope, KPIs/ROI and terms.")
 
 
 if __name__ == "__main__":

@@ -1,12 +1,12 @@
 # ThroughLine | Product Overview
 
-**Version:** 0.5 · **Revision date:** December 20, 2026 · **Status:** Customer discovery
+**Version:** 0.6 · **Revision date:** December 20, 2026 · **Status:** Customer discovery
 
 ThroughLine helps small businesses use the records they already keep to decide what needs attention, what to change and whether it helped. Our analysts work with the people who do the work and the person who can change it.
 
 ## Who is it for?
 
-We consult with owners and managers across industries. Start with a decision you make often, a deadline and something you could do differently.
+We help owners and managers make decisions across industries. In property management, we work with residential, multifamily, commercial, mixed-use and association portfolios. Measures follow the asset type and decision.
 
 **Fictional example.** A shop owner needs to place Friday’s order. A sales report shows what sold, but not how often the shelf was empty. Stock counts can help the owner decide what to order sooner.
 
@@ -20,13 +20,13 @@ We consult with owners and managers across industries. Start with a decision you
 
 **A check of your records.** We start with an approved file or a read-only connection to your software. An application programming interface (API) lets one system request information from another. We check totals and flag gaps.
 
-**A report in time to act.** Charts show counts, changes over time and what the records cannot tell us. We check possible explanations with your team before recommending a change. Property measures range from completion time and first-time fix to occupancy, turnover and collections. A first pilot starts with maintenance events the firm already records.
+**A report in time to act.** Charts pair counts and trends with limitations. Property measures can include work orders, first-time fix, occupancy, leasing, turnover, rent collection and resident satisfaction. Use only authorized, reliable data that can be safely summarized.
 
-**A record of decisions and results.** You choose what to try. We record the starting point, expected benefit, cost, person responsible and review date. Together we check the result and look for unintended effects.
+**A record of decisions and results.** You choose what to try. We record the starting point, expected benefit, cost, person responsible and review date. Together we check the result, side effects and any ROI we can verify; savings are never promised.
 
 ## Where the approach applies
 
-These fictional examples show how the same approach fits different businesses. They are not client results.
+These fictional examples show how the same approach fits different businesses and property types. They are not client results.
 
 ### Retail | Should we reorder sooner?
 
@@ -36,9 +36,9 @@ These fictional examples show how the same approach fits different businesses. T
 
 **Fictional example.** Compare hours used with milestones reached. Try a review before the last revision. Check on-time delivery and rework.
 
-### Field services | Why do jobs need another visit?
+### Commercial and mixed-use | Is rentable space occupied?
 
-**Fictional example.** Link return visits to the original job. If parts were missing, test a packing checklist. Track unplanned returns and preparation time.
+**Fictional example.** Compare leased rentable area with area whose status is known. If a vacancy lasts longer than expected, review listing-to-lease time. Do not mix the area-based rate with residential unit counts.
 
 ### Leasing and turnover | Are vacant units ready on time?
 
@@ -54,7 +54,7 @@ These fictional examples show how the same approach fits different businesses. T
 
 ## How the service is delivered
 
-Consulting comes first. One proposed property management pilot would review rentals and condo common areas separately each week. A subscriber platform is planned after the pilot.
+Consulting comes first. One proposed property management pilot covers rentals and condominium common areas at one firm. It may add leasing, turnover, rent collection and aggregate resident measures where approved data already exist. A subscriber platform is planned after the pilot.
 
 **Hybrid model.** Approved cloud APIs could support external work such as public research. For internal work, local artificial intelligence (AI) could draft from verified group totals with permission. Private analysis stays out of cloud AI. An analyst checks every report and can finish manually.
 

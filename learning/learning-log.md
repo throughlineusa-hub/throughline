@@ -70,8 +70,10 @@ The [hybrid design](../business/mvp-skeleton.md#hybrid-model) gives external and
 
 **Two-Mac review.** One founder checks the counts and the other checks the explanation. Then swap roles. Both should reproduce 10 rental hours and 19 condo hours as the fictional median completion times. Wording may differ. Compare time spent checking and correcting each draft with writing it manually.
 
-## 2026-12-20 — Benchmarks, targets and denominators
+## 2026-12-20 — Property types and denominators
 
-**Fictional example.** A vendor guide says most operators aim for 93–95% occupancy. That is a benchmark from other operators, not a target for your firm. Your fictional firm has 48 rental homes: 44 occupied, 2 vacant and 2 with unknown status. The [KPI register](../business/kpi-register.md) uses the known-status base, so occupancy is 44 ÷ 46 = 95.7%, with coverage shown as 46 of 48 homes.
+**Fictional example.** A rental property has 48 homes: 44 occupied, 2 vacant and 2 with unknown status. The [KPI register](../business/kpi-register.md) uses the known-status base, so occupancy is 44 ÷ 46 = 95.7%, with coverage shown as 46 of 48 homes. Vendor sources suggest measure ideas only; they do not set targets or prove customer demand.
 
-**Try it:** Calculate 44 ÷ 48. Why is that answer wrong for this report? It treats the two unknown homes as not occupied, the same mistake as treating an unknown repair time as zero. Then check the [expected results](../synthetic/expected-results.md#property-kpi-formula-checks-fictional) for the other formula checks.
+**Try it:** Calculate 44 ÷ 48. Why is that wrong here? It treats unknown homes as vacant. Now try commercial space: 7,200 of 8,000 square feet with known status is leased, or 90%; another 500 square feet remains unknown. Do not mix the commercial area rate with the rental unit rate. Check the [formula examples](../synthetic/expected-results.md#property-kpi-formula-checks-fictional) for collections, satisfaction and ROI arithmetic.
+
+Property-level collection may use authorized aggregate rent due and rent collected, not tenant ledger entries. A resident-satisfaction mean needs its response count and a safe group size. Without permission, reliable totals or a safe denominator, report the measure as unavailable.

@@ -1,21 +1,20 @@
 # ThroughLine | KPI register
 
-**Draft v0.4 · December 20, 2026 · Internal.** A key performance indicator (KPI) connects a measure to a decision someone can make. This register is the working catalog for [small-business consulting](brief.md#who-we-serve). Property management is the first sector. Its provisional property list follows the [HappyCo guide](sources.md#property-management-kpi-list) that the founder provided. Business-level measures follow the [Deltek handbook](sources.md#professional-services-and-project-work). Both sources give reference points, not targets. No target, measured result or data availability has been confirmed. The [catalog decision](decision-log.md#2026-12-20--broad-property-kpi-catalog) sets the scope.
+**Draft v0.5 · December 20, 2026 · Internal.** A key performance indicator (KPI) connects a measure to a decision someone can make. This catalog supports ThroughLine's [small-business consulting](brief.md#who-we-serve), including property management across residential rentals, multifamily, condominium or community associations, commercial and mixed-use property. HappyCo, Deltek and Buildium are **measure-idea sources only**. ThroughLine definitions below are proposals; source examples, survey findings and benchmarks do not set targets or establish local demand. No client results or data availability are confirmed.
 
 ## How to use the catalog
 
-- **Start with a decision.** Name the owner, the choice, the deadline and the change that could follow. Keep a measure only if it could change that choice. HappyCo advises focusing on 6 to 10 actionable measures. Interviews set the priorities.
-- **Use one status label.** **Pilot:** calculated from coded maintenance events in the proposed rental and condominium pilot. **Conditional:** needs a linked record the firm may not have, such as callbacks, schedules or work classifications. **Later:** needs separate scope, records and approval. **Excluded:** not used.
-- **Match each denominator to its portfolio.** Rental measures use rental homes or units with known status. Association measures use that association's common areas and ledger. Never divide association costs by rental units. Do not report occupancy for common areas.
-- **Treat unknown as unknown.** A missing date, status or cost is not zero. Show counts beside each rate and state coverage. Suppress groups too small to identify a person.
-- **Keep benchmarks apart from targets.** HappyCo's 93–95% occupancy and 70–80% first-time fix guidance, and Deltek's business figures, describe other companies. A firm sets its own target after reviewing its history and the decision.
-- **Match cadence to speed.** HappyCo suggests weekly review for operational measures, monthly for financial measures and quarterly for portfolio trends. Use the cadence the decision needs.
+- Start with a decision, its owner and deadline. Keep only measures that could inform that decision and a check for unintended effects.
+- Status labels: **Prototype** means calculated with the fictional maintenance example. **Proposed pilot** means included in the one proposed engagement if authorized data are ready. **Conditional pilot** means a candidate for that engagement only if the firm has reliable records, approves access and the result is safe to report. **Later** requires separate scope and approval. **Excluded** is not used.
+- Match definitions to property type. Residential occupancy is usually counted by dwelling units; commercial occupancy is usually calculated by rentable area. Association common areas do not have rental occupancy. Do not mix units, rentable area or unrelated portfolios.
+- Confirm source, unit of work, denominator, eligible period, cutoff, exclusions, missing data and review date. Show counts and coverage beside rates. Unknown is not zero. Suppress small groups and comparisons that could identify a person.
+- The client sets its own target after reviewing its records. This project adopts no vendor benchmark. Match reporting cadence to the decision and the source's update schedule.
 
 ## Choosing a measure for a small business
 
 Ask what the owner could change and by when. Pick one outcome and one check for side effects. Confirm the source, one unit of work, eligibility, time window, cutoff, missing data, exclusions and review date. Show counts with rates. If a required input is missing or a divisor is zero, mark the result unknown. Version any change and recalculate comparisons consistently.
 
-**Fictional examples for discovery.** These are proposed definitions, not a universal scorecard or additional pilot work. The [Deltek handbook](sources.md#professional-services-and-project-work) informs the project questions. Its benchmarks are not targets.
+**Fictional examples for discovery.** These are proposed definitions, not a universal scorecard or additional pilot work. The [Deltek handbook](sources.md#professional-services-and-project-work) suggests project and business-measure ideas; its figures are not targets.
 
 | Decision | Candidate calculation and evidence | What else to check |
 |---|---|---|
@@ -27,30 +26,31 @@ Ask what the owner could change and by when. Pick one outcome and one check for 
 
 ## Which records qualify
 
-Use the same definitions for an approved file export and a read-only data API (a software connection that reads selected source records). Confirm the [source and access rules](mvp-skeleton.md#hybrid-model) before retrieval. Restrict pilot inputs to coded maintenance events.
+Use the same agreed definitions for an approved file export and a read-only data API. Confirm the [source and access rules](mvp-skeleton.md#hybrid-model) before retrieval. The proposed pilot may use coded maintenance events plus authorized property-level aggregates; custom collection or source work is not assumed.
 
 | Source question | Measurement consequence |
 |---|---|
-| Does the source preserve each change or only the current status? | A latest-status report cannot establish first assignment, the first actual visit or a prior reopening without that history. Flag unavailable measures. |
-| Does the recorded time mean scheduled, entered or performed? | Use the agreed event time with its time-zone offset. A planned appointment is not a completed visit. |
-| Did the export or API return all pages for the same period and scope? | Reconcile source rows, unique events and distinct requests to the firm's counts. Hold affected measures on partial results, unexplained differences or stale data. |
-| Can a request code repeat across properties or associations? | Use the full request key below. Reconcile before combining events from different systems. |
+| Does the source preserve each change or only current status? | A current-status report cannot establish earlier assignment, first visit, reopening, move-out or lease history. Flag unavailable measures. |
+| Does a timestamp represent a real event, a plan or the time it was entered? | Use the agreed event time and time zone. A planned visit is not a completed visit. |
+| Are all pages, periods and aggregate totals complete? | Reconcile rows, distinct records and property-level totals. Hold affected measures on partial results, unexplained differences or stale data. |
+| Can codes repeat across properties or associations? | Include business, portfolio and property/association in the record key. Do not merge unrelated records. |
+| Can a small group expose a tenant or resident? | Suppress the result or do not report it. Keep individual responses and unit-level delinquency out of reports and AI input. |
 
 Record the source, group, observation date, rule version, counts, exclusions and gaps with every result. With AI turned off, the figures must be identical.
 
 ## Pilot measures from coded maintenance events
 
-These measures use only the coded event format in the [fictional event file](../synthetic/work-orders.csv). The local example calculates them. They are not client results.
+The [fictional event file](../synthetic/work-orders.csv) supports only maintenance calculations. The local example calculates them. They are not client results.
 
-| Pilot measure | Eligible records and calculation | HappyCo KPI it supports | How to use it |
+| Measure | Eligible records and calculation | Measure idea adapted | Status and use |
 |---|---|---|---|
-| Work order volume and status | Distinct requests created; show closed, open and canceled counts. Reopened at least once is a separate overlapping count. | Work order volume | Check whether incomplete work is hidden by completed-job statistics. |
-| Maintenance response | First acknowledgment minus creation for noncanceled requests, including open ones. | Maintenance response time | Check the initial response separately from scheduling. |
-| Assignment | First assignment minus creation, closed requests. | Work order completion time, by stage | Check routing. |
-| First visit | First visit minus first assignment, closed requests. | Work order completion time, by stage | Check scheduling, access and other constraints. |
-| Completion after visit | Final completion minus first visit, closed requests. | Work order completion time, by stage | Follow up on parts, return visits or closeout. |
-| Work order completion | Final completion minus creation, closed requests. | Work order completion time | Compare the whole cycle alongside the open count. |
-| Missing first visit | Closed requests without a first visit time / all closed requests × 100. Show counts. | Data check, not a HappyCo measure | Decide whether to improve recording before recommending a workflow change. |
+| Work order volume and status | Distinct requests created; show closed, open and canceled counts. Reopened at least once is a separate overlapping count. | Work-order volume | **Prototype.** Check whether incomplete work is hidden by completion reports. |
+| Maintenance response | First acknowledgment minus creation for noncanceled requests, including open ones. | Response time | **Prototype.** Check initial response separately from scheduling. |
+| Assignment | First assignment minus creation for closed requests. | Completion time by stage | **Prototype.** Check routing. |
+| First visit | First visit minus first assignment for closed requests. | Completion time by stage | **Prototype.** Check scheduling and access. |
+| Completion after visit | Final completion minus first visit for closed requests. | Completion time by stage | **Prototype.** Check parts, return visits or closeout. |
+| Work order completion | Final completion minus creation for closed requests. | Work-order completion time | **Proposed pilot.** Compare like requests and show open work separately. |
+| Missing first visit | Closed requests without a first visit time ÷ all closed requests × 100. Show counts. | Data quality | **Proposed pilot.** Decide whether recording should improve before changing workflow. |
 
 ## Working definitions for the fictional example
 
@@ -64,44 +64,47 @@ These measures use only the coded event format in the [fictional event file](../
 
 ## HappyCo property KPI catalog (provisional)
 
-HappyCo's guide was written for multifamily operators. For rental homes and condominium associations, define the denominator and records before using any measure. Its example values, benchmarks and customer stories are not targets.
+The user-provided HappyCo guide is written mainly for multifamily operators. It supplies **measure ideas**; the definitions below adapt them to different property types and this proposed pilot. Do not adopt its examples, survey results or target percentages.
 
 ### Maintenance operations
 
-| HappyCo KPI | ThroughLine definition and records | Status | Limits |
+| Measure idea | ThroughLine definition and records | Status | Limits |
 |---|---|---|---|
-| Work order completion time | Pilot measure above, by request type and urgency. Show median and P90 with known and eligible counts. | Pilot | Open work counts separately. An open request is not completed. |
-| Maintenance response time | Pilot measure above. If the source records acknowledgment and starting work separately, define each before comparing. | Pilot | HappyCo describes response as acknowledging and starting action. A scheduled appointment does not start work. |
-| Work order volume | Pilot measure above, by status, scope and request type. | Pilot | Volume alone says little about performance. Show it with status and age. |
-| First-time fix rate | Repairs resolved on the first visit with no linked callback in an agreed window ÷ eligible completed repairs with full follow-up × 100. | Conditional | Needs visit and callback links. A missing link cannot show success. HappyCo's 70–80% is a benchmark only. |
-| Preventive vs. reactive ratio | Scheduled preventive tasks ÷ unplanned repairs, from reliable work types. Show both counts and unclassified work. | Conditional | Needs work classification. Report the ratio with both counts, not as a percentage of all work. |
-| Common-area maintenance compliance | Scheduled common-area tasks completed by due date ÷ eligible tasks due in the period × 100, by association. | Conditional | Needs schedule and completion history. Use it for board review of commitments. |
-| Maintenance cost per unit | Reconciled maintenance spend ÷ eligible rental units in the period. Associations use their own ledger and denominator. | Later | Needs accounting records. Segment by property or building age only when groups are large enough. |
-| Technician productivity | Work orders per technician per day and individual quality scores. | Excluded | Measures individuals and invites ranking. Use process steps instead. |
+| Work-order completion time | Pilot measure above, by request type and urgency. Show median, P90 if useful, and known/eligible counts. | Proposed pilot | Open work is shown separately. |
+| Maintenance response time | Time from request creation to first acknowledged response; if available, separately measure time to first action. | Prototype / proposed pilot | Define response and action distinctly. |
+| Work-order volume | Distinct work orders by property, association, type and status. | Prototype / proposed pilot | Volume alone is not a performance result. |
+| First-time fix rate | Repairs resolved on the first visit with no linked callback within an agreed window ÷ completed repairs with full follow-up × 100. | Conditional pilot | Needs reliable visit and callback links. |
+| Preventive vs. reactive | Count scheduled preventive tasks and unplanned repairs by comparable property and period. Report the ratio and both counts; show unclassified work. | Conditional pilot | Needs consistent work-type codes. A ratio is not a percentage of all work. |
+| Common-area maintenance compliance | Scheduled common-area tasks completed by due date ÷ eligible tasks due in period × 100, by association. | Conditional pilot | Needs schedule and completion history. |
+| Maintenance cost | Reconciled maintenance spend divided by the agreed residential unit count or commercial rentable area. Keep associations separate. | Later | Needs finance approval, reconciled expense totals and a relevant denominator. |
+| Technician productivity | Individual work orders per day or individual quality score. | Excluded | Do not rank staff. Examine process and workload at a safe aggregate level instead. |
 
-### Leasing and occupancy (rental portfolios)
+### Occupancy, leasing and turnover
 
-| HappyCo KPI | ThroughLine definition and records | Status | Limits |
+| Measure idea | ThroughLine definition and property-type rule | Status | Limits |
 |---|---|---|---|
-| Occupancy rate | Occupied rental units ÷ rental units with known status on the agreed date × 100. | Later | Needs unit inventory and lease status. Show unknown status and coverage. Not used for common areas. |
-| Vacancy rate | Vacant rental units ÷ rental units with known status on the agreed date × 100. | Later | Show recorded reasons in aggregate. Do not infer a cause from the rate. |
-| Resident turnover rate | Move-outs in the stated period ÷ rental units on the agreed date × 100. | Later | Needs move-out records. Compare like periods. Reasons are reviewed only in aggregate. |
-| Lease renewal rate | Renewed leases ÷ leases eligible to renew in the period × 100. | Later | Define the renewal window and exclusions before counting. |
-| Days to lease | Days from listing to signed lease for units leased in the period. Units still unleased are listed separately as unfinished. | Later | Needs listing and signing dates. Separate market time from preparation time. |
-| Make-ready cycle time | Days from move-out to move-in ready, for each turn. | Later | Needs move-out and ready dates. Coded make-ready work orders alone cannot show when a unit became vacant. |
+| Occupancy | Residential: occupied dwellings ÷ dwellings with known status × 100. Commercial/mixed-use: leased rentable area ÷ rentable area with known status × 100. | Conditional pilot | Report unknown coverage. Do not compare unit-based and area-based rates. Not applicable to common areas. |
+| Vacancy | Residential: vacant dwellings ÷ dwellings with known status × 100. Commercial: vacant rentable area ÷ rentable area with known status × 100. | Conditional pilot | Show unknown status. A rate alone does not establish why space is vacant. |
+| Residential resident turnover | Move-outs during the period ÷ agreed residential unit count × 100. State the denominator date and period. | Conditional pilot | Requires move-out records; not directly comparable with commercial lease turnover. |
+| Commercial tenant turnover | Leases ending without renewal ÷ eligible leases expiring in the period × 100. | Conditional pilot | Define expirations, renewals and exclusions. Do not count individual tenant performance. |
+| Lease renewal | Renewed leases ÷ leases eligible for renewal in the period × 100, separated by property type. | Conditional pilot | Define renewal window and lease type before counting. |
+| Days to lease | Median days from active listing to signed lease for leased units or spaces. Show unleased listings as unfinished at cutoff. | Conditional pilot | Separate time to make-ready from market time; use the relevant lease area/type. |
+| Make-ready / turnover cycle | Days from move-out or vacancy to documented ready-for-occupancy date, by agreed property type. | Conditional pilot | Requires reliable start and ready events; do not treat a listing date as ready. |
 
-### Financial (outside the pilot)
+### Collections and financial measures
 
-| HappyCo KPI | ThroughLine definition and records | Status | Limits |
+| Measure idea | ThroughLine definition and records | Status | Limits |
 |---|---|---|---|
-| Rent collection rate | Rent collected ÷ rent due for the period × 100, reconciled to the ledger. | Later | Unit-level delinquency is restricted to authorized firm staff and board officers. Owners see aggregates only. |
-| Net operating income (NOI) | Operating revenue minus operating expenses, before debt service, for the period. | Later | Needs reconciled accounting records. Owner financial review only. |
+| Rent collection rate | Aggregate rent collected ÷ aggregate rent due for the agreed rent-bearing properties and period × 100. | Conditional pilot | Requires explicit permission and reconciled property-level totals. No ledger lines, tenant balances, account identifiers or unit-level delinquency. Not association dues. |
+| Net operating income (NOI) | Operating revenue minus operating expenses before debt service. | Later | Outside this pilot. Requires separate authorization and reconciled financial records. |
+| Maintenance cost per unit/area | Reconciled maintenance charges ÷ agreed unit count or rentable area. | Later | Outside this pilot unless separately agreed; do not mix asset types or expense scopes. |
 
-### Resident experience (outside the pilot)
+### Resident and tenant experience
 
-| HappyCo KPI | ThroughLine definition and records | Status | Limits |
+| Measure idea | ThroughLine definition and records | Status | Limits |
 |---|---|---|---|
-| Resident satisfaction score | Average valid score on an agreed scale, with responses ÷ invitations and the period. | Later | Authorized aggregate survey results only. Check response bias. No individual responses. |
+| Resident satisfaction | Average valid rating on an agreed scale, with response count ÷ invitations and period; aggregate by sufficiently large residential group. | Conditional pilot | Use an existing authorized survey. No names, respondent-level data, free-text comments or unsafe small groups. Commercial tenant surveys need a separate definition. |
+| Follow-through | Requests updated within an agreed interval ÷ eligible requests, if the system reliably records updates. | Conditional pilot | Define the expected update and interval; report counts and missingness. No individual tenant or staff scoring. |
 
 ## KPI record template
 
@@ -121,32 +124,32 @@ HappyCo's template asks for a name, definition, target, current value and data s
 
 ## Deltek business KPIs
 
-These 17 measures describe the management firm itself. They are reference measures for discovery and later business reporting. They are not pilot inputs. Deltek's survey data came from UK and ANZ professional services firms, so its figures are not Massachusetts property management benchmarks.
+The founder-supplied Deltek handbook suggests business and project measure ideas for a small firm. These are **internal management measures**, not property-owner or resident KPIs. Its examples and benchmarks are not targets. The ideas below are adapted for a property management firm or ThroughLine only when that firm asks and records support them.
 
 | Deltek KPI | Adaptation for a property management firm | Status | Limits |
 |---|---|---|---|
 | Net revenue growth | Change in reconciled fee revenue between periods, with new and existing portfolios shown separately. | Later | Firm finance only. Not part of client reports. |
 | Client profitability | Reconciled fee revenue less direct service cost for one owner, association or portfolio. | Later | Internal. Do not publish owner or board profitability. |
-| Employee billable utilisation | Not used. It measures individual time use. | Excluded | Excluded because it ranks individuals. |
-| Deal pipeline relative to bookings forecast | Value of qualified management prospects ÷ bookings forecast for the same period. | Later | Unknown until buyer, budget, urgency and access are defined. Deltek's 200% is a reference only. |
-| Annual revenue per billable resource | Not used to compare staff. | Excluded | A firm-level total may be discussed if the firm asks, without comparing people. |
-| Projects on budget | Budgeted cost ÷ actual cost for capital or common-area projects. 1.00 is on budget; below 1.00 is an overrun. | Later | A ratio, not a percentage over budget. |
-| Time overrun (projects on schedule) | Projects completed by the agreed date ÷ eligible projects due in the period × 100. Projects open past their date count as late. | Later | Only projects with agreed dates. Keep common-area projects separate from rental work. |
-| Effective billing rate | Project revenue ÷ all hours worked on the project, including nonbillable work. | Later | A planning check for fixed fees, not a quoted rate. Exclude sales time. |
-| Project margin | Gross margin = (revenue − direct costs) ÷ revenue × 100. | Later | Deltek's page divides revenue by cost, which is a different ratio. Label the formula. |
+| Employee billable utilisation | Individual billable hours ÷ available hours. | Excluded | Individual productivity and ranking. |
+| Deal pipeline relative to bookings forecast | Qualified proposal value ÷ bookings goal for the same period. | Later | Define qualification and goal. |
+| Annual revenue per billable resource | Firm revenue divided by the agreed resource count. | Later | Firm-level capacity planning only, never staff ranking. |
+| Projects on budget | Budgeted cost ÷ actual cost; show the ratio and direct dollar variance. | Later | Keep project types separate. |
+| Time overrun (projects on schedule) | Projects delivered by agreed deadline ÷ eligible projects due × 100. | Later | Include late unfinished projects. |
+| Effective billing rate | Project revenue ÷ all project hours, including nonbillable project work. | Later | Internal pricing estimate, not a quoted rate. |
+| Project margin | (Project revenue − direct cost) ÷ project revenue × 100. | Later | Do not confuse with revenue divided by cost. |
 | Employee turnover rate | Leavers in the period ÷ average headcount × 100, firm-level only. | Later | Never reported by person or by a team of one. |
 | Staff growth or decline | Change in headcount ÷ starting headcount × 100. | Later | Headcount alone does not show workload. |
 | Employee satisfaction | Aggregate survey results with responses ÷ invitations. | Later | Suppress small groups. No individual responses. |
-| Net-new sales | Revenue from new owners or associations ÷ total revenue × 100. | Later | Deltek's 30% is a reference only. |
-| Win rate | Won proposals ÷ decided proposals × 100. | Later | List open proposals separately. Deltek's 60% is a reference only. |
-| Marketing budget percentage | Marketing spend ÷ revenue × 100, with included costs stated. | Later | Deltek's 10% is a reference only. |
+| Net-new sales | Revenue from new owners or associations ÷ total fee revenue. | Later | Firm-level only. |
+| Win rate | Won proposals ÷ decided proposals × 100. | Later | Show open proposals separately. |
+| Marketing budget percentage | Agreed marketing spend ÷ fee revenue. | Later | Internal, with included costs defined. |
 | Overall profitability | Net profit ÷ revenue × 100 for the firm, reconciled to the ledger. | Later | Internal. |
-| Client satisfaction or reference | Clients willing to be referenced ÷ clients asked × 100, with consent. | Later | No client names without permission. Deltek's 75% is a reference only. |
+| Client satisfaction or reference | Clients consenting to be referenced ÷ clients asked. | Later | No names without consent. |
 
 ## Hybrid model in the catalog
 
-- **External (cloud APIs):** A cloud API may retrieve public benchmarks, definitions or public research. It never receives client values, denominators, unit lists or drafts.
-- **Source retrieval:** A read-only importer may retrieve approved coded fields. Its results pass the same definition and reconciliation checks as a file export.
+- **External (cloud APIs):** Public queries and cleared material only. Do not send client values, denominators, unit lists, findings, private prompts or drafts to cloud AI.
+- **Source retrieval:** A separate read-only importer may retrieve approved coded events or authorized aggregate values. It cannot change source records or publish reports.
 - **Internal (local AI):** After calculations are verified, local AI may explain a permitted group summary. It cannot choose a denominator, fill a missing value or change a measure.
 
 ## Excluded

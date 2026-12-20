@@ -9,7 +9,8 @@ ThroughLine works toward a consulting offer for [small businesses across industr
 **Pilot terms:** $500 for setup, including the data-readiness assessment, plus $500 for both months of service. **Total: $1,000.**
 
 - **Setup, once:** Check whether approved records can support the decision. Map fields, verify totals, identify gaps and agree on measures, access, recipients and a review date. There is no additional assessment fee.
-- **Two months, fixed scope:** Proposed work includes a starting comparison, weekly analyst-reviewed reporting, one possible workflow change and a review of early results. See the [feature guide](mvp-skeleton.md#proposed-pilot-workflow). Do not multiply the service fee by two or bill separately for the two portfolios.
+- **Two months, fixed scope:** Proposed work includes a starting comparison, weekly maintenance reporting, one possible workflow change, and a review of early results. If the firm already has reliable, authorized aggregate records, reports may also include occupancy/leasing, turnover, rent collection and resident satisfaction measures at a suitable cadence. See the [feature guide](mvp-skeleton.md#proposed-pilot-workflow) and [KPI register](kpi-register.md). Do not multiply the service fee by two or bill separately for two portfolios.
+- **Scope limits:** The $1,000 terms remain unchanged. Added measures depend on existing approved data and fit within the agreed effort and report limits. Custom integrations, new survey collection, extensive data preparation or added work require a separate written agreement before work begins; no automatic overage is agreed.
 - **Before quoting additional work:** Clarify export preparation, staff time, report limits, revisions, billing dates, third-party costs and what happens if records are insufficient. No hourly rate, automatic overage, custom integration or extra charge has been agreed.
 
 ## Subscription hypothesis

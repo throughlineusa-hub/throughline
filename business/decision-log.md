@@ -22,27 +22,45 @@ Lead with consulting for **small businesses across industries**. Use the [brief]
 
 ## 2026-12-20 — Verify every Markdown file
 
-**Owner:** ThroughLine founder. **Basis:** A change in direction must reach every project document, including the instructions that guide future work. This extends the [December 18 consistency decision](#2026-12-18--consistency-across-business-documents) to the entire project.
+**Owner:** ThroughLine founder. **Basis:** A change in direction must reach every project document, system, interface and publication, including instructions that guide future work. This extends the [December 18 consistency decision](#2026-12-18--consistency-across-business-documents) to the entire project and gives `verify.md` the central project ISM role.
 
-Apply each shared update across **all project Markdown files** in the same change. Discover them recursively, including new and nested files. Check every file against the business source, update every affected passage, and follow the change into examples, checks, settings and published PDFs. Make [verify.md](../verify.md) a standing project instruction alongside the [working rules](../AGENTS.md). Verify the result before handoff.
+Apply each shared update across **all project Markdown files** in the same change. Discover them recursively, including new and nested files. Check every file against the business source, update every affected passage, and follow the change into examples, code, tests, settings, system interfaces and published PDFs. [verify.md](../verify.md) is the central change-control and consistency standard: it maintains the source-of-truth register, system inventory, dependency review, test gates and exceptions. OpenCode loads it as a standing project instruction alongside the [working rules](../AGENTS.md).
 
-**Limits and review:** Preserve audience-specific scope and clearly labeled history. Resolve material conflicts with the founder. Review the rule when sources move, publishing changes or a missed update exposes a gap in the checks.
+**Limits and review:** Preserve audience-specific scope and clearly labeled history. `verify.md` governs verification, not business policy or client authorization; the founder remains the business decision owner. Resolve material conflicts with the founder. Review the control when systems, sources, interfaces or publishing change.
 
 ## 2026-12-20 — Broad property KPI catalog
 
-**Owner:** ThroughLine founder. **Basis:** Founder direction to make property management broad and to use the KPI sources provided for the work. The [HappyCo guide](sources.md#property-management-kpi-list) lists maintenance, leasing, financial and resident measures. Rental owners also judge managers on occupancy, time to lease and collections, not only repair response ([market context](sources.md#property-management-market-context)).
+**Owner:** ThroughLine founder. **Basis:** Founder direction to make property management broad and to use the KPI sources provided for the work. The [HappyCo guide](sources.md#property-management-kpi-list) lists maintenance, leasing, financial and resident measures.
 
-Use the HappyCo list as the **provisional** property KPI catalog in the [KPI register](kpi-register.md). Label each measure as pilot, conditional, later or excluded. Use the [Deltek handbook](sources.md#professional-services-and-project-work) for business-level measures, adapted to a property management firm. Benchmarks and examples in either source are reference points, not targets.
+Use HappyCo, Deltek and Buildium only as **ideas for measures**. Their benchmarks, surveys, examples and customer stories do not establish ThroughLine goals, buyer priorities, local demand or results. The [KPI register](kpi-register.md) gives ThroughLine's proposed definitions and labels. Do not copy vendor targets.
 
-The pilot scope does not change. It uses coded maintenance events only, with rental and common-area results kept separate. Leasing, turnover, rent collection, NOI, maintenance cost and resident satisfaction need separate scope, records, access rules and founder approval before use. Individual productivity and staff ranking remain excluded.
+**Limits and review:** HappyCo's guide is written for multifamily operators; Deltek's measures come from professional services. No benchmark or survey finding is adopted as a target or customer finding. Interviews and the assessment set priorities. Revisit when a firm supplies its own definitions, a measure needs new records or data access changes. Recheck restricted measures against the [property data boundaries](#2026-12-19--property-data-and-review-boundaries).
 
-**Limits and review:** The HappyCo guide is written for multifamily operators and comes from a software vendor. Deltek's survey data come from UK and ANZ professional services firms. No benchmark is adopted as a target. Interviews and the assessment decide priorities. Revisit when a firm supplies its own definitions, when a measure needs new records or when data access changes. Recheck any restricted measure against the [property data boundaries](#2026-12-19--property-data-and-review-boundaries) before use.
+## 2026-12-20 — Broader property management and pilot measures
+
+**Owner:** ThroughLine founder. **Decision:** Serve small property management businesses across residential rentals, multifamily, condominium and community associations, commercial and mixed-use property. The initial proposed engagement remains one firm managing rentals and condominium associations. In addition to maintenance, the proposed pilot may include leasing and occupancy, turnover and renewals, rent collection rate and aggregate resident satisfaction when the firm already has reliable, authorized data.
+
+Use the [KPI register](kpi-register.md) to define the property type, denominator, reporting period and limits for each measure. Do not combine units with rentable area or pool unrelated properties. Keep maintenance weekly; report other measures at a cadence supported by their records, commonly monthly or at lease-cycle reviews. Treat each added measure as conditional on data readiness, permission, reconciliation, a non-identifying group and the agreed pilot effort.
+
+**Data exception:** For rent collection rate only, the firm may authorize aggregate rent-due and rent-collected totals by property and period. This narrowly replaces the earlier blanket exclusion of all financial information. Do not intake transaction-level ledgers, tenant balances, account identifiers, unit-level delinquency or payment histories. For leasing, turnover and resident measures, use approved property-level counts, dates or aggregate scores. Do not include tenant identities, individual survey responses, free-text comments or small groups that could identify a person. Keep property- and audience-level reporting separate.
+
+The existing **$1,000 proposal terms do not change**. Added measures use approved records already available within the agreed fixed scope. Custom integrations, new survey collection, extensive data preparation or work beyond the quoted scope require a separate written agreement before work begins.
+
+**Limits and review:** The prospect remains unconfirmed. This does not authorize an import, AI use, financial decision or publication. Confirm source, purpose, fields, access, retention, recipients, suppression threshold, effort and timing during assessment. If an aggregate cannot be safely produced or reconciled, omit it and state the gap. Revisit the exception before using a new financial measure.
+
+## 2026-12-20 — Hosted coding assistant for project materials
+
+**Owner:** ThroughLine founder. **Decision:** A hosted OpenCode development model is acceptable only for project code, project documentation and fictional data. This permission covers development materials only. It does not authorize the assistant to receive client records, raw interviews, private reports, credentials, source exports or internal analysis.
+
+Keep client analysis on the approved internal path in the [hybrid-model decision](#2026-12-20--hybrid-model). Review project instructions and attachments before sending them to the coding assistant. The [machine guide](../docs/running-on-different-machines.md) describes the two-Mac workflow.
+
+**Limits and review:** This approves the current hosted development assistant for the stated project materials; it does not select or approve a client-analysis model or provider. Revisit if the coding assistant receives different data or its service terms change.
 
 ## 2026-12-19 — One property management pilot
 
 **Owner:** ThroughLine founder. **Basis:** The prospective firm manages both rentals and condominium associations. The same management team could act on findings for either portfolio.
 
-Propose **one pilot with one firm**, covering both portfolios. Start with full-service residential property managers with 2–10 employees in Greater Boston and surrounding Massachusetts communities. Prioritize property management in [discovery](brief.md#current-discovery-interviews); leave unit and property count tiers open. Use [maintenance measures](kpi-register.md) as interview hypotheses. Do not rank technicians.
+Propose **one pilot with one firm**, covering both portfolios. Start discovery with small, full-service property managers in Greater Boston and surrounding Massachusetts communities, including firms with 2–10 employees. Ask which property types they manage; do not limit the broader property-management service to residential. Prioritize property management in [discovery](brief.md#current-discovery-interviews); leave unit and property count tiers open. Use the [KPI catalog](kpi-register.md) as measure ideas. Do not rank technicians.
 
 **Limits and review:** No interview result, signed engagement or client outcome is recorded. Confirm the recurring decision, usable records and permitted audiences with the firm. Revisit scope if the two portfolios need different decisions or the evidence cannot support a useful test.
 
@@ -58,7 +76,7 @@ Charge one setup fee including the assessment and one fixed fee covering both mo
 
 **Owner:** ThroughLine founder. **Basis:** The firm, individual landlords and association boards need different information. The founder approved the exclusions and access limits below.
 
-Exclude personal identifiers, free-text notes, photos, Social Security and driver's license numbers, and financial account numbers from pilot inputs. Use approved codes and structured events. Limit each audience to its authorized properties or associations. Unit-level delinquency is outside this pilot; in any future financial reporting restrict it to authorized firm staff and board officers, with aggregates only for owners.
+Exclude personal identifiers, free-text notes, photos, Social Security and driver's license numbers, and financial account numbers from pilot inputs. Use approved codes and aggregate measures. For the expanded pilot only, the separate [2026-12-20 decision](#2026-12-20--broader-property-management-and-pilot-measures) permits authorized property-level rent-due and rent-collected totals; it does not permit transaction-level ledgers, tenant balances or unit-level delinquency. Limit each audience to its authorized properties or associations and suppress groups that could identify a person. Any future unit-level delinquency reporting remains restricted to authorized firm staff and board officers.
 
 AI must not screen tenants, inform evictions, decide matters about an individual tenant or unit owner, or rank employees. An analyst verifies all findings before release to any audience. Clients decide what to change. See the [feature and access guide](mvp-skeleton.md#who-can-see-what) and [technical requirements](technical-background.md#221-architectural-requirements).
 

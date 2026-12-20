@@ -4,9 +4,11 @@
 
 ## Who we serve
 
-ThroughLine serves **small businesses across industries**. Start with an owner or manager who makes a recurring decision, can act on the answer and can authorize access or bring in someone who can. Look for a meaningful cost of delay, rework or missed opportunities. Confirm the buyer, staff time and available evidence before proposing work.
+ThroughLine serves **small businesses across industries**, including small property management businesses. Property management can cover residential rentals and multifamily housing, condominium or community associations, commercial buildings and mixed-use properties. Adapt decisions, records and measures to the asset and service type; occupancy by unit does not compare directly with leased commercial area or common-area maintenance.
 
-**Fictional examples.** A retailer deciding when to reorder needs to know which items run out before delivery. A design firm deciding when to review project scope needs to see hours used against work delivered. A property manager deciding when to follow up needs to see open repairs alongside completed ones. The [Product Overview](product-overview.md) connects each question to a possible test.
+Start with an owner or manager who makes a recurring decision, can act on the answer and can authorize access or bring in someone who can. Look for a meaningful cost of delay, rework or missed opportunities. Confirm the buyer, staff time and available evidence before proposing work.
+
+**Fictional examples.** A retailer deciding when to reorder needs to know which items run out before delivery. A design firm deciding when to review project scope needs to see hours used against work delivered. A property manager may ask why repairs remain open, whether vacant space is taking longer to lease, or whether owners receive clear reporting. The [Product Overview](product-overview.md) connects questions to possible tests.
 
 ## The service
 
@@ -14,7 +16,7 @@ ThroughLine serves **small businesses across industries**. Start with an owner o
 
 1. **Onboard personally.** Learn the client's goals, recurring decisions, systems and permissions. Assess which questions the records can answer.
 2. **Check the records.** Agree on what counts as one order, project or request. Reconcile totals to the source and flag missing information. Measure process steps, not individual staff performance.
-3. **Report in time for the decision.** Show trends, counts and gaps in charts. Check explanations with staff. A ThroughLine analyst verifies every finding and recommends a next step only when the evidence supports it. The proposed maintenance review is weekly.
+3. **Report in time for the decision.** Show trends, counts and gaps in charts. Check explanations with staff. A ThroughLine analyst verifies every finding and recommends a next step only when the evidence supports it. Match cadence to the measure: maintenance may be weekly; leasing, collections and satisfaction are usually reviewed by month or lease cycle if records support it.
 4. **Follow up.** Record what the client chose and review outcomes against an agreed baseline.
 
 **Subscriber platform, planned after the pilot.** The aim is for subscribers to explore verified measures, review recommendations and follow decisions. Use the firm's existing tools during the pilot. Validate recurring value and delivery costs before selecting the platform technology or making a subscription offer.
@@ -25,9 +27,9 @@ ThroughLine serves **small businesses across industries**. Start with an owner o
 
 **External work.** An approved cloud API could retrieve public information. A cloud artificial intelligence (AI) service could help draft a public FAQ from cleared public material. Check the source and review the wording before use. Keep private records, internal prompts, findings and client drafts out of cloud AI, even if the eventual reader is outside ThroughLine.
 
-**Approved records in.** Accept a file or use a separate importer to request agreed fields from the business’s system through a read-only data API. Agree on sources, fields, access, storage and deletion first. Permission to retrieve records does not authorize AI processing.
+**Approved records in.** Accept a file or use a separate importer to request agreed fields from the business’s system through a read-only data API. Agree on sources, fields, access, storage and deletion first. Permission to retrieve records does not authorize AI processing. For the proposed property pilot, use coded maintenance events and, when authorized and already available, non-identifying property-level counts, lease dates, aggregate rent-due and rent-collected totals, and aggregate survey scores.
 
-**Internal work.** Reviewed calculations establish the numbers. With permission, local AI on an approved computer could help an analyst investigate or draft from verified group summaries screened for identifying details. Block model access to source systems, external services and publication. If the model fails, finish manually without cloud fallback. An analyst verifies each release and the business controls recipients.
+**Internal work.** Reviewed calculations establish the numbers. With permission, local AI on an approved computer could help an analyst investigate or draft from verified group summaries screened for identifying details. Block model access to source systems, external services and publication. If the model fails, finish manually without cloud fallback. An analyst verifies each release and the business controls recipients. Never send internal analysis to a cloud model.
 
 The [feature guide](mvp-skeleton.md#hybrid-model) describes the proposed safeguards. The current calculation example uses fictional data and calls neither an API nor an AI model.
 
@@ -39,11 +41,11 @@ No interview findings are recorded. Learn the volume of work, current reports, d
 
 ## Proposed pilot: one firm managing rentals and condos
 
-**Starting profile for this sector:** Full-service residential property management firms with 2–10 employees in Greater Boston and surrounding Massachusetts communities. This profile applies to property outreach, not to the whole market. The management firm is the prospective buyer. Landlords, investors, rental owners and condominium associations are stakeholders. No unit-count tiers are assumed. Property measures range from maintenance to leasing, finances and residents. The [KPI register](kpi-register.md) labels each one, and the pilot uses coded maintenance events only.
+**Starting profile for property outreach:** Small, full-service property managers in Greater Boston and surrounding Massachusetts communities, including firms with 2–10 employees. Property types may include residential rentals, multifamily, condominium or community associations, commercial and mixed-use buildings. The management firm is the prospective buyer. Owners and boards are stakeholders. No unit-count tiers are assumed.
 
-**One proposed pilot** covers rental maintenance and condominium common-area work at the same firm. **Question to validate:** Where do requests spend the most time, and should the manager test a change to routing or follow-up? Measure elapsed time between recorded steps. Check explanations with staff before recommending a change.
+**One proposed pilot** covers rental maintenance and condominium common-area work at the same firm. **Question to validate:** Where do requests spend the most time, and should the manager test a change to routing or follow-up? Measure elapsed time between recorded steps. Where existing authorized data support it, also review occupancy and vacancy, lease renewal and days to lease, turnover, property-level rent collection, and aggregate resident satisfaction. Select priorities with the firm; do not pool property types or audiences.
 
-**Evidence needed:** Confirm which request, acknowledgment, assignment, first visit and completion times are reliable. Use only coded maintenance events. Exclude personal identifiers, addresses, notes, photos and financial records. Agree on a baseline, target, staff time limit and review date. If evidence is thin, identify what to record next. In the firm's existing portals, each owner sees only their properties and each board only its association’s common-area results.
+**Evidence needed and limits:** Confirm maintenance timestamps and the definitions, periods, and source totals for any added measures. Use existing authorized data only. For collection rate, permit aggregate rent due and collected by property and period; do not import transaction ledgers, tenant balances or unit-level delinquency. Exclude personal identifiers, addresses, notes, photos, individual survey responses and free text. Suppress small groups. Agree on a baseline, targets, effort limit, recipients and review dates. Existing portals restrict each owner to their properties and each board to its association.
 
 **Status:** The prospect has not been confirmed as a participant. The [pilot terms](pricing.md#property-management-pilot) cover one setup with assessment and two months of consulting. The [MVP feature guide](mvp-skeleton.md) describes the smallest proposed test and the [KPI register](kpi-register.md) defines provisional measures. The [mixed-portfolio executive summary](executive-summary-property-condos.md) is for the prospect; the [general summary](executive-summary-property-management.md) introduces property management consulting.
 

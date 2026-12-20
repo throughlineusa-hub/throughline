@@ -1,6 +1,6 @@
 # ThroughLine — Architecture questions
 
-**Status:** Proposed design for a small-business consulting service, with one property management pilot for rentals and condominium associations. The [hybrid model](../business/decision-log.md#2026-12-20--hybrid-model) uses cloud APIs for approved external tasks and local AI for internal analysis. Source retrieval is a separate read-only capability. The [feature guide](../business/mvp-skeleton.md) separates these requirements from what runs today. Platform technology choices follow the pilot.
+**Status:** Proposed design for a small-business consulting service, including property managers of residential, commercial, mixed-use and association portfolios. The first proposed pilot is one firm managing rentals and condominium associations, with other KPI groups conditional on available, approved aggregates. The [hybrid model](../business/decision-log.md#2026-12-20--hybrid-model) uses cloud APIs for approved external tasks and local AI for internal analysis. Source retrieval is separate. The [feature guide](../business/mvp-skeleton.md) separates these requirements from what runs today.
 
 The [Technical Background & AI Architecture report](../business/technical-background.md) shows how a manager could trace a maintenance finding to records and an analyst could complete the review with or without AI. The [KPI register](../business/kpi-register.md) defines the proposed calculations. The [machine guide](../docs/running-on-different-machines.md) covers the tools that actually run.
 
@@ -12,10 +12,10 @@ A manager asks whether to change follow-up on assigned repairs. The fictional re
 
 ## Proposed flow
 
-1. **Approve the scope.** Agree on the decision, source, fields, properties, dates, storage, recipients, deletion schedule and independent source totals. Keep personal details, notes, photos and financial records out of the pilot.
-2. **Retrieve coded events.** Accept an approved file or use a separate importer to read an external application programming interface (API), a defined way to request records from the source system. Restrict calls to the agreed system and fields. Only the importer holds read-only source credentials. It cannot change records or send reports.
-3. **Verify the snapshot.** Preserve a fixed copy for the reporting period. Check every page of results, time offsets, duplicate events, missing matches and independent totals. Map each source to the same definitions. Calculate one result per measure, group and period and keep incomplete work visible.
-4. **Prepare a summary.** Enforce the permitted audience and hide small groups and comparisons that could reveal someone. If the firm agrees, local artificial intelligence (AI) may draft internal text from that summary on an approved device. Block external access, raw records and publication by the model. A local draft must work offline.
+1. **Approve the scope.** Agree on asset type, decision, source, fields, period, storage, recipients, deletion schedule, suppression and independent totals. For the pilot, permit coded maintenance events and only the authorized property-level aggregates in the [KPI register](../business/kpi-register.md). The rent-collection exception is limited to aggregate rent due and collected by property and period.
+2. **Retrieve approved data.** Accept a restricted export or use a separate importer to read a source through an application programming interface (API). Restrict calls to the agreed system and fields. Only the importer holds read-only source credentials. It cannot change records or send reports.
+3. **Verify the snapshot.** Preserve a fixed copy for each reporting period. Check every page, period, unit/area denominator, aggregate total, duplicate and missing match. Map each source to the same definitions. Hold incomplete or conflicting measures.
+4. **Prepare a summary.** Enforce the permitted audience and suppress groups that could identify someone. If the firm agrees, local artificial intelligence (AI) may draft internal text from verified, non-identifying aggregates. Block external access, raw records and publication by the model. A local draft must work offline.
 5. **Review and follow up.** An analyst verifies figures, explanations and recipients. The firm posts approved summaries in its existing portals. Record the manager’s decision, owner, baseline, expected effect, review date, implementation and actual outcome in the approved workspace.
 
 **External tasks.** A cloud API may serve approved public tasks, such as public research or a public-facing draft. It receives only cleared material. It never receives client records, internal summaries, prompts or drafts.
@@ -29,6 +29,7 @@ A manager asks whether to change follow-up on assigned repairs. The fictional re
 | The firm declines AI, the model fails or a draft invents a cause | Finish from verified figures manually. Never reroute internal work to a cloud AI service. |
 | Unclear audience or failed authorization | Withhold the summary. Confirm the recipient and scope before release. |
 | Cloud service fails, exceeds its limit or would receive internal material | Stop or complete the external task manually. Block the request before transmission. |
+| An aggregate is incomplete, unsafe to report or cannot be reconciled | Omit that KPI, report the gap and continue only with unaffected verified measures. |
 
 ## What to investigate
 
@@ -36,10 +37,10 @@ A manager asks whether to change follow-up on assigned repairs. The fictional re
 |---|---|
 | 01. Frontend | What can each existing portal display? What does the manager present to a board? |
 | 02. Backend | What must run on a schedule, and what happens if a report fails? |
-| 03. Records and calculations | Does a row represent a request, event or visit? How do we avoid counting reassignments as new jobs? |
+| 03. Records and calculations | Does a row represent a request, event, unit, lease or area total? How do we avoid mixing denominators and periods? |
 | 04. AI tool access | How do we prove the internal local model sees only approved summaries and cannot reach the importer, network, portals or cloud services? |
 | 05. AI task limits | Which comparisons help the analyst? What time and cost limits should stop a run? |
-| 06. External services and integrations | Which cloud APIs are approved for public tasks, and what material may they receive? Can an export or read-only data API expose only coded event history? What are its permissions, page limits, fees and update delays? |
+| 06. External services and integrations | Which cloud APIs are approved for public tasks, and what material may they receive? Can a read-only source return authorized property-level aggregates? What are its permissions, limits, fees and update delays? |
 | 07. Dynamic dashboards | Which charts answer each role's questions using verified metrics? |
 | 08. Decisions and KPIs | Who owns each target, what is the baseline and when will results be reviewed? |
 | 09. Security and privacy | Can we deny access across firms, properties and associations and verify record deletion? |
@@ -52,7 +53,7 @@ A manager asks whether to change follow-up on assigned repairs. The fictional re
 
 ## Prototype check for the fictional example
 
-Compare the [fictional events](../synthetic/work-orders.csv) with the [known answers](../synthetic/expected-results.md). A missing first visit must not erase a known completion. Repeated exports must not inflate counts. A conflicting duplicate or reversed interval must block the affected result.
+Compare the [fictional events](../synthetic/work-orders.csv) with the [known answers](../synthetic/expected-results.md). A missing first visit must not erase a known completion. Formula checks cover property aggregates too. Repeated exports must not inflate counts; conflicting or incomplete inputs block affected results.
 
 The current calculation uses a fictional file only. Future tests should compare that file with simulated API pages, including a missing page and a repeated page. Check the local model with the network disconnected and observe network activity when connected. Stop the model and reproduce the same figures manually.
 

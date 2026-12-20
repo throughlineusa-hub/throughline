@@ -1,39 +1,39 @@
 # Executive Summary
 
-**Version:** 0.3 · **Revision date:** December 20, 2026 · **Status:** Service introduction
+**Version:** 0.4 · **Revision date:** December 20, 2026 · **Status:** Service introduction
 
-**Project title:** Where do maintenance requests need attention?
+**Project title:** Property performance—from work orders to portfolio value
 
-**Prepared for:** Residential property managers
+**Prepared for:** Residential, commercial, mixed-use and association property managers
 
 **Prepared by:** ThroughLine
 
 ## The decision
 
-Before changing vendors or adding staff, check where repairs spend the most time. ThroughLine advises small businesses across industries. For residential property managers, the question is whether a change to scheduling or follow-up is worth testing. Owners also judge managers on occupancy, time to lease and collections.
+Where is work slowing down, which portfolio measure needs attention, and what change is worth testing? ThroughLine helps small property management businesses connect day-to-day operations to owner and board decisions.
 
-## What a completion report can miss
+## A broader KPI view
 
-**Fictional example.** Three rental repairs took 8, 10 and 28 hours. The middle value is 10 hours. A fourth request is still open and a fifth was canceled. Reporting only the three completions hides the request that may need attention today.
+**Fictional example.** A maintenance report shows faster completions, but open repairs are growing and one building has rising vacancy. Reading completion time alone could miss both issues.
 
-Does the open request have a confirmed visit? If similar jobs stall at this point, the manager could test a reminder for unconfirmed visits.
+A decision-focused review can include:
 
-## What the manager would receive
+- **Maintenance:** response and completion time, open backlog, and—where linked records support them—repeat work and first-time fix.
+- **Leasing and occupancy:** occupancy or vacancy, make-ready time, days to lease, renewals and turnover.
+- **Collections and experience:** property-level rent collection rate and aggregate resident satisfaction, with response coverage.
 
-- A check of which request, acknowledgment, assignment, first visit and completion times are reliable. Missing times stay unknown.
-- A weekly visual report comparing similar repairs, with rental and condominium common-area work shown separately. Owners and boards see only their approved summaries through existing portals.
-- A record of the manager's decision, who will act and when the team will check the result.
+Use unit counts for residential properties and rentable area for commercial space. Keep associations, properties, periods and audiences separate. Add only measures supported by approved, reliable records.
 
-## How the firm controls its information
+## Value and ROI indicators
 
-The firm can approve a file or a read-only connection called an application programming interface (API). We would use coded maintenance events without personal details, notes, photos or financial records.
+Set a baseline and record implementation and service costs. Track possible benefits such as fewer vacancy days, repeat visits, overdue work or report-preparation hours. Where the benefit and cost can be verified, estimate ROI as `(verified benefit − cost) ÷ cost × 100`. If value, attribution or cost is unknown—or cost is zero—report ROI as unknown. A before-and-after change alone does not prove cause or guarantee savings.
 
-**Hybrid model.** Cloud APIs could support approved external work such as public research. With permission, local artificial intelligence (AI) could draft internal findings from verified group totals. No private analysis goes to cloud AI. An analyst checks each finding and can finish manually.
+## How the review works
 
-## How to evaluate a change
+Reconcile source totals, show counts with rates and keep missing values unknown. The manager chooses a change; an analyst checks the evidence and follows up on the outcome. Property owners and boards receive only their authorized summaries.
 
-Compare completion times for similar work against the starting point. Check whether open requests accumulate or more repairs reopen. We measure the process, not individuals. The manager decides whether to keep the change.
+**Hybrid model.** Approved cloud APIs may support external work using cleared material. Local artificial intelligence (AI), with permission, may draft internal findings from verified aggregate summaries. Keep private analysis out of cloud AI. An analyst reviews every report and can finish manually.
 
-**Next step:** Choose one recent maintenance decision. What did the manager need to know at the time, and what did the existing report leave unanswered?
+**Next step:** Choose one decision the manager faces this month. What evidence would change it, and which report does the current process leave unanswered?
 
 **Contact:** Richard Casimir and Lloyd Walter · throughlineusa@gmail.com

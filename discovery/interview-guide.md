@@ -8,7 +8,7 @@
 
 ### Understand the firm (5 minutes)
 
-**1. What does your business do?** Who are your customers? Roughly how many customers, units or projects, and staff?
+**1. What does your business do?** Who are your customers? Roughly how many customers, sites or projects, and staff?
 
 **2. Who relies on your team?** What do customers expect? How do they judge whether the work went well?
 
@@ -50,11 +50,11 @@ Choose one of the follow-ups on page 2. If they ask for a tool, ask: “How did 
 
 ## Follow-ups and interview notes
 
-Ask about a real decision first. Choose one follow-up that fits the person’s role. A conversation about access is not permission to collect records or connect to a system.
+Start with a real decision. Choose a role-specific follow-up. Discussing access does not authorize data collection or connection.
 
 ### Follow the decision
 
-**Firm principal.** What did this decision cost? Who could approve a change or pay for outside help? What could the current reports already tell you?
+**Firm principal.** What did this decision cost? Who approves a change or outside help? What do current reports already show?
 
 **Coordinator.** Which times were recorded for receipt, acknowledgment, assignment, first visit and closure? What happens after a reassignment or reopening?
 
@@ -62,21 +62,21 @@ Ask about a real decision first. Choose one follow-up that fits the person’s r
 
 **Condo board.** How was the last common-area repair approved? What could the board see? What did the manager have to explain?
 
-**Workarounds.** What did someone have to check outside the main system? How much time did that take? When does the current process work well?
+**Workarounds.** What is checked outside the main system? How long does it take? When does the current process work well?
 
 ### Ask about access after hearing the example
 
-**Source.** Which system holds the history? What can you export without personal details, free text, photos or financial information? Which totals could you check it against?
+**Source.** What system holds the data? Can it export approved property-level occupancy, lease, rent and survey totals without personal details or comments?
 
-**External data API.** Does the software offer a read-only connection for those same fields? Who controls it, and what would it cost?
+**External data API.** Does it offer read-only access to those fields? Who approves it, and what does it cost?
 
-**Hybrid tools.** Which external cloud services may see public material? What rules govern internal local AI?
+**Hybrid tools.** Which cloud services may receive cleared public material? What rules govern local AI for internal drafts?
 
 **Delivery.** Who checks a report before a customer or board sees it? Who sets access and deletion rules?
 
 ### Capture one decision per interview
 
-With permission, keep original notes in approved storage outside the project. Omit identifiers. Keep records, credentials and raw notes out of AI prompts. Mark estimates and unknowns.
+With permission, keep notes in approved storage outside the project. Omit identifiers, records and credentials from project files and AI prompts. Mark estimates and unknowns.
 
 | Field | What to capture |
 |---|---|
@@ -84,7 +84,7 @@ With permission, keep original notes in approved storage outside the project. Om
 | Interview | Role, priorities, note consent, pre-read version or none, identifiers removed (yes/no). |
 | Decision | Goal, trigger, frequency, owner, deadline, options, choice and reason. |
 | Evidence type | Per claim: reported, verified, inferred or decided. Include source and period. |
-| Current work | Steps, tools, gaps, hours/week, setup and ongoing costs. |
+| Current work | Steps, tools, gaps, weekly hours and costs. |
 | Permissions | Who decides about data access, external services, local drafting and release? What is still unconfirmed? |
 | Outcome | Starting point, expected benefit, result, side effects and review date. |
 | Follow-up | What to verify, which role to ask, permission to follow up and materials sent. |

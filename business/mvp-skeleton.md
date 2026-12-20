@@ -2,7 +2,7 @@
 
 **Internal working design · December 20, 2026.** A minimum viable product (MVP) is the smallest version that can test whether a service helps someone make a decision. For small businesses across industries, start with one recurring decision, an owner who can act and a result that can be checked.
 
-**One proposed pilot:** A residential property management firm managing both rentals and condominium associations would consider changing how it assigns or follows up on maintenance requests. Identify the longest measurable interval for comparable requests and check possible explanations. Participation, usable records and outcomes are unconfirmed.
+**One proposed pilot:** One small property management firm manages rentals and condominium associations. The proposed two-month consulting pilot investigates maintenance and, where reliable authorized aggregates already exist, leasing/occupancy, turnover, rent collection and resident satisfaction. Select measures with the firm; participation, usable records and outcomes remain unconfirmed. This asset mix is the first proposal, not the limit of ThroughLine's property management scope.
 
 See the [business brief](brief.md), [fixed pilot terms](pricing.md#property-management-pilot), [founder decisions](decision-log.md) and [evidence limits](sources.md). For installation, commands and expected output, use the [machine guide](../docs/running-on-different-machines.md).
 
@@ -17,7 +17,7 @@ See the [business brief](brief.md), [fixed pilot terms](pricing.md#property-mana
 
 **Decided:** The [hybrid model](#hybrid-model) uses cloud APIs for external work and local artificial intelligence (AI) for internal work. Analyst review is required with or without AI.
 
-**Proposed software:** An external service for approved public tasks, a separate importer for authorized exports or data APIs and a local drafting tool. The Python example calculates fictional measures offline without AI. There is no live connection, integrated model, account system, automatic delivery or subscriber application.
+**Proposed software:** Cloud APIs for approved public tasks, a separate importer for authorized source data and local AI for internal drafting. The Python example calculates fictional maintenance measures offline without AI. There is no live connection, integrated model, account system, automatic delivery or subscriber application.
 
 ## Adapting the service to a business
 
@@ -32,15 +32,15 @@ The following is a **consulting workflow to confirm with the firm**. The propose
 | Feature and user | Input and action | Output and check |
 |---|---|---|
 | 1. Qualification — firm principal | Describe a recurring problem, urgency, buyer, budget, decision deadline and alternatives. | Agree on one decision owner, scope, available staff time and review date. If there is no decision to influence, stop. |
-| 2. Assessment — analyst and coordinator | Review a blank export layout or the source's field definitions. Confirm which times are real events, who can authorize a connection and whether local drafting is permitted. | Field map and gap list for each portfolio. Identify what can be measured, what needs recording and whether to proceed. Resolve any scope or fee change in writing. |
-| 3. Authorized data intake — analyst | Agree on fields, tools, storage, retention, deletion and access. Reconcile the approved export or read-only API response to independent source counts. | Versioned snapshot, meaning a fixed copy for a reporting period. Flag missing matches and duplicate events. Hold affected measures on conflicting records or totals. |
-| 4. Baseline — analyst and manager | Apply the [KPI register](kpi-register.md) to comparable work. Separate rentals by property and common-area work by association. Review open, canceled and reopened requests. | Confirm starting values, missing records, target and an unintended effect to monitor, such as more reopened work. Record where there is too little evidence. |
-| 5. Weekly review — analyst | Investigate a reported issue and look for less visible changes. Check observations with staff. Compare like request types, urgency and observation periods. | A proposed one-page chart with source, dates, units, counts, exclusions, uncertainty, change from baseline and a next step or “no action warranted.” |
+| 2. Assessment — analyst and coordinator | Review available field definitions and aggregate reports. Confirm asset types, definitions, source permissions, privacy, cadence, client effort and whether local drafting is permitted. | Readiness and gap list by property type. Proceed only with authorized, reconciled, non-identifying sources and work that fits the fixed offer. |
+| 3. Authorized data intake — analyst | Agree on fields, storage, retention, deletion, recipients and source totals. Import coded maintenance events and only approved property-level aggregates. | Versioned snapshot for each source and reporting period. Reconcile dates, records, units/area, rent totals and survey counts. Hold conflicting or incomplete measures. |
+| 4. Baseline — analyst and manager | Apply the [KPI register](kpi-register.md). Keep rental, commercial, mixed-use and association measures in their own denominators and periods. | Confirm baseline, coverage, target and a side-effect check. Mark unavailable measures unknown; do not impute. |
+| 5. Review — analyst | Review maintenance weekly. Review occupancy, leases, turnover, aggregate rent collection and satisfaction at a suitable monthly or lease-cycle cadence when source updates support it. Check interpretations with staff. | A report with source, dates, units, counts, exclusions, uncertainty, baseline comparison and a next step or “no action warranted.” |
 | 6. Release — analyst and firm | Reproduce the numbers, check claims and audience, and review any local AI draft against the evidence. Verify permissions with a fictional preview. | Record report version, reviewer and recipients. Have the firm post approved summaries in its existing portals. Hold an unverified result or an audience with unclear access. |
 | 7. Decision and follow-up — manager | Choose whether to test one change. Record the decision, owner, due date, baseline, expected effect, cost, review date and any remaining uncertainty. | Track acceptance, implementation and actual outcome separately in the client's approved workspace. Compare with baseline and side effects. Keep, adjust, stop or collect more evidence. |
 | 8. Closeout — firm and ThroughLine | Review findings, delivery hours, costs, corrections and willingness to continue. Return agreed reports and definitions. | Record what helped, what failed and what remains unknown. Revoke access and document retention or deletion. Any continuation needs separate terms. |
 
-**Fictional example.** A rental request is assigned in two hours. Four more hours pass before the first visit. Ask whether an access window, parts or scheduling explains that interval. If follow-up was repeatedly missed, test a check for assignments without a confirmed visit. Compare elapsed time and reopened work before deciding to keep it.
+**Fictional examples.** A rental repair is assigned in two hours; four more hours pass before the first visit. Check access and scheduling before testing a reminder. A separate monthly property summary shows 44 occupied and 2 vacant homes, with 2 unknown. Keep the 2 unknown out of both occupancy and vacancy denominators. These examples do not establish client outcomes.
 
 ## Hybrid model
 
@@ -64,7 +64,7 @@ A file export may be enough for a weekly review. Consider a read-only external d
 
 #### 2. Establish the numbers
 
-Map source fields to the [event definitions](kpi-register.md#working-definitions-for-the-fictional-example). Reviewed calculations produce the counts, intervals and charts. Record the source version and rule used. Keep individual work orders in the approved data workspace. Apply audience limits and suppress small groups and comparisons that could reveal a person before preparing any AI input.
+Map source fields to the [event definitions](kpi-register.md#working-definitions-for-the-fictional-example) and property-specific KPI formulas. Reviewed calculations produce the counts, intervals and charts. Record the source version and rule used. Property-level aggregate totals can support occupancy, leasing, collections and resident measures only with explicit permission and reconciliation. Suppress small groups and comparisons that could reveal a person before preparing any AI input.
 
 #### 3. Draft locally or finish manually
 
@@ -84,15 +84,16 @@ Set a time and cost limit for each task. A failed, unsupported or over-budget dr
 
 ## Who can see what
 
-The management firm confirms the authorized recipients and boundaries for each audience. Pilot outputs are aggregate maintenance summaries; suppress small groups or comparisons that could identify a person. Enforce the same boundaries for downloads and presentations.
+The management firm confirms the authorized recipients and boundaries for each audience. Pilot outputs are aggregate property measures. Suppress small groups or comparisons that could identify a person. Enforce the same boundaries for downloads and presentations.
 
 | Audience | Proposed delivery | Scope |
 |---|---|---|
-| Authorized firm staff | Internal operating review in the firm's approved workspace | Portfolio overview with separate property and association groups, request queues, process delays, gaps and decisions. |
-| Landlord or rental owner | Existing owner portal | Only approved maintenance measures for that owner's properties. No other owner's totals or board records. |
-| Condominium board | Existing board portal and management-led presentation | Only that association's common-area activity and agreed follow-up. No rental portfolio, private unit details or other association. |
+| Authorized firm staff | Internal operating review in the firm's approved workspace | Only approved property groups, measures, gaps and decisions; separate property types and associations. |
+| Landlord or rental owner | Existing owner portal | Only approved measures and aggregates for that owner's properties. No tenant-level records or another owner's totals. |
+| Condominium or community board | Existing board portal and management-led presentation | Only that association's approved common-area activity and agreed aggregates. No rental portfolio, unit-level delinquency or another association. |
+| Commercial property owner | Existing approved channel | Only approved measures for that owner's building or portfolio. Keep area-based occupancy separate from residential unit rates. |
 
-**Input exclusions:** No free text, photos, names, contact details, street addresses, personal identifiers, Social Security or driver's license numbers, account numbers or financial records. Use nonpersonal codes assigned by the firm. The firm retains any lookup. Keep real records and raw notes out of this project and AI prompts.
+**Input exclusions:** No free text, photos, names, contact details, street addresses, personal identifiers, Social Security or driver's license numbers, account numbers, transaction-level ledgers, tenant balances, unit-level delinquency, individual survey responses or survey comments. The sole financial-input exception is an explicitly authorized aggregate of rent due and collected by property and period. The firm retains any lookup. Keep client records and raw notes out of this project and AI prompts.
 
 **Decision limits:** Never use AI for tenant screening, eviction, individual tenant or unit-owner decisions, or employee ranking. The [technical report](technical-background.md#231-ai-agent-responsibilities) explains review responsibilities. The firm decides what to change.
 
@@ -103,6 +104,9 @@ The management firm confirms the authorized recipients and boundaries for each a
 | External FAQ request uses only cleared text | Inspect the simulated cloud API request. Verify the source, cost limit and human review. No private context or automatic publication. |
 | External request includes an internal summary or private instruction | Block the request before transmission. Keep the work internal, even when an eventual recipient is a client. |
 | Cloud service fails or exceeds its limit | Stop the external task or complete it manually. Verified internal calculations remain available. |
+| Rent collection data are requested | Accept only explicitly authorized, reconciled rent-due and rent-collected totals by property and period. Reject ledger lines, tenant balances, account identifiers or unit-level delinquency. |
+| Occupancy or leasing records have unknown units, area or status | Reconcile the eligible denominator and show coverage. Keep the unknown portion out of both occupied and vacant rates. |
+| Resident survey group is small or includes comments | Suppress the result or request only an approved aggregate score and counts. Do not send individual answers or free text to the local model. |
 | Fictional records, including duplicate, missing and reopened events | Match the [worked example](../synthetic/expected-results.md) and explain exclusions. A missing visit must not erase a known completion time. |
 | Conflicting duplicate, mismatched total or unexplained time reversal | Hold the affected calculation, locate the problem, correct the mapping or source and rerun. |
 | An API omits a page or repeats it on retry | Detect the gap or repetition against source totals. Repeating a completed import cannot increase request counts. |
@@ -112,7 +116,7 @@ The management firm confirms the authorized recipients and boundaries for each a
 | Local model stopped or AI permission withheld | Complete the report manually with the same figures. No remote AI request or automatic release. |
 | No exception or insufficient data | Recommend no change when evidence is adequate and within expectations. If evidence is incomplete, state exactly what is missing instead. |
 | Unsupported AI claim, failed tool or exceeded budget | Reject the draft and continue with reviewed calculations. Record corrections and time. |
-| End-of-pilot review | Can the manager explain a decision and its evidence? Can the analyst repeat the report within agreed effort? Compare actual delivery cost with [pricing](pricing.md#what-to-measure). Document unmet conditions even if the outcome is unknown. |
+| End-of-pilot review | Can the manager explain each decision and its evidence? Can the analyst repeat the report within the fixed scope? Compare actual delivery cost with [pricing](pricing.md#what-to-measure). Document unavailable measures and unmet conditions. |
 
 Only the bundled calculation and document checks run locally. The remaining acceptance checks require a later implementation or a review with the firm. A single engagement tests feasibility; it cannot establish causation, repeatability across firms or market demand.
 
@@ -122,9 +126,9 @@ Only the bundled calculation and document checks run locally. The remaining acce
 |---|---|---|
 | Subscriber workspace alongside consulting | Let subscribers filter verified measures, inspect sources, review recommendations and track actions and outcomes. | Repeated user need, permissions by role and portfolio, price and cost evidence. No product or stack is selected. |
 | Scheduled imports, alerts and local AI assistance | Reduce repetitive preparation and flag changes for analysts. | Stable definitions, repeatable exports or approved API reads, reconciled totals, failure tests and measured savings after review and rework. |
-| Owner financial reporting | Summarize income, expenses, operating income and maintenance cost. | Approved ledgers, unit counts and reconciled periods. No financial import in the pilot. |
+| Owner financial reporting | Summarize net operating income, expenses and broader financial results. | Separate approval and reconciled financial records. The pilot's only financial input is authorized aggregate rent due/collected totals; no ledgers or statements. |
 | Association financial reporting | Compare budget to expenses, reserves, outstanding fees and capital projects. | Confirm who keeps the books and approves access. Unit-level delinquency is restricted to authorized firm staff and board officers; owners receive only permitted aggregates. |
-| Leasing and occupancy reporting | Show occupancy, vacancy, turnover, renewals and days to lease from approved unit and lease records. | Unit inventory, lease status, move-out and listing dates, owner-level permissions and reconciled counts for each date. Show unknown status separately. |
-| Resident experience reporting | Show aggregate satisfaction results and follow-through on service requests. | Authorized survey design, response counts, suppression rules and bias checks. No individual responses. |
+| NOI and property operating-cost reporting | Summarize net operating income and maintenance costs by appropriate unit or area. | Separate approval, ledger reconciliation and financial scope. Not included in the proposed pilot. |
+| Association dues and delinquency reporting | Assess association collections or balances. | Outside the pilot. Requires separate authorization, audience controls and decision-log review. No unit-level delinquency for owners. |
 
 Resident-facing services, dispatch automation, staff scorecards and cross-client comparisons are outside the pilot. Revisit the [architecture questions](../architecture/00-system-overview.md) with observed needs before expanding.
