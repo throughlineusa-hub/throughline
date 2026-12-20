@@ -55,7 +55,7 @@ A manager asks whether to change follow-up on assigned repairs. The fictional re
 
 Compare the [fictional events](../synthetic/work-orders.csv) with the [known answers](../synthetic/expected-results.md). A missing first visit must not erase a known completion. Formula checks cover property aggregates too. Repeated exports must not inflate counts; conflicting or incomplete inputs block affected results.
 
-The [larger offline demonstration](../docs/property-backend.md) builds a local snapshot from five fictional files. It checks intake and event counts, freezes status at weekly cutoffs and calculates monthly measures from property totals and counts of completed cycles. The analyst preview includes all fictional scopes. Filtering the display does not enforce client or recipient permissions.
+The [larger offline demonstration](../docs/property-backend.md) builds a local snapshot from five fictional files. Its separate import exercise maps two prepared cumulative file layouts to shared records, reconciles three cutoffs and retains local reporting history. Dated reports are rebuilt from records available at their own cutoff. This does not connect to a business system or authorize client access. The analyst preview includes all fictional scopes. Filtering the display does not enforce client or recipient permissions.
 
 Future tests should compare a file with simulated API pages, including a missing page and a repeated page. Check the local model with the network disconnected and observe network activity when connected. Stop the model and reproduce the same figures manually.
 

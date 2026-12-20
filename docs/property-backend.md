@@ -27,7 +27,7 @@ week       | requests | closed | open | canceled | reopened | visit_times | medi
 ## Read the report together
 
 1. **Richard: explain R01.** Select residential rentals. For the week starting September 28, 11 closed + 6 open + 1 canceled = 18 new repairs. Three reopened at least once; those requests are already counted. All 11 closures have a known wait. The median, or middle wait, is 37.93 hours. The 90th percentile (P90) is 43.6 hours. These are assignment-to-visit times, not total repair times.
-2. **Lloyd: challenge the comparison.** In the four weeks starting August 10 the weekly medians ranged from 16.52 to 20.02 hours. In the next four they ranged from 37.93 to 44.27. Open work at the weekly cutoffs rose from 22 of 67 requests to 32 of 75. Reopened counts were 8 and 5. Open **Weekly status history**: two of the 11 closures in the week of September 7 lack visit times. What might the chart miss?
+2. **Lloyd: challenge the comparison.** In the four weeks starting August 10 the weekly medians ranged from 16.52 to 20.03 hours. In the four weeks starting September 7 they ranged from 37.93 to 44.28. Open work at the weekly cutoffs rose from 22 of 67 requests to 32 of 75. Reopened counts were 8 and 5. Open **Weekly status history**: two of the 11 closures in the week of September 7 lack visit times. What might the chart miss?
 3. **Swap roles.** Run `python3 -m throughline review R02`, then `python3 -m throughline review A01`. Check the matching tabs. Only seven and four of eight medians, respectively, can be shown. Hold the eight-week comparison. In R02’s monthly table, July collection is **Unknown** (no rent totals); August survey values are **Withheld** (too few replies). Neither means zero.
 4. **Test the denominator.** In April, `M01-U` has 44 occupied homes out of 46 with known status, not 48. `C01` has 7,200 leased square feet out of 8,000 known. `M01-A` measures the commercial portion of the mixed-use building independently. These are additional measurement exercises outside the rental/condominium proposal.
 
@@ -58,6 +58,90 @@ The [generator](../throughline/sample.py) uses fixed starting values for its ran
 | `monthly.csv` | Review rates with their numerators and denominators. Amounts are in cents; the HTML shows dollars. |
 | `metrics.json` | Read the screened results and batch settings from another program. JSON stores named fields and lists. `null` marks a value that is unavailable, withheld or not applicable. |
 | `fictional.sqlite` | Inspect the **unscreened fictional** sources, file checks and SQL views. It is a development database, not a client workspace. |
+| `inbox/<cutoff>/*.csv` and `manifest.json` | Simulated cumulative source deliveries. `prepare --replace` recreates these pinned inputs. |
+| `history/index.html` and `history/<cutoff>/` | Open the delivery timeline and each screened, dated report with its CSV and JSON extracts. The browser selector does not restrict access. |
+| `history.sqlite` | Inspect the normalized fictional history, one receipt per source file and the `import_history` summary view. Original input files remain separately in `inbox/`. |
+
+## Practice file ingestion and history
+
+The original `demo` generates one complete dataset directly. The separate ingestion exercise simulates a source system delivering the same fictional history in three **cumulative exports**: each later file contains the records available through a newer cutoff, not just the new rows. Two files use a familiar comma-delimited layout. One uses semicolons, renamed and reordered columns, local date formats and dollars. A mapping converts both layouts to the same fields before calculation.
+
+This teaches **ETL** (extract, transform, load):
+
+1. **Prepare** simulates three source deliveries and their small manifests. The `standard` and `office` files are different presentations of known fictional data. They are stored under `build/throughline/inbox/`.
+2. **Extract and transform** reads only the expected files and columns. `throughline/delivery.py` maps headers, dates, status codes and dollar amounts into the project's shared record definitions. Amounts convert to cents without floating-point arithmetic.
+3. **Validate and reconcile** checks the manifest, exact cutoffs, row counts, all five approved record sets, timestamps, relationships, duplicates and expected totals. The controls in `synthetic/history-controls.json` pin the invented records. This is deliberately not a generic importer: it rejects arbitrary or client exports.
+4. **Load** stores each new request, event, property-month aggregate and duration-frequency row in `history.sqlite`. It records the delivery layout, cutoff, source-file hash, row count and how many records were newly added.
+5. **Calculate and report** reconstructs a fresh analytical database for one accepted cutoff, runs the same reviewed SQL, then applies the same screening and report code. A later delivery does not revise an earlier cohort's cutoff.
+6. **Verify** repeats those steps, checks database relationships and original delivery hashes, and compares each generated historical report with the saved copy.
+
+### Run the three fictional deliveries
+
+```sh
+python3 -m throughline prepare
+python3 -m throughline ingest
+python3 -m throughline history
+python3 -m throughline check-history
+open build/throughline/history/index.html
+```
+
+`prepare` creates missing inbox folders; `prepare --replace` restores the generated files. `ingest` processes all three cutoffs in order. You can provide one, such as `python3 -m throughline ingest 2026-09-21`, but later cutoffs must wait until earlier ones are accepted. A successful retry says **already loaded; no rows added**. If validation fails, the transaction rolls back and the saved history is unchanged.
+
+The timeline distinguishes **source rows** (what the export contains), **unique rows** (after identical event copies are removed), **already stored**, and **new rows**. It is incorrect to add the cumulative totals together. For example, the September 28 export has 5,578 event rows. Nineteen are identical copies, leaving 5,559 unique events. Of those, 5,320 were stored from the first delivery; this update adds 239 events. Some new events belong to requests that were already stored.
+
+| Cutoff (exclusive, Boston time) | Layout | Requests in export (+ new) | Event rows − copies = unique (+ new) | Property-month rows (+ new) |
+|---|---|---:|---:|---:|
+| Sep 21, 2026, 00:00 | standard | 1,052 (+1,052) | 5,338 − 18 = 5,320 (+5,320) | 25 (+25) |
+| Sep 28, 2026, 00:00 | office | 1,098 (+46) | 5,578 − 19 = 5,559 (+239) | 25 (+0) |
+| Oct 5, 2026, 00:00 | standard | 1,143 (+45) | 5,816 − 20 = 5,796 (+237) | 30 (+5) |
+
+The first two exports have April–August monthly totals: September is not a complete calendar month at those cutoffs. The October 5 export adds September for five measured scopes; the condominium association has no monthly occupancy row. Do not mix the separate home and square-foot denominators.
+
+To inspect the receipts directly, paste this at a Python prompt:
+
+```python
+from pathlib import Path
+from throughline.results import reader
+
+db = reader(Path("build/throughline/history.sqlite"))
+query = """
+SELECT stop_exclusive, layout, requests, new_requests,
+       event_rows, duplicates, events, new_events,
+       property_months, new_property_months
+FROM import_history ORDER BY stop_exclusive
+"""
+for row in db.execute(query):
+    print(tuple(row))
+db.close()
+```
+
+In the September 28 row, `5,578 - 19 = 5,559` unique event rows, then `5,559 - 5,320 = 239` newly stored. This query is read-only. `new_property_months = 0` because the September monthly summary is not complete at that cutoff.
+
+### The history design, step by step
+
+| File | Responsibility |
+|---|---|
+| [`delivery.py`](../throughline/delivery.py) | Simulates the two layouts, reads the manifest, converts values, rejects unexpected files and compares normalized rows with pinned fictional controls. |
+| [`database.py`](../throughline/database.py) | Shares parsing and domain checks with the original build; loads only new rows and rechecks chronology, relationships and business totals. |
+| [`schema.sql`](../throughline/sql/schema.sql) | Defines the business tables, keys, constraints, source receipts and a view of the latest accepted cutoff. A request, event, property-month summary and duration-frequency row are distinct grains. |
+| [`history.sql`](../throughline/sql/history.sql) | Defines a receipt summary: cumulative totals, duplicate copies, prior rows and newly inserted rows. |
+| [`history.py`](../throughline/history.py) | Opens one transaction per delivery, rejects skipped cutoffs, checks earlier snapshots, exposes a read-only archive and rebuilds an `as-of` view. |
+| [`__main__.py`](../throughline/__main__.py) | Provides the commands and publishes reports only after a complete build. |
+| [`test_history.py`](../tests/test_history.py) | Checks layout mapping, cutoffs, idempotent retry, rollback, preserved earlier reports, read-only review and source verification. |
+
+`ingest` uses a SQLite transaction: the database either accepts the entire checked delivery or none of it. Its supported write path only appends rows. A repeated event in a cumulative export is recognized and not inserted twice. A changed or missing earlier row causes the new cutoff to be rejected rather than silently rewriting history. This does **not** make the local file tamper-proof: a person who edits the database outside the program can alter it. The SHA-256 file fingerprints help detect changes to the saved exercise files; they are not signatures or a security control.
+
+`history.sqlite` holds the event and receipt history. Each dated report in `history/` is rebuilt at its fixed exclusive cutoff. For the request-level maintenance measures, the reporting week is still frozen at the following Monday. For example, October's later load does not rewrite a September week's status at its earlier Monday cutoff. `review --as-of` lets you read the eight-week comparison a manager could have seen at each accepted cutoff:
+
+```sh
+python3 -m throughline review R01 --as-of 2026-09-21
+python3 -m throughline review R01 --as-of 2026-09-28
+python3 -m throughline review R01 --as-of 2026-10-05
+```
+
+The September 28 as-of report includes the week of September 21, whose routine first-visit median is **41.54 hours**. The October 5 report adds the September 28 intake week and its **37.93-hour** median. The earlier saved cutoff stays the same. The change in fictional medians is not a real customer result or proof of a cause.
+
+`check-history` is separate from the original `check`: it audits the history database, re-reads the exact source files against their stored receipts, reconstructs all dated reports, and checks for missing, changed or unexpected saved report files. If you edit an accepted source, restore it with `python3 -m throughline prepare --replace`; if a check fails, stop and inspect before continuing. Do not edit the fictional controls or data to force a pass.
 
 ### Try a SQL query
 
@@ -89,10 +173,12 @@ The sixth of 11 rows is `W0506`, **2,276 minutes**. In `source/events.csv` find 
 python3 -m unittest discover -s tests -v
 python3 scripts/pilot_example.py
 python3 scripts/check_docs.py
+python3 -m throughline check-history
 ```
 
-The [backend tests](../tests/test_backend.py) check known results, malformed inputs, missing values, a stable no-change example and recovery. The separate December exercise checks the 10-hour rental and 19-hour condominium completion medians. `check` alone establishes repeatability; a wrong formula can repeat perfectly.
+The [backend tests](../tests/test_backend.py) and [history tests](../tests/test_history.py) check known results, malformed inputs, missing values, a stable no-change example, alternate file layouts, idempotent retries, cutoff order, rollback, preserved history and recovery. The separate December exercise checks the 10-hour rental and 19-hour condominium completion medians. `check` alone establishes repeatability; a wrong formula can repeat perfectly.
 
 - **If a check fails:** Stop using the affected result. Close any spreadsheet or database holding the file open. Verify the project version and Python/SQLite versions, rerun `demo` then `check`, and refresh the browser. A build error can leave an earlier report on disk. If the error persists, compare the source code and controls with the saved revision. Do not change expected totals to make a test pass.
 - **At the next working session:** Each founder runs the same revision on their own Mac, explains one number and identifies one gap. Compare the results and record review time. As a coding exercise, change the read-only query to inspect R01 on `2026-09-07`: only nine of 11 waits are known. Explain why the two missing times do not erase the closures.
+- **For the history exercise:** Both founders run `prepare`, `ingest`, `history` and `check-history`. Richard explains the difference between 5,578 source event rows and 239 new events in the second delivery. Lloyd compares `review R01 --as-of 2026-09-28` and `--as-of 2026-10-05`; then swap roles. Confirm the first report is unchanged after the final load.
 - **For discovery:** Use the [interview guide](../discovery/interview-guide.md) to learn about a recent decision before suggesting a reminder. Ask what the recorded times mean and who could authorize a restricted export. Keep original notes outside this project. A real pilot needs [separate scope, permissions and review](../business/mvp-skeleton.md#proposed-pilot-workflow). Never substitute client files into this exercise.

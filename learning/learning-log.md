@@ -66,7 +66,7 @@ The contact address appears twice in a PDF: as visible text and as the destinati
 
 The [hybrid design](../business/mvp-skeleton.md#hybrid-model) gives external and internal work different rules. A cloud API may serve an approved public task, such as drafting a public FAQ from cleared text. A read-only importer may retrieve approved events. A local AI model may draft an internal sentence from verified totals. Only the importer needs source access. Neither AI route receives individual rows or credentials.
 
-**Fictional exercise.** Split the [36 sample rows](../synthetic/expected-results.md#future-import-and-local-ai-checks) into two pages. One has 19 rental rows, the other 17 condo rows. If page two never arrives, can the report say “zero condo requests”? No. Hold the missing scope and reconcile the source before reporting. If both pages arrive and the local model stops, can the analyst finish? Yes, using verified calculations and manual wording.
+**Fictional exercise.** Split the [36 sample rows](../synthetic/expected-results.md#future-client-import-and-local-ai-checks) into two pages. One has 19 rental rows, the other 17 condo rows. If page two never arrives, can the report say “zero condo requests”? No. Hold the missing scope and reconcile the source before reporting. If both pages arrive and the local model stops, can the analyst finish? Yes, using verified calculations and manual wording.
 
 **Two-Mac review.** One founder checks the counts and the other checks the explanation. Then swap roles. Both should reproduce 10 rental hours and 19 condo hours as the fictional median completion times. Wording may differ. Compare time spent checking and correcting each draft with writing it manually.
 
@@ -88,3 +88,20 @@ Property-level collection may use authorized aggregate rent due and rent collect
 2. **SQL:** Try the [read-only query](../docs/property-backend.md#try-a-sql-query). Why is the sixth wait 2,276 minutes? In [the SQL](../throughline/sql/metrics.sql), `min` picks the earliest assignment. `occurred_at < cutoff` excludes the next Monday at midnight. Look for `count(seconds)` and `count(*)`: the first counts known waits; the second counts eligible requests, even with missing times.
 3. **Data engineering:** Compare April’s `to_lease` rows for R01 with the [worked check](../synthetic/expected-results.md#fictional-backend-checks). The two 29-day leases share a row. What happens if you count each distinct duration only once? You get the wrong median. Joining those rows directly to monthly rent could also count the same rent several times.
 4. **Review:** Tell the other founder what the R01 chart leaves out. An open request can have a long wait that is absent from a closed-work median. Name a question for the coordinator and one outcome you would monitor before recommending a change.
+
+## 2026-12-20 — Map fictional exports and preserve history
+
+The [historical exercise](../docs/property-backend.md#practice-file-ingestion-and-history) uses a second data pipeline. It simulates a standard export and an alternate office layout, maps both to the same fields, reconciles each full delivery and stores new fictional records with a reporting cutoff.
+
+```sh
+python3 -m throughline prepare
+python3 -m throughline ingest
+python3 -m throughline history
+python3 -m throughline check-history
+```
+
+1. **Richard:** Read `import_history` in [history.sql](../throughline/sql/history.sql). Explain why the second cumulative export reports 5,578 event rows but only adds 239 events.
+2. **Lloyd:** Compare the field and value conversions in [delivery.py](../throughline/delivery.py). Explain why we use cents as integers rather than floating-point dollars.
+3. **Together:** Compare `review R01 --as-of 2026-09-28` and `review R01 --as-of 2026-10-05`. Rebuild both reports and verify the earlier cutoff does not change.
+
+The test suite also removes a source file, tries a skipped cutoff, retries an accepted delivery and checks that a failed operation leaves previous data intact. These controls cover only the fictional exercise, not permissions, file security or production data retention.

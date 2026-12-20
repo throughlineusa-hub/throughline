@@ -1,18 +1,28 @@
--- A fresh database is one fictional firm's snapshot. A scope belongs to one
--- portfolio; the same request code can occur in several scopes.
-CREATE TABLE batch (
-    firm TEXT PRIMARY KEY CHECK (firm = 'FICTIONAL'),
+-- One fictional firm per database. The original demo has one batch; history
+-- keeps a receipt for each cutoff and stores each business record just once.
+CREATE TABLE batches (
+    firm TEXT NOT NULL CHECK (firm = 'FICTIONAL'),
     rule_version TEXT NOT NULL,
     first_week TEXT NOT NULL,
-    stop_exclusive TEXT NOT NULL,
-    minimum_group INTEGER NOT NULL CHECK (minimum_group > 0)
+    stop_exclusive TEXT NOT NULL PRIMARY KEY,
+    minimum_group INTEGER NOT NULL CHECK (minimum_group > 0),
+    layout TEXT NOT NULL,
+    loaded_at_utc TEXT
 );
 
+CREATE VIEW batch AS
+SELECT firm, rule_version, first_week, stop_exclusive, minimum_group
+FROM batches ORDER BY stop_exclusive DESC LIMIT 1;
+
 CREATE TABLE sources (
-    filename TEXT PRIMARY KEY,
+    stop_exclusive TEXT NOT NULL REFERENCES batches,
+    filename TEXT NOT NULL,
     source_rows INTEGER NOT NULL,
     loaded_rows INTEGER NOT NULL,
-    sha256 TEXT NOT NULL
+    inserted_rows INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    PRIMARY KEY (stop_exclusive, filename),
+    CHECK (source_rows >= loaded_rows AND loaded_rows >= inserted_rows AND inserted_rows >= 0)
 );
 
 CREATE TABLE scopes (

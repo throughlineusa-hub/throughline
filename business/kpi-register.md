@@ -48,7 +48,7 @@ Record the source, group, observation date, rule version, counts, exclusions and
 
 ## Pilot measures from coded maintenance events
 
-The [one-week fictional file](../synthetic/work-orders.csv) supports only maintenance calculations. The [larger demonstration](../docs/property-backend.md) uses separate fictional records and also calculates selected monthly measures. Neither contains client results.
+The [one-week fictional file](../synthetic/work-orders.csv) supports only maintenance calculations. The [larger demonstration](../docs/property-backend.md) uses separate fictional records and also calculates selected monthly measures. Its [historical exercise](../synthetic/expected-results.md#fictional-import-and-history-checks) maps two prepared export layouts at three fixed cutoffs; it does not connect to a business system or accept client files. None of these examples contains client results.
 
 | Measure | Eligible records and calculation | Measure idea adapted | Status and use |
 |---|---|---|---|

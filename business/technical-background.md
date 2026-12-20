@@ -1,10 +1,10 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.8 · **Revision date:** December 20, 2026 · **Status:** Proposed design
+**Version:** 0.9 · **Revision date:** December 20, 2026 · **Status:** Proposed design
 
 ThroughLine helps small businesses across industries use existing records to decide where work slows down, what to change and whether it helped. Property-management work can cover residential, commercial, mixed-use and association portfolios.
 
-The offline demonstration turns fictional repair histories and property totals into charts and tables for analyst review. Live connections and artificial intelligence (AI) integrations are proposed. A subscriber platform is planned after the pilot.
+The offline demonstration turns fictional repair histories and property totals into charts and tables for analyst review. A separate exercise maps two prepared fictional export layouts at three cutoffs and rebuilds historical reports from a local archive. It is not a client importer or a tamper-proof record. Live connections and artificial intelligence (AI) integrations are proposed. A subscriber platform is planned after the pilot.
 
 ### What to expect each week
 
@@ -237,7 +237,7 @@ Each developer uses a separate project copy and individual access. Record the ha
 
 #### 3.1.2 Development infrastructure
 
-**Fictional demonstration.** The program checks 1,143 requests over 26 weeks and six months of property totals. It compares the saved records and reports with a fresh run. Separate tests compare calculations with answers worked out by hand.
+**Fictional demonstration.** The program checks 1,143 requests over 26 weeks and six months of property totals. It compares the saved records and reports with a fresh run. A separate test loads three cumulative fictional file deliveries, reconciles each against its prior cutoff, and rebuilds each report without changing earlier results. Separate tests compare calculations with answers worked out by hand.
 
 ```mermaid
 flowchart LR

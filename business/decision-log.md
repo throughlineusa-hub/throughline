@@ -2,6 +2,14 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-20 — Fictional ingestion and reporting history
+
+**Owner:** ThroughLine founder. **Basis:** The founder requested the next two engineering steps, data ingestion and a historical database, with explanations, operator instructions and the [verification standard](../verify.md) applied. Extend the [fixed demonstration](#2026-12-20--fictional-property-reporting-backend) so the founders can check what a manager could have known about first visits at successive weekly cutoffs.
+
+Use differently formatted fictional file exports. Map them to the same [record definitions](kpi-register.md#which-records-qualify), reconcile each delivery and retain its source evidence and reporting cutoff. Test that retries cannot inflate counts, incomplete or conflicting deliveries cannot replace good history and an earlier review can be reproduced after a later load. Document the [working features](mvp-skeleton.md#what-works-today) and make the automated project checks repeatable. The exercise pins three cumulative cutoffs: September 21, September 28 and October 5, 2026.
+
+**Limits and review:** This extends offline development with invented records only. Live imports, client workspaces, AI use, access controls for recipients and deployment remain separate decisions. Review actual export layouts, correction rules, cost and permissions with the firm before designing a live process. The [proposed terms](pricing.md#property-management-pilot) and reporting definitions still apply.
+
 ## 2026-12-20 — Fictional property reporting backend
 
 **Owner:** ThroughLine founder. **Basis:** The founder requested a realistic fictional property dataset, a working backend using Python and SQL, and instructions both founders can use to verify it. Extend the one-week exercise into a repeatable offline demonstration. The manager's question is whether to test earlier follow-up between assignment and first visit. Check open and reopened work alongside elapsed time.

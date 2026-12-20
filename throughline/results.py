@@ -3,7 +3,7 @@
 import csv
 import json
 import sqlite3
-from contextlib import closing
+from contextlib import closing, nullcontext
 
 
 def reader(path):
@@ -18,9 +18,9 @@ def _hide(row, *names):
         row[name] = None
 
 
-def snapshot(path):
-    """Internal fictional summaries only. Unfiltered tables stay in the exercise DB."""
-    with closing(reader(path)) as db:
+def snapshot(source):
+    """Screen either a saved file or the caller's read-only, dated connection."""
+    with (nullcontext(source) if isinstance(source, sqlite3.Connection) else closing(reader(source))) as db:
         batch = dict(db.execute("SELECT * FROM batch").fetchone())
         minimum = batch["minimum_group"]
         weekly = []

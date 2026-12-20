@@ -1,0 +1,38 @@
+{
+  "fictional_batch": "2026-04-to-09-v2",
+  "cutoffs": {
+    "2026-09-21": {
+      "requests_and_unique_events": {"R01": [474, 2391], "R02": [318, 1616], "A01": [260, 1313]},
+      "source_rows": {"scopes": 6, "requests": 1052, "events": 5338, "monthly": 25, "durations": 128},
+      "normalized": {
+        "scopes": "bc0c9d24962d105dd24013309ee3dce9eefa7f556b965f4d1d3527f569c4fff6",
+        "requests": "dac4415114a5ce4ac3b770a340c4d09d30a3ad35b180fe9d1a4f0a0780863f23",
+        "events": "72fe81e9cb16aa8f2eb9369a75c8a67389a69a346dd4cd0af1fbb6528345f202",
+        "monthly": "d230ff47d664fbf598e482ba32ba9752aae00d71ef81f7bab53fcd8a3d149200",
+        "durations": "f1ccea581e525c53aacec5038ef0c932eff95167953bdc02e09cd411711fc313"
+      }
+    },
+    "2026-09-28": {
+      "requests_and_unique_events": {"R01": [493, 2493], "R02": [332, 1686], "A01": [273, 1380]},
+      "source_rows": {"scopes": 6, "requests": 1098, "events": 5578, "monthly": 25, "durations": 128},
+      "normalized": {
+        "scopes": "bc0c9d24962d105dd24013309ee3dce9eefa7f556b965f4d1d3527f569c4fff6",
+        "requests": "98cc1b21121cef2b7d0c73f53d16e26caba9f7ca10b28cb971047dd9757ca172",
+        "events": "927b76a82ec72843e211753fb124a45670df3a04c2a1c2ed6c3f44eaef09b7e2",
+        "monthly": "d230ff47d664fbf598e482ba32ba9752aae00d71ef81f7bab53fcd8a3d149200",
+        "durations": "f1ccea581e525c53aacec5038ef0c932eff95167953bdc02e09cd411711fc313"
+      }
+    },
+    "2026-10-05": {
+      "requests_and_unique_events": {"R01": [512, 2596], "R02": [345, 1753], "A01": [286, 1447]},
+      "source_rows": {"scopes": 6, "requests": 1143, "events": 5816, "monthly": 30, "durations": 160},
+      "normalized": {
+        "scopes": "bc0c9d24962d105dd24013309ee3dce9eefa7f556b965f4d1d3527f569c4fff6",
+        "requests": "249b7d925d41efef4f72ea62c101bade84bbe7d2a525dd01772ac16a57fd83f3",
+        "events": "5c55cd84905bf76a5d0ea9b61d96fd3ad12fcafd91cab71fd3dfbac66281dad7",
+        "monthly": "1d83d819e2e2c4978a81a598191b839011ae306f70966bbf4f1ce856aa5e30ad",
+        "durations": "4b0a3c6722cf8dcb85b32e79d0656577d4edd29dce266af30da9b4cf8b12ddb2"
+      }
+    }
+  }
+}

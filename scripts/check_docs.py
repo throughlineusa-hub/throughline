@@ -173,13 +173,18 @@ def check_system_integrity(docs, files, errors):
         "offline reporting command": "throughline/__main__.py",
         "fictional data generator": "throughline/sample.py",
         "source validation": "throughline/database.py",
+        "fictional delivery mapper": "throughline/delivery.py",
+        "historical archive operations": "throughline/history.py",
         "exercise schema": "throughline/sql/schema.sql",
         "property measures": "throughline/sql/metrics.sql",
+        "history receipt view": "throughline/sql/history.sql",
         "read-only review": "throughline/sql/review.sql",
+        "fictional history controls": "synthetic/history-controls.json",
         "report screening": "throughline/results.py",
         "analyst preview": "throughline/report.py",
         "preview styles": "throughline/report.css",
         "backend tests": "tests/test_backend.py",
+        "history tests": "tests/test_history.py",
         "documentation checker": "scripts/check_docs.py",
         "PDF build command": "scripts/pdf.sh",
         "PDF verification logic": "scripts/pdf/Checks.swift",
@@ -220,6 +225,7 @@ def check_system_integrity(docs, files, errors):
     kpis = docs["business/kpi-register.md"].lower()
     feature = docs["business/mvp-skeleton.md"].lower()
     sources = docs["business/sources.md"].lower()
+    verify = docs[VERIFY].lower()
     summary = docs[SUMMARY].lower()
     product = docs["business/product-overview.md"].lower()
 
@@ -247,6 +253,15 @@ def check_system_integrity(docs, files, errors):
         errors.append("business/sources.md: state vendor sources are for measure ideas only")
     if "hosted coding assistant" not in decision or "project code" not in decision or "fictional data" not in decision:
         errors.append("Decision log: record the approved hosted development-assistant boundary")
+    history_decision = "fictional ingestion and reporting history"
+    if history_decision not in decision or "three cumulative cutoffs" not in decision:
+        errors.append("Decision log: record the fictional ingestion and cutoff authority")
+    for token in ("python3 -m throughline prepare", "python3 -m throughline ingest",
+                  "python3 -m throughline history", "python3 -m throughline check-history"):
+        if token not in feature or token not in verify:
+            errors.append(f"History controls: missing operator or verification command {token!r}")
+    if "no client file" not in feature or "not a tamper-proof archive" not in feature:
+        errors.append("Feature guide: distinguish the fictional file exercise from client access and a tamper-proof archive")
 
     for status in ("prototype", "proposed pilot", "conditional pilot", "later", "excluded"):
         if status not in kpis:

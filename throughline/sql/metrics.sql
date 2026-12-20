@@ -73,8 +73,10 @@ ranked AS (
 )
 SELECT scope, week, work_type, urgency, stage, count(*) AS eligible,
        count(seconds) AS known, count(*) - count(seconds) AS missing,
-       round(avg(CASE WHEN pos IN ((n+1)/2, (n+2)/2) THEN seconds END) / 3600.0, 2) AS median_hours,
-       round(max(CASE WHEN pos = (9*n+9)/10 THEN seconds END) / 3600.0, 2) AS p90_hours
+       -- 36 seconds = one hundredth of an hour. Round the count of hundredths
+       -- first so exact half steps (e.g. 44.275 h) round up on each machine.
+       round(avg(CASE WHEN pos IN ((n+1)/2, (n+2)/2) THEN seconds END) / 36.0) / 100 AS median_hours,
+       round(max(CASE WHEN pos = (9*n+9)/10 THEN seconds END) / 36.0) / 100 AS p90_hours
 FROM ranked GROUP BY scope, week, work_type, urgency, stage;
 
 -- Each bin contains a number of completed cycles. Select the bin(s) that

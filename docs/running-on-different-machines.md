@@ -21,13 +21,13 @@ Richard and Lloyd both code and consult. Each Mac can run the fictional calculat
 |---|---|---|---|
 | Read reports or edit sources | PDF reader, UTF-8 text editor | Same | Same |
 | Run the maintenance example and documentation checks | Python 3.9+ | Python 3.9+ | Python 3.9+ |
-| Run the fictional backend and tests | Python 3.9+ with SQLite 3.28+, writable project folder and browser | Same | Same |
+| Run the fictional backend, ingest exercise and tests | Python 3.9+ with SQLite 3.28+, writable project folder and browser | Same | Same |
 | Copy a saved version | Git or extract a ZIP | Same | Same |
 | Rebuild or compare the published PDFs | Mac with Apple command-line tools and fonts | Use the checked-in PDFs; send source changes to a Mac | Same as Windows |
 
 The Python scripts use only the standard library, the modules included with Python. The backend uses Python's `sqlite3` module to create a local database file. It needs no separate database server, package installation, API key or internet access. Choose a Python installer matching the destination processor (x86-64 or ARM64) and OS. Do not transfer a compiled program or an installed Python environment from the other machine.
 
-**Verification record:** On December 20, 2026, one ARM64 Mac running macOS 26.2 passed the backend tests with Python 3.9.6 (SQLite 3.51.0), 3.12.7 and 3.13.1 (both SQLite 3.45.3). Project checks used Python 3.12.7 and Apple Swift 5.8.1. The local browser preview was checked across the six fictional scopes. Windows, Linux and the second Mac have not been verified directly. These results cover the bundled exercise, not a model or a live connection.
+**Verification record:** On December 20, 2026, one ARM64 Mac running macOS 26.2 passed all 15 backend and history tests with Python 3.9.6 (SQLite 3.51.0), 3.12.7 and 3.13.1 (both SQLite 3.45.3). Project checks used Python 3.12.7 and Apple Swift 5.8.1. The local browser preview was checked across the six fictional scopes and the historical cutoffs. Windows, Linux and the second Mac have not been verified directly. These results cover the bundled exercise, not a model or a live connection.
 
 ## 1. Get the same version
 
@@ -76,6 +76,11 @@ python3 -c "import platform, sqlite3; print(platform.platform(), sqlite3.sqlite_
 python3 -m throughline demo
 python3 -m throughline check
 python3 -m throughline review R01
+python3 -m throughline prepare --replace
+python3 -m throughline ingest
+python3 -m throughline history
+python3 -m throughline review R01 --as-of 2026-09-28
+python3 -m throughline check-history
 python3 -m unittest discover -s tests -v
 python3 scripts/pilot_example.py
 python3 scripts/check_docs.py
@@ -92,6 +97,11 @@ py -3 -c "import platform, sqlite3; print(platform.platform(), sqlite3.sqlite_ve
 py -3 -m throughline demo
 py -3 -m throughline check
 py -3 -m throughline review R01
+py -3 -m throughline prepare --replace
+py -3 -m throughline ingest
+py -3 -m throughline history
+py -3 -m throughline review R01 --as-of 2026-09-28
+py -3 -m throughline check-history
 py -3 -m unittest discover -s tests -v
 py -3 scripts\pilot_example.py
 py -3 scripts\check_docs.py
@@ -101,11 +111,12 @@ If `py` is unavailable but `python --version` reports a suitable Python 3 instal
 
 ### What success looks like
 
-Run the commands separately. Stop on an error. The backend's `demo` writes to `build/throughline/`, which is excluded from Git and must be regenerated after a transfer. Open `index.html` there in a browser. Use the [backend walkthrough](property-backend.md) for a guided review and SQL practice.
+Run the commands separately. Stop on an error. The `demo` output, generated fictional inbox, history database and dated reports are under `build/throughline/`, which is excluded from Git and must be regenerated after a transfer. The base exercise uses `fictional.sqlite`; the separate history exercise uses `history.sqlite`. Open the base `index.html` or `history/index.html` in a browser. Use the [backend walkthrough](property-backend.md) for a guided review and SQL practice.
 
 1. **Backend:** Expect 1,143 requests, 5,796 unique events and 30 property-month summaries. `check` reports a match with a fresh run. `review R01` prints eight weeks, latest first. Verify **37.93 hours** for the latest median wait from assignment to first visit. The [test suite](../tests/test_backend.py) finishes with `OK`.
-2. [The one-week example](../scripts/pilot_example.py) reads only the bundled [fictional event log](../synthetic/work-orders.csv) and [expected results](../synthetic/expected-results.md). Expect five rental requests and three condominium requests. Median completion times are **10 hours** and **19 hours**, respectively. The last line is `OK: both portfolios match the hand calculations.` Compare both groups, not a combined average.
-3. [The documentation check](../scripts/check_docs.py) prints `OK:` followed by Markdown and local link counts. It checks local links, headings, navigation, working rules, selected scope wording, status and contact details. It checks the single Executive Summary against the pilot terms and the [return on investment formula](../business/kpi-register.md#evaluating-the-return-on-a-change), and checks the four publication paths and configured page counts. Use the Mac checks below for the actual PDF pages. External websites and the meaning of each claim still need separate review.
+2. **History exercise:** `ingest` lists three cutoffs: **1,052 requests** with **5,320 events**; **1,098** with **5,559**; then **1,143** with **5,796**. The second delivery adds **46 requests and 239 events**, not the cumulative totals again. `check-history` reports that receipts and dated reports match.
+3. [The one-week example](../scripts/pilot_example.py) reads only the bundled [fictional event log](../synthetic/work-orders.csv) and [expected results](../synthetic/expected-results.md). Expect five rental requests and three condominium requests. Median completion times are **10 hours** and **19 hours**, respectively. The last line is `OK: both portfolios match the hand calculations.` Compare both groups, not a combined average.
+4. [The documentation check](../scripts/check_docs.py) prints `OK:` followed by Markdown and local link counts. It checks local links, headings, navigation, working rules, selected scope wording, status and contact details. It checks the single Executive Summary against the pilot terms and the [return on investment formula](../business/kpi-register.md#evaluating-the-return-on-a-change), and checks the four publication paths and configured page counts. Use the Mac checks below for the actual PDF pages. External websites and the meaning of each claim still need separate review.
 
 If these checks pass on both computers, record the commit ID, operating system, processor, Python and SQLite versions and results together. They cannot establish that production access controls or client delivery work.
 
@@ -169,7 +180,7 @@ An offline response alone does not verify isolation. Before any use beyond this 
 
 Two outside connections need separate tests. An **external cloud API** receives only cleared material for approved public tasks. A **source retrieval** connection lets an authorized importer read coded maintenance events and specifically approved aggregate property measures. Rent collection input is limited to reconciled property-level rent-due and rent-collected totals. The model must have no access to either connection, its credentials or raw responses. There is no command in this project to call an external service or fetch client data.
 
-To test a future importer, simulate the [fictional event log](../synthetic/work-orders.csv) in multiple pages and compare the result with the file using the same cutoff. Test separate property-level occupancy, lease, collection and satisfaction aggregates with known answers; reject unit-level financial data and individual survey responses. Remove a page, repeat a page and simulate an expired permission. Hold incomplete imports and do not inflate totals on retry. Inspect each simulated cloud request; block internal figures, prompts, findings and drafts. See the [worked checks](../synthetic/expected-results.md#future-import-and-local-ai-checks) and [property KPI formula checks](../synthetic/expected-results.md#property-kpi-formula-checks-fictional).
+To test a future importer, simulate the [fictional event log](../synthetic/work-orders.csv) in multiple pages and compare the result with the file using the same cutoff. Test separate property-level occupancy, lease, collection and satisfaction aggregates with known answers; reject unit-level financial data and individual survey responses. Remove a page, repeat a page and simulate an expired permission. Hold incomplete imports and do not inflate totals on retry. Inspect each simulated cloud request; block internal figures, prompts, findings and drafts. See the [future client import and AI checks](../synthetic/expected-results.md#future-client-import-and-local-ai-checks) and [property KPI formula checks](../synthetic/expected-results.md#property-kpi-formula-checks-fictional).
 
 ## Troubleshooting
 

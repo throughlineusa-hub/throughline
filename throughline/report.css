@@ -15,6 +15,15 @@ header strong { margin-left: auto; color: #f6d396; font-size: 13px }
           box-shadow: -7px 5px #76dbcd, 7px -5px #76dbcd; transform: skewY(-7deg) }
 main { padding: 30px 0 }
 .eyebrow { color: var(--teal); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px }
+.deliveries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 28px }
+.delivery { background: white; border: 1px solid var(--rule); border-top: 4px solid var(--teal);
+            border-radius: 10px; color: var(--ink); padding: 22px; text-decoration: none }
+.delivery:hover, .delivery:focus { border-color: var(--teal); background: #f8fffd }
+.delivery h2 { font-size: 28px; margin-top: 16px }
+.delivery span { display: block }
+.delivery b, .back { display: inline-block; color: var(--teal); font-size: 14px }
+.delivery b { margin-top: 24px }
+.back { margin-bottom: 18px }
 .switch { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px }
 input { position: absolute; opacity: 0; width: 1px }
 label, .panel, .stats, section, details { border: 1px solid var(--rule); background: white; border-radius: 10px }

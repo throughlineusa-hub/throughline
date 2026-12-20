@@ -53,9 +53,35 @@ The [offline backend](../docs/property-backend.md) generates a separate April–
 
 These checks apply to fictional records only. The [demonstration rule](../business/kpi-register.md#larger-fictional-exercise) uses five observations as a practice minimum. A missing visit does not erase a recorded closure. A small group must not be reconstructed from a hidden count and a visible rate.
 
-## Future import and local AI checks
+## Fictional import and history checks
 
-These are **fictional acceptance cases**, not features of the [current Python example](../scripts/pilot_example.py). The example reads only the bundled file. A future external data API would be a separate way to retrieve authorized events. The local AI model would see only permitted group summaries, never the event log. A cloud API for an approved external task would receive only cleared material.
+The [historical exercise](../docs/property-backend.md#practice-file-ingestion-and-history) simulates three cumulative file deliveries for the same fictional records. The [pinned controls](history-controls.json) specify each cutoff, source row count and normalized data fingerprint. One layout uses the standard headings and commas; the office layout reorders and renames columns, uses semicolons and presents dates and dollar totals differently. Both must produce the same business records.
+
+| Exclusive cutoff (Boston time) | Input layout | Requests (+ new) | Event file rows − identical copies = unique (+ new) | Property-month rows (+ new) |
+|---|---|---:|---:|---:|
+| Sep 21, 2026 00:00 | standard | 1,052 (+1,052) | 5,338 − 18 = 5,320 (+5,320) | 25 (+25) |
+| Sep 28, 2026 00:00 | office | 1,098 (+46) | 5,578 − 19 = 5,559 (+239) | 25 (+0) |
+| Oct 5, 2026 00:00 | standard | 1,143 (+45) | 5,816 − 20 = 5,796 (+237) | 30 (+5) |
+
+These are **cumulative** exports. Do not add the request, event or property-month totals from separate rows. For example, 5,559 unique events in the second delivery minus 5,320 already stored equals 239 newly inserted events. The five property-month rows added in October are September totals for five scopes; September is incomplete at the earlier cutoffs. The condominium common-area scope has no monthly row.
+
+An event can update a request created in an earlier intake week. At each weekly maintenance cutoff, however, the reported status remains frozen at the original week's cutoff. Loading later records must not give an earlier report hindsight. `check-history` recreates each report, checks the database, and checks the original files against their recorded SHA-256 fingerprints. These fingerprints detect accidental changes; they are not signatures or tamper protection.
+
+**Rounding example.** For R01's week starting September 14, the median first-visit time is exactly 44.275 hours before display. The documented half-up rule rounds to **44.28** hours (not 44.27). On the September 28 historical report, the week of September 21 has a **41.54**-hour median. On the October 5 report, the new week starting September 28 has a **37.93**-hour median. These exercise values are fictional.
+
+**Failure and retry checks.** `python3 -m unittest discover -s tests -v` includes tests that:
+
+- load cutoffs in order, then retry an accepted delivery without increasing stored counts;
+- compare the same three cutoffs imported from the two file layouts;
+- reject a skipped cutoff, missing file, unexpected manifest field or changed record;
+- verify a failed load leaves prior history unchanged and the archive opens read-only;
+- rebuild every dated report from stored records and detect changed source files or report outputs.
+
+The code is intentionally pinned to invented input values. This is a learning example, not acceptance of a real property system export or proof of a tamper-proof archive.
+
+## Future client import and local AI checks
+
+These remain **future client-facing acceptance cases**, not features of the [current Python example](../scripts/pilot_example.py) or historical exercise. Both read pinned fictional inputs only. A future external data API would be a separate way to retrieve authorized events. The local AI model would see only permitted group summaries, never the event log. A cloud API for an approved external task would receive only cleared material.
 
 | Test | Expected result |
 |---|---|

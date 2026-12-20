@@ -43,6 +43,7 @@ Keep the following status accurate in the [feature guide](business/mvp-skeleton.
 | Project Markdown and decision records | Present; editable sources | Inventory recursively. Never store client records or raw interview notes here. |
 | Python maintenance example | Present; fictional data only; offline | Verify against hand calculations. It is not a client importer or production KPI engine. |
 | [Property reporting backend](docs/property-backend.md) | Present; offline fictional exercise only | Check the [fixed batch](synthetic/property-controls.json), SQL, cutoffs, aggregate denominators, withheld values, report and repeat runs against [known examples](synthetic/expected-results.md#fictional-backend-checks). Generated files stay local. The analyst preview contains all fictional scopes. |
+| Fictional export mapper and historical store | Present; offline; only pinned fictional deliveries | Check both layouts against [history controls](synthetic/history-controls.json), reconcile each cumulative cutoff, prove retries add no rows, reject incomplete or changed inputs, preserve earlier reports, and compare stored file receipts. This is not a live importer or tamper-proof archive. |
 | Documentation checker | Present; checks selected links, structure and facts | Run it, inspect its scope and supplement it with human review. |
 | PDF publication renderers | Present; macOS/Swift tools | Rebuild from Markdown and verify page text, counts, links and layout. |
 | OpenCode development assistant | Hosted; founder-approved for project code, documentation and fictional data only | Check prompt and attachments before sending. Never include client records, interviews, private reports, credentials or analysis. |
@@ -99,6 +100,7 @@ For the current property pilot, the cross-document contract is:
 - The target market is small businesses across industries. Property management covers residential rentals, multifamily, condominium/community associations, commercial and mixed-use portfolios.
 - The one proposed pilot is one firm managing rentals and condominium associations. The terms remain $500 setup plus $500 for both months, $1,000 total.
 - The Product Overview is the broad introduction. One consolidated property-management Executive Summary covers the service and this pilot; do not keep a second, overlapping executive-summary source or PDF target.
+- The ingestion exercise accepts only the three prepared fictional cutoffs in the pinned standard or office layout. It maps them to shared definitions, keeps an append-oriented local history, and rebuilds dated reports from each accepted cutoff. It does not retrieve or authorize client data, prove tamper resistance, or change the pilot offer.
 - Maintenance is the base measure set. Occupancy/leasing, turnover, rent collection and resident satisfaction are conditional additions only when existing records are authorized, reliable, reconciled, safe to aggregate and within the agreed effort.
 - Rent collection may use property-level rent-due and rent-collected totals only. No transaction ledger, tenant balance, account number, payment history or unit-level delinquency enters the pilot report.
 - No personal identifiers, free text, photos, individual survey responses or unsafe small groups enter reports or AI inputs.
@@ -131,6 +133,10 @@ python3 scripts/check_docs.py
 python3 scripts/pilot_example.py
 python3 -m throughline demo
 python3 -m throughline check
+python3 -m throughline prepare --replace
+python3 -m throughline ingest
+python3 -m throughline history
+python3 -m throughline check-history
 python3 -m unittest discover -s tests -v
 git diff --check
 sh scripts/pdf.sh --check
@@ -143,7 +149,7 @@ sh scripts/pdf.sh
 sh scripts/pdf.sh --check
 ```
 
-Use `py -3` instead of `python3` on Windows. The [backend decision](business/decision-log.md#2026-12-20--fictional-property-reporting-backend) covers fictional inputs only. `demo` regenerates `build/throughline/`; `check` compares saved files with a fresh build. For backend changes, inspect the local HTML, compare `python3 -m throughline review R01` with the worked answer and check the withheld and unknown cases. Repeatability alone cannot establish a correct calculation.
+Use `py -3` instead of `python3` on Windows. The [backend decision](business/decision-log.md#2026-12-20--fictional-property-reporting-backend) covers fictional inputs only. `demo` regenerates the base `build/throughline/` report; `check` compares saved files with a fresh build. `prepare --replace` recreates the three fixed fictional deliveries, `ingest` adds them in order to the separate local history database, and `check-history` checks its contents, original files and dated reports. Inspect the history timeline, compare `python3 -m throughline review R01 --as-of 2026-09-28` with the worked answer and check retry, failure, withheld and unknown cases. Repeatability alone cannot establish a correct calculation.
 
 The PDF renderer requires macOS and the repository's Apple toolchain. The automated documentation checker covers selected links, project controls and fictional formula examples; it does not verify every claim, external website, client authorization, privacy control, AI isolation or visual readability. Record manual checks as well.
 

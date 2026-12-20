@@ -144,12 +144,17 @@ def _monthly(tables):
                     tables["durations"].append((scope, month, metric, days, frequency))
 
 
-def generate(folder):
-    """Write a deterministic batch, including blanks for unknown values."""
+def records():
     tables = {name: [] for name in FIELDS}
     tables["scopes"] = SCOPES
     _maintenance(tables)
     _monthly(tables)
+    return tables
+
+
+def generate(folder):
+    """Write a deterministic batch, including blanks for unknown values."""
+    tables = records()
     folder.mkdir(parents=True, exist_ok=True)
     for name, columns in FIELDS.items():
         with (folder / f"{name}.csv").open("w", encoding="utf-8", newline="") as stream:

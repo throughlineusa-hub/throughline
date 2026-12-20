@@ -20,6 +20,20 @@ Open `build/throughline/index.html` in a browser. On a Mac, run `open build/thro
 
 The demonstration creates its own fictional data, local database and reports. Regenerate them on each computer. The preview contains all fictional scopes and is for analyst practice only.
 
+## Practice file ingestion and history
+
+This second exercise simulates a business sending the same cumulative records in two different file layouts. It accepts only the invented files pinned in the project; it does not read client exports or connect to a source system.
+
+```sh
+python3 -m throughline prepare
+python3 -m throughline ingest
+python3 -m throughline history
+python3 -m throughline review R01 --as-of 2026-09-28
+python3 -m throughline check-history
+```
+
+Open `build/throughline/history/index.html`. The separate [walkthrough](docs/property-backend.md#practice-file-ingestion-and-history) explains how the Python mapper and SQLite history work, what the counts mean and how to verify an earlier report after a later delivery.
+
 ## How the proposed service works
 
 | Step | Responsibility |
@@ -52,7 +66,7 @@ python3 scripts/pilot_example.py
 python3 scripts/check_docs.py
 ```
 
-The [backend tests](tests/test_backend.py) build temporary reports and check calculations, failures and repeat runs. The separate December example checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). Expect median completion times of 10 hours for rentals and 19 hours for common areas. The documentation checker checks local links and selected shared facts. None of these commands needs a model, a network connection or client records.
+The [calculation tests](tests/test_backend.py) check known answers, failures and repeat runs. The [history tests](tests/test_history.py) check both file layouts, retries, cutoffs, rollback and preserved reports. The separate December example checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). Expect median completion times of 10 hours for rentals and 19 hours for common areas. The documentation checker checks local links and selected shared facts. None of these commands needs a model, a network connection or client records.
 
 ## Start here
 

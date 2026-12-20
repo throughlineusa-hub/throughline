@@ -120,7 +120,7 @@ def _maintenance(data, scope):
         P90 is the time at or below which 90% of known waits fall. Do not add the medians.</p>
         </div></div>
         <div class="panel"><h2>What was still open at each weekly cutoff?</h2>{comparison}
-        <p class="note">Files: source/requests.csv + source/events.csv. Each row adds four weekly counts.
+        <p class="note">Files: requests.csv + events.csv. Each row adds four weekly counts.
         New = closed + open + canceled. Reopened overlaps these counts. Status is frozen just before the
         next Monday at midnight. Open counts exclude older work. Waits include weekends.
         A missing time does not prove a visit was missed. The comparison cannot establish cause.</p></div>
@@ -138,7 +138,7 @@ def _monthly(data, scope):
          for r in rows),
     )
     body = f"""<h2>Month-end occupancy · {basis}</h2>
-        <p class="note">File: source/monthly.csv · Occupied or leased and vacant shares use known {basis} only.
+        <p class="note">File: monthly.csv · Occupied or leased and vacant shares use known {basis} only.
         Unknown status is excluded from both rates.</p>{occupancy}"""
     if scope not in ("R01", "R02"):
         return '<section><p class="eyebrow">Separate measurement exercise · outside the proposed pilot</p>' + body + "</section>"
@@ -160,17 +160,54 @@ def _monthly(data, scope):
         experience.append([r["month"], _money(r["rent_due_cents"]), _money(r["rent_collected_cents"]),
                            _value(r["collection_pct"], "%"), *survey])
     collections = _table(["Month", "Rent due", "Collected", "Collection", "Mean score", "Replies / invited", "Response"], experience)
-    return f"""<section><div class="eyebrow">Optional property totals &nbsp; / &nbsp; April – September 2026</div>
+    return f"""<section><div class="eyebrow">Optional property totals &nbsp; / &nbsp; {rows[0]["month"]} – {rows[-1]["month"]}</div>
         {body}<h2>Leasing and turnover</h2>
-        <p class="note">Files: source/monthly.csv + source/durations.csv · Turnover uses move-outs and month-end homes.
+        <p class="note">Files: monthly.csv + durations.csv · Turnover uses move-outs and month-end homes.
         Median days from move-out to ready and listing to signature use completed cycles (n) only.
         Unleased listings are still open.</p>{leasing}
         <h2>Rent collection and resident experience</h2>
-        <p class="note">File: source/monthly.csv · Property totals in USD. Collection = collected / due.
+        <p class="note">File: monthly.csv · Property totals in USD. Collection = collected / due.
         Survey mean uses valid replies. Withheld groups do not contribute to comparisons.</p>{collections}</section>"""
 
 
-def render(data):
+def timeline(receipts):
+    """Operational counts only. Property performance stays inside each dated report."""
+    css = Path(__file__).with_name("report.css").read_text(encoding="utf-8")
+    cards = []
+    for i, r in enumerate(receipts):
+        day = r["stop_exclusive"][:10]
+        label = "Initial load" if i == 0 else "Weekly update"
+        cards.append(f"""<a class="delivery" href="{day}/index.html">
+            <span class="eyebrow">{label} · {r["layout"]}</span><h2>{day}</h2>
+            <span>{r["requests"]:,} requests · {r["events"]:,} unique events</span>
+            <span>{r["property_months"]} property months</span>
+            <b>Open dated report &nbsp; →</b></a>""")
+    audit = _table(
+        ["Cutoff", "Event rows", "Copies removed", "Already stored", "Events added", "Requests added", "Months added"],
+        ([_date(r["stop_exclusive"]), _value(r["event_rows"]), r["duplicates"],
+          _value(r["events"] - r["new_events"]), _value(r["new_events"]), _value(r["new_requests"]),
+          r["new_property_months"]] for r in receipts),
+    )
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThroughLine · Fictional reporting history</title><style>{css}</style></head>
+<body><header><div><b class="logo"><i></i>ThroughLine</b><span>Reporting history</span>
+<strong>Fictional · Analyst preview</strong></div></header><main>
+<div class="eyebrow">Property review &nbsp; / &nbsp; 2026</div>
+<h1>What did we know that week?</h1>
+<p class="subtitle">Each report uses records available before its Monday cutoff at 00:00 Boston time.</p>
+<div class="deliveries">{''.join(cards)}</div>
+<section><h2>How each delivery reconciles</h2>
+<p class="note">Each file covers the full period to date. Subtract repeated rows and events already stored
+to find what was added. The first load establishes the starting point.</p>{audit}
+<p class="note">Counts cover file processing across the fictional firm. A property month is one reporting scope
+for one completed calendar month. An event can update a request received in an earlier week.</p></section>
+<footer>Fictional history · {receipts[-1]["rule_version"]} · Source: history.sqlite, import_history view.
+Open a report to review one property or association at a time.</footer></main></body></html>
+"""
+
+
+def render(data, historical=False):
     tabs, panels, selectors = [], [], []
     for i, item in enumerate(data["scopes"]):
         scope = item["scope"]
@@ -184,12 +221,14 @@ def render(data):
         panels.append(f'<article id="p{i}"><h1>{title} · {scope}</h1>{content}</article>')
     css = Path(__file__).with_name("report.css").read_text(encoding="utf-8")
     batch = data["batch"]
+    cutoff = batch["stop_exclusive"][:10]
+    back = '<a class="back" href="../index.html">← Reporting history</a>' if historical else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ThroughLine · Fictional property review</title><style>{css} {''.join(selectors)}</style></head>
+<title>ThroughLine · Fictional property review · {cutoff}</title><style>{css} {''.join(selectors)}</style></head>
 <body><header><div><b class="logo"><i></i>ThroughLine</b><span>Property review</span>
 <strong>Fictional · Analyst preview</strong></div></header>
-<main><div class="eyebrow">Choose one scope &nbsp; / &nbsp; 2026</div>
+<main>{back}<div class="eyebrow">Choose one scope &nbsp; / &nbsp; Cutoff {cutoff} · 00:00 Boston time, excluded</div>
 <div class="switch">{''.join(tabs)}{''.join(panels)}</div>
 <footer>Fictional data · {batch["rule_version"]} · Demonstration minimum: {batch["minimum_group"]} observations.
 Measures with missing evidence are unknown. No verified benefit or incremental cost: return on investment unknown.

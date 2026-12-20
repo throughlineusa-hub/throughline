@@ -25,7 +25,9 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Scope | The records an analysis or recipient is allowed to include. A rental owner may see one property; a board sees only its association’s common-area work. |
 | Common area | A shared part of a condominium property, such as a lobby, roof or elevator. Its repairs are tracked separately from rental-unit work. |
 | Event | One recorded step, such as assigning a repair. Two assignments of one request are two events, but still one work order. |
-| Snapshot | A fixed copy of the approved records as of a stated cutoff. It lets an analyst reproduce the same report after the source changes. |
+| Snapshot | A fixed copy of records as of a stated cutoff. It lets an analyst reproduce the same report after the source changes. The history exercise accepts fictional snapshots only. |
+| Cumulative export | A file set that repeats earlier records and includes newer records through its cutoff. Compare it with the saved history so retries do not add the same records again. |
+| Cutoff | The exact end point for a reporting period. A record at the exclusive cutoff is not included in that period. |
 | Timestamp | The date and time a step occurred, including its time zone or offset. It may differ from when someone entered it. |
 | Median | Middle of sorted values, averaging the middle pair if there is an even number. The median of 8, 10 and 28 hours is 10 hours. |
 | P90 | The 90th percentile. For this project, sort known durations and take the value at 90% of the count rounded up, counting from 1. |
@@ -37,7 +39,14 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Balancing measure | A check for an unintended consequence, such as whether repairs reopen more often when they are closed faster. |
 | SQL | Structured Query Language: a way to ask a database for results, such as how many requests closed at one property. |
 | Backend | The code behind the report. In the [fictional exercise](../docs/property-backend.md), Python checks the exports and SQL calculates the measures. |
-| Data pipeline | A repeatable sequence of steps. Generate five fictional files, validate, load, calculate, screen and render a report. Data engineering is the work of making those steps dependable. |
+| Data pipeline | A repeatable sequence of steps. In the history exercise, prepare fictional exports, map two layouts, validate, reconcile, load new records, calculate, screen and rebuild a dated report. Data engineering makes those steps dependable. |
+| ETL | Extract, transform, load: read source files, convert them to shared record definitions, then store checked records. The project simulates this only with pinned fictional files. |
+| Mapping | Converting one source's column names and values to shared business definitions without changing what each record means. |
+| Idempotent retry | Repeating a checked delivery without changing stored totals. The history exercise recognizes an already loaded cutoff and adds no records. |
+| Transaction | A database operation that commits all checked changes together or rolls them all back on failure. |
+| Append-oriented history | A workflow that adds newly seen records without updating prior rows. The local exercise checks its history, but the file is not tamper-proof. |
+| Source fingerprint | A SHA-256 digest that detects whether a saved exercise file changed. It is not a signature, permission check or protection against a person who can edit the database. |
+| As-of report | A report reconstructed using only records accepted by a stated cutoff, so a later delivery does not provide hindsight. |
 | SQLite | A database engine that reads and writes a file locally. Python's `sqlite3` module runs the exercise without a separate server. |
 | Grain | What one row means. An event, a whole request and one property's monthly totals each have different grain. |
 | Composite key | Several fields that identify one row together. Within the fictional firm, a scope, request code and sequence identify an event. |
