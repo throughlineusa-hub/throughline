@@ -1,8 +1,8 @@
-# Rebuild and check ThroughLine's property management PDFs
+# Rebuild and check ThroughLine's published PDFs
 
 The Markdown files hold the wording. The Swift **renderers** turn that wording into pages, charts and links using the approved layouts. These tools run locally on macOS with the Xcode Command Line Tools (`swiftc`), AppKit, PDFKit, Helvetica and Georgia. No extra packages or online conversion service are required. See [running on different machines](../../docs/running-on-different-machines.md) for setup, Windows and Linux review, and transfer between computers.
 
-These are publications about the consulting service. The builder reads the Markdown in this project. It does not connect to an external data API, run local AI or distribute reports to owners and boards.
+These are publications about ThroughLine's small-business consulting service. The builder reads the Markdown in this project. It does not call an external service, connect to a client data API, run local AI or distribute reports to owners and boards.
 
 ## Update one document
 
@@ -27,7 +27,7 @@ The [command](../pdf.sh) compiles the tools in a temporary directory. A build ch
 
 ## Before sharing
 
-1. Check the [service description](../../business/brief.md#how-information-would-move) and [pilot terms](../../business/pricing.md#property-management-pilot). Show the distinction between optional read-only data retrieval and local-only AI assistance. Label examples fictional. Update version, revision date and status under each stakeholder document's title. Keep the contact line last. The renderer builds the email link from that address and checks it against [AGENTS.md](../../AGENTS.md).
+1. Check the [service description](../../business/brief.md#how-information-would-move) and [pilot terms](../../business/pricing.md#property-management-pilot). Show the distinction between approved external cloud APIs, read-only source retrieval and internal local AI. Label examples fictional. Update version, revision date and status under each stakeholder document's title. Keep the contact line last. The renderer builds the email link from that address and checks it against [AGENTS.md](../../AGENTS.md).
 2. Run `sh scripts/pdf.sh --check`. The [checks](Checks.swift) compare the Markdown and PDF word and number counts, page counts and contact links. They also check the technical report's bookmarks and contents links, and compare the saved pages, text and link destinations with the new render.
 3. Open the changed pages in Preview. Read the columns in order, check headings and margins, compare the figures and diagram arrows with the source, and test the email and source links. Word counts alone cannot catch a misplaced label, a mistaken calculation or a broken external site.
 4. Review the Git changes. Commit the Markdown, PDF and any template changes together.

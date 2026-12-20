@@ -1,20 +1,34 @@
-# ThroughLine | Property management evidence
+# ThroughLine | Research and evidence for small business decisions
 
-**Internal source notes · Revised December 20, 2026.** Use these sources to prepare questions for the [interview](../discovery/interview-guide.md). Founder choices are in the [decision log](decision-log.md); [pricing](pricing.md) is the authority for the offer. No client findings or verified outcomes are recorded.
+**Internal source notes · Revised December 20, 2026.** Use these sources to prepare questions for the [interview](../discovery/interview-guide.md). The [decision to serve small businesses across industries](decision-log.md#2026-12-20--small-businesses-across-industries) is a choice of audience. None of these sources measures demand for ThroughLine. [Pricing](pricing.md) governs the proposal. No client findings or verified outcomes are recorded.
 
-## Maintenance measures
+## Professional services and project work
 
-[HappyCo, “Property Management KPIs: Key Performance Indicators, Examples, & Template Guide,” February 17, 2026](https://happy.co/resources/property-maintenance-management-kpis). A software vendor's overview of work orders, maintenance, leasing and financial measures. It distinguishes response from resolution and includes common-area compliance. Use it as a list of possibilities. Its example values, benchmarks and customer stories do not set targets for this firm. The [register](kpi-register.md) identifies adaptations, required records and exclusions.
+Deltek, *The 2025 KPI Handbook for Professional Services Firms*, founder-supplied PDF `kpi.pdf`, pp. 4–14 and 19–20. This vendor guide lists 17 business KPIs for growth, profitability, project delivery and talent. Its survey data come from UK and ANZ professional services firms and SPI research, not Massachusetts property managers. Its benchmarks can suggest interview questions. They do not set goals for ThroughLine or for any firm. The [KPI register](kpi-register.md#deltek-business-kpis) adapts the measures for a property management firm.
 
-## Market context
+- **Schedules (p. 12).** Ask which date the customer was promised, who can change it and whether unfinished work appears in the report. The handbook gives no fixed formula. The [on-time measure](kpi-register.md#choosing-a-measure-for-a-small-business) below is a ThroughLine proposal.
+- **Effective billing rate (p. 13).** Compare project revenue with all project hours, including nonbillable work on the job. Exclude sales and general relationship management. Use it to test a fixed-fee estimate, not to rank people.
+- **Ratios (pp. 11 and 14).** Budget divided by actual cost is a ratio, not the percentage over budget. Page 14 labels revenue divided by cost “Project Margin.” ThroughLine uses gross margin = (revenue − direct costs) / revenue × 100. See the [worked example](pricing.md#commercial-indicators-to-test) before comparing figures.
 
-[Buildium, The 2027 State of the Property Management Industry Report](https://www.buildium.com/resource/2027-property-management-industry-report/), “Survey Methodology” and “Top Ways Owners Evaluate a PM’s Performance.” The May 2026 survey of nearly 1,000 U.S. industry professionals drew respondents from industry databases; 17% reported managing community associations. This is a respondent share, not a count of local firms.
+## Evidence across small businesses
 
-In a separate March 2026 survey of nearly 300 U.S. small-portfolio rental owners, 43% selected speed of communication and 31% selected maintenance response or turnaround among their top three evaluation criteria. These selections can overlap. They describe rental owners, not condo boards. Neither survey establishes demand in Greater Boston, a firm-size classification by employee and property count, or an effect of ThroughLine's work.
+**Fictional examples.** A retailer’s sales log alone cannot distinguish a day without demand from a day without stock. Check inventory history and opening days. A design firm’s invoice date may differ from the delivery date. Confirm how the team records acceptance before measuring punctuality. These are questions to test, not research findings.
+
+**Hybrid model.** Approved cloud APIs may support external research using public queries. A cloud AI summary is a lead: verify the original publication, date, population and definitions. Keep client details and internal analysis out of those requests. With permission, local AI may help explain verified internal group summaries. Neither model establishes a measured result. See [information flow](brief.md#how-information-would-move).
+
+## Property management KPI list
+
+[HappyCo, “Property Management KPIs: Key Performance Indicators, Examples, & Template Guide,” February 17, 2026](https://happy.co/resources/property-maintenance-management-kpis). A blog guide from a company that sells property management software. It lists seven core measures (occupancy, vacancy, resident turnover, rent collection, NOI, maintenance cost per unit and work order completion time), five maintenance measures (response time, first-time fix rate, preventive vs. reactive ratio, work order volume and technician productivity) and five multifamily measures (lease renewal, days to lease, make-ready cycle time, common-area maintenance compliance and resident satisfaction). Its FAQ calls occupancy, turnover, NOI, maintenance cost per unit, completion time and first-time fix the most important multifamily KPIs. The guide is written for multifamily operators. Its example values, benchmarks (such as 93–95% occupancy and 70–80% first-time fix) and customer stories do not set targets for this firm. The [KPI register](kpi-register.md) adapts each measure and states its status, records and limits.
+
+## Property management market context
+
+[Buildium, The 2027 State of the Property Management Industry Report](https://www.buildium.com/resource/2027-property-management-industry-report/), a report from a company that sells property management software. Its “Survey Methodology” describes a May 2026 survey of nearly 1,000 U.S. industry professionals drawn from industry databases; 17% reported managing community associations. This is a respondent share, not a count of local firms.
+
+In a March 2026 survey of nearly 300 U.S. small-portfolio rental owners, respondents chose up to three criteria for judging a manager. The most-selected were speed of communication (43%), maintenance response or turnaround (31%), occupancy or vacancy (30%), total cost (27%), time to lease a vacant unit (25%) and on-time rent collection or delinquency (22%). Owners’ top hiring priorities included tenant management (57%), maintenance coordination (43%) and leasing coordination (27%). These owners are not condo boards. Neither survey establishes demand in Greater Boston, a firm-size classification or an effect of ThroughLine’s work. The results support listing leasing, occupancy and collection measures as candidates, not as pilot inputs.
 
 ## Evidence for a weekly maintenance review
 
-Research can suggest a question. Only records authorized by the firm can establish its request counts and elapsed times. Neither vendor cited above is a confirmed client system or data partner.
+Research can suggest a question. Only records authorized by the firm can establish its request counts and elapsed times. None of the vendors cited here is a confirmed client system or data partner.
 
 | Potential source | What it could establish | What to verify first |
 |---|---|---|
@@ -25,10 +39,10 @@ Research can suggest a question. Only records authorized by the firm can establi
 
 An external **application programming interface (API)** is one possible way to retrieve the same approved fields as an export. Before relying on one, check the provider's documentation and the firm's actual permissions, historical coverage, update frequency, record limits and fees. Record the source version, time zone, cutoff, retrieval time and independent totals in the approved workspace. No connection has been verified.
 
-**Local AI is a drafting aid, not a source of evidence.** Only approved group summaries could reach the model. Trace a claim back to the [measure definition](kpi-register.md) and the verified period totals, never to generated text. See the [separate rules for intake and drafting](mvp-skeleton.md#external-data-and-local-ai).
+Trace each claim back to the [measure definition](kpi-register.md) and the verified period totals. The [hybrid workflow](mvp-skeleton.md#hybrid-model) distinguishes source access from permission to draft.
 
-## What to test locally
+## What to test in discovery
 
-- Compare the firm's current property management software, maintenance reports, owner and board portals and manual follow-up with the proposed review. Ask which recent decision the existing tools already answered and what was still missing. Vendor pages do not establish what this firm has installed or will pay.
+- Ask how each business makes a recurring decision now. Which recent question did the existing tools answer, and what was missing? Compare time, cost and willingness to change by workflow. Vendor pages do not establish what a firm has installed or will pay.
 - The consultants suggested testing buyer demand, fixed scope, delivery costs and repeatability before expanding the platform. Treat suggested interview counts, tools, partnerships, pricing experiments and scaling thresholds as advice, not commitments. Do not rely on unsupported market or revenue claims.
 - Record reported problems, independently checked evidence, inferences and decisions separately. Confirm whether rentals and associations share a workflow, who holds each source, what can be exported, who can act and what an improvement would be worth. No verified local market size or subscription forecast is available.

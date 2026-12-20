@@ -1,10 +1,10 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.5 · **Revision date:** December 20, 2026 · **Status:** Proposed design
+**Version:** 0.6 · **Revision date:** December 20, 2026 · **Status:** Proposed design
 
-ThroughLine helps residential property managers decide when a repair needs attention, where work slows down and whether a change to routing or follow-up helped.
+ThroughLine helps small businesses across industries use existing records to decide where work slows down, what to change and whether it helped.
 
-This is a proposed design for a consulting service. The current example uses fictional records. Live data connections and local artificial intelligence (AI) are not deployed. A subscriber platform is planned after the pilot.
+This consulting design uses a property management proposal to show how a review would work. The current example runs on fictional records. Live connections and artificial intelligence (AI) integrations are proposed. A subscriber platform is planned after the pilot.
 
 ### What to expect each week
 
@@ -18,7 +18,7 @@ This is a proposed design for a consulting service. The current example uses fic
 
 ### Who stands behind the analysis
 
-A ThroughLine analyst verifies every finding. With permission, a local AI model running on an approved computer could draft text from verified summaries. No cloud AI service receives the work. The analyst can finish without AI. The firm decides what to change.
+Our hybrid model uses cloud services for approved external work and local AI for internal analysis. Private findings stay out of cloud AI. A ThroughLine analyst checks every finding and can finish without AI. The client decides what to change.
 
 ---
 
@@ -52,25 +52,25 @@ A ThroughLine analyst verifies every finding. With permission, a local AI model 
 
 ## 1. Document scope
 
-ThroughLine focuses on full-service residential property management firms with 2–10 employees in Greater Boston and nearby Massachusetts communities. This design shows how to check maintenance records, protect access and evaluate the process without ranking employees.
+Start with a decision an owner or manager can make. Define the unit of work, the evidence available by the deadline and what a useful change would look like. Measure the process without ranking employees.
 
 ### Two ways an investigation starts
 
-**A leader brings a question.** **Fictional example.** “Owners say repairs are slow. When should we follow up?” Compare time to assignment, first visit and completion for similar requests. Check which steps the system actually records.
+**A leader brings a question.** **Fictional example.** A retailer asks when to reorder. Compare stock counts with delivery dates. Test an earlier order and check days out of stock alongside unsold inventory.
 
-**The weekly review exposes a problem.** **Fictional example.** Completed jobs look faster, but more common-area requests remain open. Check whether approvals or missing records explain the pattern before changing the association’s process.
+**A review exposes a problem.** **Fictional example.** A design firm reports faster delivery, but late projects are still open. Check all projects due, then test earlier scope reviews. Track on-time delivery and rework.
 
 ### What the engagement delivers
 
 | Deliverable | What the client can verify |
 |---|---|
 | Agreed measures | The goal, source, calculation, period and exclusions for each measure. Staff confirm what each field means in daily work. |
-| Weekly visual report | Counts alongside rates, comparisons with the starting point, gaps in coverage and a recommended next step when the evidence supports one. |
+| Visual report | Counts alongside rates, comparisons with the starting point, gaps in coverage and a recommended next step in time for the decision. |
 | Decision record | The client’s choice, owner, starting point, expected benefit, cost, review date and actual outcome. The record also states what would justify revisiting the decision. |
 
 ### Where the design applies
 
-One proposed pilot covers rental properties and condominium associations at the same firm. Report rentals by property and common-area work by association. Use the firm’s existing portals for approved owner and board summaries. Participation and source access are unconfirmed.
+One proposed pilot would review maintenance weekly at a firm managing rentals and condominium associations. Report rentals by property and common-area work by association. Use existing portals for approved owner and board summaries. Participation and source access are unconfirmed. The [KPI register](kpi-register.md) adapts the provisional HappyCo property list into pilot, conditional, later and excluded measures. The pilot uses coded maintenance events only.
 
 ---
 
@@ -78,20 +78,20 @@ One proposed pilot covers rental properties and condominium associations at the 
 
 ### 2.1 System context diagram
 
-The management firm controls which records enter the review and who receives the findings. The decision owner can change the maintenance process. ThroughLine checks the evidence and advises that person.
+The business controls the records and recipients. The diagram follows a private maintenance review. Public research is a separate external task.
 
 ```mermaid
 flowchart LR
-    A[Management firm] -->|Goals and definitions| C[ThroughLine analysis]
+    A[Client business] -->|Goals and definitions| C[Internal analysis]
     B[Work orders] -->|Approved data| C
     C -->|Weekly report| D[Decision owner]
     D -->|Choice and owner| E[Client workspace]
     E -->|Outcomes| C
 ```
 
-**Where data comes from.** Use a firm-approved file or, if available, a read-only external application programming interface (API). An API lets a separate importer request specified data from the firm’s software. The AI model cannot use that connection.
+**External work.** An application programming interface (API) lets software request a service. An approved cloud API could look up public guidance. A cloud AI API could draft public text from cleared sources. A person checks the request, sources and result.
 
-**Before retrieval.** Agree on fields, period, storage, users and deletion. Accept only coded maintenance events. Exclude identifiers of people, street addresses, notes, photos and financial records. Limit each owner to their properties and each board to its association.
+**Private records.** Agree on source, fields, dates, storage, access and deletion. Use an export or a separate read-only data API. For the pilot accept coded events without personal details, addresses, notes, photos or financial records. Limit each owner to their properties and each board to its association.
 
 #### Maintenance decisions by audience
 
@@ -106,11 +106,11 @@ flowchart LR
 
 ### 2.2 System architecture model
 
-Only the importer can read an approved data API. After the records reconcile, fixed calculation rules produce the numbers. The analyst can go straight to review or request a local draft using a permitted summary.
+Only the importer can read the business’s data API. After totals reconcile, reviewed rules produce the numbers. With permission, local AI can draft from a checked summary. The analyst can also go straight to review.
 
 ```mermaid
 flowchart LR
-    A[Approved file or API read] --> B[Validation and calculation] --> C[Verified group measures]
+    A[File or read-only API] --> B[Validation and calculation] --> C[Verified group measures]
     C --> D[Optional local AI draft] --> E[Analyst review] --> F[Weekly report]
     C --> E
 ```
@@ -134,14 +134,15 @@ Fictional comparison, November 2026. Both groups cover the same property and rep
 
 #### 2.2.1 Architectural requirements
 
-Every finding must be traceable to the source, reporting period and calculation. Separate the network access needed to retrieve data from the offline work of interpreting it.
+Trace every finding to the source, period and calculation. Choose the route by task and information. A private report remains internal work even when the recipient is a client.
 
 ##### Platform and operating requirements
 
 | Area | Required behavior |
 |---|---|
-| Data connections | Isolate each firm’s field mapping from shared rules. Limit the importer to approved sources, fields and dates. Use read-only credentials. Send only required authentication and request parameters. |
-| Local AI only | Block external connections, web searches and cloud fallback. Keep source files, credentials and publishing tools inaccessible to the model. Require separate permission for drafting. |
+| External cloud APIs | Approve the task, provider, inputs, retention and cost limit. Send only cleared material to cloud AI. Block private summaries, internal prompts and drafts. Check outputs before use. |
+| Source connections | Keep each firm’s mapping separate. Restrict the importer to authorized sources, fields and dates. Send only read-only authentication and required query parameters. |
+| Internal local AI | Require permission. Block external requests and cloud fallback. Keep source files, credentials and publishing tools inaccessible to the model. |
 | Security | Verify identity with a second factor. Enforce firm, role and property or association limits in the application and database. Encrypt records in transit and storage. |
 | Completeness | Check freshness, all pages of API results, row counts, duplicates, missing matches and independent totals. Hold the period until the records reconcile. |
 | Storage and deletion | Track source and rule versions, exclusions and reviewers. Keep sensitive values out of logs. Include temporary files, prompts and drafts in retention and deletion checks. Revoke unused access. |
@@ -151,30 +152,31 @@ Every finding must be traceable to the source, reporting period and calculation.
 
 ##### When a control fails
 
-Deny unauthorized access and record the reason. Hold a finding if its source or calculation fails. If only the local model fails, finish manually from verified figures.
+Deny unauthorized access. Stop a failed external task. Hold findings on bad inputs. If local AI fails, finish manually from verified figures.
 
 ---
 
 ### 2.3 Component definitions
 
-The source of a work order can change without changing the meaning of a measure. Both intake methods must pass the same checks.
+External services have no access to internal analysis. The importer checks files and data API responses against the same definitions.
 
 | Component | Responsibility and output |
 |---|---|
-| Import and validation | Read the authorized file or API response. Map events, check totals and separate each firm’s records. Send exceptions to the analyst. |
+| External requests | Check the approved destination and outgoing fields. Return public material for review. Keep this connection separate from the importer. |
+| Import and validation | Read the authorized file or API response. Map events, check totals and separate each firm’s records. |
 | Calculation engine | Run reviewed database queries, the saved instructions for selecting and counting records. Return the period, counts, units, exclusions, rule version and source reference. |
 | Access controls | Check the firm, recipient and permitted detail. Before local AI or release, suppress small groups and comparisons that might identify a person. |
 | Reporting workspace | Show verified charts and supporting evidence to the analyst. Record the approved report, the client’s decision and subsequent reviews. |
 
 #### 2.3.1 AI agent responsibilities
 
-An **AI agent** is software that can select permitted tools for an assignment. Here it runs locally with approved summaries and read-only local comparisons. It cannot contact an external service, retrieve work orders or send a report.
+An **AI agent** can select permitted tools for an assignment. Internal agents run locally with approved summaries and read-only comparisons. They cannot use cloud APIs, retrieve records or publish reports.
 
 | Role | Permitted work | What the analyst checks |
 |---|---|---|
 | Discovery | Compare approved summaries with goals and related measures. Flag a change or report no exception. | Did the agent identify the right period and distinguish a real change from a missing report? |
 | Investigation | Use a read-only comparison tool to examine counts, rates and coverage. Suggest explanations and tests. | Does each explanation fit the evidence? What observation could rule it out? |
-| Reporting | Draft a narrative and propose a chart from approved measures and definitions. | Does each claim match its source? The analyst alone releases the report. |
+| Reporting | Draft text and propose a chart from approved measures. | Does each claim match its source? The analyst checks recipients before release. |
 
 **Limits.** Stop on error or a time or cost limit. Never use AI for tenant screening, evictions, individual tenant or unit-owner decisions, or employee rankings. **Fictional example.** Reject “the missing rate rose 50%.” The count rose from two to three, but the rate fell.
 
@@ -215,7 +217,7 @@ Development, quality assurance, acceptance and production serve different purpos
 
 ### 3.1 Development environment
 
-Engineers build and test changes with **synthetic data**: invented records with known answers. Coding assistants work on development materials only. They do not process client reports. A developer reviews the code, runs the checks and authorizes a release.
+Engineers build and test with **synthetic data**: invented records with known answers. A hosted coding assistant may receive only project material cleared for external use. Keep private analysis on the approved local system. A developer checks the code and authorizes a release.
 
 #### 3.1.1 Developer workstation
 
@@ -228,7 +230,7 @@ Each developer uses a separate project copy and individual access. Record the ha
 | Requirements | Draft a rule for the first visit based on approved event definitions. | The process owner confirms how staff distinguish a visit from an assignment. |
 | Design | Map fictional requests and events within each property or association. | The engineer checks that repeated codes do not merge unrelated work. |
 | Coding | Propose a mapping from a fictional API response to the same events as an export. | The developer checks allowed fields, duplicate handling and permissions. |
-| Testing | Simulate a missing page, an offline model and a denied board request. | A reviewer checks expected totals, holds and the manual reporting path. |
+| Testing | Simulate a missing page, a blocked cloud request and an offline model. | A reviewer checks expected totals, denied transfers and the manual reporting path. |
 | Maintenance | Suggest fixes from error reports stripped of client details. | The engineer reviews the fix and verifies that it corrects the original failure. |
 
 ---
@@ -246,7 +248,7 @@ flowchart LR
 
 ##### What travels with a change
 
-**Versioned inputs.** Record code, field mappings, rules, fictional data and any local model and instruction versions. Keep client settings separate. Compare the same test records on both computers. The numbers must match even if draft wording differs.
+**Versioned inputs.** Record code, field mappings, rules, fictional data, permitted cloud request fields and model and instruction versions. Keep client settings separate. Repeat the same tests on both computers. Numbers must match even if draft wording differs.
 
 **Release candidate.** Package the proposed change and its test evidence together. Assign a version so the quality reviewer can test the exact package that would reach the client. A new edit requires a new build.
 
@@ -274,14 +276,15 @@ The reviewer needs the release candidate, independent expected answers, a report
 
 #### 3.2.2 Test infrastructure
 
-Simulate exports and API responses in isolation. Keep test reports away from real recipients. Test local AI both offline and with the computer online so an attempted external request is detectable.
+Simulate exports and cloud APIs. Inspect outgoing requests without contacting real services. Test local AI offline and with networking enabled so unexpected traffic is detectable.
 
 | Fictional test case | Required result |
 |---|---|
+| Public draft includes internal figures. | Block the cloud request before transmission. Retry only with cleared public material and a reviewer. |
 | A closed request reopens. | Count it once in its original group. Show it as open until closed again. Preserve earlier events. |
 | An API page is missing or totals differ. | Hold affected results. Retrieve a complete, authorized copy and reconcile. A retry must not inflate counts. |
 | A field or permission changes. | Stop the import. Record the issue without storing the unexpected value. |
-| A board requests another association’s totals. | Test the application and database separately. Both must deny access. Return no figures and log the denial. Also test across clients. |
+| A board requests another association’s totals. | Deny access in the application and database. Log the denial without figures. Also test across clients. |
 | A source field contains instructions. | Reject unexpected content. It cannot grant access, change a calculation or direct a model. |
 | Results stay within the agreed range. | With complete records and no other exception, report no action warranted. |
 | A draft invents a cause or a figure. | Reject the draft. Identify the unsupported claim and send it to the analyst. |
@@ -304,7 +307,7 @@ flowchart LR
     C --> D[Analyst release] --> E[Authorized recipients]
 ```
 
-**Before launch.** Confirm the source, device, access, retention, deletion and recovery test. Check API permission separately from local AI permission. Release the accepted version and reconcile the first live totals before sharing any report.
+**Before launch.** Confirm the device, access, retention, deletion and recovery test. Check external services, source retrieval and local AI permissions separately. Reconcile the first live totals before sharing any report.
 
 **During operation.** Monitor import status, exceptions, review time and delivery deadlines. If a change breaks a calculation, pause affected reports and restore the last verified version. Notify recipients of incorrect figures, issue a dated correction and revisit decisions that relied on them.
 
@@ -312,7 +315,7 @@ flowchart LR
 
 #### When to expand the service
 
-Compare manual and local AI drafts using the same approved summaries. Count preparation, corrections and review per accepted report. Separate setup from recurring analysis, support, local computing, hosting and data API fees.
+Compare manual and local AI drafts using the same approved summaries. Count preparation, corrections and review. Separate setup from recurring analysis, support, local computing, hosting, data access and external cloud API charges.
 
 Expand automation only when it passes the access and accuracy tests and saves enough work to justify its cost. If correcting drafts takes longer than writing them, keep the analyst-led process.
 

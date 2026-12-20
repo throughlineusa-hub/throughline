@@ -1,24 +1,42 @@
-# ThroughLine | Residential property management decision log
+# ThroughLine | Founder decision log
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
-## 2026-12-20 — Residential property management only
+## 2026-12-20 — Small businesses across industries
 
-**Owner:** ThroughLine founder. **Basis:** The founder directed the entire project toward residential property management. The buyer is the management firm. The decision to test is whether to change maintenance routing or follow-up for rental properties or condominium common areas.
+**Owner:** ThroughLine founder. **Basis:** Small businesses in different industries face recurring decisions about time, costs and service. The founder wants the market broad enough to learn which problems are worth solving. This supersedes the earlier December 20 restriction to one industry.
 
-Use the [business brief](brief.md) for the market and the [mixed-portfolio proposal](executive-summary-property-condos.md) for the single proposed engagement. Retire documents, publishing targets and examples outside that market. Show how the same method works for different property decisions: start with a known problem or an overlooked change, check the records, consider an action and measure what happens. Keep the [general introduction](executive-summary-property-management.md) separate from the offer.
+Lead with consulting for **small businesses across industries**. Use the [brief](brief.md) and [Product Overview](product-overview.md) for the common method: find a recurring decision, check the evidence, advise the owner and follow up. Adapt interviews, measures, examples and training to the business. The initial property management profile is a starting point for that sector, not an eligibility test for everyone.
 
-**Limits and review:** This replaces earlier directions about the range of examples and interviews. It does not confirm a buyer, an interview finding or a client result. Revisit the market only on a new founder decision supported by evidence.
+**Limits and review:** Keep [one proposed property management pilot](#2026-12-19--one-property-management-pilot) and its specific terms, access rules and separate rental and association results. No additional engagement, general price, market size or proven demand follows from wider discovery. Review focus after comparing actual decisions, access, willingness to pay and delivery effort by business type.
 
-## 2026-12-20 — Local AI and external data access
+## 2026-12-20 — Hybrid model
 
-**Owner:** ThroughLine founder. **Basis:** Reduce disclosure of property information while allowing the firm to use records held in its existing systems.
+**Owner:** ThroughLine founder. **Decision:** Use **cloud APIs for external uses and local AI for internal uses**. This replaces the earlier December 20 model policy. The purpose is to use outside services where appropriate while keeping private analysis under the business’s control. An application programming interface (API) lets programs exchange requests and responses. Artificial intelligence (AI) is optional for any given task.
 
-For ThroughLine analysis and reporting, use **local AI only**. Any artificial intelligence (AI) model must run on an approved computer, with external services and cloud fallback disabled. With the firm's permission, it may assist an analyst using approved, verified summaries only. Keep individual records, credentials and source access away from the model. If AI is unavailable, unnecessary or unreliable, the analyst finishes from verified calculations. The analyst reviews every release; the firm makes the decision.
+- **External:** Use an approved cloud API for an external task. Examples include looking up public information or using a cloud AI API to draft public-facing text from material cleared for external use. Review the request before sending and the result before use. Do not send client records, private summaries, internal prompts or drafts to a cloud model. A report intended for a client is still private work.
+- **Source access:** A separate importer may read agreed fields from the client’s authorized system through a read-only data API. An approved export is also possible. This permission covers retrieval alone. Keep the source credentials and individual records away from both AI routes.
+- **Internal:** With permission, use local AI on an approved device for internal investigation and drafting from verified, non-identifying group summaries. Block its external connections and cloud fallback. If unavailable or unauthorized, finish manually from reviewed calculations. An analyst checks every finding and recipient; the client decides and controls release.
 
-An approved export or a separate, read-only connection to an external application programming interface (API) may supply data. An API is a way for software to request information from another system. Authorize each source, purpose, field, period and recipient before use. A data connection does not authorize external AI processing, changes to source records or access to unrelated data. The [intake and local review requirements](mvp-skeleton.md#external-data-and-local-ai) define the checks.
+**Limits and review:** The [workflow and tests](mvp-skeleton.md#hybrid-model) describe proposed controls. No live integration, provider, production device or subscriber platform is approved or deployed. Both founders develop and consult; the two development Macs use fictional tests. Development tools do not authorize processing client data. Recheck permissions, outbound requests, accuracy and costs before adoption and when a source, provider or task changes.
 
-**Limits and review:** These are requirements. No live connection, model, device for client work or subscriber platform has been approved or deployed. Both founders develop and consult; their two Macs are for testing with fictional data. The choice of coding assistant is separate from client analysis. Test reproducibility, offline operation, access limits and time per accepted report before adopting tools. Revisit a source if permissions, cost or completeness change. A failed test calls for manual review, not a switch to cloud AI.
+## 2026-12-20 — Verify every Markdown file
+
+**Owner:** ThroughLine founder. **Basis:** A change in direction must reach every project document, including the instructions that guide future work. This extends the [December 18 consistency decision](#2026-12-18--consistency-across-business-documents) to the entire project.
+
+Apply each shared update across **all project Markdown files** in the same change. Discover them recursively, including new and nested files. Check every file against the business source, update every affected passage, and follow the change into examples, checks, settings and published PDFs. Make [verify.md](../verify.md) a standing project instruction alongside the [working rules](../AGENTS.md). Verify the result before handoff.
+
+**Limits and review:** Preserve audience-specific scope and clearly labeled history. Resolve material conflicts with the founder. Review the rule when sources move, publishing changes or a missed update exposes a gap in the checks.
+
+## 2026-12-20 — Broad property KPI catalog
+
+**Owner:** ThroughLine founder. **Basis:** Founder direction to make property management broad and to use the KPI sources provided for the work. The [HappyCo guide](sources.md#property-management-kpi-list) lists maintenance, leasing, financial and resident measures. Rental owners also judge managers on occupancy, time to lease and collections, not only repair response ([market context](sources.md#property-management-market-context)).
+
+Use the HappyCo list as the **provisional** property KPI catalog in the [KPI register](kpi-register.md). Label each measure as pilot, conditional, later or excluded. Use the [Deltek handbook](sources.md#professional-services-and-project-work) for business-level measures, adapted to a property management firm. Benchmarks and examples in either source are reference points, not targets.
+
+The pilot scope does not change. It uses coded maintenance events only, with rental and common-area results kept separate. Leasing, turnover, rent collection, NOI, maintenance cost and resident satisfaction need separate scope, records, access rules and founder approval before use. Individual productivity and staff ranking remain excluded.
+
+**Limits and review:** The HappyCo guide is written for multifamily operators and comes from a software vendor. Deltek's survey data come from UK and ANZ professional services firms. No benchmark is adopted as a target. Interviews and the assessment decide priorities. Revisit when a firm supplies its own definitions, when a measure needs new records or when data access changes. Recheck any restricted measure against the [property data boundaries](#2026-12-19--property-data-and-review-boundaries) before use.
 
 ## 2026-12-19 — One property management pilot
 
@@ -34,7 +52,7 @@ Propose **one pilot with one firm**, covering both portfolios. Start with full-s
 
 Charge one setup fee including the assessment and one fixed fee covering both months, as specified in [pricing](pricing.md#property-management-pilot). Offer consulting first. Use the firm's existing portals for approved owner and board summaries. The [general property introduction](executive-summary-property-management.md) and [mixed-portfolio proposal](executive-summary-property-condos.md) serve different readers of the same service. Only the latter asks the prospect to consider this pilot.
 
-**Limits and review:** Select the subscriber platform's technology after the pilot. The [local AI requirement](#2026-12-20--local-ai-and-external-data-access) applies regardless of that choice. The monthly amount in pricing is a hypothesis. Review it against buyer feedback, measured setup and delivery effort, and value to the firm. The two founders each have 15 hours per week across the business; that is not a billable allowance.
+**Limits and review:** Select the subscriber platform's technology after the pilot. Follow the current [hybrid model](#2026-12-20--hybrid-model) regardless of that choice. The monthly amount in pricing is a hypothesis. Review it against buyer feedback, measured setup and delivery effort, and value to the firm. The two founders each have 15 hours per week across the business; that is not a billable allowance.
 
 ## 2026-12-19 — Property data and review boundaries
 

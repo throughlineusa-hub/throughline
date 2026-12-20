@@ -1,4 +1,6 @@
-# ThroughLine — Property management pricing and delivery economics
+# ThroughLine — Consulting fees and delivery costs
+
+ThroughLine works toward a consulting offer for [small businesses across industries](brief.md#who-we-serve). Scope each opportunity around a decision, the records available, reporting frequency, recipients and review effort. A weekly maintenance review and a monthly project review may cost different amounts to deliver. General prices have not been set.
 
 ## Property management pilot
 
@@ -22,15 +24,17 @@ Richard and Lloyd each have **15 hours per week**, or **30 combined**, across sa
 |---|---|
 | Acquisition | Founder selling time and other pursuit costs, including unsuccessful pursuits. Track qualified opportunities by firm and named buyer. |
 | Setup | Assessment, field mapping, cleaning, training and one-time connection and equipment preparation costs. Subtract direct setup cost from the setup fee. |
-| Delivery | For each month, record analysis, checking, reporting, support, corrections, local AI operation, hosting, external data access and other direct expenses. Record client-side waiting separately from labor. |
+| Delivery | For each month, record analysis, checking, reporting, support, corrections, local AI operation, hosting, attributable cloud API charges and other direct expenses. Record client-side waiting separately from labor. |
 | Pilot margin | Subtract both months' direct costs from the single service fee. For the whole engagement, divide total fees less all direct setup and delivery costs by total fees. Multiply by 100 for percent. Include founder labor at a documented cost. |
 | Value | Time to first verified finding useful to the decision owner, owner confidence and uncertainty, action accepted, implemented and reviewed, outcome versus baseline, remaining gaps and willingness to continue. |
 
-### Local AI and external data costs
+### Hybrid model costs
 
-The [local AI decision](decision-log.md#2026-12-20--local-ai-and-external-data-access) removes the need to pay a cloud AI provider per request for client analysis. It does not make delivery free. Compare the same weekly report with and without local assistance. Count analyst preparation, review and correction time through the accepted version. Track any model licensing, hardware use, electricity and maintenance. Record development tools separately from client delivery.
+The [hybrid model](decision-log.md#2026-12-20--hybrid-model) assigns cloud APIs to external work and local AI to internal work. Record each expense once against the work that incurred it. Unknown fees remain unknown and do not change this proposal automatically.
 
-An external **data API** lets an approved importer request records from a source system. Compare the cost of preparing an export with one-time connection work, recurring vendor fees, usage limits and effort to reconcile each update. Confirm who pays before connecting. Unknown fees remain unknown; they do not alter the proposal automatically. Count each expense once.
+- **External cloud APIs:** Estimate calls, provider rates, usage caps, retries and review time. A cloud AI request for public outreach belongs to acquisition, not client delivery. Use only material cleared for external use. No internal analysis goes to cloud AI.
+- **Source access:** Compare preparing an export with one-time connection work, recurring read-only data API fees and effort to reconcile each update. Confirm who pays before connecting.
+- **Internal local AI:** Compare the same report with and without local assistance. Count preparation, review and corrections through the accepted version, plus licensing, hardware use, electricity and maintenance. Record development tools separately.
 
 ## Commercial indicators to test
 
@@ -41,14 +45,17 @@ These are internal measurement proposals, not customer results. For a future sub
 | Is there enough qualified work? | Qualified pipeline coverage: value of opportunities with a buyer, budget, urgency and feasible access divided by the sales goal for the same period. Unknown until both are defined. |
 | Can the buyer act? | Record days from kickoff to first verified decision-useful finding, the owner's confidence and remaining questions. Count actions implemented out of accepted actions due; measure actual outcomes separately. |
 | Does delivery pay for itself? | Use engagement gross margin above. Separate setup effort from repeated monthly work. Use observed hours and include review and rework. |
+| How much revenue does each project hour support? | Effective hourly revenue = project revenue / all hours worked on that project, including setup, checking and nonbillable corrections. Exclude sales and general relationship management. Compare planned and actual values; this is not a quoted hourly rate. |
 | What revenue recurs? | Annual recurring revenue: active monthly subscription revenue × 12. Gross revenue retention: starting recurring revenue less cancellations and reductions, divided by starting recurring revenue × 100. Exclude increases and new clients. |
 | How long to recover selling costs? | Acquisition cost per new customer divided by monthly contribution per customer, in months. Use the same group of customers. Without new customers or positive contribution, no finite payback can be established. |
+
+**Fictional calculation.** If a $1,000 engagement took 25 project hours and direct costs including labor totaled $750, effective hourly revenue would be $40. Gross margin would be ($1,000 − $750) / $1,000 × 100 = 25%. Revenue divided by cost would be 1.33 times cost, a different measure. See the [Deltek source note](sources.md#professional-services-and-project-work) for the distinction.
 
 Use “unknown” when inputs are missing or a divisor is zero. Revisit the measures when there are actual sales and renewal records.
 
 ## Questions to resolve
 
 - Who can approve spending, who owns the decision and what does the current process cost?
-- How much time goes to each portfolio and audience? Which steps repeat without manual repair?
+- How does delivery time vary by workflow, business type and audience? For this pilot, how much goes to each portfolio?
 - Does an authorized data connection save enough preparation time to justify its cost? Does local drafting save time after corrections?
 - Would the firm pay for ongoing analysis, a platform or both? What billing unit matches value?

@@ -3,6 +3,7 @@
   "model": "openai/gpt-6.3-astra",
   "instructions": [
     "business/brief.md",
-    "business/pricing.md"
+    "business/pricing.md",
+    "verify.md"
   ]
 }

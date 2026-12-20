@@ -3,16 +3,17 @@
 The [business documents](business/brief.md) define what ThroughLine does and why. This file translates those decisions into working instructions. The [founder's decision on working rules](business/decision-log.md#2026-12-18--business-basis-for-working-rules) applies to every section.
 
 - **Before any task**, check the relevant facts across every Markdown file under `business/` (`business/**/*.md`), including new files and subfolders. Identify the business decision, requirement or open question the work serves and how to verify the result.
+- **For every shared update**, follow [verify.md](verify.md). Apply the change across all project Markdown, including new and nested files, as required by the [founder's verification decision](business/decision-log.md#2026-12-20--verify-every-markdown-file).
 - **Every rule must have a business basis.** The links under each heading apply to all instructions in that section. Add a more specific business link wherever a rule needs one. Code, settings, guides and learning materials explain how to carry out the work; they cannot establish business policy.
 - **Keep the link valid in both directions.** When adding, changing or retiring a rule, check its business source. Record a new founder decision there first, then update this file in the same change. When a business document changes, review the rules it supports. If no source supports a proposed rule, flag the gap and ask the founder before treating it as approved.
 
 ## 1. Start with the business decision
 
-**Business basis:** [Who we serve](business/brief.md#who-we-serve), [the service](business/brief.md#the-service), [current discovery interviews](business/brief.md#current-discovery-interviews), [residential property management only](business/decision-log.md#2026-12-20--residential-property-management-only) and [one property management pilot](business/decision-log.md#2026-12-19--one-property-management-pilot).
+**Business basis:** [Who we serve](business/brief.md#who-we-serve), [the service](business/brief.md#the-service), [current discovery interviews](business/brief.md#current-discovery-interviews), [small businesses across industries](business/decision-log.md#2026-12-20--small-businesses-across-industries) and [one property management pilot](business/decision-log.md#2026-12-19--one-property-management-pilot).
 
 - Start with the decision a client needs to make. Identify who makes it and what evidence would help.
 - Measure process steps, not individual staff performance. Investigate where a handoff breaks down without ranking the people involved.
-- Focus all business materials, discovery, examples and training on residential property management. Reuse methods across property and association workflows.
+- Serve small businesses across industries. Adapt discovery, examples and training to the decision. Treat the Greater Boston residential property management profile as a starting point for that sector.
 - Plan for [one proposed pilot](business/brief.md#proposed-pilot-one-firm-managing-rentals-and-condos) with one firm managing both rentals and condominium associations. Keep rental and common-area results separate. The prospect is unconfirmed.
 
 ## 2. Teach while working
@@ -27,7 +28,7 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 3. Separate evidence from assumptions
 
-**Business basis:** [Discovery scope](business/brief.md#current-discovery-interviews), [property research and limits](business/sources.md), [open pricing questions](business/pricing.md#questions-to-resolve) and [founder decisions](business/decision-log.md).
+**Business basis:** [Discovery scope](business/brief.md#current-discovery-interviews), [research and limits](business/sources.md), [open pricing questions](business/pricing.md#questions-to-resolve) and [founder decisions](business/decision-log.md).
 
 - Distinguish what a customer reported, what the data shows, what we infer and what the founder decided.
 - Distinguish founder-approved proposal terms from buyer acceptance, standard prices and future features. Vendor benchmarks and consultant recommendations are not local findings or approved goals. Never invent interview results.
@@ -36,23 +37,25 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 4. Build a dependable data foundation
 
-**Business basis:** [Operating requirements](business/technical-background.md#221-architectural-requirements), [record definitions](business/technical-background.md#232-logical-database-schema), [source checks](business/kpi-register.md#which-records-qualify) and [measurement decisions](business/decision-log.md#2026-12-18--measurement-and-review).
+**Business basis:** [Operating requirements](business/technical-background.md#221-architectural-requirements), [record definitions](business/technical-background.md#232-logical-database-schema), [source checks](business/kpi-register.md#which-records-qualify), [property KPI catalog](business/decision-log.md#2026-12-20--broad-property-kpi-catalog) and [measurement decisions](business/decision-log.md#2026-12-18--measurement-and-review).
 
 - Map each source to shared business concepts. Keep client-specific mappings separate from reusable logic.
 - Apply the same definitions and completeness checks to approved exports and read-only external data APIs. Reconcile source totals and the reporting cutoff before analysis. Hold affected findings on incomplete, stale or conflicting records.
 - Define what one row represents before joining tables. Check for duplicates, missing matches and incorrect totals.
 - Use reproducible calculations, such as reviewed SQL queries, for business metrics.
-- Use the provisional KPI register for definitions, eligible records, missing data and exclusions. Reconcile events to distinct requests within the correct property or association. Do not treat an unknown time as zero.
+- Use the provisional KPI register for definitions, eligible records, missing data and exclusions. Choose measures for the workflow. In the property pilot, reconcile events to distinct requests within the correct property or association. Do not treat an unknown time as zero.
 - Prefer the simplest design that meets the need. Consult the [architecture overview](architecture/00-system-overview.md) for open questions.
 - Keep architecture documents technology-independent. Describe future requirements, responsibilities and checks without naming vendors, development frameworks or AI models. Choose the platform stack [after the pilot](business/decision-log.md#2026-12-19--offer-and-delivery).
 
 ## 5. Give AI a specific job
 
-**Business basis:** [Local AI and external data access](business/decision-log.md#2026-12-20--local-ai-and-external-data-access), [AI agent responsibilities](business/technical-background.md#231-ai-agent-responsibilities), [failure and accuracy tests](business/technical-background.md#322-test-infrastructure), [property boundaries](business/decision-log.md#2026-12-19--property-data-and-review-boundaries) and [when to expand automation](business/technical-background.md#when-to-expand-the-service).
+**Business basis:** [Hybrid model](business/decision-log.md#2026-12-20--hybrid-model), [AI agent responsibilities](business/technical-background.md#231-ai-agent-responsibilities), [failure and accuracy tests](business/technical-background.md#322-test-infrastructure), [property boundaries](business/decision-log.md#2026-12-19--property-data-and-review-boundaries) and [when to expand automation](business/technical-background.md#when-to-expand-the-service).
 
 - Define each agent's purpose, allowed tools, inputs, expected output, evaluation criteria, cost limit and response to failure.
-- For client analysis and reporting, use local AI only, with the firm's permission. Run on an approved computer with no external model connections, web access or cloud fallback. Verify offline operation and check for external requests when connected.
-- Provide only reviewed, authorized group summaries and narrowly scoped local tools. Suppress small groups and revealing comparisons. Never give the model source credentials, individual records, importer access or publishing rights. The analyst must be able to finish without AI.
+- Follow the hybrid model: cloud APIs for approved external uses and local AI for internal uses. Classify both the task and the material. Keep uncertain inputs internal until resolved.
+- For external work such as public research or public-facing copy, check the service and exact data allowed before sending. Cloud AI receives only material cleared for external use. Verify its output against sources before use. Keep client records, private summaries, internal prompts and drafts out of cloud AI.
+- For internal analysis and reporting, use local AI with permission on an approved computer. Block the model's external connections, web access and cloud fallback. Verify offline operation and check for external requests when connected.
+- Give internal AI only reviewed, authorized group summaries and narrowly scoped local tools. Suppress small groups and revealing comparisons. Never give either model source credentials, individual records, importer access or publishing rights. The analyst must be able to finish without AI.
 - Never use AI for tenant screening, eviction, decisions about an individual tenant or unit owner, or ranking employees.
 - Test with fictional examples where the correct result is known. Include examples where no action is warranted.
 - Reviewed calculations establish the numbers. A ThroughLine analyst must check every AI-assisted finding, chart and explanation against the approved evidence before releasing it to a client.
@@ -66,14 +69,14 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 - Build charts from verified metrics. Label units, comparison periods and missing data.
 - Separate observations from possible explanations. A before-and-after comparison alone cannot establish cause.
 - Record the decision, owner, baseline, expected effect, review date and actual outcome in the client's approved workspace.
-- Verify each report before release. Use the firm's existing portals for approved summaries, restricted to each [owner or board's scope](business/mvp-skeleton.md#who-can-see-what).
+- Verify each report and recipient before release. Use the client's approved channel. For the property pilot, use the firm's existing portals, restricted to each [owner or board's scope](business/mvp-skeleton.md#who-can-see-what).
 
 ## 7. Protect client information
 
-**Business basis:** [Access and retention requirements](business/technical-background.md#221-architectural-requirements), [development safeguards](business/technical-background.md#311-developer-workstation), [project records](business/decision-log.md#2026-12-18--publishing-and-project-records), [property data limits](business/decision-log.md#2026-12-19--property-data-and-review-boundaries) and [authorized data intake](business/mvp-skeleton.md#external-data-and-local-ai).
+**Business basis:** [Access and retention requirements](business/technical-background.md#221-architectural-requirements), [development safeguards](business/technical-background.md#311-developer-workstation), [project records](business/decision-log.md#2026-12-18--publishing-and-project-records), [property data limits](business/decision-log.md#2026-12-19--property-data-and-review-boundaries) and [authorized data intake](business/mvp-skeleton.md#hybrid-model).
 
 - Use synthetic data for development. Keep client records, raw interviews, passwords and access keys out of this repository and AI prompts. Store original notes only in approved storage outside the project, even if a folder is ignored by Git.
-- [Project settings](opencode.jsonc) load the [brief](business/brief.md) and [pricing](business/pricing.md) as AI instructions in every session. Never put client records or raw interview content in either file or any other instruction file.
+- [Project settings](opencode.jsonc) load the [brief](business/brief.md), [pricing](business/pricing.md) and [verification rule](verify.md) as AI instructions. Never put client records or raw interview content in any instruction file.
 - Use coded maintenance events only for the pilot. Exclude free text, photos, personal identifiers and financial records. Unit-level delinquency is outside the pilot and restricted to authorized firm staff and board officers in any future reporting.
 - Keep development assistants separate from client analysis. Share code, documentation and fictional tests between the two development machines. Keep client workspaces and secrets out of the handoff.
 - Only a separate importer may request approved fields from an authorized external data API. Use read-only credentials, restrict the request to the agreed source and scope, and never send analysis or prompts to that source.
@@ -86,29 +89,29 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 - Compare setup work and recurring costs separately against the pricing assumptions.
 - Include the assessment in setup and count the fixed service fee once for both months and both portfolios. Never count pilot fees as recurring revenue.
-- Include delivery time, corrections, support, local computing costs, data API fees, integrations and hosting. Compare local drafting with manual review on the same evidence. Label estimates and unknowns.
+- Include delivery time, corrections, support, local computing costs, external cloud API and data access fees, integrations and hosting. Attribute costs once to the activity that generated them. Compare local drafting with manual review on the same evidence. Label estimates and unknowns.
 
 ## 9. Keep decisions traceable and business documents consistent
 
-**Business basis:** [Document consistency](business/decision-log.md#2026-12-18--consistency-across-business-documents), [publishing and project records](business/decision-log.md#2026-12-18--publishing-and-project-records) and [feature documentation and portability](business/decision-log.md#2026-12-19--feature-documentation-and-portability).
+**Business basis:** [Project-wide verification](business/decision-log.md#2026-12-20--verify-every-markdown-file), [document consistency](business/decision-log.md#2026-12-18--consistency-across-business-documents), [publishing and project records](business/decision-log.md#2026-12-18--publishing-and-project-records) and [feature documentation and portability](business/decision-log.md#2026-12-19--feature-documentation-and-portability).
 
 - Use the [brief](business/brief.md) for service and interview scope, [pricing](business/pricing.md) for fees and pilot terms, the [decision log](business/decision-log.md) for approved choices, the [feature guide](business/mvp-skeleton.md) for implementation status, the [KPI register](business/kpi-register.md) for measures and cited research for measured facts.
-- When a fact or approved decision changes, update its source and every affected business Markdown file in the same change. Match the facts while preserving each document's audience, level of detail and historical context. Regenerate affected PDFs.
+- Apply [verify.md](verify.md) to every shared change. Discover and review every project Markdown file recursively. Update the source and all affected passages together. Match the facts while preserving each document's audience, level of detail and historical context. Regenerate affected PDFs.
 - Record founder decisions in the decision log with the date, owner, decision, basis, limitations and what would justify revisiting them. Keep client decisions in the client's approved workspace.
-- Before handoff, search all business Markdown files again for outdated or contradictory statements. Check shared claims such as pricing, dates, contacts, scope, metrics and whether work is proposed or complete. If the sources cannot resolve a conflict, show the founder the conflicting passages and ask rather than guessing.
+- Before handoff, search all project Markdown files again for outdated or contradictory statements. Check shared claims such as pricing, dates, contacts, scope, hybrid model, metrics and whether work is proposed or complete. If the sources cannot resolve a conflict, show the founder the conflicting passages and ask rather than guessing.
 - Verify changed calculations against known examples and check documentation links before handoff. For changes to this file, verify that every section links to business Markdown and that the cited passages support its rules.
 - Follow dependencies into discovery, architecture, learning materials and the README. Keep the [machine guide](docs/running-on-different-machines.md) current when features or prerequisites change. Run the applicable example, document and PDF checks there and report which environments were actually tested.
 - Commit verified, in-scope changes locally with a clear Git message. Push only when the founder explicitly requests it.
 
 ## 10. Product overview and stakeholder documents
 
-**Business basis:** [Publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records), [property management examples](business/product-overview.md#where-the-approach-applies), [information flow](business/brief.md#how-information-would-move), [technical scope](business/technical-background.md#1-document-scope), [general property summary](business/executive-summary-property-management.md#the-decision) and [mixed-portfolio proposal](business/executive-summary-property-condos.md#proposed-decision).
+**Business basis:** [Publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records), [small business examples](business/product-overview.md#where-the-approach-applies), [information flow](business/brief.md#how-information-would-move), [technical scope](business/technical-background.md#1-document-scope), [general property summary](business/executive-summary-property-management.md#the-decision) and [mixed-portfolio proposal](business/executive-summary-property-condos.md#proposed-decision).
 
 Use the two-page [Product Overview](business/product-overview.md) as the default introduction to ThroughLine. The 12-page [Technical Background & AI Architecture](business/technical-background.md) is its technical companion. Each must stand alone for a reader unfamiliar with the company. Explain unfamiliar terms on first use.
 
-1. Explain who the service helps, the recurring decisions they face and what they receive. Lead with property management consulting. Describe the subscriber platform as planned after the pilot.
+1. Explain who the service helps, the recurring decisions they face and what they receive. Lead with consulting for small businesses across industries. Describe the subscriber platform as planned after the pilot.
 2. Cover both starting points: investigating a known problem and discovering a problem nobody has asked about. Show how trusted data, visual reporting and follow-up connect the two.
-3. Demonstrate the method with rental maintenance and condominium common-area decisions. Connect each question to evidence, a possible action and a way to measure the outcome. Explain how approved exports or external data APIs would feed calculations separately from optional local AI drafting.
+3. Show how the method applies to different businesses, including rental maintenance and condominium common-area decisions. Connect each question to evidence, a possible action and a way to measure the outcome. Distinguish external cloud APIs, authorized data intake, verified calculations and internal local AI.
 4. Distinguish proposed capabilities, illustrative examples and measured client results. Use the mixed-portfolio summary for the one proposed pilot. The general property summary does not propose a second engagement. Never present pilot terms as a general offer.
 
 In the technical report, cover AI assistance during development and testing as well as ongoing client analysis. Preserve the linked contents, five diagrams and the distinction between a proposed design and an implemented service.

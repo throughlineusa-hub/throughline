@@ -1,6 +1,6 @@
 # Executive Summary
 
-**Version:** 0.2 · **Revision date:** December 20, 2026 · **Status:** Service introduction
+**Version:** 0.3 · **Revision date:** December 20, 2026 · **Status:** Service introduction
 
 **Project title:** Where do maintenance requests need attention?
 
@@ -10,7 +10,7 @@
 
 ## The decision
 
-Before changing vendors or adding staff, check where repairs spend the most time. ThroughLine helps residential property managers use their maintenance records to decide whether a change to scheduling or follow-up is worth testing.
+Before changing vendors or adding staff, check where repairs spend the most time. ThroughLine advises small businesses across industries. For residential property managers, the question is whether a change to scheduling or follow-up is worth testing. Owners also judge managers on occupancy, time to lease and collections.
 
 ## What a completion report can miss
 
@@ -26,9 +26,9 @@ Does the open request have a confirmed visit? If similar jobs stall at this poin
 
 ## How the firm controls its information
 
-The firm can authorize a file export or a read-only software connection called an application programming interface (API). We would use coded maintenance events without personal details, notes, photos or financial records.
+The firm can approve a file or a read-only connection called an application programming interface (API). We would use coded maintenance events without personal details, notes, photos or financial records.
 
-If the firm permits artificial intelligence (AI), only local AI on an approved computer may assist. It could draft text from verified group totals without access to source systems or cloud services. An analyst checks each finding and can finish manually.
+**Hybrid model.** Cloud APIs could support approved external work such as public research. With permission, local artificial intelligence (AI) could draft internal findings from verified group totals. No private analysis goes to cloud AI. An analyst checks each finding and can finish manually.
 
 ## How to evaluate a change
 

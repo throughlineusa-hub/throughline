@@ -1,21 +1,21 @@
-# ThroughLine | Residential property management
+# ThroughLine | Consulting for small businesses
 
-ThroughLine helps property managers decide when to follow up on a repair, which handoff needs attention and whether a change helped. We focus on full-service residential property management firms with 2–10 employees in Greater Boston and nearby Massachusetts communities.
+ThroughLine helps small business owners and managers use the records they already keep to decide what needs attention, what to change and whether it helped. We work across industries. The first proposal is for a property management firm, so property examples and measures appear often in this project.
 
-**One proposed pilot.** One firm manages rental properties and condominium associations. The two-month consulting engagement would investigate maintenance delays and test one change if warranted. Results stay separate by property and association. The [pilot terms](business/pricing.md#property-management-pilot) cover both portfolios. Participation and results are unconfirmed.
+**One proposed pilot.** One property management firm manages rental properties and condominium associations. The two-month consulting engagement would investigate maintenance delays and test one change if warranted. Results stay separate by property and association. The [pilot terms](business/pricing.md#property-management-pilot) cover both portfolios. Participation and results are unconfirmed.
 
-**[All features and pilot workflow](business/mvp-skeleton.md) · [Running on different machines](docs/running-on-different-machines.md) · [KPI definitions](business/kpi-register.md)**
+**[All features and pilot workflow](business/mvp-skeleton.md) · [KPI catalog](business/kpi-register.md) · [Running on different machines](docs/running-on-different-machines.md) · [Verification rule](verify.md)**
 
 ## How the proposed service works
 
 | Step | Responsibility |
 |---|---|
-| Retrieve | The firm approves a coded maintenance export or a read-only connection to an external data API, a way to request selected fields from another system. A separate importer handles the connection. |
+| Retrieve | The firm approves a file or a read-only data API, a way to request selected fields from another system. A separate importer handles that connection. |
 | Calculate | Reconcile source counts. Calculate response, assignment, first visit and completion times. Keep open, canceled and reopened work visible. Mark missing times as unknown. |
-| Draft | If authorized, **local AI only** may help explain verified group summaries on an approved computer. The model gets no individual records, internet access, source credentials or publishing rights. If it fails, finish manually. |
-| Review | A ThroughLine analyst verifies every finding and recipient. The firm posts approved summaries in its existing portals, decides what to change and reviews the outcome. |
+| Draft | **Hybrid model:** cloud APIs may support approved external tasks, such as public research. Internal analysis may use local AI on an approved computer, with no external connection, source access or publishing rights. If a draft fails, the analyst finishes manually. |
+| Review | A ThroughLine analyst verifies every finding and recipient. The client decides what to change and reviews the outcome. |
 
-The [founder decision](business/decision-log.md#2026-12-20--local-ai-and-external-data-access) sets the privacy requirement. The [design and checks](business/mvp-skeleton.md#external-data-and-local-ai) describe how to meet it. **Today the project runs an offline example with fictional records and document checks.** Local AI and external data imports are proposed features. The subscriber platform is planned after the pilot.
+The [founder decision](business/decision-log.md#2026-12-20--hybrid-model) sets the boundary, and the [design and checks](business/mvp-skeleton.md#hybrid-model) describe how to meet it. **Today the project runs an offline example with fictional records and document checks.** Cloud integrations, source imports and local AI are proposed. The subscriber platform is planned after the pilot.
 
 ## What to share
 
@@ -45,8 +45,8 @@ On Windows use `py -3` in place of `python3`. The first command checks [fictiona
 1. Read the [working rules](AGENTS.md) to see how OpenCode collaborates with you.
 2. Review the [business brief](business/brief.md), [pricing](business/pricing.md) and [founder decisions](business/decision-log.md).
 3. Use the [research notes](business/sources.md) and [interview guide](discovery/interview-guide.md). Confirm the decision before selecting a measure.
-4. Trace the [workflow](business/mvp-skeleton.md#proposed-pilot-workflow) through the [KPI register](business/kpi-register.md), [15 architecture questions](architecture/00-system-overview.md) and fictional checks.
-5. Record a new founder decision first, then update affected sources, working rules, guides, examples and reports together. Links point to the source; they do not copy changes automatically.
+4. Trace the [workflow](business/mvp-skeleton.md#proposed-pilot-workflow) through the [KPI catalog](business/kpi-register.md), [15 architecture questions](architecture/00-system-overview.md) and fictional checks.
+5. For every shared update, follow [verify.md](verify.md): record the founder decision first, then apply it across all project Markdown, examples, settings and PDFs in the same change.
 
 ## Updating PDFs
 
@@ -70,4 +70,4 @@ Look up terms in the [glossary](learning/glossary.md) or try an example in the [
 
 Richard and Lloyd both develop software and consult. Use the [machine guide](docs/running-on-different-machines.md#working-together-on-two-macs) to share the same version through an authorized private GitHub repository or ZIP. Compare the fictional calculations on both Macs before testing any local drafting tool.
 
-[opencode.jsonc](opencode.jsonc) selects the development assistant and adds the brief and pricing to OpenCode's project instructions. `AGENTS.md` is discovered automatically. These settings do not run ThroughLine's proposed local AI. Use fictional examples here. Keep client records, interview notes, reports and credentials out of the shared project and coding assistant.
+[opencode.jsonc](opencode.jsonc) selects the development assistant and adds the brief, pricing and [verification rule](verify.md) to OpenCode's project instructions. `AGENTS.md` is discovered automatically. A hosted assistant is an external cloud service, so it may receive only project material cleared for external use. These settings do not run ThroughLine's proposed local AI. Keep client records, interview notes, reports and credentials out of the shared project and coding assistant.

@@ -2,7 +2,7 @@
 
 Use this guide to move a **specific version of the project** between computers. An environment is the hardware, operating system, installed tools and settings that run the code. Portability means a colleague can reproduce a result in another environment. The test is whether the same fictional records give the same answers.
 
-Start with the [property management feature guide](../business/mvp-skeleton.md). The repository contains documents, an offline maintenance example, a documentation checker and a PDF builder. The proposed service uses the firm's existing portals. There is no live dashboard, client database, data API connector, AI integration or subscriber application to install.
+Start with the [feature guide](../business/mvp-skeleton.md). The repository contains documents, an offline maintenance example, a documentation checker and a PDF builder. The proposed service uses each client's approved channels, such as existing portals for property owners and boards. There is no live dashboard, client database, data API connector, cloud integration, AI integration or subscriber application to install.
 
 ## Working together on two Macs
 
@@ -13,7 +13,7 @@ Richard and Lloyd both code and consult. Each Mac can run the fictional calculat
 3. Share code, Markdown, publication PDFs and fictional tests. Do not synchronize client records, original interview notes, report drafts, access keys or local model files through the repository. Live work would need a separately approved environment.
 4. Compare the numbers for each portfolio. Record the Mac chip, memory, system version, Python version and results. A passing check on one Mac does not verify the other.
 
-**Coding and client analysis are separate.** [OpenCode's project settings](../opencode.jsonc) currently select a hosted development model. Use only project code, instructions and fictional examples there. The [local AI decision](../business/decision-log.md#2026-12-20--local-ai-and-external-data-access) governs ThroughLine analysis and reporting. Running the Python example does not contact the coding assistant.
+**Coding and client analysis are separate.** [OpenCode's project settings](../opencode.jsonc) currently select a hosted development model. Under the [hybrid model](../business/decision-log.md#2026-12-20--hybrid-model), that is an external cloud API. It may receive only project code, instructions and fictional examples. Client analysis stays on approved local systems, where [local AI](../business/decision-log.md#2026-12-20--hybrid-model) may assist internal work only. Running the Python example does not contact the coding assistant.
 
 ## Choose the task
 
@@ -153,13 +153,13 @@ ollama run qwen3:4b "Fictional rental repairs. Missing visit times: week 1, 2 of
 
 5. Check the answer: the count rose by one and the share fell by five percentage points. Reject a claim that a visit never happened. Record elapsed time, memory use and corrections. Stop the model with `ollama stop qwen3:4b` and stop the server with Control-C in its window. Rerun the ordinary Python example; all figures must still match.
 
-An offline response alone does not verify isolation. Before any use beyond this experiment, restrict external connections at the system level, check network activity with the computer online, review local logs and temporary storage, and test a stopped model. The [acceptance criteria](../business/mvp-skeleton.md#acceptance-and-review) require manual completion without cloud fallback. Confirm each machine independently.
+An offline response alone does not verify isolation. Before any use beyond this experiment, restrict external connections at the system level, check network activity with the computer online, review local logs and temporary storage, and test a stopped model. The [acceptance criteria](../business/mvp-skeleton.md#acceptance-and-review) require manual completion of internal work without cloud fallback. Confirm each machine independently.
 
-## 5. External data is a separate test
+## 5. External services and source retrieval are separate tests
 
-An external **data API** would let an authorized importer retrieve coded events from property management software. It may need network access. The model must have no access to that connection, its credentials or raw responses. There is no command in this project to fetch client data.
+Two outside connections need separate tests. An **external cloud API** receives only cleared material for approved public tasks. A **source retrieval** connection lets an authorized importer read coded events from property management software. The model must have no access to either connection, its credentials or raw responses. There is no command in this project to call an external service or fetch client data.
 
-To test a future importer, simulate the [fictional event log](../synthetic/work-orders.csv) in multiple pages and compare the result with the file using the same cutoff. Remove a page, repeat a page and simulate an expired permission. Incomplete imports must be held, repeated events must not inflate totals and no failure should cause the model to request records. See the [worked checks](../synthetic/expected-results.md#future-import-and-local-ai-checks).
+To test a future importer, simulate the [fictional event log](../synthetic/work-orders.csv) in multiple pages and compare the result with the file using the same cutoff. Remove a page, repeat a page and simulate an expired permission. Incomplete imports must be held, repeated events must not inflate totals and no failure should cause the model to request records. To test outbound requests, inspect each simulated cloud request. Block it if it contains an internal figure, prompt, finding or draft. See the [worked checks](../synthetic/expected-results.md#future-import-and-local-ai-checks).
 
 ## Troubleshooting
 

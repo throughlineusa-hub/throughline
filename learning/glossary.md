@@ -1,6 +1,6 @@
-# ThroughLine | Property management and engineering glossary
+# ThroughLine | Glossary
 
-Use the [pilot feature guide](../business/mvp-skeleton.md) to see which features work today. The terms below also describe proposed controls for reading maintenance records and drafting reports locally.
+Use the [feature guide](../business/mvp-skeleton.md) to see which features work today. The terms below also describe proposed controls for approved external services, reading records and drafting internal reports locally.
 
 | Term | Meaning in this project |
 |---|---|
@@ -29,7 +29,10 @@ Use the [pilot feature guide](../business/mvp-skeleton.md) to see which features
 | Timestamp | The date and time a step occurred, including its time zone or offset. It may differ from when someone entered it. |
 | Median | Middle of sorted values, averaging the middle pair if there is an even number. The median of 8, 10 and 28 hours is 10 hours. |
 | P90 | The 90th percentile. For this project, sort known durations and take the value at 90% of the count rounded up, counting from 1. |
-| KPI | Key performance indicator: a measure chosen to track progress toward a goal. |
+| KPI | Key performance indicator: a measure chosen to track progress toward a decision or goal. |
+| Status label | How a KPI is used now: pilot, conditional, later or excluded. |
+| Benchmark | A reference value from other operators, such as a vendor's 70–80% first-time fix guide. It is not a target for your firm. |
+| Target | A value a firm sets after reviewing its own history and decision. |
 | Baseline | The starting value measured before a change, such as hours spent preparing a report each week. |
 | Balancing measure | A check for an unintended consequence, such as whether repairs reopen more often when they are closed faster. |
 | SQL | Structured Query Language: a way to ask a database for results, such as how many requests closed at one property. |
@@ -42,12 +45,20 @@ Use the [pilot feature guide](../business/mvp-skeleton.md) to see which features
 | Aggregate | A group result such as the share of closed requests missing a visit time. A very small group can still reveal a person, so check before use. |
 | Synthetic data | Invented records designed to exercise realistic situations without using client information. |
 | Local AI | Artificial intelligence running on an approved computer. In ThroughLine's proposed service, the model receives only permitted summaries and cannot reach external services. |
+| Hybrid model | ThroughLine's rule for AI: cloud APIs may serve approved external tasks, such as public research. Internal analysis uses local AI on an approved computer when permitted. Source access is separate from both. |
+| Cloud API | A service a program calls over the internet, such as a hosted AI or public research service. Under the hybrid model it may receive only cleared material. |
+| Cleared material | Content reviewed and approved for an external task. Client records, internal summaries, prompts and drafts are never cleared for cloud use. |
 | Inference | Using a trained model to produce an answer, such as drafting one sentence about a change in response times. This is different from training a model. |
-| Cloud fallback | Sending a task to a remote model when the local one fails. ThroughLine requires the analyst to finish manually instead. |
+| Cloud fallback | Sending a failed internal task to a remote model. ThroughLine does not allow this for internal analysis; the analyst finishes manually instead. |
 | AI agent | Software that can select permitted tools for a specific job, such as comparing missing counts with the share missing. It has no access to the external data API. |
-| MCP | Model Context Protocol: a standard for connecting an AI application to tools. A connection does not grant permission to access property records. |
+| MCP | Model Context Protocol: a standard for connecting an AI application to tools. A connection does not grant permission to access client records. |
 | Denominator | The number below the line in a fraction. For the share of closed requests missing a visit time, count all closed requests, not assignment events. |
 | Percentage point | The difference between percentages. A drop from 20% to 15% is a decrease of 5 percentage points. |
+| Occupancy rate | Occupied rental units divided by rental units with known status, times 100. Show the unknown count beside it. |
+| Turnover rate | Move-outs in a stated period divided by rental units, times 100. Compare like periods. |
+| First-time fix rate | Repairs resolved on the first visit with no linked callback, divided by eligible completed repairs, times 100. |
+| Make-ready cycle time | Days from a unit's move-out to its move-in-ready date. |
+| Net operating income (NOI) | Operating revenue minus operating expenses, before debt service. |
 | Orchestration | Coordinating tasks, such as checking data before generating a report and routing exceptions for review. |
 | Database schema | A description of the records in a database and how they relate. One work order can have several event records. |
 | Acceptance testing | The client checks a proposed report against a real decision using fictional records before authorizing live use. |

@@ -1,6 +1,6 @@
-# ThroughLine | Property management learning log
+# ThroughLine | Learning log
 
-The dates below mark the original lessons. Practice cases were updated December 20, 2026 for residential property management. Use fictional records only.
+The dates below mark the original lessons. Practice cases were updated December 20, 2026 for small businesses, with property management examples. Use fictional records only.
 
 ## 2026-12-17 — Reading project instructions
 
@@ -18,7 +18,7 @@ Open [AGENTS.md](../AGENTS.md). The title names the document, section headings g
 
 ## 2026-12-17 — Instructions and settings
 
-`AGENTS.md` explains how to work with you. `opencode.jsonc` sets the development model and names the business documents OpenCode should load. Changing the teaching style belongs in the first file; changing the default model belongs in the second.
+`AGENTS.md` explains how to work with you. `opencode.jsonc` sets the development model and names the business documents and the [verification rule](../verify.md) OpenCode should load. Changing the teaching style belongs in the first file; changing the default model belongs in the second.
 
 ## 2026-12-17 — Choosing a stakeholder document
 
@@ -40,7 +40,7 @@ Use the [Product Overview](../business/product-overview.md) for introductions. T
 
 ## 2026-12-18 — From an interview to a first test
 
-The [interview guide](../discovery/interview-guide.md) starts with what the firm manages, whom it serves and how a repair moves through the team. Ask where the person fits into that work, then explore one recent decision before suggesting a solution.
+The [interview guide](../discovery/interview-guide.md) starts with what the business does, whom it serves and how a request moves through the team. Ask where the person fits into that work, then explore one recent decision before suggesting a solution.
 
 **Fictional practice case.** A board wants a chart of common-area repairs. Ask, “When did you last decide which repairs to review? What did you know at that point?” If the agenda closes on Monday and the report arrives Tuesday, even an accurate chart may be too late.
 
@@ -62,10 +62,16 @@ The contact address appears twice in a PDF: as visible text and as the destinati
 
 **Try it:** Follow the [machine guide](../docs/running-on-different-machines.md) to transfer a saved revision. Run the example in a folder whose name contains spaces. Compare the version, platform and both groups' completion times. The scripts find the input files relative to their own location, so your colleague does not have to copy your folder name. The PDF tool is less portable because it uses Mac-only libraries.
 
-## 2026-12-20 — Retrieving records and drafting locally
+## 2026-12-20 — Separating external and internal AI work
 
-The [data and AI design](../business/mvp-skeleton.md#external-data-and-local-ai) gives two programs different jobs. A read-only importer could call an external data API to retrieve approved events. A local AI model could draft a sentence about the verified totals. Only the importer needs source access; the model never receives the individual rows or credentials.
+The [hybrid design](../business/mvp-skeleton.md#hybrid-model) gives external and internal work different rules. A cloud API may serve an approved public task, such as drafting a public FAQ from cleared text. A read-only importer may retrieve approved events. A local AI model may draft an internal sentence from verified totals. Only the importer needs source access. Neither AI route receives individual rows or credentials.
 
 **Fictional exercise.** Split the [36 sample rows](../synthetic/expected-results.md#future-import-and-local-ai-checks) into two pages. One has 19 rental rows, the other 17 condo rows. If page two never arrives, can the report say “zero condo requests”? No. Hold the missing scope and reconcile the source before reporting. If both pages arrive and the local model stops, can the analyst finish? Yes, using verified calculations and manual wording.
 
 **Two-Mac review.** One founder checks the counts and the other checks the explanation. Then swap roles. Both should reproduce 10 rental hours and 19 condo hours as the fictional median completion times. Wording may differ. Compare time spent checking and correcting each draft with writing it manually.
+
+## 2026-12-20 — Benchmarks, targets and denominators
+
+**Fictional example.** A vendor guide says most operators aim for 93–95% occupancy. That is a benchmark from other operators, not a target for your firm. Your fictional firm has 48 rental homes: 44 occupied, 2 vacant and 2 with unknown status. The [KPI register](../business/kpi-register.md) uses the known-status base, so occupancy is 44 ÷ 46 = 95.7%, with coverage shown as 46 of 48 homes.
+
+**Try it:** Calculate 44 ÷ 48. Why is that answer wrong for this report? It treats the two unknown homes as not occupied, the same mistake as treating an unknown repair time as zero. Then check the [expected results](../synthetic/expected-results.md#property-kpi-formula-checks-fictional) for the other formula checks.

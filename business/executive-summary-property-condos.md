@@ -1,6 +1,6 @@
 # Executive Summary
 
-**Version:** 0.2 · **Revision date:** December 20, 2026 · **Status:** Proposed pilot
+**Version:** 0.3 · **Revision date:** December 20, 2026 · **Status:** Proposed pilot
 
 **Project title:** Maintenance follow-up for rentals and condominium associations
 
@@ -10,25 +10,25 @@
 
 ## Proposed decision
 
-Should the manager follow up sooner on assigned repairs? ThroughLine proposes **one two-month consulting pilot** covering rentals and condominium common areas at the same firm.
+Should the manager follow up sooner on assigned repairs? ThroughLine advises small businesses. We propose **one two-month consulting pilot** for rentals and condominium common areas at your firm. The pilot measures maintenance follow-up only. Occupancy, turnover, collections and NOI are outside it unless agreed in writing.
 
-**Fictional example.** A repair takes eight hours, four between assignment and the first visit. Check access and scheduling with staff before testing a reminder. The timing alone cannot explain the delay.
+**Fictional example.** A repair takes eight hours, four between assignment and the first visit. Check access and scheduling before testing a reminder.
 
 ## What the firm would receive
 
 - An assessment of reliable times, missing records and the starting point for comparison.
 - Weekly charts of requests, open work and time by stage, separating rentals from common areas.
-- Approved summaries in existing portals. Each owner sees only their properties. Management could present each board's own association summary.
+- Existing portals show each owner only their properties and each board only its association.
 
 ## How records would be protected
 
-The firm could approve a file export or a read-only software connection called an application programming interface (API). We use coded maintenance events without personal details, notes, photos or financial records.
+Approve a file or read-only application programming interface (API) to retrieve coded events. Exclude personal details, notes, photos and financial records.
 
-With permission, artificial intelligence (AI) could draft text from verified group totals. Only local AI on an approved computer may assist. It cannot reach source systems or cloud services. An analyst checks every finding and can finish manually.
+**Hybrid model.** Cloud APIs could support approved external work such as public research. With permission, local artificial intelligence (AI) could draft internal findings from verified group totals. Private analysis stays out of cloud AI. An analyst checks every finding and can finish manually.
 
 ## How to judge the change
 
-If warranted, test one process change. Compare similar requests: did completion time fall without more repairs reopening? We flag gaps and measure the process, not staff. The firm decides what to keep.
+Test one change if warranted. For similar requests, did completion time fall without more repairs reopening? We measure the process, not staff. You decide what to keep.
 
 ## Cost and next step
 

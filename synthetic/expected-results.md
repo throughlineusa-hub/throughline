@@ -39,14 +39,32 @@ These examples check calculations only. They cannot support a claim about a clie
 
 ## Future import and local AI checks
 
-These are **fictional acceptance cases**, not features of the [current Python example](../scripts/pilot_example.py). The example reads only the bundled file. A future external data API would be a separate way to retrieve authorized events. The local AI model would see only permitted group summaries, never the event log.
+These are **fictional acceptance cases**, not features of the [current Python example](../scripts/pilot_example.py). The example reads only the bundled file. A future external data API would be a separate way to retrieve authorized events. The local AI model would see only permitted group summaries, never the event log. A cloud API for an approved external task would receive only cleared material.
 
 | Test | Expected result |
 |---|---|
 | Return the 19 rental rows and 17 condominium rows as two simulated API pages. | Reconcile 36 source rows to 35 unique events after removing the repeated rental visit. Count five rental requests and three condo requests. Both tables above must match. |
 | Omit the second page. | Detect an incomplete import. The missing association has an unknown count, not zero requests. Withhold the affected results. |
 | Receive the second page again after retrying. | Detect the repeated page. Do not count the 17 events twice. Verify the source totals before accepting the snapshot. |
-| Withhold local AI permission or stop the model. | No cloud fallback. The analyst can still verify the rental median of 10 hours for three closed requests and condo median of 19 hours for two. |
+| Withhold local AI permission or stop the model. | No cloud fallback for internal work. The analyst can still verify the rental median of 10 hours for three closed requests and condo median of 19 hours for two. |
+| A simulated cloud request includes a condo count, prompt or draft. | Block the request before transmission. Only cleared public material may be sent. |
 | A draft claims condo staff were slower. | Reject it. These tiny, different groups cannot establish a performance difference or a cause. Do not rank staff. |
 
 For a separate [local drafting exercise](../docs/running-on-different-machines.md#4-optional-local-ai-evaluation-on-the-macs), use the fictional November totals from the technical report. Do not combine them with these December records.
+
+## Property KPI formula checks (fictional)
+
+These hand-checked examples test formulas in the [KPI register](../business/kpi-register.md#happyco-property-kpi-catalog-provisional) and the [Deltek business measures](../business/kpi-register.md#deltek-business-kpis). They use invented numbers, not pilot results, client data or a performance comparison. Each rejected answer shows a common mistake. A reviewer still confirms each definition with the firm before use.
+
+| Measure | Fictional inputs | Expected result | Reject |
+|---|---|---|---|
+| Occupancy and vacancy | 48 rental homes: 44 occupied, 2 vacant, 2 with unknown status. | Occupancy 95.7% of known-status homes (44 ÷ 46); vacancy 4.3%; coverage 46 of 48 homes. | 91.7% (44 ÷ 48), which treats unknown homes as not occupied. |
+| Turnover rate | 6 move-outs in one quarter; 48 rental homes on the agreed date. | 12.5% for the quarter. | A quarterly figure compared with an annual benchmark without converting the period. |
+| Maintenance cost per rental home | March rental maintenance charges of $9,600 for 48 homes; association common-area spend of $3,000 on its own ledger. | $200.00 per rental home. Association spend is reported separately. | $262.50, which divides association spend by rental homes. |
+| First-time fix rate | 14 completed repairs; 2 still inside the callback window; 9 fixed on the first visit with no callback, among 12 eligible. | 75.0% (9 ÷ 12). | 64.3% (9 ÷ 14), which counts incomplete follow-up as a failure. |
+| Preventive vs. reactive | 60 preventive tasks; 40 reactive repairs; 8 unclassified. | Ratio 1.5 (60 ÷ 40); 60% of classified work; 8 shown separately. | 150% preventive, which turns a ratio into a percentage of all work. |
+| Common-area compliance | 20 scheduled tasks in the period; 2 not yet due at the cutoff; 15 completed by their due date. | 83.3% (15 ÷ 18 eligible). | 75.0% (15 ÷ 20), which counts tasks not yet due as missed. |
+| Days to lease | Three units leased in the period at 12, 20 and 33 days; one listed unit still unleased at the cutoff. | Median 20 days for 3 leased units; 1 unfinished interval shown separately. | Median 16 days, which treats the unfinished unit as 0 days. |
+| Net operating income | Revenue $120,000; operating expenses $78,000; debt service $30,000. | NOI $42,000, before debt service. | $12,000, which subtracts debt service. |
+| Win rate | 15 decided proposals, 6 won; 4 proposals still open. | 40.0% (6 ÷ 15). | 31.6% (6 ÷ 19), which counts open proposals as lost. |
+| Projects on budget | Budgeted cost $50,000; actual cost $53,000. | Ratio 0.94 (50,000 ÷ 53,000), a 6.0% overrun. | “94% on budget”, which misreads the ratio. |

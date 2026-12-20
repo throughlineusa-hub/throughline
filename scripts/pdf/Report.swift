@@ -94,10 +94,11 @@ class Report {
 
     // Return the same height for measuring a block and for drawing it.
     @discardableResult
-    func text(_ s: String, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat,
+    func text(_ source: String, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat,
               _ size: CGFloat = 11.1, _ lead: CGFloat = 14.2, _ col: NSColor = body,
               _ face: String = regular, _ kern: CGFloat = 0, _ align: NSTextAlignment = .left,
               measure: Bool = false) -> CGFloat {
+        let s = linkLabels(source)
         let para = NSMutableParagraphStyle()
         para.minimumLineHeight = lead
         para.maximumLineHeight = lead
