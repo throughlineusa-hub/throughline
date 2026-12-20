@@ -1,11 +1,17 @@
-import Foundation
+import AppKit
 import PDFKit
+
+for face in [regular, bold, serif] {
+    require(NSFont(name: face, size: 11) != nil, "Missing font: \(face). Check Font Book on this Mac.")
+}
 
 let templates: [(id: String, md: String, pdf: String, count: Int, layout: Report.Type)] = [
     ("product", "business/product-overview.md", "business/ThroughLine-Product-Overview.pdf", 2, Product.self),
     ("technical", "business/technical-background.md", "business/ThroughLine-Technical-Background.pdf", 12, Technical.self),
     ("healthcare", "business/overview.md", "business/ThroughLine-Healthcare-Overview.pdf", 2, Healthcare.self),
     ("summary", "business/executive-summary.md", "business/ThroughLine-Executive-Summary.pdf", 1, Summary.self),
+    ("property", "business/executive-summary-property-management.md", "business/ThroughLine-Executive-Summary-Property-Management.pdf", 1, Summary.self),
+    ("condos", "business/executive-summary-property-condos.md", "business/ThroughLine-Executive-Summary-Property-Condos.pdf", 1, Summary.self),
     ("interview", "discovery/interview-guide.md", "discovery/ThroughLine-Interview-Guide.pdf", 2, Interview.self)
 ]
 
@@ -14,7 +20,7 @@ let check = args.first == "--check"
 if check { args = args.dropFirst() }
 let selected = templates.filter { args.isEmpty || args.contains($0.id) }
 require(args.isEmpty || args.count == selected.count,
-        "Usage: sh scripts/pdf.sh [--check] [product technical healthcare summary interview]")
+        "Usage: sh scripts/pdf.sh [--check] [\(templates.map { $0.id }.joined(separator: " "))]")
 
 do {
     let rules = try String(contentsOfFile: "AGENTS.md", encoding: .utf8)

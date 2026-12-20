@@ -1,6 +1,6 @@
 # Rebuild and check ThroughLine PDFs
 
-The Markdown files hold the wording. The Swift **renderers** turn that wording into pages, charts and links using the approved layouts. These tools run locally on macOS with the Xcode Command Line Tools (`swiftc`), AppKit, PDFKit, Helvetica and Georgia. No extra packages or online conversion service are required.
+The Markdown files hold the wording. The Swift **renderers** turn that wording into pages, charts and links using the approved layouts. These tools run locally on macOS with the Xcode Command Line Tools (`swiftc`), AppKit, PDFKit, Helvetica and Georgia. No extra packages or online conversion service are required. See [running on different machines](../../docs/running-on-different-machines.md) for setup, Windows and Linux review, and transfer between computers.
 
 ## Update one document
 
@@ -11,15 +11,17 @@ sh scripts/pdf.sh product
 sh scripts/pdf.sh --check product
 ```
 
-Replace `product` with any name below. You can pass several names separated by spaces. Omit the names to build or check all five PDFs.
+Replace `product` with any name below. You can pass several names separated by spaces. Omit the names to build or check all seven PDFs. For the single pilot prospect use `condos`. The `property` summary is a general introduction.
 
 | Name | Editable source | Output | Pages |
 |---|---|---|---:|
 | `product` | [Product Overview](../../business/product-overview.md) | [PDF](../../business/ThroughLine-Product-Overview.pdf) | 2 |
 | `technical` | [Technical Background & AI Architecture](../../business/technical-background.md) | [PDF](../../business/ThroughLine-Technical-Background.pdf) | 12 |
-| `healthcare` | [Healthcare overview](../../business/overview.md) | [PDF](../../business/ThroughLine-Healthcare-Overview.pdf) | 2 |
-| `summary` | [Pilot executive summary](../../business/executive-summary.md) | [PDF](../../business/ThroughLine-Executive-Summary.pdf) | 1 |
+| `condos` | [Rental and condominium pilot proposal](../../business/executive-summary-property-condos.md) | [PDF](../../business/ThroughLine-Executive-Summary-Property-Condos.pdf) | 1 |
+| `property` | [General property management summary](../../business/executive-summary-property-management.md) | [PDF](../../business/ThroughLine-Executive-Summary-Property-Management.pdf) | 1 |
 | `interview` | [Internal interview guide](../../discovery/interview-guide.md) | [PDF](../../discovery/ThroughLine-Interview-Guide.pdf) | 2 |
+| `healthcare` | [Deferred healthcare overview](../../business/overview.md) | [PDF](../../business/ThroughLine-Healthcare-Overview.pdf) | 2 |
+| `summary` | [Deferred healthcare summary](../../business/executive-summary.md) | [PDF](../../business/ThroughLine-Executive-Summary.pdf) | 1 |
 
 The [command](../pdf.sh) compiles the tools in a temporary directory. A build checks all selected documents before replacing any PDFs. `--check` renders in memory and exits with an error if a PDF is missing or differs. It does not write project files. A matching PDF is left in place even if its creation timestamp differs.
 

@@ -1,6 +1,6 @@
 # ThroughLine | Discovery interview guide
 
-**30 minutes · Any industry or role.** Ask the bold questions and use the other prompts as needed. Let them describe their organization and a recent experience before you introduce ThroughLine.
+**30 minutes · Residential property management.** Ask the bold questions and use the other prompts as needed. Let them describe their firm and a recent experience before you introduce ThroughLine.
 
 ### Open the conversation (2 minutes)
 
@@ -74,13 +74,13 @@ Before the call, review the organization’s public description if available. Le
 
 ### Follow-ups for this round
 
-**Professional services consulting.** How did you decide what the client’s fee covered?
+**Firm principal.** What did this decision cost? Who approved it? How useful were your reports?
 
-**Business operations.** What did you know by the deadline? What came in later?
+**Coordinator.** For the last repair, which times were saved: request, acknowledgment, assignment, first visit, closure? What happens when work reopens? What can you export?
 
-**Product marketing.** What evidence led you to keep or change the message after your last launch?
+**Rental owner.** How did you get the last update? What, if anything, did you have to ask for?
 
-**Senior software engineering.** The last time a report looked wrong, what did you check first?
+**Condo board.** How was the last common-area repair approved? Who could see the report?
 
 ### Capture one decision per interview
 
@@ -88,7 +88,7 @@ Take notes only with permission, in approved storage outside this project. Keep 
 
 | Field | What to capture |
 |---|---|
-| Organization | Industry, size, main offering, who it serves, how it reaches them and what success means. |
+| Organization | Staff, properties, units, associations, services, customers and goals. Count firms separately from people. |
 | Interview | Role, priorities, note consent, pre-read version or none, identifiers removed (yes/no). |
 | Decision | Goal, trigger, frequency, owner, deadline, options, choice and reason. |
 | Evidence type | Per claim: reported, verified, inferred or decided. Include source and period. |

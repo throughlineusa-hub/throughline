@@ -76,7 +76,7 @@ extension Technical {
             return 118
         case 8: // Logical schema
             let relations = block.split(separator: "\n").dropFirst(2).dropLast().map { $0.split(separator: " ") }
-            let nodes = [("UNIT",46,0), ("INSPECTION",248,0), ("SNAPSHOT",450,0), ("RULE",46,61),
+            let nodes = [("REQUEST",46,0), ("EVENT",248,0), ("SNAPSHOT",450,0), ("RULE",46,61),
                          ("RESULT",248,61), ("DECISION",248,122), ("REVIEW",450,122)]
             for (label, x, dy) in nodes {
                 require(block.contains(label), "Missing schema node: \(label)")

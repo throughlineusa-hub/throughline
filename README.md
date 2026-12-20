@@ -1,24 +1,45 @@
 # ThroughLine
 
-ThroughLine helps leaders of small and growing organizations use their data to decide what needs attention, what to change and how to measure the result.
+ThroughLine helps leaders use their data to decide what needs attention, what to change and how to measure the result. We are starting with small full-service residential property management firms in Greater Boston and nearby Massachusetts communities.
 
-**Product Overview:** [Share the PDF](business/ThroughLine-Product-Overview.pdf) or [read the editable Markdown](business/product-overview.md). It explains the service through examples in healthcare, manufacturing, digital marketing and professional services.
+**One proposed pilot.** One firm manages rental properties and condominium associations. The two-month consulting engagement would investigate maintenance delays and test one change if warranted. Results stay separate by property and association. The [pilot terms](business/pricing.md#property-management-pilot) cover both portfolios. Participation and results are unconfirmed.
 
-**Technical Background & AI Architecture:** [Read the editable Markdown](business/technical-background.md) or [share the PDF](business/ThroughLine-Technical-Background.pdf). Follow a fictional factory’s inspection results from source records to a management decision. The report covers client control, AI responsibilities, the data model and the checks required before release.
+**[All features and pilot workflow](business/mvp-skeleton.md) · [Running on different machines](docs/running-on-different-machines.md) · [KPI definitions](business/kpi-register.md)**
 
-**Proposed first pilot:** Patient wait times at one small health center. Read the [healthcare overview](business/overview.md), [healthcare PDF](business/ThroughLine-Healthcare-Overview.pdf), [market research and sources](business/healthcare-research.md) or [pilot executive summary](business/executive-summary.md) ([PDF](business/ThroughLine-Executive-Summary.pdf)). This proposal is separate from the [current discovery interviews](business/brief.md#current-discovery-interviews).
+## What to share
+
+| Reader | Editable source | Ready to read |
+|---|---|---|
+| First introduction | [Product Overview](business/product-overview.md) | [2-page PDF](business/ThroughLine-Product-Overview.pdf) |
+| The prospective firm | [Rental and condominium pilot proposal](business/executive-summary-property-condos.md) | [1-page PDF](business/ThroughLine-Executive-Summary-Property-Condos.pdf) |
+| General property management audience | [Service introduction](business/executive-summary-property-management.md) | [1-page PDF](business/ThroughLine-Executive-Summary-Property-Management.pdf) |
+| Technical reviewers | [Technical Background & AI Architecture](business/technical-background.md) | [12-page PDF](business/ThroughLine-Technical-Background.pdf) |
+| Interviewers, internal | [Discovery interview guide](discovery/interview-guide.md) | [2-page PDF](discovery/ThroughLine-Interview-Guide.pdf) |
+
+The general summary introduces the service. Only the mixed-portfolio proposal quotes the pilot. The [healthcare overview](business/overview.md), [earlier summary](business/executive-summary.md) and [healthcare research](business/healthcare-research.md) are deferred reference material.
+
+## Run the local checks
+
+From the folder containing this README, with Python 3.9 or newer:
+
+```sh
+python3 scripts/pilot_example.py
+python3 scripts/check_docs.py
+```
+
+On Windows use `py -3` in place of `python3`. The first command checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). The second checks local links and selected shared facts. Neither needs client records or a network connection. A subscriber platform is planned after the pilot; there is no web server to start.
 
 ## Start here
 
 1. Read the [working rules](AGENTS.md) to see how OpenCode collaborates with you.
-2. Review the [business brief](business/brief.md) and [pilot terms](business/pricing.md).
-3. Use the [interview guide](discovery/interview-guide.md) or [print the two-page guide](discovery/ThroughLine-Interview-Guide.pdf). Ask about one recent decision, then choose follow-ups that fit the person’s work.
-4. Compare the evidence with the [15 architecture questions](architecture/00-system-overview.md).
-5. Record founder decisions and reasons to revisit them in the [decision log](business/decision-log.md).
+2. Review the [business brief](business/brief.md), [pricing](business/pricing.md) and [founder decisions](business/decision-log.md).
+3. Use the [research notes](business/sources.md) and [interview guide](discovery/interview-guide.md). Confirm the decision before selecting a measure.
+4. Trace the [workflow](business/mvp-skeleton.md#proposed-pilot-workflow) through the [KPI register](business/kpi-register.md), [15 architecture questions](architecture/00-system-overview.md) and fictional checks.
+5. Record a new founder decision first, then update affected sources, working rules, guides, examples and reports together. Links point to the source; they do not copy changes automatically.
 
 ## Updating PDFs
 
-Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers individual reports, layout checks and the interview guide.
+Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all seven documents, layout checks and individual commands.
 
 ## How to read these files
 

@@ -1,14 +1,14 @@
 # ThroughLine | Healthcare overview
 
-**Version:** 0.1 · **Revision date:** December 18, 2026 · **Status:** Proposed pilot
+**Version:** 0.2 · **Revision date:** December 19, 2026 · **Status:** Deferred concept
 
 ## Where do patients wait?
 
 ThroughLine is an analytics consulting practice for small and growing organizations. We would help clinic leaders locate delays, test a change and check whether waits fall. We measure process steps, not individual staff performance.
 
-## First health center pilot
+## Deferred health center concept
 
-**Two months free, including setup, for the first health center only.** The proposed pilot covers one team, one workflow and one change to test. A monthly subscription after the pilot is optional. [Standard pricing has not been set.](pricing.md)
+**Healthcare is outside the current property management pilot.** This illustration describes an earlier proposal for one team, one workflow and one change. The [historical terms](pricing.md#deferred-healthcare-terms) are specific to that proposal.
 
 ## Who makes the decision?
 

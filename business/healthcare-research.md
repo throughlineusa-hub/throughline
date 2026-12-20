@@ -1,8 +1,8 @@
 # Small healthcare organizations | Market research and sources
 
-**Version:** 0.1 · **Revision date:** December 18, 2026 · **Status:** Public data review
+**Version:** 0.2 · **Revision date:** December 19, 2026 · **Status:** Deferred healthcare research
 
-**Research date: December 17, 2026.** This research covers the [healthcare application](overview.md) of ThroughLine’s [cross-industry consulting service](product-overview.md). It estimates how many health centers and physician offices meet two working definitions of “small.” Interviews are needed to assess recurring problems, purchasing authority and budgets for outside analysis.
+**Research date: December 17, 2026.** This research covers the [deferred healthcare application](overview.md) of ThroughLine’s [consulting service](product-overview.md). It estimates how many health centers and physician offices meet two working definitions of “small.” These figures do not describe the [property management market](brief.md#who-we-serve).
 
 ## 1. Community health centers: count organizations, not locations
 
@@ -38,7 +38,7 @@ The [2022 Statistics of U.S. Businesses](https://www.census.gov/data/datasets/20
 
 For a different perspective, the [2024 physician practice survey](https://www.ama-assn.org/practice-management/private-practices/smaller-share-doctors-private-practice-ever) found that 47.4% of surveyed U.S. physicians, on a weighted basis, worked in practices with ten or fewer physicians. This is a share of physicians, not a count of businesses. Do not multiply it by the firm counts.
 
-**Market-sizing limit.** The two datasets use different years, populations and definitions of size. Keep them separate. A revenue estimate needs evidence of fit, a sustainable annual fee and realistic delivery capacity. The [proposed health center pilot](pricing.md) could help estimate delivery costs. Participation at no charge would not establish willingness to pay.
+**Market-sizing limit.** The two datasets use different years, populations and definitions of size. Keep them separate. A revenue estimate needs evidence of fit, a sustainable annual fee and realistic delivery capacity. The [deferred health center proposal](pricing.md#deferred-healthcare-terms) could help estimate delivery costs if revisited. Participation at no charge would not establish willingness to pay.
 
 ## 3. Evidence for the pilot design
 
@@ -50,6 +50,6 @@ For a different perspective, the [2024 physician practice survey](https://www.am
 
 ## 4. What to verify before offering a subscription
 
-Healthcare is outside the [current interview round](brief.md#current-discovery-interviews). If healthcare discovery begins, ask the [interview questions](../discovery/interview-guide.md) with the person who can approve spending and someone who handles the workflow. Confirm which event times are reliable, whether a weekly review would change a decision, how much staff time the work takes and what existing budget could cover a recurring service. Track those answers separately from the public counts.
+Healthcare is outside the [current interview round](brief.md#current-discovery-interviews). If healthcare discovery resumes, adapt the [core interview questions](../discovery/interview-guide.md) to the clinic setting. Ask the person who can approve spending and someone who handles the workflow which event times are reliable, whether weekly review would change a decision, how much staff time it takes and what budget could cover a recurring service. Track those answers separately from the public counts.
 
 **Contact:** Richard Casimir and Lloyd Walter · throughlineusa@gmail.com

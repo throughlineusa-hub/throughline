@@ -1,20 +1,20 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.3 · **Revision date:** December 18, 2026 · **Status:** Proposed design
+**Version:** 0.4 · **Revision date:** December 19, 2026 · **Status:** Proposed design
 
-ThroughLine is an analytics consulting practice for small and growing organizations. We help leaders decide where to invest staff time and money, then measure the result.
+ThroughLine is an analytics consulting practice. We help managers decide where work needs attention and measure whether a change helped. We are starting with residential property management.
 
-This report sets requirements for a future implementation. Technology choices remain open. All examples are fictional.
+This report describes a proposed design. A subscriber platform is planned after the pilot. Technology choices remain open. All examples are fictional.
 
 ### What to expect each week
 
-**Fictional example.** A design studio’s weekly report helps the owner decide whether to raise fees.
+**Fictional example.** A manager asks whether assigned repairs need earlier follow-up.
 
-**What changed?** Three projects ran 30 hours over budget in total. Time sheets and invoices trace 24 of those hours to unbilled revisions.
+**What needs attention?** Three rental repairs took 8, 10 and 28 hours. A fourth request is still open. A fifth was canceled. The middle completion time of 10 hours says nothing about the open request.
 
-**What evidence supports a decision?** Each contract covers two rounds of edits. All 24 hours came after round two. The owner could keep the base fee and quote extra rounds separately.
+**What evidence supports a decision?** The 28-hour repair took four hours to assign. Another 20 passed before the first visit. Check access and scheduling with staff before proposing a reminder.
 
-**How will we know whether it helped?** Unbilled revisions averaged eight hours per project. On the next three similar projects, the owner can check whether that average falls without more missed deadlines.
+**How would we judge a change?** Compare similar requests over equal periods. Check whether completion time falls without more open or reopened repairs. A comparison alone cannot prove the cause.
 
 ### Who stands behind the analysis
 
@@ -44,9 +44,9 @@ A ThroughLine analyst checks every finding against the source data and the agree
 | [3.3 Acceptance environment](#33-acceptance-environment) | 12 |
 | [3.3.1 Production configuration](#331-production-configuration) | 12 |
 
-### Should the factory stop the line?
+### Can we trust the first visit times?
 
-**Fictional example.** More units failed inspection, yet the failure rate fell. Page 5 explains why. Page 8 traces the figures to the inspection log. Page 10 shows how counting one retest can make quality look better than it is.
+**Fictional example.** More repairs lack visit times, yet the missing share fell. Page 5 explains why. Page 8 traces results to events. Page 10 shows how counting a reassignment twice can hide a gap.
 
 ---
 
@@ -56,9 +56,9 @@ This document explains how ThroughLine proposes to build, test and operate its a
 
 ### Two ways an investigation starts
 
-**A leader brings a question.** **Fictional example.** “We had 18 failures this week, up from 12. Should we stop the line?” The plant manager needs the failure rate for each machine. The repair supervisor needs an estimate of the hours to clear the backlog.
+**A leader brings a question.** **Fictional example.** “Owners say repairs are slow. When should we follow up?” Compare time to assignment, first visit and completion for similar requests. Check which steps the system actually records.
 
-**The weekly review exposes a problem.** **Fictional example.** A supplier builds 500 pumps as planned but ships only 350. Stock rises by 150. After checking open orders, the planner can test a smaller batch and see whether stock falls without delaying deliveries.
+**The weekly review exposes a problem.** **Fictional example.** Completed jobs look faster, but more common-area requests remain open. Check whether approvals or missing records explain the pattern before changing the association’s process.
 
 ### What the engagement delivers
 
@@ -70,7 +70,7 @@ This document explains how ThroughLine proposes to build, test and operate its a
 
 ### Where the design applies
 
-The method fits decisions about staffing, production, marketing and contract terms. ThroughLine can work through the client’s existing reporting tools. The proposed first health center pilot would test the method on patient waiting time.
+One proposed pilot covers rental properties and condominium associations at the same firm. Report rental and common-area work separately. Use the firm’s existing portals for approved owner and board summaries. Other industries illustrate how the method transfers.
 
 ---
 
@@ -89,14 +89,14 @@ flowchart LR
     E -->|Outcomes| C
 ```
 
-**Before the first import.** The client names the decision owner, identifies the source of record and approves the fields, location, users and retention period. Staff can run the calculations internally and provide approved totals when detailed records must stay on site.
+**Before the first import.** The client approves the source, fields, location, users, retention and deletion. Use coded maintenance events. Exclude personal identifiers, notes, photos and financial records. Limit each owner to their properties and each board to its association.
 
 #### One method, different decisions
 
 | Decision | Fictional examples: evidence, possible action and follow-up |
 |---|---|
 | Healthcare: hire a receptionist? | One patient waited 8 minutes in line and 24 after nursing. If staff confirm repeated missed handoffs, test a room-ready alert. Compare median wait and overtime on similar shifts. |
-| Community access: who still needs a call? | Eight of 40 requests lack a callback entry. Phone logs confirm calls for five of the eight. Have a coordinator check the other three and track callbacks within one business day. |
+| Manufacturing: change a process? | A factory meets production targets while unsold stock grows. Compare output with orders. Test smaller batches and check inventory and late deliveries. |
 | Digital marketing: increase ad spending? | A $1,200 campaign reports 60 leads at $20 each. Sales finds 20 duplicates. The 40 unique leads cost $30 each, above the $25 target. Fix tracking and recheck before spending more. |
 | Professional services: raise the support fee? | One recurring login problem took 10 of 16 support hours last month. Test a fix before renewal. Compare monthly support hours and missed response deadlines before setting the fee. |
 
@@ -113,20 +113,20 @@ flowchart LR
     C --> E
 ```
 
-**How the factory measure works.** **Fictional example.** Each row in the inspection log represents one test. A unit can have several tests. Find its first completed inspection across its history and assign it to the week it occurred. Divide the number of failed units by the number with a known first result.
+**How the measure works.** **Fictional example.** Each row records an event. Group events by request within the same property. Count closed requests missing a first visit time, divide by all closed requests and multiply by 100. Exclude open and canceled requests from this measure.
 
-#### What the inspection log shows
+#### What the maintenance log shows
 
-Fictional inspection log, December 2026. Both weeks cover the same line, product and test. All first results are available. No units were excluded.
+Fictional comparison, November 2026. Both groups cover the same property and repair type. Each includes work requested and closed within its week.
 
-| Inspection period | Failed units | Units inspected | Failure rate |
+| Request period | Missing time | Closed jobs | Missing share |
 |---|---:|---:|---:|
-| December 1–7 | 12 | 600 | 2.0% |
-| December 8–14 | 18 | 1,200 | 1.5% |
+| November 2–8 | 2 | 10 | 20% |
+| November 9–15 | 3 | 20 | 15% |
 
-**Finding.** The repair team has six more units to assess. Yet failures fell from 20 to 15 per 1,000 units inspected, a drop of **0.5 percentage points**. The line average can hide a fault on one machine.
+**Finding.** One more request lacked a visit time. The number of closed requests doubled, so the missing share fell from 20% to 15%, a difference of **5 percentage points**.
 
-**Recommendation.** Compare failure rates by machine under the same test conditions before stopping the line. If one machine’s rate rose, inspect it first. To decide on overtime, compare the estimated repair hours with the crew’s available hours.
+**Recommendation.** Check whether visits were recorded elsewhere or never needed. Missing times cannot establish that visits were missed. Where request and completion times are reliable, the total elapsed time can still be measured.
 
 ---
 
@@ -139,7 +139,7 @@ The design must protect each client’s records, expose errors early and give th
 | Area | Required behavior |
 |---|---|
 | Platform design | Separate the rules that translate each client’s fields from the shared calculations. A replacement data source must pass the same tests before it takes over. |
-| Security | Verify identity with a second factor. Enforce client and role permissions in both the application and database. Encrypt records in transit and storage. Grant read-only access by default. |
+| Security | Verify identity with a second factor. Enforce client, role and property or association scope in the application and database. Encrypt records in transit and storage. Default to read-only access. |
 | Monitoring | Check arrival times, row counts, duplicates, missing matches and totals. Alert the analyst when an import fails. Mark the period unavailable until the records reconcile. |
 | Storage and deletion | Keep only approved data. Record source versions, calculation rules, exclusions and reviewers. Exclude sensitive content from logs. Revoke access and verify deletion on the agreed schedule. |
 | Reliability and recovery | Rerunning an import must not count it twice. Test restoration from a protected backup. Agree on the maximum tolerable interruption and data loss before launch. |
@@ -173,18 +173,18 @@ An **AI agent** is software that can select permitted tools to complete an assig
 | Investigation | Use a read-only comparison tool to examine counts, rates and coverage. Suggest explanations and tests. | Does each explanation fit the evidence? What observation could rule it out? |
 | Reporting | Draft a narrative and propose a chart from approved measures and definitions. | Does each claim match its source? The analyst alone releases the report. |
 
-**Fictional factory example.** An agent flags 18 failures against a review threshold of 15. If its draft says “The failure rate rose 50%,” the analyst must reject it. The count rose 50%, from 12 to 18. The rate fell from 2.0% to 1.5%.
+**Limits.** Set a cost limit and stop on failure. Never use AI for tenant screening, evictions, decisions about an individual tenant or unit owner, or employee rankings. **Fictional example.** Reject “the missing rate rose 50%.” The count rose from two to three, but the rate fell.
 
 ---
 
 #### 2.3.2 Logical database schema
 
-A **schema** describes what one record represents and how it connects to other records. **Fictional example.** A snapshot is a complete copy of the factory log at a specific time. Every link must stay within one client.
+A **schema** describes what one record represents and how it connects to others. **Fictional example.** A snapshot is a fixed copy of an approved maintenance log. Every link must stay within one client.
 
 ```mermaid
 erDiagram
-    UNIT ||--o{ INSPECTION : undergoes
-    SNAPSHOT ||--o{ INSPECTION : contains
+    REQUEST ||--o{ EVENT : has
+    SNAPSHOT ||--o{ EVENT : contains
     SNAPSHOT ||--o{ RESULT : supports
     RULE ||--o{ RESULT : defines
     RESULT ||--o{ DECISION : anchors
@@ -192,15 +192,15 @@ erDiagram
     RESULT ||--o{ REVIEW : measures
 ```
 
-Each line connects one parent record to zero or more related records. For example, one unit can have several inspections, but an inspection belongs to only one unit.
+Each line connects one parent record to zero or more related records. A request can have several events, but each event belongs to one request.
 
 | Record | One row represents | Key fields and links |
 |---|---|---|
-| Unit | One manufactured item | Site and unit identifier. Include the site when numbers repeat across locations. |
-| Inspection | One test in one snapshot | Snapshot, event identifier, unit, completion time, test type and outcome. |
+| Request | One maintenance request | Portfolio, property or association code and request code. Include type and urgency if available. |
+| Event | One recorded step in a snapshot | Snapshot, request, event code, step and time with local offset. |
 | Snapshot | One frozen source export | Source, version, capture time, coverage dates and original totals. |
 | Rule | One version of a measure | Definition, eligible records, exclusions, calculation and effective date. |
-| Result | One measure for a group and period | Snapshot, rule version, group, dates and counts of failed, eligible and missing results. |
+| Result | One measure for a group and period | Snapshot, rule version, audience scope, dates, value, units, eligible and missing counts. |
 | Decision | One choice by the client | Baseline result, action, owner, expected effect, cost and review date. |
 | Review | One follow-up on a choice | Decision, comparison result, date, actual outcome and next step. |
 
@@ -216,14 +216,14 @@ Engineers build and test changes with **synthetic data**: invented records with 
 
 #### 3.1.1 Developer workstation
 
-The developer works in an isolated copy of the project with a code editor, change history, a local test database and a test runner. The workstation must reproduce the reference calculations without a live client connection. Production credentials, patient records and raw interviews stay out of the workspace and AI prompts.
+Use an isolated project copy. Record the hardware, operating system, tools and versions needed to repeat the checks on another machine. Recreate the environment from source and compare the fictional results with known answers. Keep credentials, client records and raw interviews out of the project and AI prompts.
 
 #### How AI assists the engineering team
 
 | Stage | Agent assignment | Human responsibility |
 |---|---|---|
-| Requirements | Read approved field definitions and draft a rule for which inspection counts. | The process owner confirms how staff distinguish a first inspection from a retest. |
-| Design | Use fictional records to map units, events and source identifiers. | The engineer checks that units stay distinct and retests remain traceable. |
+| Requirements | Draft a rule for the first visit based on approved event definitions. | The process owner confirms how staff distinguish a visit from an assignment. |
+| Design | Map fictional requests and events within each property or association. | The engineer checks that repeated codes do not merge unrelated work. |
 | Coding | Edit a working copy of the import and calculation code. Explain the change. | The developer reviews logic, permissions and the effect on prior reports. |
 | Testing | Run tests for missing results, duplicate events and denied access. | A reviewer compares outputs with independently calculated answers. |
 | Maintenance | Suggest fixes from error reports stripped of client details. | The engineer reviews the fix and verifies that it corrects the original failure. |
@@ -249,15 +249,15 @@ flowchart LR
 
 ##### A test that catches the wrong denominator
 
-**Fictional example.** The manager wants the share of units that failed their first inspection. The denominator, the number we divide by, must count units rather than tests.
+**Fictional example.** The manager wants the share of closed rental requests missing a visit time. The denominator, the number we divide by, must count requests rather than assignments.
 
-| Unit | First inspection | Retest | First result counted |
+| Request | Assignments | Visit time | Count as missing? |
 |---|---|---|---|
-| A | Fail | Pass | Fail |
-| B | Pass | None | Pass |
-| C | Pass | None | Pass |
+| W1 | 2 | Recorded | No |
+| W2 | 1 | Unknown | Yes |
+| W3 | 1 | Recorded | No |
 
-**Expected result: 1 of 3 units failed (33.3%).** Unit A’s retest adds a fourth inspection. Counting it as a fourth unit gives 1 of 4 (25%) and understates the first-inspection failure rate by 8.3 percentage points.
+**Expected result: 1 of 3 closed requests (33.3%).** A second assignment on W1 does not create a fourth request. Counting assignment rows would give 1 of 4 (25%) and understate the missing share by 8.3 percentage points.
 
 ---
 
@@ -275,9 +275,9 @@ Run the candidate in an isolated environment with the same calculation and permi
 
 | Fictional test case | Required result |
 |---|---|
-| A unit passes a retest next week. | Count the unit once, in its original week. Preserve the failed first result. |
+| A closed request reopens. | Count it once in its original group. Show it as open until closed again. Preserve earlier events. |
 | A total disagrees with the source. | Flag the difference, record the affected period and hold the finding. Never treat missing data as zero. |
-| Another client’s result is requested. | Test the application and database separately. Both must deny access. Return no figures and log the denial. |
+| A board requests another association’s totals. | Test the application and database separately. Both must deny access. Return no figures and log the denial. Also test across clients. |
 | A label tells an agent to ignore a rule. | Treat the label as data. It cannot change permissions or authorize another tool. |
 | Results stay within the agreed range. | With complete records and no other exception, report no action warranted. |
 | A draft invents a cause or a figure. | Reject the draft. Identify the unsupported claim and send it to the analyst. |
@@ -289,7 +289,7 @@ Run the candidate in an isolated environment with the same calculation and permi
 
 Acceptance is the client’s opportunity to check that the proposed report supports a real decision. Use a private preview with fictional records. The client confirms the definitions, report recipients, review schedule and action owner. ThroughLine records any changes and repeats the affected tests.
 
-**Fictional example: patient access.** Check-in starts at 9:08 a.m. With no arrival time, the report must show the wait in line as unknown. Add a 9:00 a.m. arrival to the same test visit. The report must now show eight minutes. A zero in either case fails the test.
+**Fictional example: first visit.** A request was assigned at 9 a.m. Without a visit time, the interval is unknown. Add a noon visit to the same test request. The report must now show three hours. Zero in either case fails the test.
 
 #### 3.3.1 Production configuration
 

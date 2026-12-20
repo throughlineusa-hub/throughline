@@ -14,7 +14,8 @@ final class Summary: Report {
             let pair = rows[i].components(separatedBy: "**")
             let y = 108 + CGFloat(i-2)*18
             text(pair[1], left, y, 102, 11.1, 15, ink, bold)
-            text(pair[2].trimmingCharacters(in: .whitespaces), 151, y, 415, 11.1, 15)
+            require(text(pair[2].trimmingCharacters(in: .whitespaces), 151, y, 415, 11.1, 15) <= 15,
+                    "\(source): shorten the \(pair[1]) field to one line")
         }
         box(left, 167, width, 0.7, rule)
         drawing = false

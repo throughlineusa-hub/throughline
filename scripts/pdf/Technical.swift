@@ -123,7 +123,7 @@ final class Technical: Report {
 
     private func table(_ block: String, _ top: CGFloat, _ p: Int, _ padding: CGFloat) -> CGFloat {
         let rows = tableCells(block)
-        let metrics = rows[0].last == "Failure rate"
+        let metrics = rows[0].last == "Missing share"
         let widths: [CGFloat]
         switch p {
         case 2: widths = [150, 370]

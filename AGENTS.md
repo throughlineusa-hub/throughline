@@ -8,12 +8,12 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 1. Start with the business decision
 
-**Business basis:** [Who we serve](business/brief.md#who-we-serve), [the service](business/brief.md#the-service) and [current discovery interviews](business/brief.md#current-discovery-interviews).
+**Business basis:** [Who we serve](business/brief.md#who-we-serve), [the service](business/brief.md#the-service), [current discovery interviews](business/brief.md#current-discovery-interviews) and [one property management pilot](business/decision-log.md#2026-12-19--one-property-management-pilot).
 
 - Start with the decision a client needs to make. Identify who makes it and what evidence would help.
 - Measure process steps, not individual staff performance. Investigate where a handoff breaks down without ranking the people involved.
 - Reuse our methods for structuring, analyzing and visualizing data across industries.
-- Keep the [proposed health center pilot](business/brief.md#proposed-first-pilot-a-small-health-center) separate from the current interview round.
+- Plan for [one proposed pilot](business/brief.md#proposed-pilot-one-firm-managing-rentals-and-condos) with one firm managing both rentals and condominium associations. Keep rental and common-area results separate. The prospect is unconfirmed. The [healthcare proposal](business/executive-summary.md#proposed-decision) is deferred; its [market research](business/healthcare-research.md) does not describe the property management market.
 
 ## 2. Teach while working
 
@@ -27,80 +27,86 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 3. Separate evidence from assumptions
 
-**Business basis:** [Discovery scope](business/brief.md#current-discovery-interviews), [research limits](business/healthcare-research.md#4-what-to-verify-before-offering-a-subscription), [open pricing questions](business/pricing.md#questions-to-resolve) and [founder decisions](business/decision-log.md).
+**Business basis:** [Discovery scope](business/brief.md#current-discovery-interviews), [property research and limits](business/sources.md), [open pricing questions](business/pricing.md#questions-to-resolve) and [founder decisions](business/decision-log.md).
 
 - Distinguish what a customer reported, what the data shows, what we infer and what the founder decided.
-- Treat proposed prices, integrations and features as hypotheses until validated. Never invent interview results.
+- Distinguish founder-approved proposal terms from buyer acceptance, standard prices and future features. Vendor benchmarks and consultant recommendations are not local findings or approved goals. Never invent interview results.
 - An interview can support a description of a problem. It cannot establish that ThroughLine improved an outcome. Keep interview evidence, public research and measured client results distinct.
 - Explain disagreements and tradeoffs. Keep recommendations separate from accepted decisions.
 
 ## 4. Build a dependable data foundation
 
-**Business basis:** [Operating requirements](business/technical-background.md#221-architectural-requirements), [record definitions](business/technical-background.md#232-logical-database-schema) and [measurement decisions](business/decision-log.md#2026-12-18--measurement-and-review).
+**Business basis:** [Operating requirements](business/technical-background.md#221-architectural-requirements), [record definitions](business/technical-background.md#232-logical-database-schema), [measurement decisions](business/decision-log.md#2026-12-18--measurement-and-review) and [pilot measures](business/kpi-register.md).
 
 - Map each source to shared business concepts. Keep client-specific mappings separate from reusable logic.
 - Define what one row represents before joining tables. Check for duplicates, missing matches and incorrect totals.
 - Use reproducible calculations, such as reviewed SQL queries, for business metrics.
+- Use the provisional KPI register for definitions, eligible records, missing data and exclusions. Reconcile events to distinct requests within the correct property or association. Do not treat an unknown time as zero.
 - Prefer the simplest design that meets the need. Consult the [architecture overview](architecture/00-system-overview.md) for open questions.
-- Keep architecture documents technology-independent. Describe future requirements, responsibilities and checks without naming vendors, development frameworks or AI models. Technology choices remain open.
+- Keep architecture documents technology-independent. Describe future requirements, responsibilities and checks without naming vendors, development frameworks or AI models. Choose the platform stack [after the pilot](business/decision-log.md#2026-12-19--offer-and-delivery).
 
 ## 5. Give AI a specific job
 
-**Business basis:** [AI agent responsibilities](business/technical-background.md#231-ai-agent-responsibilities), [failure and accuracy tests](business/technical-background.md#322-test-infrastructure) and [when to expand automation](business/technical-background.md#when-to-expand-the-service).
+**Business basis:** [AI agent responsibilities](business/technical-background.md#231-ai-agent-responsibilities), [failure and accuracy tests](business/technical-background.md#322-test-infrastructure), [property boundaries](business/decision-log.md#2026-12-19--property-data-and-review-boundaries) and [when to expand automation](business/technical-background.md#when-to-expand-the-service).
 
 - Define each agent's purpose, allowed tools, inputs, expected output, evaluation criteria, cost limit and response to failure.
-- Use Model Context Protocol (MCP) for narrowly scoped tools when useful. Keep data import separate from AI access.
+- Expose only narrowly scoped tools and approved summaries. Keep data import separate from AI access. The analyst must be able to finish without AI.
+- Never use AI for tenant screening, eviction, decisions about an individual tenant or unit owner, or ranking employees.
 - Test with fictional examples where the correct result is known. Include examples where no action is warranted.
 - Reviewed calculations establish the numbers. A ThroughLine analyst must check every AI-assisted finding, chart and explanation against the approved evidence before releasing it to a client.
 - If evidence is insufficient, state what is missing. Leave business decisions to the client.
 
 ## 6. Make reports easy to verify
 
-**Business basis:** [What clients receive](business/product-overview.md#what-clients-receive), [what clients can verify](business/technical-background.md#what-the-engagement-delivers) and the [pilot's progress measures](business/overview.md#what-counts-as-progress).
+**Business basis:** [What clients receive](business/product-overview.md#what-clients-receive), [what clients can verify](business/technical-background.md#what-the-engagement-delivers) and [pilot acceptance and review](business/mvp-skeleton.md#acceptance-and-review).
 
 - Show the goal, source, date range, calculation and limitations for every finding. Include counts alongside rates.
 - Build charts from verified metrics. Label units, comparison periods and missing data.
 - Separate observations from possible explanations. A before-and-after comparison alone cannot establish cause.
 - Record the decision, owner, baseline, expected effect, review date and actual outcome in the client's approved workspace.
+- Verify each report before release. Use the firm's existing portals for approved summaries, restricted to each [owner or board's scope](business/mvp-skeleton.md#who-can-see-what).
 
 ## 7. Protect client information
 
-**Business basis:** [Access and retention requirements](business/technical-background.md#221-architectural-requirements), [development safeguards](business/technical-background.md#311-developer-workstation), [project records](business/decision-log.md#2026-12-18--publishing-and-project-records) and [health center controls](business/overview.md#how-would-the-center-stay-in-control).
+**Business basis:** [Access and retention requirements](business/technical-background.md#221-architectural-requirements), [development safeguards](business/technical-background.md#311-developer-workstation), [project records](business/decision-log.md#2026-12-18--publishing-and-project-records), [property data limits](business/decision-log.md#2026-12-19--property-data-and-review-boundaries) and [deferred health center controls](business/overview.md#how-would-the-center-stay-in-control).
 
 - Use synthetic data for development. Keep client records, raw interviews, passwords and access keys out of this repository and AI prompts. Store original notes only in approved storage outside the project, even if a folder is ignored by Git.
 - [Project settings](opencode.jsonc) load the [brief](business/brief.md) and [pricing](business/pricing.md) as AI instructions in every session. Never put client records or raw interview content in either file or any other instruction file.
+- Use coded maintenance events only for the pilot. Exclude free text, photos, personal identifiers and financial records. Unit-level delinquency is outside the pilot and restricted to authorized firm staff and board officers in any future reporting.
 - Obtain professional healthcare privacy advice before any health organization shares patient-related information with ThroughLine.
 - Isolate clients and enforce permissions in the application and database. Give tools only the access needed, read-only by default.
 - Confirm approved data use, storage, external services, access and deletion rules before connecting any client system.
 
 ## 8. Check the economics
 
-**Business basis:** [Pilot terms](business/pricing.md#first-health-center-pilot) and [cost and value measures](business/pricing.md#what-to-measure).
+**Business basis:** [Pilot terms](business/pricing.md#property-management-pilot), [subscription hypothesis](business/pricing.md#subscription-hypothesis) and [cost and value measures](business/pricing.md#what-to-measure).
 
 - Compare setup work and recurring costs separately against the pricing assumptions.
+- Include the assessment in setup and count the fixed service fee once for both months and both portfolios. Never count pilot fees as recurring revenue.
 - Include delivery time, support, AI usage, integrations and hosting. Label estimates and unknowns.
 
 ## 9. Keep decisions traceable and business documents consistent
 
-**Business basis:** [Document consistency](business/decision-log.md#2026-12-18--consistency-across-business-documents) and [publishing and project records](business/decision-log.md#2026-12-18--publishing-and-project-records).
+**Business basis:** [Document consistency](business/decision-log.md#2026-12-18--consistency-across-business-documents), [publishing and project records](business/decision-log.md#2026-12-18--publishing-and-project-records) and [feature documentation and portability](business/decision-log.md#2026-12-19--feature-documentation-and-portability).
 
-- Use the [brief](business/brief.md) for service and interview scope, [pricing](business/pricing.md) for fees and pilot terms, the [decision log](business/decision-log.md) for approved choices and cited research for measured facts. Distinguish pilot terms from standard pricing.
+- Use the [brief](business/brief.md) for service and interview scope, [pricing](business/pricing.md) for fees and pilot terms, the [decision log](business/decision-log.md) for approved choices, the [feature guide](business/mvp-skeleton.md) for implementation status, the [KPI register](business/kpi-register.md) for measures and cited research for measured facts.
 - When a fact or approved decision changes, update its source and every affected business Markdown file in the same change. Match the facts while preserving each document's audience, level of detail and historical context. Regenerate affected PDFs.
 - Record founder decisions in the decision log with the date, owner, decision, basis, limitations and what would justify revisiting them. Keep client decisions in the client's approved workspace.
 - Before handoff, search all business Markdown files again for outdated or contradictory statements. Check shared claims such as pricing, dates, contacts, scope, metrics and whether work is proposed or complete. If the sources cannot resolve a conflict, show the founder the conflicting passages and ask rather than guessing.
 - Verify changed calculations against known examples and check documentation links before handoff. For changes to this file, verify that every section links to business Markdown and that the cited passages support its rules.
+- Follow dependencies into discovery, architecture, learning materials and the README. Keep the [machine guide](docs/running-on-different-machines.md) current when features or prerequisites change. Run the applicable example, document and PDF checks there and report which environments were actually tested.
 - Commit verified, in-scope changes locally with a clear Git message. Push only when the founder explicitly requests it.
 
 ## 10. Product overview and stakeholder documents
 
-**Business basis:** [Publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records), [cross-industry examples](business/product-overview.md#where-the-approach-applies), [technical scope](business/technical-background.md#1-document-scope) and the [pilot executive summary](business/executive-summary.md#proposed-decision).
+**Business basis:** [Publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records), [cross-industry examples](business/product-overview.md#where-the-approach-applies), [technical scope](business/technical-background.md#1-document-scope), [general property summary](business/executive-summary-property-management.md#the-decision) and [mixed-portfolio proposal](business/executive-summary-property-condos.md#proposed-decision).
 
 Use the two-page [Product Overview](business/product-overview.md) as the default introduction to ThroughLine. The 12-page [Technical Background & AI Architecture](business/technical-background.md) is its technical companion. Each must stand alone for a reader unfamiliar with the company. Explain unfamiliar terms on first use.
 
-1. Explain who the service helps, the recurring decisions they face and what they receive. Describe the consulting relationship without implying that a standalone software platform is available.
+1. Explain who the service helps, the recurring decisions they face and what they receive. Lead with property management consulting. Describe the subscriber platform as planned after the pilot.
 2. Cover both starting points: investigating a known problem and discovering a problem nobody has asked about. Show how trusted data, visual reporting and follow-up connect the two.
 3. Demonstrate the same method across industries. For each example, connect a business question to evidence, a possible action and a way to measure the outcome. Include healthcare, manufacturing, digital marketing and professional services. Use the brief to distinguish examples the current interviews can inform from illustrations outside that round.
-4. Keep the first pilot in proportion. Distinguish proposed capabilities, illustrative examples and measured client results. Never present pilot terms as a general offer.
+4. Distinguish proposed capabilities, illustrative examples and measured client results. Use the mixed-portfolio summary for the one proposed pilot. The general property summary does not propose a second engagement. Never present pilot terms as a general offer.
 
 In the technical report, cover AI assistance during development and testing as well as ongoing client analysis. Preserve the linked contents, five diagrams and the distinction between a proposed design and an implemented service.
 

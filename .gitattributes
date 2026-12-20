@@ -1,0 +1,7 @@
+# The PDF templates and shell launcher expect Unix line endings on every host.
+*.md text eol=lf
+*.sh text eol=lf
+*.swift text eol=lf
+*.py text eol=lf
+*.csv text eol=lf
+*.pdf binary
