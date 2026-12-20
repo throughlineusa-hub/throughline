@@ -30,7 +30,7 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Median | Middle of sorted values, averaging the middle pair if there is an even number. The median of 8, 10 and 28 hours is 10 hours. |
 | P90 | The 90th percentile. For this project, sort known durations and take the value at 90% of the count rounded up, counting from 1. |
 | KPI | Key performance indicator: a measure chosen to track progress toward a decision or goal. |
-| Status label | How a KPI is used now: pilot, conditional, later or excluded. |
+| Status label | The [KPI register](../business/kpi-register.md#how-to-use-the-catalog) distinguishes prototype, proposed pilot, conditional pilot, later and excluded. A measure tested on fictional records can also be proposed for the pilot. |
 | Benchmark | A comparison value reported by another organization. ThroughLine uses vendor sources only to suggest measures, not to choose customer targets. |
 | Target | A value a firm sets after reviewing its own history and decision. |
 | Baseline | The starting value measured before a change, such as hours spent preparing a report each week. |
@@ -57,8 +57,9 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Occupancy rate | For residential property, occupied dwellings divided by dwellings with known status, times 100. For commercial property, use leased rentable area divided by area with known status. Keep the denominator type visible. |
 | Rentable area | The area a landlord may lease in a commercial or mixed-use property. Area-based occupancy must not be mixed with residential unit counts. |
 | Turnover rate | A property-specific measure. Residential move-outs use a stated unit-count denominator; commercial lease turnover uses eligible expiring leases. Do not compare them as one rate. |
-| Rent collection rate | Authorized aggregate rent collected divided by aggregate rent due for the agreed property and period, times 100. It does not require tenant-level balances in the report. |
-| Return on investment (ROI) | (Verified benefit − incremental cost) ÷ incremental cost × 100. If the benefit or cost is unknown, or cost is zero, report ROI as unknown. |
+| Rent collection rate | Authorized aggregate rent collected divided by aggregate rent due for the agreed property and period, times 100. The pilot excludes ledger entries, tenant balances and unit-level delinquency. |
+| Incremental cost | The extra cost of making a change compared with continuing as before, including any additional service and implementation costs. |
+| Return on investment (ROI) | (Verified benefit − incremental cost) ÷ incremental cost × 100. If the benefit, its attribution to the change or the cost is unknown, or incremental cost is zero, report ROI as unknown. |
 | First-time fix rate | Repairs resolved on the first visit with no linked callback, divided by eligible completed repairs, times 100. |
 | Make-ready cycle time | Days from a unit's move-out to its move-in-ready date. |
 | Net operating income (NOI) | Operating revenue minus operating expenses, before debt service. |

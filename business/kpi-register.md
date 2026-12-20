@@ -1,6 +1,6 @@
 # ThroughLine | KPI register
 
-**Draft v0.5 · December 20, 2026 · Internal.** A key performance indicator (KPI) connects a measure to a decision someone can make. This catalog supports ThroughLine's [small-business consulting](brief.md#who-we-serve), including property management across residential rentals, multifamily, condominium or community associations, commercial and mixed-use property. HappyCo, Deltek and Buildium are **measure-idea sources only**. ThroughLine definitions below are proposals; source examples, survey findings and benchmarks do not set targets or establish local demand. No client results or data availability are confirmed.
+**Draft v0.6 · December 20, 2026 · Internal.** A key performance indicator (KPI) connects a measure to a decision someone can make. This catalog supports ThroughLine's [small-business consulting](brief.md#who-we-serve), including property management across residential rentals, multifamily, condominium or community associations, commercial and mixed-use property. HappyCo, Deltek and Buildium are **measure-idea sources only**. ThroughLine definitions below are proposals; source examples, survey findings and benchmarks do not set targets or establish local demand. No client results or data availability are confirmed.
 
 ## How to use the catalog
 
@@ -23,6 +23,14 @@ Ask what the owner could change and by when. Pick one outcome and one check for 
 | Service business: add a completion check? | Repeat work = distinct completed jobs with a linked return for the same issue within an agreed window / completed jobs with full follow-up × 100. Use job and return records. | Separate planned return visits, incomplete follow-up and broken links. Check total time to completion. |
 
 **Fictional calculation.** Of ten jobs due this week, eight arrived on time, one was late and one is still open after its deadline. The on-time share is 8/10 = 80%. Counting only delivered work gives 8/9 = 88.9% and hides the open job.
+
+## Evaluating the return on a change
+
+**Return on investment (ROI)** = (verified benefit − incremental cost) ÷ incremental cost × 100.
+
+For the same period, compare the monetary benefit the firm can attribute to the change with the extra costs it incurred to make it, including implementation and service fees. Count each cost once. If benefit, attribution or cost is unknown, or incremental cost is zero, report ROI as unknown. A before-and-after comparison alone cannot establish cause.
+
+The [proposed pilot](decision-log.md#2026-12-20--consolidated-property-management-executive-summary) promises no return. The firm would verify the inputs separately; this calculation does not expand the [permitted financial inputs](decision-log.md#2026-12-20--broader-property-management-and-pilot-measures). See the [fictional calculation](../synthetic/expected-results.md#property-kpi-formula-checks-fictional).
 
 ## Which records qualify
 
@@ -49,8 +57,8 @@ The [fictional event file](../synthetic/work-orders.csv) supports only maintenan
 | Assignment | First assignment minus creation for closed requests. | Completion time by stage | **Prototype.** Check routing. |
 | First visit | First visit minus first assignment for closed requests. | Completion time by stage | **Prototype.** Check scheduling and access. |
 | Completion after visit | Final completion minus first visit for closed requests. | Completion time by stage | **Prototype.** Check parts, return visits or closeout. |
-| Work order completion | Final completion minus creation for closed requests. | Work-order completion time | **Proposed pilot.** Compare like requests and show open work separately. |
-| Missing first visit | Closed requests without a first visit time ÷ all closed requests × 100. Show counts. | Data quality | **Proposed pilot.** Decide whether recording should improve before changing workflow. |
+| Work order completion | Final completion minus creation for closed requests. | Work-order completion time | **Prototype / proposed pilot.** Compare like requests and show open work separately. |
+| Missing first visit | Closed requests without a first visit time ÷ all closed requests × 100. Show counts. | Data quality | **Prototype:** counts only. **Proposed pilot:** percentage alongside counts. Check recording before changing workflow. |
 
 ## Working definitions for the fictional example
 
@@ -70,7 +78,7 @@ The user-provided HappyCo guide is written mainly for multifamily operators. It 
 
 | Measure idea | ThroughLine definition and records | Status | Limits |
 |---|---|---|---|
-| Work-order completion time | Pilot measure above, by request type and urgency. Show median, P90 if useful, and known/eligible counts. | Proposed pilot | Open work is shown separately. |
+| Work-order completion time | Pilot measure above, by request type and urgency. Show median, P90 if useful, and known/eligible counts. | Prototype / proposed pilot | Open work is shown separately. |
 | Maintenance response time | Time from request creation to first acknowledged response; if available, separately measure time to first action. | Prototype / proposed pilot | Define response and action distinctly. |
 | Work-order volume | Distinct work orders by property, association, type and status. | Prototype / proposed pilot | Volume alone is not a performance result. |
 | First-time fix rate | Repairs resolved on the first visit with no linked callback within an agreed window ÷ completed repairs with full follow-up × 100. | Conditional pilot | Needs reliable visit and callback links. |

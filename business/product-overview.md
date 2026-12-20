@@ -1,6 +1,6 @@
 # ThroughLine | Product Overview
 
-**Version:** 0.6 · **Revision date:** December 20, 2026 · **Status:** Customer discovery
+**Version:** 0.7 · **Revision date:** December 20, 2026 · **Status:** Customer discovery
 
 ThroughLine helps small businesses use the records they already keep to decide what needs attention, what to change and whether it helped. Our analysts work with the people who do the work and the person who can change it.
 
@@ -22,7 +22,7 @@ We help owners and managers make decisions across industries. In property manage
 
 **A report in time to act.** Charts pair counts and trends with limitations. Property measures can include work orders, first-time fix, occupancy, leasing, turnover, rent collection and resident satisfaction. Use only authorized, reliable data that can be safely summarized.
 
-**A record of decisions and results.** You choose what to try. We record the starting point, expected benefit, cost, person responsible and review date. Together we check the result, side effects and any ROI we can verify; savings are never promised.
+**A record of decisions and results.** You choose what to try. We record the starting point, expected benefit, cost, person responsible and review date. Together we check the result, side effects and any return on investment we can verify. We never promise savings.
 
 ## Where the approach applies
 

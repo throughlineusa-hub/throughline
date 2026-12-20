@@ -1,6 +1,6 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.6 · **Revision date:** December 20, 2026 · **Status:** Proposed design
+**Version:** 0.7 · **Revision date:** December 20, 2026 · **Status:** Proposed design
 
 ThroughLine helps small businesses across industries use existing records to decide where work slows down, what to change and whether it helped. Property-management work can cover residential, commercial, mixed-use and association portfolios.
 
@@ -70,7 +70,7 @@ Start with a decision an owner or manager can make. Define the unit of work, the
 
 ### Where the design applies
 
-One proposed pilot would review a firm managing rentals and condominium associations. Maintenance is reviewed weekly; where available and authorized, the pilot may also report occupancy/leasing, turnover, rent collection and aggregate resident satisfaction at a suitable cadence. Keep units, rentable area, property types and associations separate. The [KPI register](kpi-register.md) defines these conditional measures. Participation and source access are unconfirmed.
+One proposed pilot would cover rentals and condominium associations at one firm. Weekly reports would cover maintenance. With reliable, authorized property summaries, the firm could also review occupancy, leasing, turnover, rent collection and resident satisfaction monthly or by lease cycle. Keep units, rentable area, property types and associations separate. The [key performance indicator register](kpi-register.md) defines these measures. Participation and source access are unconfirmed.
 
 ---
 

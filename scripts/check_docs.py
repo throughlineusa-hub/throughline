@@ -9,7 +9,7 @@ from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PROPOSAL = "business/executive-summary-property-management.md"
+SUMMARY = "business/executive-summary-property-management.md"
 VERIFY = "verify.md"
 
 
@@ -71,15 +71,21 @@ def check_links(docs, files, errors):
 
 
 def check_pilot(docs, errors):
-    required = {"AGENTS.md", "business/pricing.md", "business/decision-log.md", PROPOSAL}
+    required = {"AGENTS.md", "business/pricing.md", "business/decision-log.md", SUMMARY}
     missing = required - docs.keys()
     if missing:
         errors.append("Missing project files: " + ", ".join(sorted(missing)))
         return
     rules = docs["AGENTS.md"]
-    summaries = sorted(name for name in docs if name.startswith("business/executive-summary"))
-    if summaries != [PROPOSAL]:
+    summaries = {
+        name for name in docs
+        if name.startswith("business/") and Path(name).name.lower().startswith("executive-summary")
+    }
+    if summaries != {SUMMARY}:
         errors.append("Project structure: keep one consolidated property-management Executive Summary")
+    status = re.search(r"\*\*Status:\*\* ([^\n]+)", docs[SUMMARY])
+    if not status or "proposed pilot" not in status[1].lower():
+        errors.append(f"{SUMMARY}: identify the pilot as proposed in the summary status")
     sections = re.split(r"^## ", rules, flags=re.MULTILINE)[1:]
     if not sections:
         errors.append("AGENTS.md: missing working rules")
@@ -88,9 +94,9 @@ def check_pilot(docs, errors):
             errors.append(f"AGENTS.md: missing business basis for {section.splitlines()[0]}")
 
     terms = re.findall(r"^\*\*Pilot terms:\*\* .+$", docs["business/pricing.md"], re.MULTILINE)
-    quoted = re.findall(r"^\*\*Pilot terms:\*\* .+$", docs[PROPOSAL], re.MULTILINE)
+    quoted = re.findall(r"^\*\*Pilot terms:\*\* .+$", docs[SUMMARY], re.MULTILINE)
     if len(terms) != 1 or quoted != terms:
-        errors.append(f"{PROPOSAL}: use the single Pilot terms line from business/pricing.md")
+        errors.append(f"{SUMMARY}: use the single Pilot terms line from business/pricing.md")
     else:
         fees = [int(s.replace(",", "")) for s in re.findall(r"\$([\d,]+)", terms[0])]
         if len(fees) != 3 or fees[0] + fees[1] != fees[2]:
@@ -101,11 +107,6 @@ def check_pilot(docs, errors):
             continue
         if re.search(r"\b(two|2) (?:\w+ )?pilots\b|\bpilot [12]\b", text, re.IGNORECASE):
             errors.append(f"{name}: review possible reference to multiple pilots")
-        if name.startswith("business/executive-summary"):
-            status = re.search(r"\*\*Status:\*\* ([^\n]+)", text)
-            proposed = bool(status and "proposed pilot" in status[1].lower())
-            if proposed != (name == PROPOSAL):
-                errors.append(f"{name}: check which summary is the active proposal")
         if "**Version:**" in text:
             contact = re.search(r"^\*\*Contact:\*\* (.+)$", text, re.MULTILINE)
             if not contact or contact[1] not in rules or contact[1] not in docs["business/decision-log.md"]:
@@ -158,8 +159,7 @@ def check_system_integrity(docs, files, errors):
         "AGENTS.md", VERIFY, "business/brief.md",
         "business/decision-log.md", "business/kpi-register.md",
         "business/mvp-skeleton.md", "business/pricing.md",
-        "business/sources.md", "business/executive-summary-property-management.md",
-        PROPOSAL, "business/product-overview.md",
+        "business/sources.md", SUMMARY, "business/product-overview.md", "learning/glossary.md",
     }
     missing = required - docs.keys()
     if missing:
@@ -178,23 +178,20 @@ def check_system_integrity(docs, files, errors):
         if path not in files:
             errors.append(f"System inventory: missing {label} at {path}")
 
-    pdf_main_path = ROOT / "scripts/pdf/main.swift"
-    if not pdf_main_path.is_file():
-        errors.append("System inventory: missing PDF template registry at scripts/pdf/main.swift")
-    else:
+    publications = [
+        ("product", "business/product-overview.md", "business/ThroughLine-Product-Overview.pdf", "2"),
+        ("technical", "business/technical-background.md", "business/ThroughLine-Technical-Background.pdf", "12"),
+        ("property", SUMMARY, "business/ThroughLine-Executive-Summary-Property-Management.pdf", "2"),
+        ("interview", "discovery/interview-guide.md", "discovery/ThroughLine-Interview-Guide.pdf", "2"),
+    ]
+    pdf_main_path = ROOT / system_components["PDF template registry"]
+    if pdf_main_path.is_file():
         pdf_main = pdf_main_path.read_text(encoding="utf-8")
-        template_ids = re.findall(r'^\s*\("([^"]+)",', pdf_main, re.MULTILINE)
-        if template_ids != ["product", "technical", "property", "interview"]:
-            errors.append("scripts/pdf/main.swift: keep the four-document publication registry in sync")
-        if "executive-summary-property-condos.md" in pdf_main or "ThroughLine-Executive-Summary-Property-Condos.pdf" in pdf_main:
-            errors.append("scripts/pdf/main.swift: remove the retired duplicate summary target")
+        templates = re.findall(r'^\s*\("([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*(\d+),', pdf_main, re.MULTILINE)
+        if templates != publications:
+            errors.append("scripts/pdf/main.swift: check publication names, sources, outputs and page counts")
 
-    expected_pdf_paths = {
-        "business/ThroughLine-Product-Overview.pdf",
-        "business/ThroughLine-Technical-Background.pdf",
-        "business/ThroughLine-Executive-Summary-Property-Management.pdf",
-        "discovery/ThroughLine-Interview-Guide.pdf",
-    }
+    expected_pdf_paths = {pdf for _, _, pdf, _ in publications}
     actual_pdf_paths = {path for path in files if path.endswith(".pdf")}
     if actual_pdf_paths != expected_pdf_paths:
         errors.append("Publication inventory: expected one consolidated Executive Summary and four PDFs total")
@@ -211,22 +208,27 @@ def check_system_integrity(docs, files, errors):
     kpis = docs["business/kpi-register.md"].lower()
     feature = docs["business/mvp-skeleton.md"].lower()
     sources = docs["business/sources.md"].lower()
-    proposal = docs[PROPOSAL].lower()
-    introduction = docs["business/executive-summary-property-management.md"].lower()
+    summary = docs[SUMMARY].lower()
     product = docs["business/product-overview.md"].lower()
 
     for token in ("residential", "commercial", "mixed-use", "association"):
-        if token not in brief or token not in kpis or token not in product:
-            errors.append(f"Property scope: {token!r} missing from brief, KPI register or product overview")
+        if any(token not in text for text in (brief, kpis, product, summary)):
+            errors.append(f"Property scope: {token!r} missing from brief, KPI register, product overview or summary")
 
-    for token in ("occupancy", "turnover", "rent collection", "resident satisfaction"):
-        if token not in proposal or token not in introduction or token not in kpis:
-            errors.append(f"Pilot KPI coverage: {token!r} missing from an executive summary or KPI register")
+    for token in ("maintenance", "occupancy", "leasing", "turnover", "rent collection", "resident satisfaction"):
+        if token not in summary or token not in kpis:
+            errors.append(f"Pilot KPI coverage: {token!r} missing from the Executive Summary or KPI register")
 
-    if "roi" not in proposal or "roi" not in introduction:
-        errors.append("Executive summaries: include proposed ROI/value indicators and their limitations")
-    if "rent-due and rent-collected totals" not in decision or "rent-due and rent-collected totals" not in feature:
-        errors.append("Rent-collection exception: document aggregate-only boundary in decision and feature guide")
+    roi = re.search(r"^\*\*return on investment \(roi\)\*\* = (.+)\.$", kpis, re.MULTILINE)
+    if not roi or "incremental cost" not in roi[1]:
+        errors.append("business/kpi-register.md: define ROI using incremental cost")
+    else:
+        for name in (SUMMARY, "learning/glossary.md"):
+            text = docs[name].lower()
+            if roi[1] not in text or "report roi as unknown" not in text:
+                errors.append(f"{name}: match the KPI register's ROI formula and unknown-result rule")
+    if any("rent-due and rent-collected totals" not in text for text in (decision, feature, summary)):
+        errors.append("Rent-collection exception: document aggregate-only limits in the decision, feature guide and summary")
     if "tenant balances" not in feature or "unit-level delinquency" not in feature:
         errors.append("Feature guide: exclude tenant balances and unit-level delinquency")
     if "only for kpi ideas" not in sources:
@@ -237,9 +239,6 @@ def check_system_integrity(docs, files, errors):
     for status in ("prototype", "proposed pilot", "conditional pilot", "later", "excluded"):
         if status not in kpis:
             errors.append(f"business/kpi-register.md: missing status label {status!r}")
-
-    if not re.search(r"^\*\*Pilot terms:\*\* ", docs[PROPOSAL], re.MULTILINE):
-        errors.append(f"{PROPOSAL}: include the authoritative pilot terms line")
 
 
 def main():

@@ -104,7 +104,7 @@ For the current property pilot, the cross-document contract is:
 - Show counts and coverage. Keep property types, unit and area denominators, reporting periods and audiences separate. Mark unknown values unknown.
 - Use vendor sources only to generate measure ideas. They do not set targets, prove demand or establish results.
 - Cloud APIs are for approved external tasks with cleared material. Local AI is for approved internal analysis only. The hosted development assistant may receive project code, documentation and fictional data only.
-- An analyst verifies every result and can complete internal work manually. ROI is a conditional calculation from verified benefit and cost, not a promised outcome; before/after comparison alone does not establish cause.
+- An analyst verifies every result and can complete internal work manually. [Return on investment (ROI)](business/kpi-register.md#evaluating-the-return-on-a-change) uses verified benefit and incremental cost for the same period. Report ROI as unknown if benefit, attribution or cost is unknown, or incremental cost is zero. Never promise a return. A before-and-after comparison alone does not establish cause.
 
 If the founder changes any item above, update this contract and its source documents in the same change.
 

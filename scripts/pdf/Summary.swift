@@ -66,8 +66,11 @@ final class Summary: Report {
                 y += gap
                 y += text(heading(line), left, y, width, 14.3, 18.6, ink, bold) + 4
             } else if line.hasPrefix("- ") {
-                box(49, y+6, 4, 4, teal)
-                y += text(String(line.dropFirst(2)), 62, y, 502, size, lead) + 3
+                // Consecutive Markdown list items share one paragraph block.
+                for item in String(line.dropFirst(2)).components(separatedBy: "\n- ") {
+                    box(49, y+6, 4, 4, teal)
+                    y += text(item, 62, y, 502, size, lead) + 3
+                }
             } else if line.hasPrefix("**Contact:") {
                 y += gap
                 box(left, y, width, 0.7, rule)
