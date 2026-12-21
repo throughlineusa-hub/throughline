@@ -7,7 +7,7 @@ const STAGES = {
   first_visit: "Assignment → first visit", after_visit: "First visit → closure", completion: "Request → closure",
 };
 const state = { me: null, tab: null, scope: null, mscope: null, stage: "first_visit", urgency: "routine",
-                asOf: "", cutoffs: [], scopes: [], poll: null };
+                asOf: "", cutoffs: [], scopes: [], poll: null, aview: "list", af: null, alertId: null };
 const main = document.getElementById("main");
 
 // ---- small helpers ---------------------------------------------------------
@@ -58,12 +58,18 @@ const q = params => "?" + new URLSearchParams(Object.entries(params).filter(([, 
 // ---- URL state so a view can be bookmarked or shared on this computer ----------
 function saveHash() {
   const p = { tab: state.tab, scope: state.scope, mscope: state.mscope, stage: state.stage, urgency: state.urgency, as_of: state.asOf };
+  if (state.tab === "alerts") Object.assign(p, { aview: state.aview, alert: state.alertId,
+    ...Object.fromEntries(Object.entries(state.af || {}).map(([k, v]) => [`a_${k}`, v])) });
   history.replaceState(null, "", "#" + new URLSearchParams(Object.entries(p).filter(([, v]) => v)).toString());
 }
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  for (const [k, key] of [["tab", "tab"], ["scope", "scope"], ["mscope", "mscope"], ["stage", "stage"], ["urgency", "urgency"], ["as_of", "asOf"]])
+  for (const [k, key] of [["tab", "tab"], ["scope", "scope"], ["mscope", "mscope"], ["stage", "stage"], ["urgency", "urgency"], ["as_of", "asOf"], ["aview", "aview"]])
     if (p.get(k)) state[key] = p.get(k);
+  if (p.get("alert")) state.alertId = Number(p.get("alert"));
+  // Alert filters travel in the address too; the server checks every value again.
+  const filters = [...p.entries()].filter(([k]) => k.startsWith("a_"));
+  if (filters.length) state.af = Object.assign(freshFilters(), Object.fromEntries(filters.map(([k, v]) => [k.slice(2), v])));
 }
 
 // ---- sign-in -----------------------------------------------------------------
@@ -154,6 +160,7 @@ function tabsFor(me) {
   const tabs = [];
   if (state.scopes.some(s => s.maintenance)) tabs.push(["maintenance", "Maintenance"]);
   if (state.scopes.some(s => s.monthly)) tabs.push(["property", "Property measures"]);
+  if (me.can_view_alerts) tabs.push(["alerts", "Alerts"]);
   if (me.can_run_automation) tabs.push(["automation", "Automation Center"]);
   if (me.can_manage_members) tabs.push(["team", "Team and access"]);
   if (me.can_run_autotests) tabs.push(["orgs", "Organizations"], ["issues", "Issues"]);
@@ -213,7 +220,7 @@ function refreshTab() {
   const panel = document.getElementById("panel");
   if (!panel) return;
   put(panel, h("p", { class: "loading" }, "Loading…"));
-  const views = { maintenance: maintenanceView, property: propertyView, automation: automationView,
+  const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, automation: automationView,
                   team: teamView, issues: issuesView,
                   orgs: orgsView, account: accountView };
   Promise.resolve()
@@ -550,6 +557,10 @@ async function automationView(panel) {
         render();
       } catch (err) { toast(err.message); }
     } }, "Review maintenance →") : null;
+    // Phase 2: a successful reporting run is followed by KPI monitoring with its own three backtests.
+    const alertsLink = last && state.me.can_view_alerts ? h("button", { type: "button", class: "secondary", onclick: () => {
+      Object.assign(state, { tab: "alerts", aview: "runs" }); render();
+    } }, "Monitoring results →") : null;
     put(workflow,
       h("div", { class: "run-heading" },
         h("div", {}, h("div", { class: "eyebrow" }, "On demand · Fictional exports · 3 backtests before every run"),
@@ -566,7 +577,7 @@ async function automationView(panel) {
       h("div", { class: "run-heading verified" },
         last ? h("div", {}, h("b", {}, `Last verified cutoff: ${last.cutoff}`),
           h("p", { class: "muted" }, `Run #${last.id} · Verified ${when(last.finished_at)}`)) :
-          h("p", { class: "muted" }, "No verified automation run yet."), review));
+          h("p", { class: "muted" }, "No verified automation run yet."), h("div", { class: "buttons-row" }, review, alertsLink)));
   }
 
   async function update(start = false) {
@@ -770,8 +781,8 @@ function uptimeCard(up) {
 }
 
 async function issuesView(panel) {
-  const [list, latest, up] = await Promise.all([api("/api/admin/reports"), api("/api/admin/reports/latest").catch(() => null),
-    api("/api/admin/uptime").catch(() => null)]);
+  const [list, latest, up, monitor] = await Promise.all([api("/api/admin/reports"), api("/api/admin/reports/latest").catch(() => null),
+    api("/api/admin/uptime").catch(() => null), api("/api/admin/monitoring").catch(() => null)]);
   const job = list.job;
   const run = h("button", { class: "primary", type: "button", disabled: job.running, onclick: async () => {
     run.disabled = true;
@@ -785,6 +796,7 @@ async function issuesView(panel) {
     job.error ? h("p", { class: "error" }, job.error) : null,
     h("p", { class: "note" }, "Reports are saved only on this device, in the report folder shown below. Nothing is emailed or posted."))];
   if (up) parts.push(uptimeCard(up));
+  if (monitor) parts.push(monitoringHealthCard(monitor));
   if (latest) {
     const c = latest.counts;
     parts.push(h("section", { class: "card grid" },
@@ -819,6 +831,533 @@ async function issuesView(panel) {
     const now = await api("/api/admin/reports").catch(() => null);
     if (now && !now.job.running) { clearInterval(state.poll); toast(`Auto-tests finished: ${now.job.status}`); refreshTab(); }
   }, 3000);
+}
+
+// ---- Alert Center (Phase 2) ------------------------------------------------------
+// Everything shown here was already limited by the server to the signed-in user's properties.
+const PRIORITY_LABEL = { high: "High", medium: "Medium", low: "Low" };
+const KIND_TONE = { problem: "fail", missing: "skip", withheld: "idle", no_action: "pass", held: "skip" };
+const STATUS_TONE = { new: "fail", acknowledged: "running", under_review: "running", resolved: "pass", reopened: "fail" };
+const ACTION_LABEL = { acknowledged: "Acknowledge", under_review: "Start review", resolved: "Resolve", reopened: "Reopen" };
+const EVENT_LABEL = { detected: "Detected", detected_again: "Detected again", not_detected: "Not detected",
+  returned: "Detected again after a gap", reopened: "Reopened by monitoring", status: "Status changed",
+  priority: "Priority changed", note: "Note added" };
+const KIND_ORDER = ["problem", "missing", "withheld", "held", "no_action"];
+const KIND_NAME = { problem: "Operational problem", missing: "Missing information", withheld: "Withheld result",
+  held: "Held: data check failed", no_action: "No action needed" };
+const SORT_DEFAULT_DIR = { first: "desc", last: "desc" };
+const freshFilters = () => ({ status: "active", priority: "", kind: "", scope: "", kpi: "", from: "", to: "", q: "",
+  sort: "priority", dir: "asc" });
+const when = iso => new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric",
+  hour: "numeric", minute: "2-digit" });
+const pill = (tone, text) => h("span", { class: `pill ${tone}` }, text);
+const priorityPill = (p, long) => h("span", { class: `pill prio-${p}` }, long ? `${PRIORITY_LABEL[p]} priority` : PRIORITY_LABEL[p]);
+const cutoffLabel = iso => `${short(iso)} cutoff`;
+function unitValue(value, unit) {
+  if (value === null || value === undefined) return "Unknown";
+  if (unit === "hours") return `${value.toFixed(2)} h`;
+  if (unit === "%") return `${value.toFixed(1)}%`;
+  if (unit === "days") return `${value} day${value === 1 ? "" : "s"}`;
+  if (unit === "/ 5") return `${value.toFixed(2)} / 5`;
+  return `${value} ${unit}`;
+}
+function span(seconds) {
+  if (seconds === null || seconds === undefined) return "—";
+  if (seconds < 60) return `${Math.round(seconds)} s`;
+  if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
+  if (seconds < 86400) return `${(seconds / 3600).toFixed(1)} h`;
+  return `${(seconds / 86400).toFixed(1)} days`;
+}
+// A hover and keyboard tooltip shared by the alert charts.
+function tipFor(root, tip, W, el, label, cx, y) {
+  const show = () => {
+    const box = root.getBoundingClientRect(), scale = box.width / W, half = 115;
+    tip.textContent = label; tip.hidden = false;
+    tip.style.left = `${Math.min(Math.max(cx * scale, half), box.width - half)}px`; tip.style.top = `${y * scale}px`;
+  };
+  el.setAttribute("tabindex", 0); el.setAttribute("aria-label", label); el.setAttribute("role", "graphics-symbol");
+  el.addEventListener("mouseenter", show); el.addEventListener("focus", show);
+  el.addEventListener("mouseleave", () => { tip.hidden = true; }); el.addEventListener("blur", () => { tip.hidden = true; });
+}
+
+async function alertsView(panel) {
+  const me = state.me;
+  const views = [["list", "Alerts"]];
+  if (me.can_manage_alerts) views.push(["runs", "Monitoring runs"], ["rules", "Rules"]);
+  if (!views.some(([id]) => id === state.aview)) state.aview = "list";
+  const nav = h("div", { class: "subnav" }, views.length > 1 ? h("span", { class: "segmented", role: "group", "aria-label": "Alert Center views" },
+    views.map(([id, label]) => h("button", { type: "button", "aria-pressed": String(id === state.aview),
+      onclick: () => { state.aview = id; refreshTab(); } }, label))) : null,
+    h("span", { class: "note" }, "Fictional records · rules-based · runs on this computer only"));
+  const body = h("div");
+  put(panel, nav, body);
+  await ({ list: alertListView, runs: monitoringRunsView, rules: alertRulesView }[state.aview])(body);
+}
+
+// ---- the alert list --------------------------------------------------------------
+async function alertListView(body) {
+  const f = state.af || (state.af = freshFilters());
+  const active = () => body.isConnected && state.tab === "alerts" && state.aview === "list";
+  let data = await api("/api/alerts" + q(f)).catch(err => {
+    if (err.status !== 400 && err.status !== 403) throw err;
+    toast(`${err.message}. Filters were reset.`);
+    return null;
+  });
+  if (!data) { state.af = freshFilters(); return alertListView(body); }
+  const options = data.options;
+  const cards = h("div"), filters = h("span", { class: "filter-set" }), results = h("div"), extra = h("div");
+  const search = h("input", { type: "search", value: f.q, maxlength: 80, placeholder: "Title, KPI or property",
+    "aria-label": "Search alerts" });
+  search.addEventListener("input", () => {
+    clearTimeout(search.timer);
+    search.timer = setTimeout(() => apply({ q: search.value.trim() }), 300);
+  });
+  const clear = h("button", { type: "button", class: "secondary", onclick: () => {
+    search.value = ""; apply(freshFilters());
+  } }, "Clear filters");
+
+  async function apply(changes) {
+    Object.assign(f, changes);
+    try {
+      const fresh = await api("/api/alerts" + q(f));
+      if (!active()) return;
+      data = fresh; paint(); saveHash();
+    } catch (err) { toast(err.message); }
+  }
+  const choose = (label, key, list) => h("label", {}, label, h("select", { onchange: e => apply({ [key]: e.target.value }) },
+    list.map(([v, t]) => h("option", { value: v, selected: f[key] === v }, t))));
+
+  function paint() {
+    const s = data.summary;
+    const card = (label, value, sub, changes, pressed, tone) => h("button", { type: "button", class: `summary ${tone || ""}`,
+      "aria-pressed": String(pressed), onclick: () => changes ? apply(changes) :
+        document.getElementById("latest-checks")?.scrollIntoView({ behavior: "smooth" }) },
+      h("span", {}, label), h("strong", {}, num(value)), h("small", {}, sub));
+    const plain = !f.priority && !f.kind;
+    put(cards, h("div", { class: "summary-cards" },
+      card("Active alerts", s.active, `${data.total} recorded in all`, { status: "active", priority: "", kind: "" },
+        f.status === "active" && plain),
+      card("High priority", s.by_priority.high, "Active and marked high", { status: "active", priority: "high", kind: "" },
+        f.priority === "high", "high"),
+      card("Operational problems", s.by_kind.problem, "A rule detected an adverse change", { status: "active", kind: "problem", priority: "" },
+        f.kind === "problem", "problem"),
+      card("Missing information", s.by_kind.missing, "Comparison held for a gap", { status: "active", kind: "missing", priority: "" },
+        f.kind === "missing", "missing"),
+      card("Withheld results", s.by_kind.withheld, "Groups under five", { status: "active", kind: "withheld", priority: "" },
+        f.kind === "withheld", "withheld"),
+      card("No action needed", s.latest_checks.no_action,
+        data.latest_cutoff ? `${data.checks.length} checks at the ${cutoffLabel(data.latest_cutoff)}` : "Not evaluated yet",
+        null, false, "no_action")));
+    const cutoffs = data.cutoffs.map(c => [c, cutoffLabel(c)]);
+    put(filters,
+      choose("Status", "status", [["active", "Active"], ["all", "All statuses"], ...Object.entries(options.statuses)]),
+      choose("Priority", "priority", [["", "Any priority"], ...options.priorities.map(p => [p, PRIORITY_LABEL[p]])]),
+      choose("Type", "kind", [["", "Any type"], ...Object.entries(options.kinds)]),
+      choose("Property", "scope", [["", "All my properties"], ...options.scopes.map(o => [o.scope, `${o.scope} · ${o.title}`])]),
+      choose("KPI", "kpi", [["", "Any KPI"], ...options.kpis.map(o => [o.kpi, o.label])]),
+      choose("Detected from", "from", [["", "First cutoff"], ...cutoffs]),
+      choose("Detected to", "to", [["", "Latest cutoff"], ...cutoffs]));
+    paintTable();
+    paintHistory();
+  }
+
+  function paintTable() {
+    if (!data.cutoffs.length) {
+      return put(results, h("section", { class: "card grid" }, h("h2", {}, "Monitoring has not run yet"),
+        h("p", { class: "muted" }, state.me.can_run_monitoring
+          ? "Open Monitoring runs and choose Run monitoring now. Three backtests run first; then each verified cutoff is checked."
+          : "Your organization's admin starts monitoring. Alerts for your properties will appear here.")));
+    }
+    const columns = [["priority", "Priority"], ["title", "Alert"], ["property", "Property"], ["kpi", "KPI"],
+      ["status", "Status"], ["first", "First cutoff"], ["last", "Last cutoff"], [null, "Evidence"]];
+    const heads = columns.map(([key, label]) => h("th", { scope: "col",
+      "aria-sort": key && f.sort === key ? (f.dir === "asc" ? "ascending" : "descending") : null },
+      key ? h("button", { type: "button", onclick: () => apply({ sort: key,
+        dir: f.sort === key ? (f.dir === "asc" ? "desc" : "asc") : SORT_DEFAULT_DIR[key] || "asc" }) }, label) : label));
+    const rows = data.alerts.map(a => {
+      const open = h("button", { type: "button", class: "secondary", "aria-expanded": "false",
+        "aria-label": `Evidence for alert ${a.id}: ${a.title}`, onclick: () => toggle(a, open) }, "Open");
+      return h("tr", { "data-alert": a.id },
+        h("td", {}, priorityPill(a.priority)),
+        h("td", {}, h("b", {}, a.title), h("div", { class: "note tight" }, [a.kind_label,
+          a.present ? null : "not detected at the latest cutoff", a.reopened ? `reopened ${a.reopened}×` : null].filter(Boolean).join(" · "))),
+        h("td", {}, a.scope), h("td", {}, a.label), h("td", {}, pill(STATUS_TONE[a.status], a.status_label)),
+        h("td", { class: "date" }, short(a.first_cutoff)), h("td", { class: "date" }, short(a.last_cutoff)),
+        h("td", { class: "actions" }, h("div", { class: "buttons" }, open)));
+    });
+    put(results, h("section", { class: "card grid alert-list" },
+      h("div", { class: "run-heading" }, h("h2", {}, `${data.alerts.length} ${data.alerts.length === 1 ? "alert" : "alerts"}`),
+        h("span", { class: "muted" }, data.latest_cutoff ? `Latest evaluated: ${cutoffLabel(data.latest_cutoff)}` : "")),
+      data.alerts.length ? h("div", { class: "scroll" }, h("table", { class: "left" }, h("thead", {}, h("tr", {}, heads)),
+        h("tbody", {}, rows))) : h("p", { class: "muted" }, "No alerts match these filters. Clear filters to see every alert for your properties."),
+      h("p", { class: "note" }, "Cutoffs are the weekly reporting dates (records before that day). Resolving an alert records " +
+        "that the review is finished; it does not show that the outcome improved.")));
+    const again = data.alerts.find(a => a.id === state.alertId);
+    if (again) toggle(again, results.querySelector(`tr[data-alert="${again.id}"] button`), true);
+  }
+
+  function toggle(a, button, quiet) {
+    const row = button.closest("tr");
+    const opened = row.nextElementSibling?.classList.contains("alert-detail");
+    results.querySelectorAll("tr.alert-detail").forEach(r => r.remove());
+    results.querySelectorAll("button[aria-expanded]").forEach(b => { b.setAttribute("aria-expanded", "false"); b.textContent = "Open"; });
+    if (opened && !quiet) { state.alertId = null; return saveHash(); }
+    state.alertId = a.id; saveHash();
+    button.setAttribute("aria-expanded", "true"); button.textContent = "Close";
+    const holder = h("td", { colspan: 8 });
+    row.after(h("tr", { class: "alert-detail" }, holder));
+    loadDetail(a.id, holder, () => apply({}));
+  }
+
+  function paintHistory() {
+    if (!data.history.length) return put(extra);
+    const checks = data.checks.slice().sort((x, y) => KIND_ORDER.indexOf(x.kind) - KIND_ORDER.indexOf(y.kind)
+      || x.scope.localeCompare(y.scope) || x.title.localeCompare(y.title));
+    put(extra,
+      h("section", { class: "card grid" }, h("div", { class: "eyebrow" }, "Every check at every verified cutoff"),
+        h("h2", {}, "What each run found"), historyChart(data.history),
+        h("p", { class: "note" }, "Counts cover your properties only. A check with no alert is recorded too, so “nothing found” is evidence, not silence.")),
+      h("section", { class: "card grid", id: "latest-checks" }, h("div", { class: "eyebrow" }, cutoffLabel(data.latest_cutoff)),
+        h("h2", {}, `All ${checks.length} checks at the latest cutoff`),
+        table(["Property", "Check", "Result"], checks.map(c => [c.scope, c.title, pill(KIND_TONE[c.kind], KIND_NAME[c.kind])]), { left: true }),
+        h("p", { class: "note" }, "No action needed means the rule ran on complete, reconciled data and found nothing to investigate.")));
+  }
+
+  put(body, cards, h("div", { class: "toolbar filters" }, filters, h("label", {}, "Search", search), clear), results, extra);
+  paint();
+}
+
+function historyChart(history) {
+  const W = 640, row = 34, left = 88, top = 6, H = top + history.length * row + 4;
+  const max = Math.max(1, ...history.map(r => r.checks));
+  const wrap = h("div", { class: "chart" }), tip = h("div", { class: "tip", hidden: true });
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "compact", role: "img", "aria-label": "Checks by result at each cutoff" });
+  history.forEach((r, i) => {
+    const y = top + i * row;
+    root.append(svg("text", { x: 0, y: y + 17 }, cutoffLabel(r.cutoff)));
+    let x = left;
+    for (const kind of KIND_ORDER) {
+      if (!r[kind]) continue;
+      const w = (r[kind] / max) * (W - left - 4);
+      const seg = svg("rect", { class: `seg ${kind}`, x, y, width: Math.max(w - 1, 2), height: 22, rx: 3 });
+      tipFor(root, tip, W, seg, `${cutoffLabel(r.cutoff)}: ${r[kind]} ${KIND_NAME[kind].toLowerCase()} of ${r.checks} checks`,
+        x + w / 2, y);
+      root.append(seg);
+      if (w > 22) root.append(svg("text", { class: "inbar", x: x + w / 2, y: y + 15, "text-anchor": "middle" }, r[kind]));
+      x += w;
+    }
+  });
+  wrap.append(root, tip, h("div", { class: "legend" }, KIND_ORDER.filter(k => k !== "held").map(k =>
+    h("span", {}, h("i", { class: `lg-${k}` }), KIND_NAME[k]))));
+  return wrap;
+}
+
+function seriesChart(body) {
+  const points = body.series, unit = body.rule.unit, split = body.split ?? points.length;
+  const W = 500, H = 220, top = 24, bottom = 34, left = 4;
+  const base = body.baseline && body.baseline.low !== undefined ? body.baseline : null;
+  const max = Math.max(1, ...points.map(p => p.value ?? 0), base ? base.high : 0) * 1.08;
+  const step = (W - left) / points.length, bw = Math.max(8, step * 0.62);
+  const scaleY = v => H - bottom - (v / max) * (H - top - bottom);
+  const wrap = h("div", { class: "chart" }), tip = h("div", { class: "tip", hidden: true });
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${body.rule.id} series, ${points.length} periods` });
+  root.append(svg("defs", {}, svg("pattern", { id: "held", width: 6, height: 6, patternUnits: "userSpaceOnUse",
+    patternTransform: "rotate(45)" }, svg("rect", { width: 6, height: 6, fill: "#e6eef0" }),
+    svg("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "#b9c9cf", "stroke-width": 3 }))));
+  if (base) {
+    const y1 = scaleY(base.high), y2 = scaleY(base.low);
+    root.append(svg("rect", { class: "band", x: 0, y: y1, width: W, height: Math.max(2, y2 - y1) }));
+  }
+  root.append(svg("line", { class: "axis", x1: 0, x2: W, y1: H - bottom, y2: H - bottom }));
+  if (split > 0 && split < points.length) {
+    const xs = left + split * step;
+    root.append(svg("line", { class: "split", x1: xs, x2: xs, y1: top - 10, y2: H - bottom }));
+  }
+  points.forEach((p, i) => {
+    const x = left + i * step + (step - bw) / 2, known = p.value !== null && p.value !== undefined;
+    const y = known ? scaleY(p.value) : H - bottom - 14, hgt = known ? Math.max(2, H - bottom - y) : 14;
+    const count = p.eligible !== undefined ? ` · ${p.known ?? "?"} of ${p.eligible} closed requests with a visit time` : "";
+    const label = `${p.label}: ${known ? unitValue(p.value, unit) : p.status}${p.reason ? ` (${p.reason})` : ""}${count}`;
+    const bar = svg("rect", { class: `bar${known ? "" : " held"}${i >= split ? " recent" : ""}`, x, y, width: bw, height: hgt, rx: 3 });
+    tipFor(root, tip, W, bar, label, x + bw / 2, y);
+    root.append(bar, svg("text", { x: x + bw / 2, y: H - bottom + 14, "text-anchor": "middle" }, p.label.replace(" 2026", "")));
+    root.append(svg("text", { class: "value", x: x + bw / 2, y: y - 5, "text-anchor": "middle" },
+      known ? (unit === "hours" ? p.value.toFixed(1) : p.value) : p.status === "withheld" ? "withheld" : "unknown"));
+  });
+  wrap.append(root, tip, h("div", { class: "legend" },
+    h("span", {}, h("i", { class: "lg-old" }), body.rule.method === "separated_periods" ? "Earlier weeks" : "Baseline months"),
+    h("span", {}, h("i", { class: "lg-new" }), body.rule.method === "separated_periods" ? "Recent weeks" : "Latest month"),
+    h("span", {}, h("i", { class: "lg-held" }), "Unknown or withheld (never zero)"),
+    base ? h("span", {}, h("i", { class: "lg-band" }), `Baseline range ${base.display}`) : null));
+  return wrap;
+}
+
+// ---- one alert's evidence, history and actions -------------------------------------
+async function loadDetail(id, holder, refresh) {
+  put(holder, h("p", { class: "loading" }, "Loading evidence…"));
+  try {
+    const d = await api("/api/alerts/detail" + q({ id }));
+    renderDetail(d, holder, refresh, d.evidence.length - 1);
+  } catch (err) { put(holder, h("p", { class: "error" }, err.message)); }
+}
+
+function renderDetail(d, holder, refresh, index) {
+  const a = d.alert, record = d.evidence[index], b = record.body;
+  const fact = (label, value, sub) => h("div", {}, h("span", {}, label), h("strong", {}, value), h("small", {}, sub));
+  const picker = d.evidence.length > 1 ? h("div", { class: "toolbar" }, h("label", {}, "Evidence recorded at",
+    h("span", { class: "segmented" }, d.evidence.map((e, i) => h("button", { type: "button", "aria-pressed": String(i === index),
+      onclick: () => renderDetail(d, holder, refresh, i) }, d.evidence.filter(x => x.cutoff === e.cutoff).length > 1
+        ? `${cutoffLabel(e.cutoff)} · recorded ${when(e.recorded_at)}` : cutoffLabel(e.cutoff)))))) : null;
+  const counts = b.counts ? table(["Routine repairs at the weekly cutoffs", "Earlier period", "Recent period"],
+    [["New requests", "requests"], ["Still open", "open"], ["Closed", "closed"], ["Canceled", "canceled"], ["Reopened", "reopened"]]
+      .map(([label, key]) => [label, b.counts.earlier[key], b.counts.recent[key]]), { left: true, numeric: [1, 2] }) : null;
+  const latest = index === d.evidence.length - 1;
+  put(holder, h("div", { class: "alert-body" },
+    h("div", { class: "alert-head" },
+      h("div", {}, priorityPill(a.priority, true), " ", pill(KIND_TONE[a.kind], a.kind_label), " ", pill(STATUS_TONE[a.status], a.status_label),
+        a.present ? null : [" ", pill("idle", "Not detected at the latest cutoff")]),
+      h("h3", {}, b.title || a.title), h("p", { class: "muted" }, `${b.where} · ${b.when}`)),
+    picker,
+    latest ? null : h("p", { class: "callout" }, `You are reading the evidence exactly as it was recorded at the ${cutoffLabel(record.cutoff)}. ` +
+      "Later runs never change it."),
+    h("div", { class: "stats facts" },
+      fact("Current value", b.current ? b.current.display : "—", b.current ? b.current.label : ""),
+      fact("Historical baseline", b.baseline ? b.baseline.display : "Not compared", b.baseline ? b.baseline.label : "A gap holds the comparison"),
+      fact("Change", changeHeadline(b), changeHeadline(b) === b.change.display ? "" : b.change.display)),
+    h("div", { class: "grid two" },
+      h("section", {},
+        h("h3", {}, "What happened"), h("p", {}, b.what),
+        h("h3", {}, "Why this alert was raised"), h("p", {}, b.why),
+        b.supporting?.length ? h("ul", { class: "plain" }, b.supporting.map(s => h("li", {}, h("b", {}, `${s.label}: `), s.value))) : null,
+        counts),
+      h("section", {}, h("h3", {}, "Series at this cutoff"), seriesChart(b),
+        h("p", { class: "note" }, "Hover or tab to a bar for its value and completeness."))),
+    h("div", { class: "grid two" },
+      h("section", {}, h("h3", {}, "Possible explanations"),
+        h("p", { class: "note tight" }, "Hypotheses to test with the client, not findings. The data shows the change, not its cause."),
+        h("ul", {}, b.hypotheses.map(t => h("li", {}, t)))),
+      h("section", {}, h("h3", {}, "Recommended investigation steps"), h("ol", {}, b.steps.map(t => h("li", {}, t))),
+        h("p", {}, h("b", {}, "Review next: "), b.review_next))),
+    h("details", { class: "method" }, h("summary", {}, "Calculation, source, completeness and limitations"),
+      table(["Item", "Detail"], [["Calculation", b.calculation], ["Source", b.source], ["Completeness", b.completeness],
+        ["Limitations", b.limitations.join(" ")],
+        ["Rule", `${b.rule.id} · ${b.rule.method} · version ${b.rule.version} · ${Object.entries(b.rule.params).map(([k, v]) => `${k} ${v}`).join(", ")}`],
+        ["Recorded", `${when(record.recorded_at)} · run #${record.run_id ?? "—"} · evidence ${record.digest.slice(0, 12)}`]], { left: true })),
+    a.status === "resolved" ? h("div", { class: "callout no_action" }, h("b", {}, `Resolved: ${a.resolution_label}. `), a.resolution_note,
+      h("p", { class: "note tight" }, a.outcome)) : null,
+    d.can_manage ? actions(d, refresh) : null,
+    h("h3", {}, "Audit trail"),
+    table(["When", "By", "What", "Cutoff", "Note"], d.events.slice().reverse().map(e => [when(e.at), e.actor,
+      `${EVENT_LABEL[e.action] || e.action}${e.from_status || e.to_status ? ` · ${[e.from_status, e.to_status].filter(Boolean).join(" → ").replaceAll("_", " ")}` : ""}`,
+      e.cutoff ? short(e.cutoff) : "—", e.note || "—"]), { left: true })));
+}
+
+// A short signed figure for the change card; the full sentence sits underneath it.
+function changeHeadline(b) {
+  const c = b.change, m = c.magnitude;
+  if (m === undefined || m === null) return "Not compared";
+  if (c.direction === "none") return b.rule.method === "separated_periods" ? "Periods overlap" : "No change";
+  const unit = { hours: " h", "%": " points", days: " days", "/ 5": " points" }[b.rule.unit] || "";
+  return `${c.direction === "down" ? "−" : "+"}${Math.abs(m)}${unit}`;
+}
+
+function actions(d, refresh) {
+  const a = d.alert;
+  const error = h("p", { class: "error", role: "alert", hidden: true });
+  const note = h("textarea", { rows: 2, maxlength: 1000, "aria-label": "Note for the audit trail",
+    placeholder: "Note for the audit trail. Required to resolve or reopen." });
+  const resolution = h("select", { "aria-label": "Resolution" }, h("option", { value: "" }, "Choose a resolution…"),
+    Object.entries(d.resolutions).map(([k, v]) => h("option", { value: k }, v)));
+  const priority = h("select", { "aria-label": "Priority" }, Object.keys(PRIORITY_LABEL).map(p =>
+    h("option", { value: p, selected: p === a.priority }, `${PRIORITY_LABEL[p]} priority`)));
+  async function send(path, payload, done) {
+    error.hidden = true;
+    try {
+      await api(path, { method: "POST", body: { id: a.id, note: note.value, ...payload } });
+      toast(done); refresh();
+    } catch (err) { error.textContent = err.message; error.hidden = false; }
+  }
+  const moves = a.transitions.map(s => h("button", { type: "button", class: s === "resolved" ? "primary" : "secondary",
+    onclick: () => send("/api/alerts/status", { status: s, resolution: s === "resolved" ? resolution.value : undefined },
+      `Alert ${a.id} is now ${d.statuses[s].toLowerCase()}.`) },
+    ACTION_LABEL[s]));
+  return h("section", { class: "alert-actions" },
+    h("h3", {}, "Manage this alert"),
+    note,
+    h("div", { class: "action-row" }, h("b", {}, "Status"),
+      moves.filter((_, i) => a.transitions[i] !== "resolved"),
+      a.transitions.includes("resolved") ? h("span", { class: "resolve" }, resolution, moves[a.transitions.indexOf("resolved")]) : null),
+    h("div", { class: "action-row" }, h("b", {}, "Priority"), priority,
+      h("button", { type: "button", class: "secondary", onclick: () => send("/api/alerts/priority",
+        { priority: priority.value }, `Priority set to ${priority.value}.`) }, "Change priority"),
+      h("b", {}, "Note"), h("button", { type: "button", class: "secondary", onclick: () => send("/api/alerts/note", {}, "Note added.") }, "Add note only")),
+    error,
+    h("p", { class: "note" }, "Every change is added to the audit trail with your name and time. Resolving records that the review " +
+      "is finished; it does not show that the business outcome improved. A later detection reopens the alert."));
+}
+
+// ---- monitoring runs (organization admin) -------------------------------------------
+async function monitoringRunsView(body) {
+  const path = "/api/alerts/runs";
+  const labels = { running: "Running", success: "Successful", incomplete: "Incomplete", failed: "Failed" };
+  const tone = { running: "running", success: "pass", incomplete: "skip", failed: "fail" };
+  const runPill = status => pill(tone[status] || "idle", labels[status] || "Not run yet");
+  const active = () => body.isConnected && state.tab === "alerts" && state.aview === "runs";
+  const workflow = h("section", { class: "card workflow" }), measures = h("div"), history = h("div");
+  const error = h("p", { class: "error", role: "alert", hidden: true });
+  let data, pending = false, signature;
+
+  function paint() {
+    const run = data.runs[0], running = run?.status === "running";
+    const stopped = run?.status === "incomplete" || run?.status === "failed";
+    const current = data.steps.findIndex(s => s.key === run?.step);
+    const steps = data.steps.map((s, i) => {
+      const done = i < current || run?.status === "success";
+      const status = done ? "pass" : i === current ? tone[run.status] : "waiting";
+      return h("li", { class: status, "aria-current": !done && i === current ? "step" : null },
+        h("span", { "aria-hidden": true }, done ? "✓" : i === current && stopped ? "!" : i + 1), s.label);
+    });
+    const start = data.can_run ? h("button", { class: "primary", type: "button", disabled: running, onclick: () => update(true) },
+      running ? "Running…" : stopped ? "Retry monitoring" : "Run monitoring now") : null;
+    put(workflow,
+      h("div", { class: "run-heading" },
+        h("div", {}, h("div", { class: "eyebrow" }, "On demand · Verified fictional reports · 3 backtests before every run"),
+          h("h2", {}, "KPI monitoring ", runPill(run?.status))), start),
+      h("ol", { class: "run-steps five", "aria-label": "Monitoring steps" }, steps),
+      h("div", { class: `run-message ${tone[run?.status] || ""}`, role: "status" },
+        run ? h("b", {}, `Run #${run.id} · `) : null,
+        !run ? "Backtest three times in disposable copies, then check every verified cutoff and update the alert history." :
+          running ? `${data.steps[current]?.label || "Starting"}${run.cutoff ? ` · ${run.cutoff}` : ""}…` : run.message,
+        run?.recovery ? h("p", {}, h("b", {}, "Next step: "), run.recovery) : null),
+      h("p", { class: "note" }, "A successful reporting run in the Automation Center starts monitoring automatically. " +
+        "Nothing runs on a schedule."));
+    const m = data.measures;
+    put(measures, h("section", { class: "card grid" }, h("div", { class: "eyebrow" }, "Work measures · the process, never a person"),
+      h("div", { class: "stats" },
+        [["Processing time", m.median_run_seconds === null ? "—" : `${m.median_run_seconds} s`, `Median of ${m.successful_runs} successful runs`],
+         ["Backtests", m.median_backtest_seconds === null ? "—" : `${m.median_backtest_seconds} s`, "Median, all three together"],
+         ["First review", span(m.median_first_response_seconds), `Median from detection · ${m.alerts_reviewed} reviewed`],
+         ["To resolve", span(m.median_resolution_seconds), `Median from detection · ${m.resolved} resolved`],
+         ["Correction", span(m.median_recovery_seconds), `Median from a stopped run to the next success · ${m.recoveries}`]]
+          .map(([t, v, s]) => h("div", {}, h("span", {}, t), h("strong", {}, v), h("small", {}, s))))));
+    if (!data.runs.length) return put(history, h("p", { class: "muted" }, "Your first monitoring run will appear here."));
+    const rows = data.runs.map(r => {
+      const more = h("button", { type: "button", class: "secondary", "aria-expanded": "false", "aria-label": `Details for monitoring run ${r.id}`,
+        onclick: () => {
+          const row = more.closest("tr"), open = more.getAttribute("aria-expanded") === "true";
+          more.setAttribute("aria-expanded", String(!open)); more.textContent = open ? "Details" : "Close";
+          if (open) return row.nextElementSibling.remove();
+          row.after(h("tr", { class: "run-detail" }, h("td", { colspan: 8 },
+            h("b", {}, data.steps.find(s => s.key === r.step)?.label || r.step), h("p", {}, r.message || "In progress…"),
+            r.backtests.length ? h("ol", { class: "backtests", "aria-label": "Backtests" }, r.backtests.map(b =>
+              h("li", { class: b.status === "pass" ? "pass" : "fail" }, h("span", { "aria-hidden": true }, b.status === "pass" ? "✓" : "!"),
+                `Backtest ${b.attempt} of ${data.backtests.length} · ${data.backtests[b.attempt - 1].label} · `,
+                h("b", {}, b.status === "pass" ? "passed" : "failed"), ` · ${(b.duration_ms / 1000).toFixed(2)} s`,
+                b.status === "pass" ? null : ` · ${b.message}`))) : null,
+            r.recovery ? h("p", {}, h("b", {}, "Next step: "), r.recovery) : null,
+            r.finished_at ? h("small", {}, `Finished ${when(r.finished_at)} · ${r.cutoffs ?? 0} cutoffs · ${r.checks ?? 0} checks · ` +
+              `${r.evidence ?? 0} new evidence records`) : null)));
+        } }, "Details");
+      return [`#${r.id}`, when(r.started_at), r.actor, runPill(r.status),
+        r.duration_ms === null ? "—" : `${(r.duration_ms / 1000).toFixed(2)} s`, r.new_alerts ?? "—", r.reopened ?? "—", more];
+    });
+    put(history, table(["Run", "Started", "Started by", "Result", "Duration", "New alerts", "Reopened", "Inspect"], rows,
+      { left: true, numeric: [4, 5, 6] }));
+  }
+
+  async function update(start = false) {
+    if (!active() || pending) return;
+    pending = true;
+    try {
+      if (start) { workflow.querySelector(".primary").disabled = true; await api(path, { method: "POST" }); }
+      const fresh = await api(path);
+      if (!active()) return;
+      const now = JSON.stringify([fresh.runs[0], fresh.measures]);
+      if (start || !data || now !== signature || !error.hidden) { data = fresh; signature = now; paint(); }
+      error.hidden = true;
+    } catch (err) {
+      error.textContent = `${err.message} Refresh to check the latest status.`; error.hidden = false;
+    } finally {
+      pending = false;
+      if (active()) { clearTimeout(state.poll); state.poll = setTimeout(update, data?.runs[0]?.status === "running" ? 450 : 5000); }
+    }
+  }
+  put(body, error, workflow, measures, h("section", { class: "card run-history" },
+    h("div", { class: "run-heading" }, h("h2", {}, "Monitoring run history")), history,
+    h("p", { class: "note" }, "Latest 50 attempts on this computer · Local times · A repeated run adds no duplicate alerts.")));
+  await update();
+}
+
+// ---- monitoring rules (organization admin) -------------------------------------------
+async function alertRulesView(body) {
+  const data = await api("/api/alerts/rules");
+  const notice = h("p", { class: "error", role: "alert", hidden: true });
+  const save = async (rule, setting, done) => {
+    notice.hidden = true;
+    try {
+      await api("/api/alerts/rules", { method: "PUT", body: { rule: rule.id, setting } });
+      toast(done); refreshTab();
+    } catch (err) { notice.textContent = err.message; notice.hidden = false; }
+  };
+  const cards = data.rules.map(rule => {
+    const enabled = h("input", { type: "checkbox", checked: rule.enabled, "aria-label": `${rule.label} enabled` });
+    const priorities = Object.keys(data.kinds).map(kind => h("label", {}, data.kinds[kind],
+      h("select", { "data-kind": kind }, data.priorities.map(p => h("option", { value: p, selected: rule.priority[kind] === p }, PRIORITY_LABEL[p])))));
+    const params = Object.entries(rule.params).map(([name, value]) => {
+      const [low, high] = rule.limits[name] || [value, value];
+      return h("label", {}, `${name.replaceAll("_", " ")} (${low}–${high})`,
+        h("input", { type: "number", "data-param": name, value, min: low, max: high, step: Number.isInteger(low) && Number.isInteger(high) && ["weeks", "recent", "baseline_months", "trend_moves"].includes(name) ? 1 : 0.1 }));
+    });
+    const form = h("div", { class: "rule-form" },
+      h("div", { class: "rule-row" }, h("label", { class: "check" }, enabled, "Rule enabled")),
+      h("div", { class: "rule-row" }, h("b", {}, "Priority by type"), priorities),
+      h("div", { class: "rule-row" }, h("b", {}, "Settings"), params));
+    const collect = () => ({
+      enabled: enabled.checked,
+      priority: Object.fromEntries([...form.querySelectorAll("select[data-kind]")].map(s => [s.dataset.kind, s.value])),
+      params: Object.fromEntries([...form.querySelectorAll("input[data-param]")].map(i => [i.dataset.param, Number(i.value)])),
+    });
+    return h("section", { class: "card rule" },
+      h("div", { class: "eyebrow" }, `${rule.id} · ${rule.method.replace("_", " ")}`),
+      h("h3", {}, rule.label, rule.enabled ? null : [" ", pill("idle", "Off")]),
+      h("p", { class: "note tight" }, `Adverse direction: ${rule.adverse} · unit: ${rule.unit} · applies to ` +
+        rule.applies_to.join(", ").replaceAll("_", " ")),
+      h("p", { class: "note tight" }, rule.why.replace(/\{([a-z_]+)\}/g, (all, k) =>
+        String({ ...rule.params, earlier: rule.params.weeks - rule.params.recent }[k] ?? all))),
+      form,
+      h("div", { class: "inline-form" },
+        h("button", { type: "button", class: "primary", onclick: () => save(rule, collect(), `${rule.label} settings saved.`) }, "Save"),
+        h("button", { type: "button", class: "secondary", onclick: () => save(rule, {}, `${rule.label} reset to the rule file.`) }, "Reset to rule file"),
+        h("span", { class: "note tight" }, rule.saved ? `Changed by ${rule.saved.updated_by} · ${when(rule.saved.updated_at)}` : "Using the rule file settings")));
+  });
+  put(body,
+    h("section", { class: "card grid" }, h("div", { class: "eyebrow" }, `Rule file version ${data.version} · fictional exercise settings`),
+      h("h2", {}, "Monitoring rules"),
+      h("p", {}, "Thresholds here are exercise settings for fictional records, not business targets. Each value must stay inside the " +
+        "limits in the rule file. A change applies at the next monitoring run and is recorded below; evidence already recorded never changes."),
+      h("p", { class: "note" }, `Data checks always run first: ${data.data_checks.map(c => c.label).join("; ")}.`),
+      notice),
+    h("div", { class: "rules" }, cards),
+    h("section", { class: "card grid" }, h("h2", {}, "Rule change log"),
+      data.changes.length ? table(["When", "By", "Rule", "Before", "After"], data.changes.map(c =>
+        [when(c.at), c.actor, c.rule, c.before === "{}" ? "rule file" : c.before, c.after === "{}" ? "rule file" : c.after]), { left: true })
+        : h("p", { class: "muted" }, "No changes yet. Every rule uses the fictional rule file.")));
+}
+
+// ---- operator admin: monitoring health (no business content) ---------------------------
+function monitoringHealthCard(health) {
+  const labels = { running: "Running", success: "Successful", incomplete: "Incomplete", failed: "Failed" };
+  const tone = { running: "running", success: "pass", incomplete: "skip", failed: "fail" };
+  const rows = [];
+  for (const org of health.organizations) {
+    if (!org.runs.length) rows.push([org.name, org.has_data ? "Not run yet" : "No data loaded", "—", "—", "—", "—"]);
+    for (const r of org.runs.slice(0, 5)) rows.push([org.name, pill(tone[r.status] || "idle", labels[r.status] || r.status),
+      when(r.started_at), r.step_label, `${r.backtests_passed} of 3`, r.duration_ms === null ? "—" : `${(r.duration_ms / 1000).toFixed(2)} s`]);
+  }
+  return h("section", { class: "card grid" }, h("div", { class: "eyebrow" }, "Phase 2 · software health only"),
+    h("h2", {}, "KPI monitoring runs"),
+    table(["Organization", "Result", "Started", "Last step", "Backtests passed", "Duration"], rows, { left: true, numeric: [5] }),
+    h("p", { class: "note" }, "Operators see whether monitoring ran and where it stopped, never the alerts or business records it found."));
 }
 
 // ---- start -------------------------------------------------------------------

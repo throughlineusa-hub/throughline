@@ -210,6 +210,13 @@ def check_system_integrity(docs, files, errors):
         "fictional organizations": "synthetic/organizations.json",
         "example session settings": ".env.example",
         "workspace tests": "tests/test_server.py",
+        "KPI monitoring engine": "throughline/monitoring.py",
+        "alert history and monitoring workflow": "throughline/alerts.py",
+        "alert history schema": "throughline/sql/alerts.sql",
+        "monitoring run history": "throughline/sql/monitoring.sql",
+        "fictional monitoring rules": "synthetic/monitoring-rules.json",
+        "monitoring and alert tests": "tests/test_monitoring.py",
+        "Phase 2 testing checklist": "docs/phase-2/README.md",
     }
     for label, path in system_components.items():
         if path not in files:
@@ -312,6 +319,16 @@ def check_system_integrity(docs, files, errors):
         errors.append("opencode.jsonc: load platform-rule.md as a standing project instruction")
     if "no client file" not in feature or "not a tamper-proof archive" not in feature:
         errors.append("Feature guide: distinguish the fictional file exercise from client access and a tamper-proof archive")
+
+    if "phase 2 fictional kpi monitoring and alert management" not in decision or \
+            "does not show that the business outcome improved" not in decision:
+        errors.append("Decision log: record the Phase 2 monitoring decision and that resolving is not proof of improvement")
+    for name in (VERIFY, "business/mvp-skeleton.md", "docs/local-workspace.md", "README.md", "docs/phase-2/README.md"):
+        for token in ("alert center", "python3 -m throughline monitor"):
+            if token not in docs.get(name, "").lower():
+                errors.append(f"{name}: missing KPI monitoring control {token!r}")
+    if "monitoring-rules.json" not in kpis or "never a target" not in kpis:
+        errors.append("business/kpi-register.md: point to the fictional monitoring rules and state they are not targets")
 
     for status in ("prototype", "proposed pilot", "conditional pilot", "later", "excluded"):
         if status not in kpis:

@@ -13,7 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from throughline import automation, autotest, config, database, delivery, history, pipeline, results
+from throughline import alerts, automation, autotest, config, database, delivery, history, pipeline, results
 
 
 class AutomationTests(unittest.TestCase):
@@ -292,6 +292,14 @@ class AutomationTests(unittest.TestCase):
         number = start()
         self.assertEqual(client.json(path, method="POST")[0], 409)
         self.assertEqual(wait_for_run(number)["status"], "success")
+        # Phase 2: the successful run hands over to KPI monitoring, which passes its own backtests.
+        deadline, runs = time.monotonic() + 60, []
+        while time.monotonic() < deadline:
+            runs = alerts.summary(self.folder)["runs"]
+            if runs and runs[0]["status"] != "running":
+                break
+            time.sleep(0.1)
+        self.assertEqual([(r["status"], len(r["backtests"])) for r in runs], [("success", 3)])
         private.restart()
         sign(autotest.ORG_ADMIN)
         data = client.json(path)[1]

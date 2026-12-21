@@ -7,7 +7,7 @@ import sys
 import threading
 from contextlib import closing
 
-from . import automation, config, database, delivery, history, results
+from . import alerts, automation, config, database, delivery, history, results
 from .pipeline import DB, check, demo, historical_reports
 
 
@@ -147,7 +147,7 @@ def automate(folder, status_only):
             print("No reporting runs yet. Prepare the fictional deliveries, then run python3 -m throughline automate.")
     else:
         print("Backtesting 3 times in disposable copies before the live run…", flush=True)
-        runs = [automation.run(folder)]
+        runs = [automation.run(folder, monitor=True)]
     labels = dict(automation.BACKTESTS)
     for run in runs:
         elapsed = "—" if run["duration_ms"] is None else f"{run['duration_ms'] / 1000:.2f} s"
@@ -165,6 +165,52 @@ def automate(folder, status_only):
         if runs[0]["status"] != "success":
             sys.exit(1)
         print("Open", (folder / "history" / "index.html").as_uri())
+        followed = runs[0].get("monitoring")
+        if followed is None:
+            print("KPI monitoring did not start: another task holds the workflow lock. Run python3 -m throughline monitor.")
+            sys.exit(1)
+        print("KPI monitoring after this run:")
+        show_monitoring([followed], False)
+        if followed["status"] != "success":
+            sys.exit(1)
+
+
+def show_monitoring(runs, status_only):
+    labels = dict(alerts.BACKTESTS)
+    for run in runs:
+        elapsed = "—" if run["duration_ms"] is None else f"{run['duration_ms'] / 1000:.2f} s"
+        print(f"#{run['id']} {run['started_at']} · {run['actor']} · {run['status'].upper()} · "
+              f"{alerts.STEPS.get(run['step'], run['step'])} · {elapsed}")
+        for test in run.get("backtests", []) if not status_only or run is runs[0] else []:
+            print(f"    Backtest {test['attempt']} of {len(alerts.BACKTESTS)} · {labels[test['scenario']]} · "
+                  f"{test['status'].upper()} · {test['duration_ms'] / 1000:.2f} s")
+        if run["message"]:
+            print(run["message"])
+        if run["recovery"]:
+            print("Next:", run["recovery"])
+
+
+def monitor(folder, status_only):
+    """Phase 2: evaluate the KPI rules on every verified cutoff, after three backtests."""
+    if status_only:
+        runs = alerts.summary(folder)["runs"]
+        if not runs:
+            print("No monitoring runs yet. Run python3 -m throughline automate, or python3 -m throughline monitor.")
+    else:
+        print("Backtesting 3 times in disposable copies before updating alerts…", flush=True)
+        runs = [alerts.run(folder)]
+    show_monitoring(runs, status_only)
+    everything = [s["scope"] for s in results.snapshot(folder / DB)["scopes"]] if (folder / DB).is_file() else []
+    found = alerts.overview(folder, everything or ["R01", "R02", "A01", "C01", "M01-U", "M01-A"])
+    if found["latest_cutoff"]:
+        last = found["history"][-1]
+        print(f"Latest cutoff {found['latest_cutoff']}: {last['checks']} checks · {last['problem']} operational problems · "
+              f"{last['missing']} missing information · {last['withheld']} withheld · {last['no_action']} no action needed")
+        for a in found["alerts"]:
+            state = "" if a["present"] else " · not detected at the latest cutoff"
+            print(f"  #{a['id']} {a['priority'].upper():6} {a['status_label']:12} {a['scope']:5} {a['title']}{state}")
+    if not status_only and runs[0]["status"] != "success":
+        sys.exit(1)
 
 
 def main():
@@ -181,6 +227,8 @@ def main():
     commands.add_parser("check-history", help="audit history, incoming files and saved reports")
     workflow = commands.add_parser("automate", help="load and verify all prepared fictional reports in one run")
     workflow.add_argument("--status", action="store_true", help="show recent runs without starting a new one")
+    watch = commands.add_parser("monitor", help="evaluate the KPI monitoring rules on every verified cutoff")
+    watch.add_argument("--status", action="store_true", help="show recent monitoring runs and current alerts")
     commands.add_parser("serve", help="start the local interactive workspace (settings from THROUGHLINE_* variables)")
     keep = commands.add_parser("keepalive", help="keep the workspace running: health checks and restarts on this computer")
     keep.add_argument("action", choices=["install", "status", "uninstall", "run"],
@@ -202,6 +250,8 @@ def main():
         folder = settings.data
         if args.command == "automate":
             return automate(folder, args.status)
+        if args.command == "monitor":
+            return monitor(folder, args.status)
         if args.command == "keepalive":
             return keep_up(settings, args.action)
         if args.command in ("serve", "autotest", "accounts"):

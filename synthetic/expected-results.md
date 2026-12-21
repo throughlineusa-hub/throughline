@@ -91,6 +91,23 @@ Compare the latest R01 routine week in each staged `metrics.json` with the sourc
 
 On an empty archive expect three new deliveries. On a second run expect zero and the same 5,796 events. A missing file before loading is **incomplete**; an altered accepted layout is **failed** even if it maps to the same figures. The [automation tests](../tests/test_automation.py) also stop a consistently wrong calculation, a damaged draft and a failed timeline replacement. Confirm the previous links still open and that a retry creates a new attempt without duplicating records.
 
+### Fictional monitoring checks
+
+The [Phase 2 monitoring rules](monitoring-rules.json) evaluate every scope at each accepted cutoff: 33 checks per cutoff, 99 across the three. At the **October 5** cutoff with the default settings, expect:
+
+| Property and measure | Result | Why |
+|---|---|---|
+| R01 · first-visit wait, routine repairs | **Operational problem** · high | Weekly medians for September 7 to 28 are 41.83, 44.28, 41.54 and 37.93 hours; every one is above the earlier four (19.75, 18.13, 20.03 and 16.52). The closest pair is 37.93 against 20.03, a gap of 17.9 hours. Still open at the weekly cutoffs: 32 of 75 recent requests against 22 of 67 earlier; reopened 5 against 8. |
+| R02 · first-visit wait, routine repairs | **Missing information** · medium | 7 of 8 weekly medians reportable: in the week of August 10 fewer than 5 of the 5 closed requests have a recorded visit time. The comparison is held. |
+| R02 · rent collection rate | **Missing information** · medium | No rent totals were supplied for July 2026, so July is unknown, never 0%. The comparison is held. |
+| R02 · resident satisfaction | **Withheld result** · low | August 2026 had fewer than 5 replies. The comparison is held. |
+| A01 · first-visit wait, routine common-area repairs | **Withheld result** · low | Only 4 of 8 weekly medians are reportable (three weeks with 4 closed requests, one with too few recorded visit times). No comparison is made. |
+| R01 · make-ready time | Raised at September 21 and 28, **not detected** at October 5 | May to August medians of 3, 6, 7 and 8 days rose three months in a row by 5 days in total. At October 5 the window moves to June to September; September's 6 days is inside the 6 to 8-day baseline, so the rule no longer fires. The alert stays for review. Not being detected is an observation, not proof of improvement. |
+| R01 · occupancy | **No action needed** | September is 96.2%, above the June to August range of 94.3% to 95.4%. A fall is the adverse direction, so nothing is raised. |
+| C01, M01-U and M01-A | **No action needed** | Every occupancy, vacancy and monthly data check passes. |
+
+The other checks need no action, for 28 in total. Running monitoring again adds no alert and no evidence. If a verified dated report no longer matches the history it was built from, backtest 1 stops the run and the alert history does not change. The [monitoring tests](../tests/test_monitoring.py) also cover conflicting and stale records, short history, resolution and recurrence, interrupted runs and access limits.
+
 ## Future client import and local AI checks
 
 These remain **future client-facing acceptance cases**, not features of the [current Python example](../scripts/pilot_example.py) or historical exercise. Both read pinned fictional inputs only. A future external data API would be a separate way to retrieve authorized events. The local AI model would see only permitted group summaries, never the event log. A cloud API for an approved external task would receive only cleared material.

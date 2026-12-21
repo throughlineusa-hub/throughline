@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import access, accounts, automation, autotest, database, history, keepalive, report, results
+from . import access, accounts, alerts, automation, autotest, database, history, keepalive, monitoring, report, results
 
 
 WEB = Path(__file__).with_name("web")
@@ -242,6 +242,9 @@ class App:
                 "scopes": scopes, "must_change": user["must_change"], "two_step": user["two_step"],
                 "can_manage_members": user["role"] == "admin" and not org["operator"],
                 "can_run_automation": bool(scopes) and self._automation_admin(user),
+                "can_view_alerts": bool(scopes) and not org["operator"],
+                "can_manage_alerts": bool(scopes) and user["role"] == "admin" and not org["operator"],
+                "can_run_monitoring": bool(scopes) and self._automation_admin(user),
                 "can_run_autotests": user["role"] == "admin" and org["operator"]}
 
     # ---- sign-in and the user's own account --------------------------------
@@ -400,9 +403,203 @@ class App:
     def run_automation(self, ctx):
         folder = self._automation_folder(ctx)
         try:
-            return automation.run(folder, ctx.user["username"], background=True)
+            # Phase 2: a successful reporting run is followed by KPI monitoring (its own three backtests).
+            return automation.run(folder, ctx.user["username"], background=True, monitor=True)
         except automation.Busy as exc:
             raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
+
+    # ---- alerts (Phase 2) ----------------------------------------------------
+    def _alert_reader(self, ctx):
+        """The signed-in user, their organization's folder and the scopes they may read alerts for."""
+        user = self._ready(ctx)
+        if user["organization"]["operator"]:
+            raise RequestError(HTTPStatus.FORBIDDEN,
+                               "operator accounts monitor software health in Issues, not business alerts")
+        data, ws = self._org_data(user)
+        if ws is None or data["batch"] is None:
+            return user, None, []
+        return user, ws, access.allowed(user, data["batch"]["firm"], [s["scope"] for s in data["scopes"]])
+
+    def _alert_admin(self, ctx):
+        user, ws, scopes = self._alert_reader(ctx)
+        if user["role"] != "admin":
+            raise RequestError(HTTPStatus.FORBIDDEN, "only your organization's admin can manage alerts")
+        if ws is None:
+            raise RequestError(HTTPStatus.CONFLICT, "no fictional workspace loaded")
+        return user, ws, scopes
+
+    ALERT_SORTS = {
+        "priority": lambda a: ({"high": 0, "medium": 1, "low": 2}[a["priority"]], -int(a["last_cutoff"].replace("-", "")),
+                               a["id"]),
+        "last": lambda a: (a["last_cutoff"], a["last_detected_at"], a["id"]),
+        "first": lambda a: (a["first_cutoff"], a["first_detected_at"], a["id"]),
+        "property": lambda a: (a["scope"], a["kpi"], a["id"]),
+        "kpi": lambda a: (a["label"], a["scope"], a["id"]),
+        "status": lambda a: (list(alerts.STATUSES).index(a["status"]), a["id"]),
+        "title": lambda a: (a["title"], a["id"]),
+    }
+
+    def alert_list(self, ctx):
+        user, ws, scopes = self._alert_reader(ctx)
+        found = alerts.overview(ws.folder, scopes) if ws else {"alerts": [], "checks": [], "cutoffs": [],
+                                                                "latest_cutoff": None, "history": []}
+        query = ctx.query
+        status = _choice(query, "status", ["active", "all", *alerts.STATUSES], "active")
+        priority = _choice(query, "priority", ["", *monitoring.PRIORITIES], "") if query.get("priority", [""])[0] else ""
+        kind = _choice(query, "kind", ["", *monitoring.ALERT_KINDS], "") if query.get("kind", [""])[0] else ""
+        scope = query.get("scope", [""])[0]
+        if scope and scope not in scopes:
+            raise RequestError(HTTPStatus.FORBIDDEN, f"{scope} is not assigned to you")
+        kpis = {a["kpi"]: a["label"] for a in found["alerts"]}
+        kpi = query.get("kpi", [""])[0]
+        if kpi and kpi not in kpis:
+            raise RequestError(HTTPStatus.BAD_REQUEST, f"unknown kpi; choose one of: {', '.join(sorted(kpis)) or 'none'}")
+        start, stop = query.get("from", [""])[0], query.get("to", [""])[0]
+        for value in (start, stop):
+            if value and value not in found["cutoffs"]:
+                raise RequestError(HTTPStatus.BAD_REQUEST, "from and to must be evaluated cutoffs: "
+                                                           + (", ".join(found["cutoffs"]) or "none yet"))
+        text = query.get("q", [""])[0].strip().lower()[:80]
+        order = _choice(query, "sort", list(self.ALERT_SORTS), "priority")
+        direction = _choice(query, "dir", ["asc", "desc"], "asc")
+
+        def keep(a):
+            return ((status == "all" or (status == "active" and a["status"] in alerts.ACTIVE) or a["status"] == status)
+                    and (not priority or a["priority"] == priority) and (not kind or a["kind"] == kind)
+                    and (not scope or a["scope"] == scope) and (not kpi or a["kpi"] == kpi)
+                    and (not start or a["last_cutoff"] >= start) and (not stop or a["first_cutoff"] <= stop)
+                    and (not text or text in f"{a['title']} {a['label']} {a['scope']} {a['subject']}".lower()))
+        rows = sorted((a for a in found["alerts"] if keep(a)), key=self.ALERT_SORTS[order], reverse=direction == "desc")
+        everything = found["alerts"]
+        latest = found["checks"]
+        return {
+            "alerts": rows, "total": len(everything),
+            "summary": {
+                "active": sum(a["status"] in alerts.ACTIVE for a in everything),
+                "by_status": {k: sum(a["status"] == k for a in everything) for k in alerts.STATUSES},
+                "by_priority": {k: sum(a["priority"] == k and a["status"] in alerts.ACTIVE for a in everything)
+                                for k in monitoring.PRIORITIES},
+                "by_kind": {k: sum(a["kind"] == k and a["status"] in alerts.ACTIVE for a in everything)
+                            for k in monitoring.ALERT_KINDS},
+                "latest_checks": {k: sum(c["kind"] == k for c in latest) for k in monitoring.KINDS},
+            },
+            "checks": latest, "history": found["history"], "cutoffs": found["cutoffs"],
+            "latest_cutoff": found["latest_cutoff"],
+            "options": {"scopes": [{"scope": s, "title": report.TITLES.get(s, s)} for s in scopes],
+                        "kpis": [{"kpi": k, "label": v} for k, v in sorted(kpis.items(), key=lambda kv: kv[1])],
+                        "statuses": alerts.STATUSES, "kinds": {k: monitoring.KINDS[k] for k in monitoring.ALERT_KINDS},
+                        "priorities": list(monitoring.PRIORITIES), "sorts": list(self.ALERT_SORTS)},
+            "can_manage": user["role"] == "admin",
+        }
+
+    def alert_detail(self, ctx):
+        user, ws, scopes = self._alert_reader(ctx)
+        if ws is None:
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such alert")
+        try:
+            found = alerts.detail(ws.folder, ctx.query.get("id", [""])[0], scopes)
+            return found | {"can_manage": user["role"] == "admin", "statuses": alerts.STATUSES}
+        except LookupError:
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such alert in your organization") from None
+        except PermissionError as exc:
+            raise RequestError(HTTPStatus.FORBIDDEN, str(exc)) from None
+
+    def _alert_change(self, ctx, change):
+        user, ws, scopes = self._alert_admin(ctx)
+        body = ctx.body or {}
+        try:
+            current = alerts.detail(ws.folder, body.get("id"), scopes)["alert"]
+            change(ws.folder, current["id"], body, user["username"])
+            return alerts.detail(ws.folder, current["id"], scopes)
+        except LookupError:
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such alert in your organization") from None
+        except PermissionError as exc:
+            raise RequestError(HTTPStatus.FORBIDDEN, str(exc)) from None
+        except ValueError as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        except sqlite3.OperationalError:
+            raise RequestError(HTTPStatus.CONFLICT, "the alert history is busy; try again in a moment") from None
+
+    def alert_status(self, ctx):
+        return self._alert_change(ctx, lambda folder, alert_id, b, actor: alerts.transition(
+            folder, alert_id, str(b.get("status", "")), actor, b.get("note", ""), b.get("resolution")))
+
+    def alert_priority(self, ctx):
+        return self._alert_change(ctx, lambda folder, alert_id, b, actor: alerts.set_priority(
+            folder, alert_id, str(b.get("priority", "")), actor, b.get("note", "")))
+
+    def alert_note(self, ctx):
+        return self._alert_change(ctx, lambda folder, alert_id, b, actor: alerts.add_note(
+            folder, alert_id, b.get("note", ""), actor))
+
+    def alert_rules(self, ctx):
+        _, ws, _ = self._alert_admin(ctx)
+        defaults = monitoring.load_rules()
+        current = alerts.rules_for(ws.folder)
+        db = alerts.reader(ws.folder)
+        saved, changes = {}, []
+        if db is not None:
+            with closing(db):
+                if db.execute("SELECT 1 FROM sqlite_master WHERE name='rule_settings'").fetchone():
+                    saved = {r["rule"]: dict(r) for r in db.execute("SELECT rule, updated_at, updated_by FROM rule_settings")}
+                    changes = [dict(r) for r in db.execute("SELECT * FROM rule_changes ORDER BY id DESC LIMIT 30")]
+        rules = []
+        for base, rule in zip(defaults["rules"], current["rules"]):
+            rules.append({k: rule[k] for k in ("id", "kpi", "label", "family", "method", "applies_to", "adverse", "unit",
+                                               "enabled", "priority", "params", "limits")}
+                         | {"defaults": {k: base[k] for k in ("enabled", "priority", "params")},
+                            "why": base["text"]["why"], "saved": saved.get(rule["id"])})
+        return {"version": defaults["version"], "rules": rules, "changes": changes,
+                "data_checks": [{"id": k, "label": v[0]} for k, v in monitoring.DATA_CHECKS.items()],
+                "priorities": list(monitoring.PRIORITIES), "kinds": {k: monitoring.KINDS[k] for k in monitoring.ALERT_KINDS}}
+
+    def save_alert_rule(self, ctx):
+        user, ws, _ = self._alert_admin(ctx)
+        body = ctx.body or {}
+        try:
+            alerts.save_setting(ws.folder, str(body.get("rule", "")), body.get("setting"), user["username"])
+        except ValueError as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        except sqlite3.OperationalError:
+            raise RequestError(HTTPStatus.CONFLICT, "the alert history is busy; try again in a moment") from None
+        return self.alert_rules(Context({}, None, ctx.user, ctx.sid))
+
+    def _monitoring_folder(self, ctx):
+        user, ws, _ = self._alert_admin(ctx)
+        return user, ws.folder
+
+    def monitoring_runs(self, ctx):
+        _, folder = self._monitoring_folder(ctx)
+        data = alerts.summary(folder)
+        data["measures"] = alerts.work_measures(folder)
+        data["can_run"] = self._automation_admin(ctx.user)
+        return data
+
+    def run_monitoring(self, ctx):
+        user, folder = self._monitoring_folder(ctx)
+        if not self._automation_admin(user):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only the fictional property firm's admin can run monitoring")
+        if ctx.body:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this workflow takes no parameters")
+        try:
+            return alerts.run(folder, user["username"], background=True)
+        except alerts.Busy as exc:
+            raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
+
+    def monitoring_health(self, ctx):
+        """Operators see whether monitoring runs succeed, never what they found."""
+        self._operator(ctx)
+        found = []
+        for org in self.store.organizations():
+            if org["operator"]:
+                continue
+            # Every client organization is created with its first admin, whose record carries the folder.
+            full = next((u["organization"] for u in self.store.members(org["id"])), None)
+            ws = self.workspace(full) if full else None
+            runs = alerts.health(ws.folder) if ws is not None and ws.ready()["history"] else []
+            found.append({"organization": org["id"], "name": org["name"],
+                          "has_data": bool(ws is not None and ws.ready()["history"]), "runs": runs})
+        return {"organizations": found}
 
     def _org_scopes(self, admin):
         data, _ = self._org_data(admin)
@@ -545,6 +742,16 @@ class App:
         ("GET", "/api/review"): "review",
         ("GET", "/api/org/automation"): "automation_status",
         ("POST", "/api/org/automation"): "run_automation",
+        ("GET", "/api/alerts"): "alert_list",
+        ("GET", "/api/alerts/detail"): "alert_detail",
+        ("POST", "/api/alerts/status"): "alert_status",
+        ("POST", "/api/alerts/priority"): "alert_priority",
+        ("POST", "/api/alerts/note"): "alert_note",
+        ("GET", "/api/alerts/rules"): "alert_rules",
+        ("PUT", "/api/alerts/rules"): "save_alert_rule",
+        ("GET", "/api/alerts/runs"): "monitoring_runs",
+        ("POST", "/api/alerts/runs"): "run_monitoring",
+        ("GET", "/api/admin/monitoring"): "monitoring_health",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",
         ("POST", "/api/org/members"): "add_member",

@@ -373,19 +373,33 @@ def _open_run(folder, actor, step):
                              VALUES (?, ?, 'running', ?)""", (_now(), actor, step)).lastrowid
 
 
-def run(folder, actor="Terminal", *, background=False):
+def _execute_then_monitor(folder, run_id, lock, actor):
+    """Phase 2: a successful live run hands the verified history to KPI monitoring,
+    which takes the workflow lock again and passes its own three backtests first."""
+    result = _execute(folder, run_id, lock)
+    if result["status"] == "success":
+        from . import alerts  # imported here: alerts builds on this module
+        try:
+            result["monitoring"] = alerts.run(folder, f"{actor} · after reporting run #{run_id}")
+        except alerts.Busy:
+            result["monitoring"] = None
+    return result
+
+
+def run(folder, actor="Terminal", *, background=False, monitor=False):
     """Reserve and record the run before returning control to the browser.
 
     Every run is gated by three backtests; there is deliberately no way to skip them.
+    With monitor=True a successful run is followed by a KPI monitoring run (alerts.py).
     """
     lock = claim(folder)
     try:
         run_id = _open_run(folder, actor, "backtest")
         if background:
-            threading.Thread(target=_execute, args=(folder, run_id, lock),
-                             name="throughline-reporting", daemon=False).start()
+            target, args = (_execute_then_monitor, (folder, run_id, lock, actor)) if monitor else (_execute, (folder, run_id, lock))
+            threading.Thread(target=target, args=args, name="throughline-reporting", daemon=False).start()
             return {"id": run_id}
     except BaseException:
         lock.close()
         raise
-    return _execute(folder, run_id, lock)
+    return _execute_then_monitor(folder, run_id, lock, actor) if monitor else _execute(folder, run_id, lock)

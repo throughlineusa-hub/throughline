@@ -150,7 +150,8 @@ def public_checks(client):
     def signed_out():
         client.cookie = None
         for path in ("/api/me", "/api/snapshot", "/api/review?scope=R01", "/api/admin/reports", "/api/org/members",
-                     "/api/org/automation"):
+                     "/api/org/automation", "/api/alerts", "/api/alerts/detail?id=1", "/api/alerts/runs",
+                     "/api/alerts/rules", "/api/admin/monitoring"):
             status, _, _ = client.call(path)
             _expect(status == 401, f"{path} without sign-in returned {status}, expected 401")
         status, _, _ = client.call("/api/session", method="POST", body={"username": "x", "password": "y"}, marker=False)
@@ -212,6 +213,42 @@ def account_checks(client, logins, restart=None):
             _expect(not me.get("can_run_automation") and status == 403 and "runs" not in data,
                     f"{name} should not have reporting workflow access")
         return "reporting progress and history are restricted to the fictional firm's admin"
+
+    def alert_access():
+        # Phase 2, read-only: the live alert history is never changed and no monitoring run is started here.
+        me = sign(ORG_ADMIN)
+        status, data = client.json("/api/alerts?status=all")
+        _expect(me.get("can_view_alerts") and me.get("can_manage_alerts") and status == 200,
+                f"org admin cannot read alerts ({status})")
+        everyone = {a["id"]: a["scope"] for a in data["alerts"]}
+        for name, allowed in ((RENTAL, {"R01", "R02"}), (ASSOCIATION, {"A01"})):
+            me = sign(name)
+            status, mine = client.json("/api/alerts?status=all")
+            _expect(status == 200 and not me.get("can_manage_alerts"), f"{name} alert list returned {status}")
+            seen = {a["scope"] for a in mine["alerts"]}
+            _expect(seen <= allowed, f"{name} saw alerts for {sorted(seen - allowed)}")
+            hidden = next((i for i, scope in everyone.items() if scope not in allowed), None)
+            if hidden:
+                status, _ = client.json(f"/api/alerts/detail?id={hidden}")
+                _expect(status == 403, f"{name} opened an alert for another property ({status}, expected 403)")
+            status, _ = client.json("/api/alerts/rules")
+            _expect(status == 403, f"{name} read monitoring rules ({status}, expected 403)")
+        for name in (OTHER_ADMIN, OTHER_FIRM):
+            sign(name)
+            status, theirs = client.json("/api/alerts?status=all")
+            _expect(status == 200 and theirs["total"] == 0, f"{name} saw another organization's alerts")
+            if everyone:
+                status, _ = client.json(f"/api/alerts/detail?id={next(iter(everyone))}")
+                _expect(status in (403, 404), f"{name} opened another organization's alert ({status})")
+        sign(OPERATOR)
+        status, _ = client.json("/api/alerts")
+        _expect(status == 403, f"operator read business alerts ({status}, expected 403)")
+        status, health = client.json("/api/admin/monitoring")
+        text = json.dumps(health)
+        _expect(status == 200 and not any(word in text for word in ("R01", "first-visit", "Sustained", "title")),
+                "operator monitoring health is missing or shows business content")
+        return (f"{len(everyone)} alerts: admin sees all, employees only their properties, the other firm none; "
+                "operators see run health only")
 
     def passwords():
         client.cookie = None
@@ -386,7 +423,7 @@ def account_checks(client, logins, restart=None):
         return "sign-out ends the session"
 
     return [("Server: org admin and R01 known answer", org_admin), ("Server: weekly and monthly totals", reconciles),
-            ("Server: automation access", automation_access),
+            ("Server: automation access", automation_access), ("Server: alert access", alert_access),
             ("Server: passwords and lockout", passwords), ("Server: new employee and password change", new_employee),
             ("Server: two-step sign-in", two_step), ("Server: employee sees assigned properties only", employee_scope),
             ("Server: organizations are isolated", other_firm), ("Server: saved assignments survive restart", persistence),
@@ -496,6 +533,73 @@ def backtest_gate_check():
             "python3 -m unittest discover -s tests -p 'test_automation.py'", run)
 
 
+def monitoring_check(settings):
+    """Phase 2, live: reporting hands over to KPI monitoring, the worked answers appear once, an
+    acknowledgment survives a server restart, access is enforced and a broken report stops the run.
+
+    Uses a disposable folder and a private server; the workspace people use is never touched.
+    """
+    from dataclasses import replace
+    from tempfile import TemporaryDirectory
+    from . import alerts, automation, delivery, pipeline
+
+    def run():
+        with TemporaryDirectory(prefix="throughline-autotest-monitoring-") as temp:
+            folder = Path(temp) / "org"
+            pipeline.demo(folder)
+            delivery.prepare(folder / "inbox")
+            done = automation.run(folder, "Auto-test", monitor=True)
+            watch = done.get("monitoring") or {}
+            if done["status"] != "success" or watch.get("status") != "success" or len(watch.get("backtests", [])) != 3:
+                return "fail", "a successful reporting run did not hand over to monitoring with 3 passed backtests", \
+                    json.dumps({"reporting": done.get("message"), "monitoring": watch.get("message")})
+            found = {a["key"]: a for a in alerts.overview(folder, ["R01", "R02", "A01", "C01", "M01-U", "M01-A"])["alerts"]}
+            missing = [label for key, label in alerts.KNOWN.items() if key not in found and "no_action" not in key]
+            if missing:
+                return "fail", "worked answers missing from the alert list", "; ".join(missing)
+            again = alerts.run(folder, "Auto-test")
+            if again["status"] != "success" or again["new_alerts"] or again["evidence"]:
+                return "fail", "repeating monitoring added alerts or evidence", again["message"]
+            server = PrivateServer(replace(settings, data=folder, report_dir=Path(temp) / "issues",
+                                           verify_on_start=False, autotest_minutes=0))
+            try:
+                admin, worker = Client(server.url), Client(server.url)
+                admin.sign_in(ORG_ADMIN, server.logins[ORG_ADMIN])
+                r01 = found["maintenance.first_visit|R01|repair|problem"]["id"]
+                a01 = found["maintenance.first_visit|A01|common repair|withheld"]["id"]
+                status, _ = admin.json("/api/alerts/status", method="POST",
+                                       body={"id": r01, "status": "acknowledged", "note": "Auto-test"})
+                if status != 200:
+                    return "fail", f"the admin could not acknowledge an alert ({status})", ""
+                worker.sign_in(RENTAL, server.logins[RENTAL])
+                blocked = [worker.json(f"/api/alerts/detail?id={a01}")[0],
+                           worker.json("/api/alerts/status", method="POST", body={"id": r01, "status": "resolved"})[0]]
+                if blocked != [403, 403]:
+                    return "fail", f"an employee reached a restricted alert or action ({blocked})", ""
+                server.restart()
+                admin.sign_in(ORG_ADMIN, server.logins[ORG_ADMIN])
+                kept = admin.json(f"/api/alerts/detail?id={r01}")[1]["alert"]["status"]
+                if kept != "acknowledged":
+                    return "fail", f"an acknowledged alert came back as {kept} after a restart", ""
+            finally:
+                server.close()
+            # Deliberately broken: a verified dated report no longer matches the history it was built from.
+            before = (folder / alerts.ALERTS).read_bytes()
+            report = folder / "history" / "2026-09-28" / "metrics.json"
+            data = json.loads(report.read_text(encoding="utf-8"))
+            data["weekly"][0]["requests"] += 1
+            report.write_text(json.dumps(data), encoding="utf-8")
+            broken = alerts.run(folder, "Auto-test")
+            if broken["status"] == "success" or broken["step"] != "backtest" or (folder / alerts.ALERTS).read_bytes() != before:
+                return "fail", "a broken verified report was not stopped by the monitoring backtests", broken["message"]
+            return "pass", (f"{watch['new_alerts']} alerts with the worked answers after 3 of 3 backtests "
+                            f"({watch['backtest_ms'] / 1000:.1f} s); a repeat added none; an acknowledgment survived a "
+                            "restart; an employee was refused another property; a broken report stopped the run with "
+                            "the alert history untouched"), ""
+    return ("Monitoring: worked answers, access, restart and a broken report",
+            "python3 -m unittest discover -s tests -p 'test_monitoring.py'", run)
+
+
 def free_port():
     import socket
     with socket.socket() as sock:
@@ -568,6 +672,7 @@ def project_checks(settings):
         command_check("December hand-calculated example", ["scripts/pilot_example.py"]),
         command_check("Documentation links and shared facts", ["scripts/check_docs.py"]),
         backtest_gate_check(),
+        monitoring_check(settings),
         keepalive_check(settings),
     ]
 

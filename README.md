@@ -31,11 +31,13 @@ python3 -m throughline automate --status
 python3 -m throughline review R01 --as-of 2026-09-28
 ```
 
-`prepare` sets up the fictional inbox once. **`automate`** first passes [three backtests](automation-rule.md) in disposable copies, then checks the inputs, loads the three deliveries, rebuilds and verifies the reports, then refreshes `build/throughline/history/index.html`. Run it again: expect zero new deliveries. `--status` lists attempts without starting a run. The [walkthrough](docs/property-backend.md#practice-file-ingestion-and-history) also shows how to run `ingest`, `history` and `check-history` separately.
+`prepare` sets up the fictional inbox once. **`automate`** first passes [three backtests](automation-rule.md) in disposable copies, then checks the inputs, loads the three deliveries, rebuilds and verifies the reports, then refreshes `build/throughline/history/index.html`. After a successful run it starts KPI monitoring, which passes its own three backtests. Run it again: expect zero new deliveries. `--status` lists attempts without starting a run. The [walkthrough](docs/property-backend.md#practice-file-ingestion-and-history) also shows how to run `ingest`, `history` and `check-history` separately.
 
 ## Explore the interactive workspace
 
 **[Phase 1 testing checklist and screenshots](docs/phase-1/README.md)** — run the workflow, check the fictional figures and permissions, and reproduce a failure and successful retry.
+
+**[Phase 2 testing checklist and screenshots](docs/phase-2/README.md)** — check KPI monitoring in the Alert Center: the worked alerts, held comparisons, review and audit trail, access limits, a failed backtest and recovery.
 
 After the exercises above, start the server. Sign-in and the full tests need a [Python build with `hashlib.scrypt`](docs/running-on-different-machines.md#choose-the-task), the function used to protect practice passwords. Use a second Terminal window for the software checks.
 
@@ -47,6 +49,7 @@ python3 -m throughline autotest
 Open `http://127.0.0.1:8765` and sign in with a fictional practice account. The first `serve` creates the accounts and writes their temporary passwords to `build/throughline/practice-logins.md` on this computer only; each person chooses a new password at first sign-in and can turn on two-step codes. Each role sees only what the server allows, and each organization reads only its own database file.
 
 - **`org1.admin` → [Automation Center](docs/local-workspace.md#automation-center):** Run the reporting workflow, inspect failures, retry and review maintenance at the last verified cutoff. Try the [isolated recovery exercise](docs/property-backend.md#practice-a-failure-and-retry).
+- **`org1.admin` → [Alert Center](docs/local-workspace.md#alert-center):** See which measures need attention, which are held for missing or withheld data and which need no action; open the evidence; acknowledge, review and resolve alerts; adjust the fictional rule settings. `python3 -m throughline monitor` runs the same monitoring from Terminal after three backtests, and `monitor --status` lists runs and alerts. Employees see alerts for their own properties only.
 - **Keep it running:** `python3 -m throughline keepalive install` (Mac) restarts the server after a crash and at every login; `keepalive status` shows outages and restarts. See the [workspace guide](docs/local-workspace.md#keep-the-workspace-running).
 - **`operator` → Issues:** Inspect software checks and whether the workspace is up. `autotest` writes `build/throughline/issues/latest.md` on this computer only. The [workspace guide](docs/local-workspace.md) lists settings and roles.
 
@@ -82,7 +85,7 @@ python3 scripts/pilot_example.py
 python3 scripts/check_docs.py
 ```
 
-The [calculation tests](tests/test_backend.py) check known answers, failures and repeat runs. The [history tests](tests/test_history.py) check both file layouts, retries, cutoffs, rollback and preserved reports. The [workspace tests](tests/test_server.py) check settings, organization roles, isolation and issue reports; `python3 -m throughline autotest` runs all of these plus live server checks. The separate December example checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). Expect median completion times of 10 hours for rentals and 19 hours for common areas. The documentation checker checks local links and selected shared facts. None of these commands needs a model, a network connection or client records.
+The [calculation tests](tests/test_backend.py) check known answers, failures and repeat runs. The [history tests](tests/test_history.py) check both file layouts, retries, cutoffs, rollback and preserved reports. The [workspace tests](tests/test_server.py) check settings, organization roles, isolation and issue reports; the [monitoring tests](tests/test_monitoring.py) check alert detection, held comparisons, the alert lifecycle, access, recovery and preserved evidence; `python3 -m throughline autotest` runs all of these plus live server checks. The separate December example checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). Expect median completion times of 10 hours for rentals and 19 hours for common areas. The documentation checker checks local links and selected shared facts. None of these commands needs a model, a network connection or client records.
 
 ## Start here
 

@@ -25,6 +25,16 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Role-based access | Permissions given by role rather than by person. In the workspace, an organization admin sees all of its properties and an employee only assigned ones; the server enforces both. |
 | Auto-test | A script that runs checks without a person and records the result. `python3 -m throughline autotest` writes an issue report for the admin team on this device. |
 | Backtest | Replaying an automation on the same inputs in a disposable copy and checking the result against known answers before the real run. Every reporting run passes three backtests first ([automation rule](../automation-rule.md)). |
+| Monitoring rule | A fixed, written test on a measure. The R01 first-visit rule fires when every one of the last four weekly medians is above every one of the four before them. Rules live in [monitoring-rules.json](../synthetic/monitoring-rules.json). |
+| Baseline | The earlier periods a new value is compared with, such as the three months before the latest month. A baseline describes the property's own history; it is not a target. |
+| Threshold (margin) | How far beyond the baseline a value must be before a rule fires. In ThroughLine's exercise it is a teaching setting an admin may adjust, never a goal. |
+| Alert | A check that needs a person: an operational problem, missing information or a withheld result. A check with no alert is recorded as no action needed. |
+| Held comparison | A comparison that is not made because a period is unknown, withheld or fails a data check. The alert says what is missing instead of guessing. |
+| Hypothesis | A possible explanation to test, such as "visit times may be recorded late." The Alert Center labels these so they are never read as findings. |
+| Alert lifecycle | The states an alert moves through: new, acknowledged, under review, resolved and reopened. Resolving records that the review is finished; it does not show the outcome improved. |
+| Idempotent | Giving the same result however many times it runs. Monitoring the same cutoffs again adds no alert and no evidence. |
+| Fingerprint (digest) | A short code computed from content (SHA-256). If any character of recorded evidence changed, its fingerprint would differ, so the backtests can prove nothing was rewritten. |
+| Database trigger | A rule inside the database that runs on a change. Triggers refuse any edit or deletion of alert evidence and the audit trail. |
 | Health check | A quick request that asks a server whether it is working. The keep-alive asks `/api/health` every 10 seconds. |
 | Keep-alive | A small program that keeps the workspace running: it starts the server when nothing answers, restarts one it started after a crash or 3 failed health checks, and records outages on the device. |
 | Login agent | A definition the Mac runs when you sign in. `python3 -m throughline keepalive install` adds one for the keep-alive; `keepalive uninstall` removes it. |

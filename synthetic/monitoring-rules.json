@@ -1,0 +1,279 @@
+{
+  "note": "Fictional monitoring rules for the local Phase 2 exercise. Every threshold is an exercise setting, not a business target: a client would set its own after reviewing its history. Each rule compares a property only with its own earlier periods. An organization admin may adjust enabled, priority and params within the limits shown; the engine refuses anything else.",
+  "version": "2026-12-21-v1",
+  "priorities": ["high", "medium", "low"],
+  "rules": [
+    {
+      "id": "maintenance.first_visit",
+      "kpi": "first_visit",
+      "label": "First-visit wait · routine repairs",
+      "family": "maintenance",
+      "method": "separated_periods",
+      "source": {"provider": "weekly_interval", "stage": "first_visit", "urgency": "routine"},
+      "applies_to": ["rental", "condo"],
+      "adverse": "up",
+      "unit": "hours",
+      "enabled": true,
+      "priority": {"problem": "high", "missing": "medium", "withheld": "low"},
+      "params": {"weeks": 8, "recent": 4, "min_gap": 0},
+      "limits": {"weeks": [6, 12], "recent": [2, 6], "min_gap": [0, 48]},
+      "text": {
+        "calculation": "Median elapsed hours from first assignment to first recorded visit, for routine repairs created in each intake week and closed by that week's cutoff (sql/metrics.sql: request_facts, weekly_intervals). Open and reopened counts add each four-week period's weekly intake at its own cutoff (review_periods).",
+        "why": "Every one of the latest {recent} weekly medians is above every one of the {earlier} weekly medians before them, by more than {min_gap} hours. This is the teaching rule from the KPI register's larger fictional exercise.",
+        "hypotheses": [
+          "Appointments may not be confirmed until later in the week, delaying access to the home.",
+          "Assignment may happen earlier in the process while visits are scheduled no sooner, which lengthens this step without changing total time.",
+          "Visit times may be recorded later than the visit itself, so the wait looks longer than it was.",
+          "More requests may have arrived than the team could visit at the usual pace."
+        ],
+        "steps": [
+          "Ask the coordinator whether access, appointment scheduling or visit logging changed around the first recent week.",
+          "Compare the open and reopened counts for both periods before reading the wait as a scheduling change.",
+          "Check how many closed requests in each week lack a visit time; a missing time does not prove a missed visit.",
+          "Compare like weeks for the same property and urgency. Do not compare different properties or rank staff."
+        ],
+        "review_next": "Request to closure for the same property, plus open and reopened routine repairs, at the next weekly cutoff."
+      }
+    },
+    {
+      "id": "monthly.occupancy",
+      "kpi": "occupancy",
+      "label": "Occupancy",
+      "family": "monthly",
+      "method": "monthly_range",
+      "source": {"provider": "monthly", "field": "occupancy_pct"},
+      "applies_to": ["rental", "commercial", "mixed_residential", "mixed_commercial"],
+      "adverse": "down",
+      "unit": "%",
+      "enabled": true,
+      "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
+      "params": {"baseline_months": 3, "margin": 1.5, "trend_moves": 3},
+      "limits": {"baseline_months": [2, 5], "margin": [0.5, 10], "trend_moves": [2, 4]},
+      "text": {
+        "calculation": "Occupied homes (or leased square feet) ÷ homes (or square feet) with known status × 100 at month end (sql/metrics.sql: monthly_metrics). Unknown status is left out of the denominator, not counted as vacant.",
+        "why": "The latest month is lower than every month of the baseline by more than {margin} percentage points, or occupancy fell in each of the last {trend_moves} months by {margin} points or more in total.",
+        "hypotheses": [
+          "More leases may have ended than were signed in the month.",
+          "Homes or space may be held off the market for repairs or make-ready work.",
+          "Status may have been recorded differently, for example more homes moved from unknown to vacant."
+        ],
+        "steps": [
+          "Check move-outs, signed leases and unleased listings for the same months.",
+          "Confirm the unknown-status count and the month-end stock used as the denominator.",
+          "Compare with make-ready days to see whether vacant homes are waiting on work."
+        ],
+        "review_next": "Vacancy and days to lease for the same property next month."
+      }
+    },
+    {
+      "id": "monthly.vacancy",
+      "kpi": "vacancy",
+      "label": "Vacancy",
+      "family": "monthly",
+      "method": "monthly_range",
+      "source": {"provider": "monthly", "field": "vacancy_pct"},
+      "applies_to": ["rental", "commercial", "mixed_residential", "mixed_commercial"],
+      "adverse": "up",
+      "unit": "%",
+      "enabled": true,
+      "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
+      "params": {"baseline_months": 3, "margin": 1.5, "trend_moves": 3},
+      "limits": {"baseline_months": [2, 5], "margin": [0.5, 10], "trend_moves": [2, 4]},
+      "text": {
+        "calculation": "Vacant homes (or square feet) ÷ homes (or square feet) with known status × 100 at month end (sql/metrics.sql: monthly_metrics).",
+        "why": "The latest month is higher than every month of the baseline by more than {margin} percentage points, or vacancy rose in each of the last {trend_moves} months by {margin} points or more in total.",
+        "hypotheses": [
+          "Move-outs may have outpaced new leases.",
+          "Vacant homes may be waiting longer for make-ready work.",
+          "Listings may be taking longer to lease."
+        ],
+        "steps": [
+          "Compare move-outs, renewals and signed leases for the same months.",
+          "Check make-ready days and unleased listings.",
+          "Confirm the denominator and unknown-status count before comparing months."
+        ],
+        "review_next": "Days to lease and make-ready days for the same property next month."
+      }
+    },
+    {
+      "id": "monthly.renewal",
+      "kpi": "renewal",
+      "label": "Lease renewal",
+      "family": "monthly",
+      "method": "monthly_range",
+      "source": {"provider": "monthly", "field": "renewal_pct", "count": "expiring"},
+      "applies_to": ["rental"],
+      "adverse": "down",
+      "unit": "%",
+      "enabled": true,
+      "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
+      "params": {"baseline_months": 3, "margin": 10, "trend_moves": 3},
+      "limits": {"baseline_months": [2, 5], "margin": [2, 30], "trend_moves": [2, 4]},
+      "text": {
+        "calculation": "Renewed leases ÷ leases eligible for renewal in the month × 100 (sql/metrics.sql: monthly_metrics). Each month has a small number of eligible leases, so one or two decisions move the rate several points.",
+        "why": "The latest month is lower than every month of the baseline by more than {margin} percentage points, or renewal fell in each of the last {trend_moves} months by {margin} points or more in total.",
+        "hypotheses": [
+          "Renewal offers may have gone out later than usual.",
+          "A group of leases may have ended for reasons outside the firm's control, such as planned moves.",
+          "Renewal terms may have changed in the period."
+        ],
+        "steps": [
+          "Check the number of eligible leases each month; a small count makes the rate unstable.",
+          "Ask when renewal offers were sent for the affected month.",
+          "Compare with turnover for the same months."
+        ],
+        "review_next": "Resident turnover and vacancy for the same property next month."
+      }
+    },
+    {
+      "id": "monthly.days_to_lease",
+      "kpi": "days_to_lease",
+      "label": "Days to lease",
+      "family": "monthly",
+      "method": "monthly_range",
+      "source": {"provider": "monthly", "field": "days_to_lease", "count": "signed"},
+      "applies_to": ["rental"],
+      "adverse": "up",
+      "unit": "days",
+      "enabled": true,
+      "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
+      "params": {"baseline_months": 3, "margin": 7, "trend_moves": 3},
+      "limits": {"baseline_months": [2, 5], "margin": [1, 30], "trend_moves": [2, 4]},
+      "text": {
+        "calculation": "Median days from active listing to signed lease for leases signed in the month (sql/metrics.sql: cycle_medians). Listings still unleased at month end are unfinished and shown separately.",
+        "why": "The latest month is longer than every month of the baseline by more than {margin} days, or the median rose in each of the last {trend_moves} months by {margin} days or more in total.",
+        "hypotheses": [
+          "Listings may have started before homes were ready to show.",
+          "Fewer inquiries or showings may have reached the listings.",
+          "A few long vacancies may have been leased this month, raising the median for leases signed."
+        ],
+        "steps": [
+          "Check the number of signed leases and unleased listings for the month.",
+          "Compare make-ready days for the same months.",
+          "Confirm when each listing became active, not when it was entered."
+        ],
+        "review_next": "Vacancy and make-ready days for the same property next month."
+      }
+    },
+    {
+      "id": "monthly.turnover",
+      "kpi": "turnover",
+      "label": "Resident turnover",
+      "family": "monthly",
+      "method": "monthly_range",
+      "source": {"provider": "monthly", "field": "turnover_pct", "count": "move_outs"},
+      "applies_to": ["rental"],
+      "adverse": "up",
+      "unit": "%",
+      "enabled": true,
+      "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
+      "params": {"baseline_months": 3, "margin": 2, "trend_moves": 3},
+      "limits": {"baseline_months": [2, 5], "margin": [0.5, 10], "trend_moves": [2, 4]},
+      "text": {
+        "calculation": "Move-outs in the month ÷ month-end homes × 100 (sql/metrics.sql: monthly_metrics). A monthly rate; do not compare it with an annual figure.",
+        "why": "The latest month is higher than every month of the baseline by more than {margin} percentage points, or turnover rose in each of the last {trend_moves} months by {margin} points or more in total.",
+        "hypotheses": [
+          "More leases may have reached their end date in the month.",
+          "Renewals may have fallen in the same period.",
+          "Move-out dates may have been recorded late in an earlier month."
+        ],
+        "steps": [
+          "Check eligible expirations and renewals for the same months.",
+          "Confirm the month-end home count used as the denominator.",
+          "Compare with vacancy and make-ready days."
+        ],
+        "review_next": "Lease renewal and vacancy for the same property next month."
+      }
+    },
+    {
+      "id": "monthly.make_ready",
+      "kpi": "make_ready",
+      "label": "Make-ready time",
+      "family": "monthly",
+      "method": "monthly_range",
+      "source": {"provider": "monthly", "field": "days_to_ready", "count": "made_ready"},
+      "applies_to": ["rental"],
+      "adverse": "up",
+      "unit": "days",
+      "enabled": true,
+      "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
+      "params": {"baseline_months": 3, "margin": 4, "trend_moves": 3},
+      "limits": {"baseline_months": [2, 5], "margin": [1, 20], "trend_moves": [2, 4]},
+      "text": {
+        "calculation": "Median days from move-out to documented ready-for-occupancy date for homes made ready in the month (sql/metrics.sql: cycle_medians).",
+        "why": "The latest month is longer than every month of the baseline by more than {margin} days, or the median rose in each of the last {trend_moves} months by {margin} days or more in total.",
+        "hypotheses": [
+          "Homes may have needed more work between residents.",
+          "Parts or contractors may have been harder to schedule.",
+          "Ready dates may have been recorded after the work finished."
+        ],
+        "steps": [
+          "Check how many homes were made ready in the month; a small count makes the median unstable.",
+          "Ask whether the scope of turnover work changed.",
+          "Compare with the maintenance first-visit wait for the same property."
+        ],
+        "review_next": "Vacancy and days to lease for the same property next month."
+      }
+    },
+    {
+      "id": "monthly.collection",
+      "kpi": "collection",
+      "label": "Rent collection rate",
+      "family": "monthly",
+      "method": "monthly_range",
+      "source": {"provider": "monthly", "field": "collection_pct", "count": "rent_due_cents"},
+      "applies_to": ["rental"],
+      "adverse": "down",
+      "unit": "%",
+      "enabled": true,
+      "priority": {"problem": "high", "missing": "medium", "withheld": "low"},
+      "params": {"baseline_months": 3, "margin": 1, "trend_moves": 3},
+      "limits": {"baseline_months": [2, 5], "margin": [0.2, 10], "trend_moves": [2, 4]},
+      "text": {
+        "calculation": "Property-level rent collected ÷ rent due for the month × 100 (sql/metrics.sql: monthly_metrics). Authorized property totals only: no ledger lines, tenant balances or unit-level delinquency.",
+        "why": "The latest month is lower than every month of the baseline by more than {margin} percentage points, or collection fell in each of the last {trend_moves} months by {margin} points or more in total.",
+        "hypotheses": [
+          "Payments may have arrived after the month-end cutoff used for the totals.",
+          "The amount due may include charges that were added late in the month.",
+          "The property totals may not yet be reconciled with the firm's records."
+        ],
+        "steps": [
+          "Confirm that rent due and rent collected cover the same property and period.",
+          "Ask whether the month-end totals were final or provisional.",
+          "Review only property totals; do not request tenant-level records."
+        ],
+        "review_next": "Rent collection for the same property next month, once the totals are final."
+      }
+    },
+    {
+      "id": "monthly.satisfaction",
+      "kpi": "satisfaction",
+      "label": "Resident satisfaction",
+      "family": "monthly",
+      "method": "monthly_range",
+      "source": {"provider": "monthly", "field": "satisfaction", "count": "responses"},
+      "applies_to": ["rental"],
+      "adverse": "down",
+      "unit": "/ 5",
+      "enabled": true,
+      "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
+      "params": {"baseline_months": 3, "margin": 0.3, "trend_moves": 3},
+      "limits": {"baseline_months": [2, 5], "margin": [0.1, 2], "trend_moves": [2, 4]},
+      "text": {
+        "calculation": "Mean valid rating on the existing 1 to 5 survey for the month, with replies ÷ invitations shown as coverage (sql/metrics.sql: monthly_metrics). Withheld below five replies.",
+        "why": "The latest month is lower than every month of the baseline by more than {margin} points, or the mean fell in each of the last {trend_moves} months by {margin} points or more in total.",
+        "hypotheses": [
+          "Fewer residents may have replied, so the mean reflects a different group.",
+          "A recent service experience, such as a repair wait, may have affected ratings.",
+          "The survey timing may have changed."
+        ],
+        "steps": [
+          "Check replies and invitations for each month before comparing means.",
+          "Compare with the maintenance first-visit wait for the same property and months.",
+          "Do not request individual responses or comments."
+        ],
+        "review_next": "Resident satisfaction and its reply rate for the same property next month."
+      }
+    }
+  ]
+}

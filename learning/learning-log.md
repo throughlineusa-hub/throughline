@@ -162,3 +162,19 @@ The [backtest and keep-alive decision](../business/decision-log.md#2026-12-20--t
 3. **Together:** Run `python3 -m throughline keepalive status`. Then, in [`keepalive.py`](../throughline/keepalive.py), find why the keep-alive waits for 3 failed checks before calling an outage, and why it never stops a server it did not start.
 
 While this was built, the backtests changed one existing test on purpose: a damaged report used to fail *after* two deliveries were added to the real archive. Now the first backtest catches it and the real archive does not change at all.
+
+## 2026-12-21 — From verified numbers to alerts worth reading
+
+The [Phase 2 decision](../business/decision-log.md#2026-12-21--phase-2-fictional-kpi-monitoring-and-alert-management) added rules-based KPI monitoring and the [Alert Center](../docs/local-workspace.md#alert-center). It answers one question a manager asks every week: which measures need a closer look, which are held because data is missing, and which need nothing?
+
+**New ideas, with ThroughLine examples.**
+- **A registry of rules.** In [`monitoring.py`](../throughline/monitoring.py), `@provider("monthly")` and `@method("monthly_range")` are *decorators*: a line above a function that files it in a dictionary under a name. The rule file names a provider (where the numbers come from) and a method (how to compare them), so a new industry can add a measure by adding a rule and, at most, one small function, without rewriting the engine.
+- **Unknown is not zero.** Python's `None` marks a withheld or unknown period. The engine never does arithmetic on it; it holds the comparison and says why. Try it: R02's July rent collection is `None`, and the alert reads "unknown for Jul 2026", not 0%.
+- **One transaction.** `BEGIN IMMEDIATE` … `COMMIT` in [`alerts.py`](../throughline/alerts.py) makes every cutoff's update land together or not at all. The interrupted-run test cuts the power part-way through and checks that `alerts.sqlite` is byte for byte unchanged.
+- **Idempotent and append-only.** A `UNIQUE` key (`rule|scope|subject|kind`) stops duplicate alerts, and SQL triggers in [`alerts.sql`](../throughline/sql/alerts.sql) refuse edits to evidence and the audit trail.
+
+1. **Richard:** Open R01's alert and read its evidence before the hypotheses. Which measure would you review next week to tell a scheduling delay from late visit logging? Then open the make-ready alert, which is *not detected* at the latest cutoff. What would you need before telling a board it improved?
+2. **Lloyd:** In `separated_periods`, find the line that decides "sustained". Change `min_gap` for the first-visit rule on **Alerts → Rules** to 25 hours, run monitoring and explain why R01 is no longer raised but its earlier evidence is still there. Then reset the rule.
+3. **Together:** Run `python3 -m throughline monitor --status`, then compare the time from detection to your first review in **Monitoring runs → Work measures** with how long the same check takes by hand from the Maintenance tab. Record both, as process times, never as one person's speed.
+
+While this was built, the new tests caught two real problems: alerts for missing data had no hypotheses at all, and a wording change in the code would have stopped every later run because earlier evidence could no longer be reproduced. The engine now carries a version, so earlier evidence stays under the version that produced it.
