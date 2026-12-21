@@ -54,7 +54,7 @@ Property X, week of February 2, 2026, cutoff February 9 at midnight (excluded). 
 python3 -m throughline.validation
 ```
 
-Expect `40 matched`, the 54 rule-mechanics cases, the one remaining rule limitation and a final summary of the 29 named business scenarios. The code that builds this example is `example()` in [`validation.py`](../../throughline/validation.py); the hand answers are typed into `check_calculations()`, not copied from the engine.
+Expect `40 matched`, the 54 rule-mechanics cases, no rule limitations and a final summary of the 31 named business scenarios. The code that builds this example is `example()` in [`validation.py`](../../throughline/validation.py); the hand answers are typed into `check_calculations()`, not copied from the engine.
 
 ## 5. Check a real workspace figure
 

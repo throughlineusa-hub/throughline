@@ -153,9 +153,17 @@ CATALOG = [
      "The last three moves total only 1.2 points, but the longer trend sees five falling months totaling 2.0 "
      "points, at least the 1.5-point margin. (Missed before the founder's December 21 rule change.)"),
     ("A slide interrupted by one better month", "Gradual deterioration", "monthly.occupancy",
-     [96.4, 96.0, 95.6, 95.8, 95.2, 94.8], {}, "no_action", ATTENTION,
-     "1.6 points lower over five months, but one month rose, so neither trend test counts every move as a fall "
-     "and 94.8% is only 0.4 below the baseline. The longer trend requires a fall in every month."),
+     [96.4, 96.0, 95.6, 95.8, 95.2, 94.8], {}, "problem", ATTENTION,
+     "1.6 points lower over five months with one better month, which the longer trend now allows. "
+     "(Missed before the founder's December 21 decision to allow one better month.)"),
+    ("Bouncing month to month", "Temporary fluctuation", "monthly.occupancy",
+     [96.4, 95.0, 96.2, 94.9, 96.1, 94.8], {}, "no_action", QUIET,
+     "Ups and downs of about 1.3 points between 94.8% and 96.4%. The net fall is 1.6 points, but two months "
+     "rose, more than the one allowed, and 94.8% is only 0.1 below the baseline: no slide, no alert."),
+    ("A swing back is not a small bump", "Temporary fluctuation", "monthly.occupancy",
+     [96.4, 96.1, 95.8, 94.0, 96.0, 94.8], {}, "no_action", QUIET,
+     "Net 1.6 points lower with one better month, but that month rose 2.0 points, more than the 1.5 margin: "
+     "a swing between about 94% and 96%, not a slow slide. 94.8% is inside the baseline."),
     ("One-month dip", "Temporary fluctuation", "monthly.occupancy",
      [95.0, 95.2, 95.1, 92.8], {}, "problem", ATTENTION,
      "At this cutoff nobody can know the dip is temporary; 2.2 points below the baseline deserves a look."),

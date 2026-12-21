@@ -10,7 +10,7 @@ Everything below must be true, with evidence, before ThroughLine touches real cl
 - [ ] **Security review:** an independent professional review and penetration test of sign-in, sessions, isolation, error handling and the server, with findings fixed or accepted in writing.
 - [ ] **Encryption:** disk encryption confirmed on every computer holding client data; encryption for any copy that leaves the computer.
 - [ ] **Backup and recovery:** the [on-demand backup](#on-demand-backup-approved) run on a schedule the founders agree, on an encrypted drive, with a tested restore and an agreed maximum data loss.
-- [ ] **Rule settings:** chosen with the client after reviewing its own history, recorded as the client's decision, never as targets. The remaining [rule limitation](integrity-assessment.md#4-independent-validation) decided, and the four December 21 rule changes reviewed against the client's history.
+- [ ] **Rule settings:** chosen with the client after reviewing its own history, recorded as the client's decision, never as targets. The four December 21 rule changes and the [one-better-month allowance](../../business/decision-log.md#2026-12-21--one-better-month-in-a-slow-slide) reviewed against the client's history.
 - [ ] **Small groups:** the client's minimum group size and disclosure rules agreed and tested.
 - [ ] **Importer:** a separate, read-only importer for the approved source with reconciliation, receipts and refusal of incomplete or changed inputs, tested on simulated pages before live use.
 - [ ] **Delivery:** reports delivered only through the firm's approved portals, restricted to each owner or board's scope ([who can see what](../../business/mvp-skeleton.md#who-can-see-what)).

@@ -214,3 +214,13 @@ The [Phase 3 decision](../business/decision-log.md#2026-12-21--phase-3-fictional
 1. **Richard:** Open a held delivery in **Runs**. Is the reason clear enough to forward to the client's office manager as written? What would you add?
 2. **Lloyd:** Open [`FICTIONAL.json`](../synthetic/mappings/FICTIONAL.json) and add the alias `"Urgency"` for `priority`. Which test now fails, and why is that a business decision rather than a code fix?
 3. **Together:** Review one delivery and record your minutes in the Deliveries table. Compare them with the 0.1 seconds intake needed. Which part of your review could a better reason message remove?
+
+## 2026-12-21 — One better month, and why a rule change needs a quiet case
+
+The founder [allowed one better month](../business/decision-log.md#2026-12-21--one-better-month-in-a-slow-slide) in a slow slide.
+
+- **Loosening a rule can raise alerts you did not intend.** The first version flagged the fictional R02 turnover, which swings between 3.6% and 6.5%: one month went "better" by 2.9 points and the total still rose. The hand-worked check (`known_answers`) stopped every monitoring run with "an unexpected operational alert appeared at the worked cutoff". The fix: a better month must be a small bump, less than the margin.
+- **Every rule change needs a case that must stay quiet.** Two were added: two better months, and one big swing back.
+
+1. **Richard:** Run `python3 -m throughline.validation` and read "A swing back is not a small bump". Would you call that property's occupancy a slide?
+2. **Lloyd:** In **Alerts → Rules**, set `long_better` to 0 for occupancy and say which scenario would stop being detected. Then reset it.

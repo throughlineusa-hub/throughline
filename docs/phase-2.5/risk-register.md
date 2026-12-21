@@ -1,6 +1,6 @@
 # ThroughLine | Remaining-risk register
 
-**Version:** 1.1 · **Revision date:** December 21, 2026 · **Status:** Fictional prototype · **Authority:** [Phase 2.5 decision](../../business/decision-log.md#2026-12-21--phase-25-buyer-trust-and-data-integrity)
+**Version:** 1.2 · **Revision date:** December 21, 2026 · **Status:** Fictional prototype · **Authority:** [Phase 2.5 decision](../../business/decision-log.md#2026-12-21--phase-25-buyer-trust-and-data-integrity)
 
 Risks that remain after Phase 2.5, highest priority first. **Priority** combines the harm to a buyer's decision with how likely it is once real data is involved. **Owner** is who decides the next step. Fixed defects are in the [integrity assessment](integrity-assessment.md#confirmed-defects-fixed-in-this-milestone).
 
@@ -8,7 +8,7 @@ Risks that remain after Phase 2.5, highest priority first. **Priority** combines
 |---:|---|---|---|---|---|---|
 | 1 | No independent professional security review or penetration test. | Security | High before pilot | Founder | Engage a reviewer before real data. | Yes: budget and timing |
 | 2 | Backups run only when someone remembers; the drive's encryption is not checked and nothing is kept off-site. | Recovery | High before pilot | Founder | Agree a backup routine and an encrypted drive; confirm disk encryption on both Macs. | Yes: routine and drive |
-| 3 | A slide interrupted by one better month is not flagged; the longer trend needs a fall in every month. | Rule limitation | Medium | Founder, then client | Allow one better month, or compare the first and last months of a longer window. | Yes: rule change |
+| 3 | ~~A slide interrupted by one better month is not flagged.~~ Closed December 21, 2026: the founder [allowed one better month](../../business/decision-log.md#2026-12-21--one-better-month-in-a-slow-slide). Remaining risk: the allowance is tested on fictional cases only. | Rule limitation | Low | Client | Review slide alerts against the first client's history. | No |
 | 4 | The four December 21 rule changes (longer trend, seasonal check, robust baseline, open-work rule) are tested on fictional cases only; the seasonal check cannot run until 16 months exist. | Rule limitation | Medium | Analyst with client | Review alerts from the new checks against the client's history at pilot start. | At pilot start |
 | 5 | Monthly checks need every month in the window known; one missing month holds the comparison. | Data | Low | Analyst | Expected behavior; ask the source for the gap. | No |
 | 6 | Open work is counted per intake week at that week's cutoff; requests open for many weeks are not totaled. | Rule limitation | Low | Founder | Add a total-backlog measure if the client tracks it. | Later |

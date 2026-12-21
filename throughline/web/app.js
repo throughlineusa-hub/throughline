@@ -1590,7 +1590,7 @@ async function alertRulesView(body) {
     const params = Object.entries(rule.params).map(([name, value]) => {
       const [low, high] = rule.limits[name] || [value, value];
       return h("label", {}, `${name.replaceAll("_", " ")} (${low}–${high})`,
-        h("input", { type: "number", "data-param": name, value, min: low, max: high, step: Number.isInteger(low) && Number.isInteger(high) && ["weeks", "recent", "baseline_months", "trend_moves"].includes(name) ? 1 : 0.1 }));
+        h("input", { type: "number", "data-param": name, value, min: low, max: high, step: Number.isInteger(low) && Number.isInteger(high) && ["weeks", "recent", "baseline_months", "trend_moves", "long_moves", "long_better"].includes(name) ? 1 : 0.1 }));
     });
     const form = h("div", { class: "rule-form" },
       h("div", { class: "rule-row" }, h("label", { class: "check" }, enabled, "Rule enabled")),

@@ -1,6 +1,6 @@
 # ThroughLine | Phase 2.5 system integrity assessment
 
-**Version:** 1.1 · **Revision date:** December 21, 2026 · **Status:** Fictional prototype assessment, not a production certification · **Authority:** [Phase 2.5 decision](../../business/decision-log.md#2026-12-21--phase-25-buyer-trust-and-data-integrity)
+**Version:** 1.2 · **Revision date:** December 21, 2026 · **Status:** Fictional prototype assessment, not a production certification · **Authority:** [Phase 2.5 decision](../../business/decision-log.md#2026-12-21--phase-25-buyer-trust-and-data-integrity)
 
 **Question for the founders:** Can a buyer trust a ThroughLine finding enough to act on it, and where would that trust still break? This page records what we checked, what we found, what we fixed and what remains. It covers the fictional workspace only. The [testing checklist](README.md) shows how to repeat each check.
 
@@ -53,7 +53,7 @@ It never shows request IDs, event rows, free text or any record outside the pers
 |---|---:|---|
 | Hand-calculated KPI values from an eight-request example, including zero denominators | 40 values | 40 matched |
 | Rule mechanics: every monthly rule in both directions, missing, withheld and edges | 54 | 12 detected, 22 correctly quiet, 11 missing, 9 withheld; 0 false alarms, 0 misses |
-| Named business scenarios (14 categories) | 29 | Rule matched the hand answer in 29 of 29. Against a careful reviewer: 13 detected, 1 missed, 0 false alarms, 10 correctly quiet, 5 held |
+| Named business scenarios (14 categories) | 31 | Rule matched the hand answer in 31 of 31. Against a careful reviewer: 14 detected, 0 missed, 0 false alarms, 12 correctly quiet, 5 held |
 
 The first run, with 23 scenarios, found four **rule limitations**: the rule did what it says, but missed what a careful reviewer would want. On December 21, 2026 the founder [approved all four changes](../../business/decision-log.md#2026-12-21--four-fictional-monitoring-rule-changes). They are now built, with new hand answers and the engine raised to version `2026-12-21.4`, so earlier evidence stays under its own version:
 
@@ -66,7 +66,7 @@ The first run, with 23 scenarios, found four **rule limitations**: the rule did 
 
 New contrasting cases check each change does not overreach: a dip with only one year of history and an August worse than last year are still flagged; a high month within three margins stays in the baseline; open work level with the earlier weeks stays quiet.
 
-**One limitation remains, for your review:** a slide interrupted by one better month (96.4% to 94.8% over five months with one rise) is not flagged, because the longer trend requires a fall in every month. The range test also fires when a value is **more than** the margin beyond the baseline while the trend tests fire at **at least** the margin; both behave as written and the rule file says so.
+**The last limitation is resolved:** a slide interrupted by one better month (96.4% to 94.8% over five months with one rise) was not flagged, because the longer trend required a fall in every month. The founder [allowed one better month](../../business/decision-log.md#2026-12-21--one-better-month-in-a-slow-slide); it is now detected. Two new quiet cases check that ups and downs are not flagged: two better months, and one better month that swings back by more than the margin. Engine `2026-12-21.5`, rules `2026-12-21-v3`. The range test also fires when a value is **more than** the margin beyond the baseline while the trend tests fire at **at least** the margin; both behave as written and the rule file says so.
 
 ## 5. Security, privacy and access
 

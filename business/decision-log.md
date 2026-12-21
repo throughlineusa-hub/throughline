@@ -2,6 +2,14 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-21 — One better month in a slow slide
+
+**Owner:** ThroughLine founder. **Basis:** After the [four rule changes](#2026-12-21--four-fictional-monitoring-rule-changes), one [independent scenario](../docs/phase-2.5/integrity-assessment.md#4-independent-validation) remained a rule limitation: occupancy of 96.4%, 96.0%, 95.6%, 95.8%, 95.2% and 94.8% fell 1.6 points over five months but raised no alert, because the longer trend required a fall in every month. Offered three options (keep it, allow one better month, or use the total drop only), the founder chose: "Allow one better month."
+
+Change the longer trend in [`monitoring-rules.json`](../synthetic/monitoring-rules.json) so that over the last five months a measure must still move the adverse way by at least the margin in total, with at most one month better rather than worse (setting `long_better`, default 1, adjustable from 0 to 2 by the organization admin). Two safeguards keep normal ups and downs quiet, as the founder intended: the better month must move by less than the margin (a small bump, not a swing back), and a latest month read as seasonal does not count toward a slide. The first safeguard came from testing: without it, the fictional R02 turnover, swinging between 3.6% and 6.5%, would have raised a new alert.
+
+**Limits and review:** Fictional teaching settings, not targets. Earlier evidence stays under monitoring engine `2026-12-21.4`; new checks use `2026-12-21.5` and rules version `2026-12-21-v3`. Revisit with the first client's history or if analysts find slide alerts noisy.
+
 ## 2026-12-21 — Phase 3 intake limits
 
 **Owner:** ThroughLine founder. **Basis:** The [Phase 3 build](#2026-12-21--phase-3-fictional-data-intake-validation-and-run-orchestration) needed four limits to decide which deliveries are accepted automatically and which are held. They were set as engineering defaults and put to the founder, who answered: "Yes keep all four."
@@ -35,7 +43,7 @@ Add the [proposed backup](../docs/phase-2.5/pre-production-checklist.md#on-deman
 
 Change the fictional monitoring rules in [`monitoring-rules.json`](../synthetic/monitoring-rules.json): (1) a **longer trend** flags a measure that moved the adverse way in every one of the last five months by at least the margin in total; (2) a **seasonal check** records, without an alert, a range break that the same month last year also showed when this year is no worse by more than the margin, once 16 months of history exist; (3) a **robust baseline** sets aside a baseline month more than three margins beyond the baseline median on the adverse side, keeping at least two months; (4) an **open-work rule** compares routine requests still open at each intake week's own cutoff, so faster closures cannot hide a growing backlog. Raise the rule-file and engine versions so earlier evaluations and evidence stay readable under their own versions. Update the hand answers before relying on the rules.
 
-**Limits and review:** Fictional teaching settings, not targets, benchmarks or client decisions; a client chooses its own settings after reviewing its history. The longer trend requires a fall in every month, so a slide interrupted by one better month is still not flagged; that case is reported for review. The "more than" and "at least" edges of the range and trend tests are unchanged. Revisit with the first client's history or if analysts find the new checks noisy. The backup is a separate decision, recorded above.
+**Limits and review:** Fictional teaching settings, not targets, benchmarks or client decisions; a client chooses its own settings after reviewing its history. The longer trend requires a fall in every month, so a slide interrupted by one better month is still not flagged; that case is reported for review. (Superseded the same day: the founder [allowed one better month](#2026-12-21--one-better-month-in-a-slow-slide).) The "more than" and "at least" edges of the range and trend tests are unchanged. Revisit with the first client's history or if analysts find the new checks noisy. The backup is a separate decision, recorded above.
 
 ## 2026-12-21 — Phase 2.5 buyer trust and data integrity
 

@@ -1,6 +1,6 @@
 {
   "note": "Fictional monitoring rules for the local Phase 2 and 2.5 exercise. Every threshold is an exercise setting, not a business target: a client would set its own after reviewing its history. Each rule compares a property only with its own earlier periods. An organization admin may adjust enabled, priority and params within the limits shown; the engine refuses anything else. Edges: a range test fires when a value is more than the margin beyond the baseline; trend tests fire at a total of at least the margin.",
-  "version": "2026-12-21-v2",
+  "version": "2026-12-21-v3",
   "priorities": ["high", "medium", "low"],
   "rules": [
     {
@@ -77,17 +77,18 @@
       "unit": "%",
       "enabled": true,
       "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
-      "params": {"baseline_months": 3, "margin": 1.5, "trend_moves": 3, "long_moves": 5, "extreme_margins": 3},
+      "params": {"baseline_months": 3, "margin": 1.5, "trend_moves": 3, "long_moves": 5, "long_better": 1, "extreme_margins": 3},
       "limits": {
         "baseline_months": [2, 5],
         "margin": [0.5, 10],
         "trend_moves": [2, 4],
         "long_moves": [4, 11],
+        "long_better": [0, 2],
         "extreme_margins": [2, 10]
       },
       "text": {
         "calculation": "Occupied homes (or leased square feet) ÷ homes (or square feet) with known status × 100 at month end (sql/metrics.sql: monthly_metrics). Unknown status is left out of the denominator, not counted as vacant.",
-        "why": "The latest month is lower than every month of the baseline by more than {margin} percentage points, or occupancy fell in each of the last {trend_moves} months by {margin} points or more in total, or it moved the same way in each of the last {long_moves} months by {margin} or more in total. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert.",
+        "why": "The latest month is lower than every month of the baseline by more than {margin} percentage points, or occupancy fell in each of the last {trend_moves} months by {margin} points or more in total, or over the last {long_moves} months it moved the adverse way by {margin} or more in total, with at most {long_better} of those months better rather than worse, each by less than {margin}. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert, and that month does not count toward a slide.",
         "hypotheses": [
           "More leases may have ended than were signed in the month.",
           "Homes or space may be held off the market for repairs or make-ready work.",
@@ -113,17 +114,18 @@
       "unit": "%",
       "enabled": true,
       "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
-      "params": {"baseline_months": 3, "margin": 1.5, "trend_moves": 3, "long_moves": 5, "extreme_margins": 3},
+      "params": {"baseline_months": 3, "margin": 1.5, "trend_moves": 3, "long_moves": 5, "long_better": 1, "extreme_margins": 3},
       "limits": {
         "baseline_months": [2, 5],
         "margin": [0.5, 10],
         "trend_moves": [2, 4],
         "long_moves": [4, 11],
+        "long_better": [0, 2],
         "extreme_margins": [2, 10]
       },
       "text": {
         "calculation": "Vacant homes (or square feet) ÷ homes (or square feet) with known status × 100 at month end (sql/metrics.sql: monthly_metrics).",
-        "why": "The latest month is higher than every month of the baseline by more than {margin} percentage points, or vacancy rose in each of the last {trend_moves} months by {margin} points or more in total, or it moved the same way in each of the last {long_moves} months by {margin} or more in total. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert.",
+        "why": "The latest month is higher than every month of the baseline by more than {margin} percentage points, or vacancy rose in each of the last {trend_moves} months by {margin} points or more in total, or over the last {long_moves} months it moved the adverse way by {margin} or more in total, with at most {long_better} of those months better rather than worse, each by less than {margin}. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert, and that month does not count toward a slide.",
         "hypotheses": [
           "Move-outs may have outpaced new leases.",
           "Vacant homes may be waiting longer for make-ready work.",
@@ -149,17 +151,18 @@
       "unit": "%",
       "enabled": true,
       "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
-      "params": {"baseline_months": 3, "margin": 10, "trend_moves": 3, "long_moves": 5, "extreme_margins": 3},
+      "params": {"baseline_months": 3, "margin": 10, "trend_moves": 3, "long_moves": 5, "long_better": 1, "extreme_margins": 3},
       "limits": {
         "baseline_months": [2, 5],
         "margin": [2, 30],
         "trend_moves": [2, 4],
         "long_moves": [4, 11],
+        "long_better": [0, 2],
         "extreme_margins": [2, 10]
       },
       "text": {
         "calculation": "Renewed leases ÷ leases eligible for renewal in the month × 100 (sql/metrics.sql: monthly_metrics). Each month has a small number of eligible leases, so one or two decisions move the rate several points.",
-        "why": "The latest month is lower than every month of the baseline by more than {margin} percentage points, or renewal fell in each of the last {trend_moves} months by {margin} points or more in total, or it moved the same way in each of the last {long_moves} months by {margin} or more in total. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert.",
+        "why": "The latest month is lower than every month of the baseline by more than {margin} percentage points, or renewal fell in each of the last {trend_moves} months by {margin} points or more in total, or over the last {long_moves} months it moved the adverse way by {margin} or more in total, with at most {long_better} of those months better rather than worse, each by less than {margin}. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert, and that month does not count toward a slide.",
         "hypotheses": [
           "Renewal offers may have gone out later than usual.",
           "A group of leases may have ended for reasons outside the firm's control, such as planned moves.",
@@ -185,17 +188,18 @@
       "unit": "days",
       "enabled": true,
       "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
-      "params": {"baseline_months": 3, "margin": 7, "trend_moves": 3, "long_moves": 5, "extreme_margins": 3},
+      "params": {"baseline_months": 3, "margin": 7, "trend_moves": 3, "long_moves": 5, "long_better": 1, "extreme_margins": 3},
       "limits": {
         "baseline_months": [2, 5],
         "margin": [1, 30],
         "trend_moves": [2, 4],
         "long_moves": [4, 11],
+        "long_better": [0, 2],
         "extreme_margins": [2, 10]
       },
       "text": {
         "calculation": "Median days from active listing to signed lease for leases signed in the month (sql/metrics.sql: cycle_medians). Listings still unleased at month end are unfinished and shown separately.",
-        "why": "The latest month is longer than every month of the baseline by more than {margin} days, or the median rose in each of the last {trend_moves} months by {margin} days or more in total, or it moved the same way in each of the last {long_moves} months by {margin} or more in total. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert.",
+        "why": "The latest month is longer than every month of the baseline by more than {margin} days, or the median rose in each of the last {trend_moves} months by {margin} days or more in total, or over the last {long_moves} months it moved the adverse way by {margin} or more in total, with at most {long_better} of those months better rather than worse, each by less than {margin}. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert, and that month does not count toward a slide.",
         "hypotheses": [
           "Listings may have started before homes were ready to show.",
           "Fewer inquiries or showings may have reached the listings.",
@@ -221,17 +225,18 @@
       "unit": "%",
       "enabled": true,
       "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
-      "params": {"baseline_months": 3, "margin": 2, "trend_moves": 3, "long_moves": 5, "extreme_margins": 3},
+      "params": {"baseline_months": 3, "margin": 2, "trend_moves": 3, "long_moves": 5, "long_better": 1, "extreme_margins": 3},
       "limits": {
         "baseline_months": [2, 5],
         "margin": [0.5, 10],
         "trend_moves": [2, 4],
         "long_moves": [4, 11],
+        "long_better": [0, 2],
         "extreme_margins": [2, 10]
       },
       "text": {
         "calculation": "Move-outs in the month ÷ month-end homes × 100 (sql/metrics.sql: monthly_metrics). A monthly rate; do not compare it with an annual figure.",
-        "why": "The latest month is higher than every month of the baseline by more than {margin} percentage points, or turnover rose in each of the last {trend_moves} months by {margin} points or more in total, or it moved the same way in each of the last {long_moves} months by {margin} or more in total. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert.",
+        "why": "The latest month is higher than every month of the baseline by more than {margin} percentage points, or turnover rose in each of the last {trend_moves} months by {margin} points or more in total, or over the last {long_moves} months it moved the adverse way by {margin} or more in total, with at most {long_better} of those months better rather than worse, each by less than {margin}. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert, and that month does not count toward a slide.",
         "hypotheses": [
           "More leases may have reached their end date in the month.",
           "Renewals may have fallen in the same period.",
@@ -257,17 +262,18 @@
       "unit": "days",
       "enabled": true,
       "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
-      "params": {"baseline_months": 3, "margin": 4, "trend_moves": 3, "long_moves": 5, "extreme_margins": 3},
+      "params": {"baseline_months": 3, "margin": 4, "trend_moves": 3, "long_moves": 5, "long_better": 1, "extreme_margins": 3},
       "limits": {
         "baseline_months": [2, 5],
         "margin": [1, 20],
         "trend_moves": [2, 4],
         "long_moves": [4, 11],
+        "long_better": [0, 2],
         "extreme_margins": [2, 10]
       },
       "text": {
         "calculation": "Median days from move-out to documented ready-for-occupancy date for homes made ready in the month (sql/metrics.sql: cycle_medians).",
-        "why": "The latest month is longer than every month of the baseline by more than {margin} days, or the median rose in each of the last {trend_moves} months by {margin} days or more in total, or it moved the same way in each of the last {long_moves} months by {margin} or more in total. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert.",
+        "why": "The latest month is longer than every month of the baseline by more than {margin} days, or the median rose in each of the last {trend_moves} months by {margin} days or more in total, or over the last {long_moves} months it moved the adverse way by {margin} or more in total, with at most {long_better} of those months better rather than worse, each by less than {margin}. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert, and that month does not count toward a slide.",
         "hypotheses": [
           "Homes may have needed more work between residents.",
           "Parts or contractors may have been harder to schedule.",
@@ -293,17 +299,18 @@
       "unit": "%",
       "enabled": true,
       "priority": {"problem": "high", "missing": "medium", "withheld": "low"},
-      "params": {"baseline_months": 3, "margin": 1, "trend_moves": 3, "long_moves": 5, "extreme_margins": 3},
+      "params": {"baseline_months": 3, "margin": 1, "trend_moves": 3, "long_moves": 5, "long_better": 1, "extreme_margins": 3},
       "limits": {
         "baseline_months": [2, 5],
         "margin": [0.2, 10],
         "trend_moves": [2, 4],
         "long_moves": [4, 11],
+        "long_better": [0, 2],
         "extreme_margins": [2, 10]
       },
       "text": {
         "calculation": "Property-level rent collected ÷ rent due for the month × 100 (sql/metrics.sql: monthly_metrics). Authorized property totals only: no ledger lines, tenant balances or unit-level delinquency.",
-        "why": "The latest month is lower than every month of the baseline by more than {margin} percentage points, or collection fell in each of the last {trend_moves} months by {margin} points or more in total, or it moved the same way in each of the last {long_moves} months by {margin} or more in total. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert.",
+        "why": "The latest month is lower than every month of the baseline by more than {margin} percentage points, or collection fell in each of the last {trend_moves} months by {margin} points or more in total, or over the last {long_moves} months it moved the adverse way by {margin} or more in total, with at most {long_better} of those months better rather than worse, each by less than {margin}. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert, and that month does not count toward a slide.",
         "hypotheses": [
           "Payments may have arrived after the month-end cutoff used for the totals.",
           "The amount due may include charges that were added late in the month.",
@@ -329,17 +336,18 @@
       "unit": "/ 5",
       "enabled": true,
       "priority": {"problem": "medium", "missing": "medium", "withheld": "low"},
-      "params": {"baseline_months": 3, "margin": 0.3, "trend_moves": 3, "long_moves": 5, "extreme_margins": 3},
+      "params": {"baseline_months": 3, "margin": 0.3, "trend_moves": 3, "long_moves": 5, "long_better": 1, "extreme_margins": 3},
       "limits": {
         "baseline_months": [2, 5],
         "margin": [0.1, 2],
         "trend_moves": [2, 4],
         "long_moves": [4, 11],
+        "long_better": [0, 2],
         "extreme_margins": [2, 10]
       },
       "text": {
         "calculation": "Mean valid rating on the existing 1 to 5 survey for the month, with replies ÷ invitations shown as coverage (sql/metrics.sql: monthly_metrics). Withheld below five replies.",
-        "why": "The latest month is lower than every month of the baseline by more than {margin} points, or the mean fell in each of the last {trend_moves} months by {margin} points or more in total, or it moved the same way in each of the last {long_moves} months by {margin} or more in total. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert.",
+        "why": "The latest month is lower than every month of the baseline by more than {margin} points, or the mean fell in each of the last {trend_moves} months by {margin} points or more in total, or over the last {long_moves} months it moved the adverse way by {margin} or more in total, with at most {long_better} of those months better rather than worse, each by less than {margin}. A baseline month more than {extreme_margins} margins beyond the baseline median on the adverse side is set aside as extreme when two months remain. If the same month last year also broke its own range and this year is no worse by more than the margin, the range test reads it as seasonal and records it without an alert, and that month does not count toward a slide.",
         "hypotheses": [
           "Fewer residents may have replied, so the mean reflects a different group.",
           "A recent service experience, such as a repair wait, may have affected ratings.",

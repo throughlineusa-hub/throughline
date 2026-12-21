@@ -34,14 +34,16 @@ class IndependentAnswers(unittest.TestCase):
                        "Completed work faster while unfinished work grows"):
             self.assertIn(needed, categories)
         self.assertEqual({k: totals[k] for k in ("cases", "detected", "missed", "false_alarm", "correct_quiet", "held")},
-                         dict(cases=29, detected=13, missed=1, false_alarm=0, correct_quiet=10, held=5))
-        # The founder approved four rule changes on December 21, 2026. These cases were limitations before it.
+                         dict(cases=31, detected=14, missed=0, false_alarm=0, correct_quiet=12, held=5))
+        # The founder approved four rule changes on December 21, 2026, then allowed one better month in a slow
+        # slide the same day. These cases were limitations before those decisions.
         fixed = {r["name"]: r["verdict"] for r in rows}
         for name in ("Every August dips", "Faster closures while open work grows (open work)",
-                     "Occupancy slides too slowly to notice", "One extreme month hides a doubling"):
+                     "Occupancy slides too slowly to notice", "One extreme month hides a doubling",
+                     "A slide interrupted by one better month", "Bouncing month to month",
+                     "A swing back is not a small bump"):
             self.assertEqual(fixed[name], "agrees", name)
-        self.assertEqual(sorted(r["name"] for r in rows if r["verdict"] == "rule limitation"),
-                         ["A slide interrupted by one better month"])
+        self.assertEqual([r["name"] for r in rows if r["verdict"] == "rule limitation"], [])
 
     def test_suppression_covers_related_values_and_verification(self):
         with closing(sqlite3.connect(":memory:")) as db:

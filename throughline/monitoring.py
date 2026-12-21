@@ -107,7 +107,7 @@ def load_rules(path=RULES):
     return data
 
 
-WHOLE = ("weeks", "recent", "baseline_months", "trend_moves", "long_moves")
+WHOLE = ("weeks", "recent", "baseline_months", "trend_moves", "long_moves", "long_better")
 
 
 def _check(rule, setting):
@@ -149,7 +149,7 @@ def effective(defaults, settings):
 
 # Raise when a code change alters what an already evaluated cutoff produces (wording or calculation),
 # so earlier evidence is kept under the old version instead of being rewritten.
-ENGINE = "2026-12-21.4"
+ENGINE = "2026-12-21.5"
 
 
 def fingerprint(rules, engine=ENGINE):
@@ -432,21 +432,7 @@ def monthly_range(rule, points, snap, scope, subject):
     total = _difference(trail[-1]["value"], trail[0]["value"])
     trend = all((s < 0) if down else (s > 0) for s in steps) and abs(total) >= margin
     notes = [f"All {need} months reportable. Baseline: {b} months; trend: {moves} moves."]
-    # Longer window: a slow slide in every one of the last long_moves months, at least the margin in total.
-    longer, long_total, span = False, None, int(p.get("long_moves", 5))
-    stretch = points[-(span + 1):]
-    if span > moves:
-        if len(stretch) < span + 1 or any(q["status"] != "known" for q in stretch):
-            have = sum(q["status"] == "known" for q in stretch)
-            notes.append(f"Longer trend not checked: {have} of {span + 1} months known.")
-        else:
-            moved = [_difference(y["value"], x["value"]) for x, y in zip(stretch, stretch[1:])]
-            long_total = _difference(stretch[-1]["value"], stretch[0]["value"])
-            longer = all((m < 0) if down else (m > 0) for m in moved) and abs(long_total) >= margin
-            sign = "+" if long_total > 0 else "−" if long_total < 0 else ""
-            notes.append(f"Longer trend: {span} moves, net {sign}{amount(long_total, unit)}"
-                         + ("; every move adverse." if longer else
-                            "; not every move adverse." if abs(long_total) >= margin else "."))
+    season_notes = []
     # Seasonality: the same month last year also broke its own range in the same direction, and this year
     # is no worse than last year by more than the margin. Needs 12 + baseline + 1 months of history.
     seasonal, prior = False, None
@@ -457,12 +443,40 @@ def monthly_range(rule, points, snap, scope, subject):
             dipped = (_difference(min(then), prior["value"]) if down else _difference(prior["value"], max(then))) > margin
             worse = _difference(prior["value"], latest["value"]) if down else _difference(latest["value"], prior["value"])
             seasonal = dipped and worse <= margin
-            notes.append(f"Same month last year ({prior['label']}): {fmt(prior['value'], unit)}"
-                         + (", also beyond its own range" if dipped else "") + ".")
+            season_notes.append(f"Same month last year ({prior['label']}): {fmt(prior['value'], unit)}"
+                                + (", also beyond its own range" if dipped else "") + ".")
         else:
-            notes.append(f"Same month last year ({prior['label']}) not compared: its months are not all known.")
+            season_notes.append(f"Same month last year ({prior['label']}) not compared: its months are not all known.")
     else:
-        notes.append(f"Same month last year not compared: {len(points)} of {13 + b} months in history.")
+        season_notes.append(f"Same month last year not compared: {len(points)} of {13 + b} months in history.")
+    # Longer window: a slow slide over the last long_moves months, at least the margin in total in the adverse
+    # direction, with at most long_better months that were not worse (founder decision, December 21, 2026).
+    longer, long_total, better, span = False, None, 0, int(p.get("long_moves", 5))
+    allowed = int(p.get("long_better", 0))
+    # A latest month that reads as seasonal does not count toward a slide: measure up to the month before.
+    stretch = points[-(span + 2):-1] if seasonal else points[-(span + 1):]
+    if span > moves:
+        if len(stretch) < span + 1 or any(q["status"] != "known" for q in stretch):
+            have = sum(q["status"] == "known" for q in stretch)
+            notes.append(f"Longer trend not checked: {have} of {span + 1} months known.")
+        else:
+            moved = [_difference(y["value"], x["value"]) for x, y in zip(stretch, stretch[1:])]
+            long_total = _difference(stretch[-1]["value"], stretch[0]["value"])
+            bumps = [m for m in moved if not ((m < 0) if down else (m > 0))]
+            better = len(bumps)
+            # A better month must be a small bump (less than the margin), not a swing that undoes the slide.
+            swing = any(abs(m) >= margin for m in bumps)
+            slid = ((long_total < 0) if down else (long_total > 0)) and abs(long_total) >= margin
+            longer = slid and better <= allowed and not swing
+            sign = "+" if long_total > 0 else "−" if long_total < 0 else ""
+            notes.append(f"Longer trend{' (before the seasonal month)' if seasonal else ''}: {span} moves, "
+                         f"net {sign}{amount(long_total, unit)}"
+                         + ("; every move adverse." if longer and not better else
+                            f"; {better} of {span} months not worse, within the {allowed} allowed." if longer else
+                            f"; {better} of {span} months not worse, more than the {allowed} allowed." if slid and better > allowed else
+                            f"; a better month moved {amount(max(abs(m) for m in bumps), unit)}, a swing rather than a small bump."
+                            if slid else "."))
+    notes += season_notes
     result["completeness"] = " ".join(notes)
     if seasonal and prior:
         result["seasonal"] = {"period": prior["period"], "value": prior["value"]}
@@ -482,10 +496,12 @@ def monthly_range(rule, points, snap, scope, subject):
             because.append(f"it moved {'down' if down else 'up'} in each of the last {moves} months, "
                            f"{amount(total, unit)} in total")
         elif longer:
-            because.append(f"it moved {'down' if down else 'up'} in each of the last {span} months, "
-                           f"{amount(long_total, unit)} in total")
+            because.append(f"it moved {'down' if down else 'up'} over the last {span} months, "
+                           f"{amount(long_total, unit)} in total"
+                           + (f", with {better} better month{'s' if better > 1 else ''} along the way" if better else ""))
         title = (f"{rule['label']} {'fell' if down else 'rose'} beyond its recent range" if range_counts else
-                 f"{rule['label']} {'fell' if down else 'rose'} {moves if trend else span} months in a row")
+                 f"{rule['label']} {'fell' if down else 'rose'} {moves} months in a row" if trend or not better else
+                 f"{rule['label']} {'slid down' if down else 'crept up'} over {span} months")
         result.update(kind="problem", reason="range_breach" if range_counts else "trend" if trend else "long_trend",
                       title=title,
                       what=f"{rule['label']} was {fmt(latest['value'], unit)} in {latest['label']}: " + " and ".join(because) + ".")

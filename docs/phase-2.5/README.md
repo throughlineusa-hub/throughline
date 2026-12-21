@@ -32,8 +32,8 @@ Open [ThroughLine on this Mac](http://127.0.0.1:8765/), or start it as in the [w
 python3 -m throughline.validation
 ```
 
-- [ ] Expect `40 matched`, 54 rule-mechanics cases with no false alarms or misses, and 29 named business scenarios where the rule agrees with the hand answer in all 29.
-- [ ] Read the one **RULE LIMITATION** line: a slide interrupted by one better month. Four earlier limitations were fixed by the [founder's rule changes](../../business/decision-log.md#2026-12-21--four-fictional-monitoring-rule-changes); see the [integrity assessment](integrity-assessment.md#4-independent-validation).
+- [ ] Expect `40 matched`, 54 rule-mechanics cases with no false alarms or misses, and 31 named business scenarios where the rule agrees with the hand answer in all 31.
+- [ ] Expect no **RULE LIMITATION** line. Four earlier limitations were fixed by the [founder's rule changes](../../business/decision-log.md#2026-12-21--four-fictional-monitoring-rule-changes) and the last by [allowing one better month](../../business/decision-log.md#2026-12-21--one-better-month-in-a-slow-slide); find "A slide interrupted by one better month" (now detected) and "A swing back is not a small bump" (quiet). See the [integrity assessment](integrity-assessment.md#4-independent-validation).
 
 ## 4. Break it and recover
 
