@@ -31,7 +31,7 @@ python3 -m throughline automate --status
 python3 -m throughline review R01 --as-of 2026-09-28
 ```
 
-`prepare` sets up the fictional inbox once. **`automate`** checks the inputs, loads the three deliveries, rebuilds and verifies the reports, then refreshes `build/throughline/history/index.html`. Run it again: expect zero new deliveries. `--status` lists attempts without starting a run. The [walkthrough](docs/property-backend.md#practice-file-ingestion-and-history) also shows how to run `ingest`, `history` and `check-history` separately.
+`prepare` sets up the fictional inbox once. **`automate`** first passes [three backtests](automation-rule.md) in disposable copies, then checks the inputs, loads the three deliveries, rebuilds and verifies the reports, then refreshes `build/throughline/history/index.html`. Run it again: expect zero new deliveries. `--status` lists attempts without starting a run. The [walkthrough](docs/property-backend.md#practice-file-ingestion-and-history) also shows how to run `ingest`, `history` and `check-history` separately.
 
 ## Explore the interactive workspace
 
@@ -47,7 +47,8 @@ python3 -m throughline autotest
 Open `http://127.0.0.1:8765` and sign in with a fictional practice account. The first `serve` creates the accounts and writes their temporary passwords to `build/throughline/practice-logins.md` on this computer only; each person chooses a new password at first sign-in and can turn on two-step codes. Each role sees only what the server allows, and each organization reads only its own database file.
 
 - **`org1.admin` → [Automation Center](docs/local-workspace.md#automation-center):** Run the reporting workflow, inspect failures, retry and review maintenance at the last verified cutoff. Try the [isolated recovery exercise](docs/property-backend.md#practice-a-failure-and-retry).
-- **`operator` → Issues:** Inspect software checks. `autotest` writes `build/throughline/issues/latest.md` on this computer only. The [workspace guide](docs/local-workspace.md) lists settings and roles.
+- **Keep it running:** `python3 -m throughline keepalive install` (Mac) restarts the server after a crash and at every login; `keepalive status` shows outages and restarts. See the [workspace guide](docs/local-workspace.md#keep-the-workspace-running).
+- **`operator` → Issues:** Inspect software checks and whether the workspace is up. `autotest` writes `build/throughline/issues/latest.md` on this computer only. The [workspace guide](docs/local-workspace.md) lists settings and roles.
 
 ## How the proposed service works
 

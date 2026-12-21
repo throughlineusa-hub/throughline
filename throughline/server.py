@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import access, accounts, automation, autotest, database, history, report, results
+from . import access, accounts, automation, autotest, database, history, keepalive, report, results
 
 
 WEB = Path(__file__).with_name("web")
@@ -161,6 +161,7 @@ class App:
         self.sessions = access.Sessions(settings.session_minutes)
         self.challenges = access.Challenges()
         self.started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.code = keepalive.code_version()  # lets the keep-alive spot a server running older code
         self.job = {"running": False, "started_at": None, "finished_at": None, "status": None, "error": None}
         self._job_lock = threading.Lock()
         self._workspaces = {}
@@ -245,7 +246,7 @@ class App:
 
     # ---- sign-in and the user's own account --------------------------------
     def health(self, ctx):
-        return {"status": "ok", "fictional": True, "started_at": self.started,
+        return {"status": "ok", "fictional": True, "started_at": self.started, "code": self.code,
                 "accounts_ready": not self.store.empty()}
 
     def _begin_session(self, ctx, user_id):
@@ -488,6 +489,13 @@ class App:
         self._operator(ctx)
         return {"job": dict(self.job), "reports": autotest.list_reports(self.settings.report_dir)}
 
+    def uptime(self, ctx):
+        self._operator(ctx)
+        found = keepalive.read(self.settings)
+        found["this_server"] = {"started_at": self.started, "code": self.code,
+                                "out_of_date": self.code != found["disk_code"]}
+        return found
+
     def latest_report(self, ctx):
         self._operator(ctx)
         found = autotest.latest(self.settings.report_dir)
@@ -549,6 +557,7 @@ class App:
         ("GET", "/api/admin/config"): "config",
         ("GET", "/api/admin/reports"): "reports",
         ("GET", "/api/admin/reports/latest"): "latest_report",
+        ("GET", "/api/admin/uptime"): "uptime",
         ("POST", "/api/admin/autotest"): "run_autotest",
     }
 

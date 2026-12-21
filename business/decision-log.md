@@ -2,6 +2,16 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-20 — Three backtests before automation and a workspace that stays up
+
+**Owner:** ThroughLine founder. **Basis:** After completing [Phase 1](#2026-12-20--phase-1-fictional-reporting-automation), the founder asked that the workspace website stay up and set a standing rule that automation must **backtest three times before it executes**. The [automation rule](../automation-rule.md) records the standing instruction.
+
+Before the reporting workflow changes the fictional firm's history or reports, replay it three times in disposable copies: from an empty archive with copies of the prepared deliveries, from a copy of the current saved history, and once more on that copy. Each replay must succeed and match the worked answers. The saved-history replay must leave earlier reports unchanged, the repeat must add nothing, and all three must produce identical reports. The live run then publishes only reports identical to the backtested ones. If any backtest fails, or the live files change while backtesting, the live workflow does not run and the attempt records which backtest stopped and why. Every future automation needs its own three backtests before it can be turned on.
+
+Keep the [local workspace](../docs/local-workspace.md#keep-the-workspace-running) running with a keep-alive on this computer. It checks the server's health every 10 seconds, restarts a server it started after a crash or 3 failed checks in a row, starts again at login and records outages, restarts and out-of-date code in the operator's **Issues** panel and in files on the device. The server still listens only on this computer.
+
+**Limits and review:** Backtests use the same fictional deliveries and code as the live run. They catch problems that repeat in a copy, not every live-only failure such as a locked file, and they do not approve findings or send reports. The keep-alive works only while this Mac is on and the user is signed in. It is not hosting, backups or outside monitoring, and no alert leaves the device. Review before adding automations, scheduled runs, hosting or external alerts.
+
 ## 2026-12-20 — Phase 1 fictional reporting automation
 
 **Owner:** ThroughLine founder. **Basis:** The founder requested Phase 1 of the automation plan after reviewing how admins would monitor it. The decision is whether a new maintenance review is ready to inspect or a failed step needs attention. Combine the existing [fictional ingestion and reporting history](#2026-12-20--fictional-ingestion-and-reporting-history) into one on-demand run with visible progress, history and recovery instructions.

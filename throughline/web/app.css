@@ -127,7 +127,7 @@ tbody tr:hover { background: #f8fbfb }
 .workflow h2 { font-size: 25px; margin-top: 4px }
 .workflow .pill { font-family: -apple-system, "Segoe UI", sans-serif; line-height: 1.7 }
 .workflow .primary { display: inline-flex; align-items: center; gap: 8px }
-.run-steps { display: grid; grid-template-columns: repeat(5, 1fr); padding: 0; margin: 26px 0 20px; list-style: none }
+.run-steps { display: grid; grid-template-columns: repeat(6, 1fr); padding: 0; margin: 26px 0 20px; list-style: none }
 .run-steps li { display: grid; justify-items: center; gap: 8px; color: var(--muted);
                 position: relative; font-size: 14px; font-weight: 600; text-align: center }
 .run-steps li:not(:last-child)::after { content: ""; position: absolute; left: calc(50% + 21px);
@@ -148,6 +148,12 @@ tbody tr:hover { background: #f8fbfb }
 .run-history .secondary { font-size: 13px; color: var(--teal); font-weight: 600; padding: 4px 10px }
 .run-history table.left tr.run-detail td { background: var(--bg); white-space: normal; padding: 14px }
 .run-detail small { color: var(--muted) }
+/* Backtests recorded for one run */
+.backtests { list-style: none; padding: 0; margin: 8px 0 10px; display: grid; gap: 4px; font-size: 13px }
+.backtests li { display: flex; align-items: center; gap: 8px }
+.backtests span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 12px }
+.backtests .pass span { background: var(--teal); color: white }
+.backtests .fail span { background: var(--bad-soft); color: var(--bad) }
 @media (max-width: 680px) {
   .workflow, .run-history { padding: 16px }
   .run-steps { grid-template-columns: 1fr; gap: 6px; margin: 16px 0 }

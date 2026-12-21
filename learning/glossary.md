@@ -24,6 +24,10 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Database-level isolation | Keeping each organization's records in its own database file, so a query for one organization cannot reach another's file. |
 | Role-based access | Permissions given by role rather than by person. In the workspace, an organization admin sees all of its properties and an employee only assigned ones; the server enforces both. |
 | Auto-test | A script that runs checks without a person and records the result. `python3 -m throughline autotest` writes an issue report for the admin team on this device. |
+| Backtest | Replaying an automation on the same inputs in a disposable copy and checking the result against known answers before the real run. Every reporting run passes three backtests first ([automation rule](../automation-rule.md)). |
+| Health check | A quick request that asks a server whether it is working. The keep-alive asks `/api/health` every 10 seconds. |
+| Keep-alive | A small program that keeps the workspace running: it starts the server when nothing answers, restarts one it started after a crash or 3 failed health checks, and records outages on the device. |
+| Login agent | A definition the Mac runs when you sign in. `python3 -m throughline keepalive install` adds one for the keep-alive; `keepalive uninstall` removes it. |
 | Reporting run | One attempt to check, load and report the prepared fictional deliveries. `python3 -m throughline automate` records a new attempt even if every delivery was already accepted. |
 | Lock | A way for programs to take turns. While one reporting run owns the lock, another cannot start in the same folder. The file can remain after the lock is released. |
 | Staging | Building an output in a temporary location so it can be checked before anyone follows a link to it. The automation stages all three dated reports before updating the timeline. |

@@ -502,6 +502,7 @@ async function automationView(panel) {
           row.after(h("tr", { class: "run-detail" }, h("td", { colspan: 7 },
             h("b", {}, `${step}${r.cutoff ? ` · Cutoff ${r.cutoff}` : ""}`),
             h("p", {}, r.message || "In progress…"),
+            backtestList(r),
             r.recovery ? h("p", {}, h("b", {}, "Next step: "), r.recovery) : null,
             r.finished_at ? h("small", {}, `Finished ${when(r.finished_at)}`) : null)));
         } }, "Details");
@@ -510,6 +511,18 @@ async function automationView(panel) {
     });
     put(history, table(["Run", "Started", "Started by", "Result", "Duration", "New deliveries", "Inspect"],
       rows, { left: true, numeric: [4, 5] }));
+  }
+
+  // The standing rule: three backtests in disposable copies before every live run.
+  function backtestList(r) {
+    if (!r.backtests?.length) return r.step === "backtest" && r.status === "running" ? null :
+      h("p", { class: "note" }, "No backtests recorded for this run (it started before the backtest rule).");
+    return h("ol", { class: "backtests", "aria-label": "Backtests" }, r.backtests.map(b =>
+      h("li", { class: b.status === "pass" ? "pass" : "fail" },
+        h("span", { "aria-hidden": true }, b.status === "pass" ? "✓" : "!"),
+        `Backtest ${b.attempt} of ${data.backtests.length} · ${data.backtests[b.attempt - 1].label} · `,
+        h("b", {}, b.status === "pass" ? "passed" : "failed"),
+        ` · ${(b.duration_ms / 1000).toFixed(2)} s · ${b.added} new deliveries`)));
   }
 
   function renderWorkflow() {
@@ -539,12 +552,15 @@ async function automationView(panel) {
     } }, "Review maintenance →") : null;
     put(workflow,
       h("div", { class: "run-heading" },
-        h("div", {}, h("div", { class: "eyebrow" }, "On demand · Fictional exports"),
+        h("div", {}, h("div", { class: "eyebrow" }, "On demand · Fictional exports · 3 backtests before every run"),
           h("h2", {}, "Reporting workflow ", pill(run?.status))), start),
       h("ol", { class: "run-steps", "aria-label": "Reporting steps" }, steps),
       h("div", { class: `run-message ${tone[run?.status] || ""}`, role: "status" },
         run ? h("b", {}, `Run #${run.id} · `) : null,
-        !run ? "Check the three prepared deliveries and rebuild the dated reports." :
+        !run ? "Backtest three times in disposable copies, then check the three prepared deliveries and rebuild the dated reports." :
+          running && run.step === "backtest" ?
+            `Backtest ${Math.min(run.backtests.length + 1, data.backtests.length)} of ${data.backtests.length} · ` +
+            `${data.backtests[Math.min(run.backtests.length, data.backtests.length - 1)].label}… The live workflow waits for all three.` :
           running ? `${data.steps[current].label}${run.cutoff ? ` · ${run.cutoff}` : ""}…` : run.message,
         run?.recovery ? h("p", {}, h("b", {}, "Next step: "), run.recovery) : null),
       h("div", { class: "run-heading verified" },
@@ -726,8 +742,36 @@ async function accountView(panel) {
 }
 
 // ---- operator admin: issues ----------------------------------------------------
+// Keep-alive status: is the workspace up, who started the server, and what happened recently.
+function uptimeCard(up) {
+  const s = up.status;
+  const local = iso => new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const labels = { keeper_started: "Keep-alive started", keeper_stopped: "Keep-alive stopped", up: "Server started",
+    adopted: "Watching a server started elsewhere", server_started: "Starting the server", server_exited: "Server stopped",
+    outage: "Outage", recovered: "Recovered", restarting: "Restarting an unresponsive server", waiting: "Waiting before a retry",
+    start_failed: "Start failed", port_busy: "Port held by another program", out_of_date: "Running older code",
+    keeper_error: "Keep-alive error" };
+  const running = s && s.keeper_running;
+  const head = !s ? h("p", {}, "The keep-alive has not run yet. Start it from Terminal: ",
+      h("code", {}, "python3 -m throughline keepalive install"), ".")
+    : h("p", {}, h("span", { class: `pill ${running ? (s.state === "up" ? "pass" : "fail") : "skip"}` },
+        running ? (s.state === "up" ? "Up" : "Down") : "Keep-alive not running"), " ",
+      running ? `since ${local(s.since)} · checks every ${s.check_seconds} s · restarts after ${s.failures_before_restart} failed checks in a row · ` +
+        `${s.restarts_24h} restart(s) in 24 hours · server started by ${s.owner || "nobody"}`
+        : `last check ${local(s.checked_at)}. Start it with python3 -m throughline keepalive install.`);
+  const stale = up.this_server.out_of_date ? h("p", { class: "error" },
+    "This server is running older code than the files on disk. Restart it to use the latest version.") : null;
+  return h("section", { class: "card grid" },
+    h("div", { class: "eyebrow" }, `Keep-alive · ${up.installed === null ? "run in a terminal" : up.installed ? "starts at login" : "not installed to start at login"}`),
+    h("h2", {}, "Is the workspace up?"), head, stale,
+    up.events.length ? table(["When", "What", "Detail"], up.events.slice(0, 12).map(e =>
+      [local(e.at), labels[e.event] || e.event, e.detail]), { left: true }) : null,
+    h("p", { class: "note" }, "Outages and restarts are recorded only on this device, in the report folder's uptime folder."));
+}
+
 async function issuesView(panel) {
-  const [list, latest] = await Promise.all([api("/api/admin/reports"), api("/api/admin/reports/latest").catch(() => null)]);
+  const [list, latest, up] = await Promise.all([api("/api/admin/reports"), api("/api/admin/reports/latest").catch(() => null),
+    api("/api/admin/uptime").catch(() => null)]);
   const job = list.job;
   const run = h("button", { class: "primary", type: "button", disabled: job.running, onclick: async () => {
     run.disabled = true;
@@ -740,6 +784,7 @@ async function issuesView(panel) {
     h("div", { class: "toolbar" }, run, status),
     job.error ? h("p", { class: "error" }, job.error) : null,
     h("p", { class: "note" }, "Reports are saved only on this device, in the report folder shown below. Nothing is emailed or posted."))];
+  if (up) parts.push(uptimeCard(up));
   if (latest) {
     const c = latest.counts;
     parts.push(h("section", { class: "card grid" },

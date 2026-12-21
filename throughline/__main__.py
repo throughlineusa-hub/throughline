@@ -93,18 +93,70 @@ def serve(settings):
         httpd.server_close()
 
 
+def keep_up(settings, action):
+    from . import keepalive
+    if action == "run":
+        keeper = keepalive.Keeper(settings)
+        try:
+            keeper.run()
+        except keepalive.AlreadyRunning as exc:
+            raise ValueError(str(exc)) from None
+        return
+    if action == "install":
+        path = keepalive.install(settings)
+        print(f"Keep-alive installed: {path}")
+        print("It starts now and at every login, and watches http://"
+              f"{settings.host}:{settings.port}. Checking that it answers…", flush=True)
+        import time
+        deadline = time.monotonic() + 150
+        while time.monotonic() < deadline:
+            found = keepalive.read(settings)["status"]
+            if found and found.get("keeper_running") and found["state"] == "up":
+                break
+            time.sleep(1)
+    elif action == "uninstall":
+        removed = keepalive.uninstall(settings)
+        print("Keep-alive removed; it no longer starts at login." if removed else "The keep-alive was not installed.")
+        print("A server it started has stopped. A server started another way keeps running.")
+        return
+    found = keepalive.read(settings, limit=8)
+    status = found["status"]
+    if found["installed"] is not None:
+        print(f"Login agent installed: {'yes' if found['installed'] else 'no'} · "
+              f"loaded by macOS: {'yes' if keepalive.loaded() else 'no'}")
+    if not status:
+        print("No keep-alive record yet. Start it with: python3 -m throughline keepalive install")
+        return
+    print(f"Workspace {status['url']}: {status['state'].upper()} since {status['since']} UTC · "
+          f"watched by keep-alive process {status['keeper_pid']} "
+          f"({'last check ' + str(status['checked_seconds_ago']) + ' s ago' if status['keeper_running'] else 'not running'})")
+    if status["owner"]:
+        print(f"Server started by: {status['owner']}" + (f" (process {status['server_pid']})" if status["server_pid"] else ""))
+    print(f"Restarts in the last 24 hours: {status['restarts_24h']}")
+    if status["out_of_date"]:
+        print("Note: the running server uses older code than the files on disk. Restart it to apply the update.")
+    print("Recent events (UTC):")
+    for event in found["events"]:
+        print(f"  {event['at']} {event['event']}{': ' + event['detail'] if event['detail'] else ''}")
+
+
 def automate(folder, status_only):
     if status_only:
         runs = automation.summary(folder)["runs"]
         if not runs:
             print("No reporting runs yet. Prepare the fictional deliveries, then run python3 -m throughline automate.")
     else:
+        print("Backtesting 3 times in disposable copies before the live run…", flush=True)
         runs = [automation.run(folder)]
+    labels = dict(automation.BACKTESTS)
     for run in runs:
         elapsed = "—" if run["duration_ms"] is None else f"{run['duration_ms'] / 1000:.2f} s"
         cutoff = f" · cutoff {run['cutoff']}" if run["cutoff"] else ""
         print(f"#{run['id']} {run['started_at']} · {run['actor']} · {run['status'].upper()} · "
               f"{automation.STEPS[run['step']]}{cutoff} · {elapsed} · {run['added']} new deliveries")
+        for test in run.get("backtests", []) if not status_only or run is runs[0] else []:
+            print(f"    Backtest {test['attempt']} of {len(automation.BACKTESTS)} · {labels[test['scenario']]} · "
+                  f"{test['status'].upper()} · {test['duration_ms'] / 1000:.2f} s · {test['added']} new deliveries")
         if run["message"]:
             print(run["message"])
         if run["recovery"]:
@@ -130,6 +182,9 @@ def main():
     workflow = commands.add_parser("automate", help="load and verify all prepared fictional reports in one run")
     workflow.add_argument("--status", action="store_true", help="show recent runs without starting a new one")
     commands.add_parser("serve", help="start the local interactive workspace (settings from THROUGHLINE_* variables)")
+    keep = commands.add_parser("keepalive", help="keep the workspace running: health checks and restarts on this computer")
+    keep.add_argument("action", choices=["install", "status", "uninstall", "run"],
+                      help="install (macOS: now and at every login), status, uninstall, or run in this terminal")
     acc = commands.add_parser("accounts", help="seed, list or reset the local practice accounts")
     acc.add_argument("action", choices=["seed", "list", "reset"])
     acc.add_argument("username", nargs="?", help="for reset: the account to give a new temporary password")
@@ -147,6 +202,8 @@ def main():
         folder = settings.data
         if args.command == "automate":
             return automate(folder, args.status)
+        if args.command == "keepalive":
+            return keep_up(settings, args.action)
         if args.command in ("serve", "autotest", "accounts"):
             from . import autotest
             if args.command == "accounts":

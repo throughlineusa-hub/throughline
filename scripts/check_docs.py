@@ -179,6 +179,9 @@ def check_system_integrity(docs, files, errors):
         "fictional reporting automation": "throughline/automation.py",
         "run history": "throughline/sql/automation.sql",
         "reporting automation tests": "tests/test_automation.py",
+        "automation backtest rule": "automation-rule.md",
+        "workspace keep-alive": "throughline/keepalive.py",
+        "keep-alive tests": "tests/test_keepalive.py",
         "exercise schema": "throughline/sql/schema.sql",
         "property measures": "throughline/sql/metrics.sql",
         "history receipt view": "throughline/sql/history.sql",
@@ -288,6 +291,19 @@ def check_system_integrity(docs, files, errors):
     for token in ("python3 -m throughline serve", "python3 -m throughline autotest"):
         if token not in feature or token not in verify:
             errors.append(f"Workspace controls: missing operator or verification command {token!r}")
+    if "three backtests before automation and a workspace that stays up" not in decision:
+        errors.append("Decision log: record the three-backtest automation rule and keep-alive decision")
+    rule = docs.get("automation-rule.md", "").lower()
+    if "three backtests" not in rule or "does not run" not in rule or "no switch" not in rule:
+        errors.append("automation-rule.md: require three backtests, stop the live run on failure and allow no bypass")
+    for name in (VERIFY, "business/mvp-skeleton.md", "docs/local-workspace.md", "AGENTS.md"):
+        for token in ("automation-rule.md", "python3 -m throughline keepalive"):
+            if token == "python3 -m throughline keepalive" and name == "AGENTS.md":
+                continue
+            if token not in docs.get(name, "").lower():
+                errors.append(f"{name}: missing backtest or keep-alive control {token!r}")
+    if config_path.is_file() and '"automation-rule.md"' not in config_path.read_text(encoding="utf-8"):
+        errors.append("opencode.jsonc: load automation-rule.md as a standing project instruction")
     if "password sign-in, saved accounts and per-organization databases" not in decision:
         errors.append("Decision log: record the password sign-in, saved accounts and per-organization database decision")
     if "practice accounts" not in feature or "practice accounts" not in docs.get("platform-rule.md", "").lower():

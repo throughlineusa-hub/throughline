@@ -152,3 +152,13 @@ with closing(results.reader(config.load().data / "automation.sqlite")) as db:
 ```
 
 3. **Together, verify value.** Start with identical prepared inputs and matching archive states. Compare `ingest`, `history`, `check-history` and the [worked checks](../synthetic/expected-results.md#fictional-automation-checks) with `automate`. In both trials include the same analyst review and any corrections or retries. Record active minutes and unattended waiting separately. Subtract automated-path active minutes from manual-path active minutes; keep initial setup separate. A two-second run alone tells us nothing about staff time saved or client benefit.
+
+## 2026-12-21 — Three backtests and a workspace that stays up
+
+The [backtest and keep-alive decision](../business/decision-log.md#2026-12-20--three-backtests-before-automation-and-a-workspace-that-stays-up) added a standing [automation rule](../automation-rule.md) and a [keep-alive](../docs/local-workspace.md#keep-the-workspace-running).
+
+1. **Richard:** In the Automation Center, choose **Run now** and open **Details** for the new run. Which backtest would catch a delivery file that was edited after it was loaded, and which would catch a run that adds the same records twice? Compare your answer with the table in the rule.
+2. **Lloyd:** In [`automation.py`](../throughline/automation.py), find `_backtest`. Why does backtest 2 start from a *copy* of the saved history rather than the real one, and why does the live run compare its reports with the backtested ones before it publishes?
+3. **Together:** Run `python3 -m throughline keepalive status`. Then, in [`keepalive.py`](../throughline/keepalive.py), find why the keep-alive waits for 3 failed checks before calling an outage, and why it never stops a server it did not start.
+
+While this was built, the backtests changed one existing test on purpose: a damaged report used to fail *after* two deliveries were added to the real archive. Now the first backtest catches it and the real archive does not change at all.

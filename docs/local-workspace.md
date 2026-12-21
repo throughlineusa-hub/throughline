@@ -1,6 +1,6 @@
 # Run the interactive workspace and auto-tests
 
-**Decision this serves:** Can a property firm's admins and employees each explore the maintenance and property measures they are allowed to see, and can ThroughLine's admin team tell quickly when the software breaks? This guide covers the [local workspace decision](../business/decision-log.md#2026-12-20--local-interactive-workspace-organization-roles-and-auto-tests), the [password and isolation decision](../business/decision-log.md#2026-12-20--password-sign-in-saved-accounts-and-per-organization-databases) and the standing [platform development rule](../platform-rule.md). Everything uses fictional organizations, people and records and runs only on this computer.
+**Decision this serves:** Can a property firm's admins and employees each explore the maintenance and property measures they are allowed to see, and can ThroughLine's admin team tell quickly when the software breaks? This guide covers the [local workspace decision](../business/decision-log.md#2026-12-20--local-interactive-workspace-organization-roles-and-auto-tests), the [password and isolation decision](../business/decision-log.md#2026-12-20--password-sign-in-saved-accounts-and-per-organization-databases), the [backtest and keep-alive decision](../business/decision-log.md#2026-12-20--three-backtests-before-automation-and-a-workspace-that-stays-up) and the standing [platform development rule](../platform-rule.md) and [automation backtest rule](../automation-rule.md). Everything uses fictional organizations, people and records and runs only on this computer.
 
 **New terms.** A **server** is a program that waits for requests and answers them; here the browser asks it for pages and data. A **front end** is what runs in the browser (the page, buttons and charts in `throughline/web/`). The **back end** is the server code (`throughline/server.py`) that checks who is asking and returns only their data. An **API endpoint** is one address the front end calls for data, such as `/api/maintenance?scope=R01`. A **session variable** (environment variable) is a named setting your terminal passes to programs it starts, for example `THROUGHLINE_PORT=8800`. The [glossary](../learning/glossary.md) also explains password hashes, two-step sign-in, lockout and audit trails.
 
@@ -14,7 +14,7 @@ python3 -m throughline prepare
 python3 -m throughline serve
 ```
 
-`demo` builds the fictional batch and `prepare` creates the inbox. The first `serve` creates the practice accounts (see below), repeats the `check` comparison, then prints an address such as `http://127.0.0.1:8765`. Open it in a browser. Use the [Automation Center](#automation-center) to load the three historical cutoffs. Press Ctrl+C in Terminal to stop. The server refuses to listen on any address other than this computer's own (127.0.0.1, ::1 or localhost).
+`demo` builds the fictional batch and `prepare` creates the inbox. The first `serve` creates the practice accounts (see below), repeats the `check` comparison, then prints an address such as `http://127.0.0.1:8765`. Open it in a browser. Use the [Automation Center](#automation-center) to load the three historical cutoffs. Press Ctrl+C in Terminal to stop. The server refuses to listen on any address other than this computer's own (127.0.0.1, ::1 or localhost). To keep it running without a Terminal window, use the [keep-alive](#keep-the-workspace-running).
 
 ## Sign in and accounts
 
@@ -60,12 +60,32 @@ Use the [Phase 1 testing checklist](phase-1/README.md) to compare your run with 
 
 **Question for the firm's admin:** Is the latest report ready to review, or does a step need attention? Sign in as `org1.admin`. Under the [Phase 1 decision](../business/decision-log.md#2026-12-20--phase-1-fictional-reporting-automation), this is the only fictional firm with prepared deliveries. The server checks both the role and the firm for every request.
 
-1. Open **Automation Center → Run now**. Watch **Check exports → Update history → Build reports → Verify reports → Refresh timeline**. The server finishes the job even if you leave the tab. A second start is refused while it runs.
-2. Open **Run history → Details** for the stop point, cutoff when known, result and next step. Filter the latest 50 attempts by result. The browser shows local times. Each row is one attempt; **New deliveries** counts accepted cutoffs added in that attempt, not requests or events.
+1. Open **Automation Center → Run now**. Watch **Backtest 3 times → Check exports → Update history → Build reports → Verify reports → Refresh timeline**. The server finishes the job even if you leave the tab. A second start is refused while it runs.
+2. Open **Run history → Details** for the stop point, cutoff when known, result, next step and the three backtests. Filter the latest 50 attempts by result. The browser shows local times. Each row is one attempt; **New deliveries** counts accepted cutoffs added in that attempt, not requests or events.
 3. On **Successful**, select **Review maintenance →**, then **R01**. The last verified cutoff is October 5, 2026, exclusive. Look for **37.93 hours**, 11 known waits out of 11 closures for the September 28 week. Review the open work too. The workflow does not approve findings or send reports.
 4. **Incomplete** means required files are missing or the process stopped unexpectedly. **Failed** means a check or operation failed. The last successful run stays visible. Correct the cause before choosing **Retry workflow**. Never edit the checks to force success. Try a [failure and recovery in a disposable folder](property-backend.md#practice-a-failure-and-retry).
 
-From Terminal, `python3 -m throughline automate` runs the same workflow. `python3 -m throughline automate --status` shows the recent attempts in UTC. Both use the same local run history, separate from the account audit trail and the operator's **Issues** panel. The auto-test timer runs software checks only.
+**Three backtests before every run.** Under the [automation backtest rule](../automation-rule.md), each run first replays the whole workflow three times in disposable copies: from an empty archive, from a copy of today's saved history, and once more on that copy. Each must pass the worked answers; the second must leave earlier reports unchanged, the third must add nothing, and all three must produce the same reports. Only then does the live run start, and it may publish only those same reports. If a backtest fails, the run shows **Failed** or **Incomplete** at **Backtest 3 times**, says which backtest stopped and why, and the real history and reports stay exactly as they were. A run takes about 8 seconds instead of 2. There is no switch to skip the backtests.
+
+From Terminal, `python3 -m throughline automate` runs the same workflow and prints each backtest. `python3 -m throughline automate --status` shows the recent attempts in UTC. Both use the same local run history, separate from the account audit trail and the operator's **Issues** panel. The auto-test timer runs software checks only.
+
+## Keep the workspace running
+
+**Question for the admin team:** Is the workspace up right now, and if it went down, when and why? The [keep-alive](../throughline/keepalive.py) watches `http://127.0.0.1:8765/api/health` every 10 seconds.
+
+```sh
+python3 -m throughline keepalive install
+python3 -m throughline keepalive status
+```
+
+- **On a Mac, `install`** adds a login agent (a small definition in `~/Library/LaunchAgents` that macOS runs when you sign in). It starts the keep-alive now and at every login, and macOS starts the keep-alive again if it stops. macOS may show a notice that a background item was added. Remove it with `python3 -m throughline keepalive uninstall`. On another computer, run `python3 -m throughline keepalive run` in a Terminal window that stays open.
+- **Nothing listening:** it starts the server right away, with the same `THROUGHLINE_*` settings.
+- **Not answering:** it waits for **3 failed checks in a row** (about 30 seconds) so a slow moment is not an outage. If it started that server, it stops and restarts it. If another program holds the port, it records that and never stops someone else's program.
+- **Crashes in a row:** each new start waits longer (10 seconds, then up to 5 minutes), so a broken setting cannot spin. After 10 healthy minutes it restarts immediately again.
+- **Older code:** after an update, it notes when the running server uses older code than the files on disk. Restart the server to apply the update.
+- **Where to look:** sign in as `operator` and open **Issues → Is the workspace up?**, or run `keepalive status`. Records stay on this device in `build/throughline/issues/uptime/`: `status.json`, `events.jsonl`, `keeper.log` and `server.log`.
+
+It works only while this Mac is on and you are signed in. It is not hosting, backups or outside monitoring, and it sends no alerts. It never changes data or reports, so it needs no backtest.
 
 ## How organizations are kept apart
 
@@ -99,7 +119,7 @@ python3 -m throughline serve
 python3 -m throughline autotest
 ```
 
-One command runs the [workspace tests](../tests/test_server.py), [reporting automation tests](../tests/test_automation.py), batch and history checks, December hand-calculated example and documentation checker. It then starts a private copy of the server **with its own throw-away practice accounts**, so your accounts are never changed. Live checks cover page security headers and table layout, the R01 known answer, reconciled totals, reporting workflow access, passwords and lockout, forced password change, two-step codes and reuse, role and organization limits, saved assignments after restart, operator tools, refused input, available property views and response time. Expect `PASS: 23 passed, 0 failed, 0 skipped` after verifying all three cutoffs. `--url http://127.0.0.1:8765` checks a server you already started, but only with checks that need no account; `--no-server` skips those live probes.
+One command runs the [workspace tests](../tests/test_server.py), [reporting automation tests](../tests/test_automation.py), [keep-alive tests](../tests/test_keepalive.py), batch and history checks, December hand-calculated example and documentation checker. Two more checks run the real code in disposable folders: **Automation: three backtests before every run** passes a clean run, then edits a delivery and confirms the backtests block the live run with the real files untouched; **Keep-alive: restarts the server and reports outages** starts a stopped server, restarts it after a crash and reports a port that stops answering. It then starts a private copy of the server **with its own throw-away practice accounts**, so your accounts are never changed. Live checks cover page security headers and table layout, the R01 known answer, reconciled totals, reporting workflow access, passwords and lockout, forced password change, two-step codes and reuse, role and organization limits, saved assignments after restart, operator tools and uptime, refused input, available property views and response time. Expect `PASS: 25 passed, 0 failed, 0 skipped` after verifying all three cutoffs. It takes about three minutes. `--url http://127.0.0.1:8765` checks a server you already started, but only with checks that need no account; `--no-server` skips those live probes.
 
 **Where the admin team sees issues.** Each run writes a dated `.json` and `.md` file plus `latest.json` and `latest.md` to the report folder, keeping the latest 50 runs. Sign in as `operator` and open **Issues** to read the latest result, failed checks with their evidence and the command to reproduce each one, or to start a run. By founder decision, reports stay on this device; nothing is emailed or posted.
 
@@ -107,4 +127,4 @@ One command runs the [workspace tests](../tests/test_server.py), [reporting auto
 
 ## Limits
 
-These are practice accounts for fictional organizations on one computer. There is no email or text delivery of codes or resets, no recovery codes and no single sign-on. Separate database files keep organizations' queries apart; they are not encryption and do not protect against someone with access to the computer. Employee limits inside an organization are enforced by the application. The server is not hardened for a network. It is not the [subscriber platform](../business/mvp-skeleton.md#after-the-pilot) and does not authorize client data, hosting, backups, deployment or a delivery channel.
+These are practice accounts for fictional organizations on one computer. There is no email or text delivery of codes or resets, no recovery codes and no single sign-on. Separate database files keep organizations' queries apart; they are not encryption and do not protect against someone with access to the computer. Employee limits inside an organization are enforced by the application. The server is not hardened for a network. The keep-alive keeps it running on this computer only. It is not the [subscriber platform](../business/mvp-skeleton.md#after-the-pilot) and does not authorize client data, hosting, backups, deployment or a delivery channel.

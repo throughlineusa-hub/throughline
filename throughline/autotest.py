@@ -202,7 +202,7 @@ def account_checks(client, logins, restart=None):
         me = sign(ORG_ADMIN)
         status, data = client.json(path)
         _expect(me.get("can_run_automation") and status == 200 and
-                [s["key"] for s in data["steps"]] == ["inputs", "load", "build", "verify", "save"],
+                [s["key"] for s in data["steps"]] == ["backtest", "inputs", "load", "build", "verify", "save"],
                 "fictional firm's admin cannot inspect the reporting workflow")
         _expect(all(r["status"] in ("running", "success", "failed", "incomplete") for r in data["runs"]),
                 "unexpected reporting run status")
@@ -334,10 +334,13 @@ def account_checks(client, logins, restart=None):
         _expect(status == 200, f"audit trail returned {status}")
         named = [e for e in log["audit"] if e["action"] == "signed_in"]
         _expect(named and all(e["actor_name"] for e in named), "audit trail shows ids instead of usernames")
+        status, up = client.json("/api/admin/uptime")
+        _expect(status == 200 and "events" in up and up["this_server"]["code"], f"uptime panel returned {status}")
         sign(ORG_ADMIN)
-        status, _ = client.json("/api/admin/reports")
-        _expect(status == 403, f"client org admin reading platform reports returned {status}, expected 403")
-        return "operator creates organizations and reads reports and the audit trail; sees no client rows"
+        for path in ("/api/admin/reports", "/api/admin/uptime"):
+            status, _ = client.json(path)
+            _expect(status == 403, f"client org admin reading {path} returned {status}, expected 403")
+        return "operator creates organizations and reads reports, uptime and the audit trail; sees no client rows"
 
     def history():
         sign(ORG_ADMIN)
@@ -458,6 +461,103 @@ def _git():
         return {"commit": None, "uncommitted_changes": None}
 
 
+def backtest_gate_check():
+    """The standing automation rule, live: three backtests pass, and a broken delivery blocks the run.
+
+    Uses a disposable folder, never the real data, and runs the real workflow code.
+    """
+    from tempfile import TemporaryDirectory
+    from . import automation, delivery, history
+
+    def run():
+        with TemporaryDirectory(prefix="throughline-autotest-") as temp:
+            folder = Path(temp)
+            delivery.prepare(folder / "inbox")
+            done = automation.run(folder, "Auto-test")
+            passed = [b["scenario"] for b in done["backtests"] if b["status"] == "pass"]
+            if done["status"] != "success" or passed != ["scratch", "saved", "repeat"]:
+                return "fail", "a clean run did not pass all three backtests", json.dumps(done, indent=1)[:3000]
+            reports = {p: p.read_bytes() for p in (folder / "history").rglob("*") if p.is_file()}
+            archive = (folder / history.DB).read_bytes()
+            # Deliberately broken: an accepted delivery is edited after it was loaded.
+            changed = folder / "inbox" / "2026-09-28" / "requests.csv"
+            changed.write_bytes(changed.read_bytes().replace(b"W0001", b"W9999", 1))
+            blocked = automation.run(folder, "Auto-test")
+            after = {p: p.read_bytes() for p in (folder / "history").rglob("*") if p.is_file()}
+            if (blocked["status"] == "success" or blocked["step"] != "backtest" or blocked["added"]
+                    or "did not run" not in blocked["message"]):
+                return "fail", "an edited delivery was not stopped by the backtests", json.dumps(blocked, indent=1)[:3000]
+            if after != reports or (folder / history.DB).read_bytes() != archive:
+                return "fail", "a blocked run changed the history or reports", ""
+            return "pass", (f"3 of 3 backtests passed before the live run "
+                            f"({sum(b['duration_ms'] for b in done['backtests']) / 1000:.1f} s); an edited delivery "
+                            f"was stopped by backtest {blocked['backtests'][-1]['attempt']} with the real files untouched"), ""
+    return ("Automation: three backtests before every run",
+            "python3 -m unittest discover -s tests -p 'test_automation.py'", run)
+
+
+def free_port():
+    import socket
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def keepalive_check(settings):
+    """The keep-alive, live: it starts a stopped server and reports a port that stops answering.
+
+    Uses free ports and a disposable folder; the workspace people use is never touched.
+    """
+    import socket
+    from dataclasses import replace
+    from tempfile import TemporaryDirectory
+    from . import keepalive
+
+    def run():
+        with TemporaryDirectory(prefix="throughline-keepalive-") as temp:
+            root = Path(temp)
+            (root / "data").mkdir()
+            local = replace(settings, host="127.0.0.1", port=free_port(), data=root / "data",
+                            accounts=root / "accounts.sqlite", report_dir=root / "issues",
+                            verify_on_start=False, autotest_minutes=0)
+            keeper = keepalive.Keeper(local, interval=0.2, backoff=(0, 0.2), start_seconds=60, probe_seconds=2)
+            hung = None
+            try:
+                if not keeper.check() or not keeper.child:
+                    return "fail", "the keep-alive did not start a stopped server", keeper._log_tail()
+                first = keeper.child.pid
+                keeper.child.kill()
+                keeper.child.wait(10)
+                deadline = time.monotonic() + 20
+                restarted = lambda: keeper.state == "up" and keeper._child_alive() and keeper.child.pid != first  # noqa: E731
+                while time.monotonic() < deadline and not restarted():
+                    keeper.check()
+                    time.sleep(0.25)
+                if not restarted():
+                    return "fail", "the keep-alive did not restart a crashed server", keeper._log_tail()
+                # Deliberately broken: a program holds a port and never answers.
+                hung = socket.socket()
+                hung.bind(("127.0.0.1", 0))
+                hung.listen(8)
+                watcher = keepalive.Keeper(replace(local, port=hung.getsockname()[1]), interval=0.2,
+                                           probe_seconds=0.3)
+                states = []
+                for _ in range(watcher.failures):
+                    watcher.check()
+                    states.append(watcher.state)
+                events = [e["event"] for e in keepalive.read(local)["events"]]
+                if states[-1] != "down" or "down" in states[:-1] or "port_busy" not in events or watcher.child:
+                    return "fail", "a port that stopped answering was not reported after 3 checks", json.dumps(events)
+                return "pass", ("started a stopped server, restarted it after a crash, and reported a port that "
+                                f"stopped answering after {watcher.failures} failed checks without stopping its program"), ""
+            finally:
+                keeper.release()
+                if hung:
+                    hung.close()
+    return ("Keep-alive: restarts the server and reports outages",
+            "python3 -m unittest discover -s tests -p 'test_keepalive.py'", run)
+
+
 def project_checks(settings):
     no_history = lambda: None if (settings.data / "history.sqlite").is_file() else (  # noqa: E731
         "no history loaded; run python3 -m throughline prepare, then ingest")
@@ -467,6 +567,8 @@ def project_checks(settings):
         command_check("History and dated reports", ["-m", "throughline", "check-history"], skip=no_history),
         command_check("December hand-calculated example", ["scripts/pilot_example.py"]),
         command_check("Documentation links and shared facts", ["scripts/check_docs.py"]),
+        backtest_gate_check(),
+        keepalive_check(settings),
     ]
 
 

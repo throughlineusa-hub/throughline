@@ -29,6 +29,14 @@ class AutomationTests(unittest.TestCase):
                               cwd=database.ROOT, env=dict(os.environ, THROUGHLINE_DATA=str(self.folder)),
                               capture_output=True, text=True, timeout=60)
 
+    def blocked(self, run, attempt, step):
+        """A backtest stopped the run: the live workflow never started."""
+        failed = [b for b in run["backtests"] if b["status"] == "fail"]
+        self.assertEqual(run["step"], "backtest", run["message"])
+        self.assertEqual([(b["attempt"], b["step"]) for b in failed], [(attempt, step)], run["backtests"])
+        self.assertIn("The live workflow did not run.", run["message"])
+        self.assertEqual(run["added"], 0)
+
     def published(self):
         root = self.folder / "history"
         return {f.relative_to(root): f.read_bytes() for f in root.rglob("*") if f.is_file()}
@@ -76,7 +84,10 @@ class AutomationTests(unittest.TestCase):
 
         with patch.object(results, "export", wrong_in_both_builds):
             failed = automation.run(self.folder)
-        self.assertEqual((failed["status"], failed["step"], failed["cutoff"]), ("failed", "verify", "2026-09-28"))
+        # The first backtest catches it, so nothing reaches the real archive or reports.
+        self.assertEqual((failed["status"], failed["cutoff"]), ("failed", "2026-09-28"))
+        self.blocked(failed, 1, "verify")
+        self.assertFalse((self.folder / history.DB).exists())
         self.assertFalse(self.published())
 
     def test_verification_failure_preserves_prior_timeline_and_recovers(self):
@@ -90,9 +101,13 @@ class AutomationTests(unittest.TestCase):
                 (destination / "2026-09-28" / "weekly.csv").write_bytes(b"wrong")
             return build(folder, verify, destination=destination)
 
+        archive = (self.folder / history.DB).read_bytes()
         with patch.object(pipeline, "historical_reports", damage_staged_copy):
             failed = automation.run(self.folder)
-        self.assertEqual((failed["status"], failed["step"], failed["added"]), ("failed", "verify", 2))
+        # Before the backtest rule this run added two deliveries, then failed. Now nothing is added.
+        self.assertEqual(failed["status"], "failed")
+        self.blocked(failed, 1, "verify")
+        self.assertEqual((self.folder / history.DB).read_bytes(), archive)
         self.assertEqual(self.published(), before)
         self.assertIsNone(automation.summary(self.folder)["last_success"])
 
@@ -122,7 +137,8 @@ class AutomationTests(unittest.TestCase):
         changed = self.inbox / "2026-09-28" / "requests.csv"
         changed.write_bytes(changed.read_bytes().replace(b"W0001", b"W9999"))
         bad = automation.run(self.folder)
-        self.assertEqual((bad["status"], bad["step"], bad["cutoff"]), ("failed", "inputs", "2026-09-28"))
+        self.assertEqual((bad["status"], bad["cutoff"]), ("failed", "2026-09-28"))
+        self.blocked(bad, 1, "inputs")
         self.assertNotIn("W9999", json.dumps(bad))
         self.assertEqual(automation.summary(self.folder)["last_success"]["id"], recovered["id"])
         self.assertEqual(verified, self.published())
@@ -130,9 +146,86 @@ class AutomationTests(unittest.TestCase):
         # Changing only the second layout is valid on first import but not on replay.
         delivery.prepare(self.inbox, layout="standard", replace=True)
         mismatch = automation.run(self.folder)
-        self.assertEqual((mismatch["status"], mismatch["step"], mismatch["cutoff"]), ("failed", "load", "2026-09-28"))
+        self.assertEqual((mismatch["status"], mismatch["cutoff"]), ("failed", "2026-09-28"))
+        self.blocked(mismatch, 2, "load")
         self.assertIn("layout", mismatch["recovery"])
         self.assertEqual(verified, self.published())
+
+    def test_three_backtests_gate_every_run_and_are_kept(self):
+        done = automation.run(self.folder)
+        self.assertEqual(done["status"], "success", done["message"])
+        self.assertEqual([(b["attempt"], b["scenario"], b["status"]) for b in done["backtests"]],
+                         [(1, "scratch", "pass"), (2, "saved", "pass"), (3, "repeat", "pass")])
+        self.assertEqual([b["added"] for b in done["backtests"]], [3, 3, 0])
+        self.assertEqual(automation.summary(self.folder)["runs"][0]["backtests"], done["backtests"])
+        with closing(sqlite3.connect(self.folder / automation.DB)) as db:
+            for sql in ("UPDATE automation_backtests SET status='pass'", "DELETE FROM automation_backtests"):
+                with self.assertRaises(sqlite3.IntegrityError):
+                    db.execute(sql)
+        self.assertFalse(hasattr(automation, "skip_backtests"))
+        self.assertNotIn("gate", automation.run.__code__.co_varnames)
+
+    def test_backtest_2_protects_earlier_reports(self):
+        automation.run(self.folder)
+        report = self.folder / "history" / "2026-09-21" / "weekly.csv"
+        report.write_bytes(report.read_bytes() + b"\nedited by hand")
+        before, archive = self.published(), (self.folder / history.DB).read_bytes()
+        blocked = automation.run(self.folder)
+        self.assertEqual(blocked["status"], "failed")
+        self.blocked(blocked, 2, "save")
+        self.assertEqual(self.published(), before)
+        self.assertEqual((self.folder / history.DB).read_bytes(), archive)
+
+    def test_backtest_3_blocks_a_run_that_would_add_records_twice(self):
+        ingest = history.ingest
+
+        def always_reports_new(folder, day):
+            ingest(folder, day)
+            return True
+
+        with patch.object(history, "ingest", always_reports_new):
+            blocked = automation.run(self.folder)
+        self.assertEqual(blocked["status"], "failed")
+        self.blocked(blocked, 3, "save")
+        self.assertIn("add records", blocked["message"])
+        self.assertFalse((self.folder / history.DB).exists())
+
+    def test_live_run_must_match_the_backtests(self):
+        backtest = automation._backtest
+
+        def files_change_during_backtests(folder, record):
+            outcome = backtest(folder, record)
+            (self.inbox / "2026-09-21" / "manifest.json").touch()
+            (self.inbox / ".note").write_text("changed", encoding="utf-8")
+            return outcome
+
+        with patch.object(automation, "_backtest", files_change_during_backtests):
+            moved = automation.run(self.folder)
+        self.assertEqual((moved["status"], moved["step"]), ("failed", "backtest"))
+        self.assertIn("changed while the backtests ran", moved["message"])
+        self.assertFalse((self.folder / history.DB).exists())
+        (self.inbox / ".note").unlink()
+
+        def different_expectation(folder, record):
+            outcome = backtest(folder, record)
+            outcome["expected"] = dict(outcome["expected"], **{"index.html": "0" * 64})
+            return outcome
+
+        with patch.object(automation, "_backtest", different_expectation):
+            differs = automation.run(self.folder)
+        self.assertEqual((differs["status"], differs["step"]), ("failed", "verify"))
+        self.assertIn("differ from the backtested reports", differs["message"])
+        self.assertFalse(self.published())
+
+    def test_autotest_reports_a_run_without_backtests(self):
+        """Check the checker: if the gate were removed, the auto-test must fail."""
+        execute = automation._execute
+        name, _, check = autotest.backtest_gate_check()
+        self.assertEqual(check()[0], "pass")
+        with patch.object(automation, "_execute",
+                          lambda folder, run_id, lock, gate=True: execute(folder, run_id, lock, gate=False)):
+            status, summary, _ = check()
+        self.assertEqual((status, summary), ("fail", "a clean run did not pass all three backtests"))
 
     def test_interruption_and_cross_process_exclusion(self):
         with patch.object(delivery, "read", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):

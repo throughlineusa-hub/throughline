@@ -16,26 +16,26 @@ Leave that window open. Sign in as `org1.admin`. Use your existing password or f
 
 ## 2. Check the workflow and the figures
 
-- [ ] Choose **Automation Center → Run now**. Watch the five steps from **Check exports** through **Refresh timeline**.
-- [ ] Open **Run history → Details**. Expect **Successful**, three verified reports and a last verified cutoff of **October 5, 2026**. An empty archive adds three deliveries. If all three are already loaded, zero new deliveries is correct.
+- [ ] Choose **Automation Center → Run now**. Watch the six steps from **Backtest 3 times** through **Refresh timeline**. Under the [automation backtest rule](../../automation-rule.md), the run replays itself three times in disposable copies before it touches the real files, so it takes about 8 seconds.
+- [ ] Open **Run history → Details**. Expect **Successful**, three passing backtests, three verified reports and a last verified cutoff of **October 5, 2026**. An empty archive adds three deliveries. If all three are already loaded, zero new deliveries is correct.
 - [ ] Run it again. Expect a new attempt with **0 new deliveries**. The archive still contains 5,796 distinct events. In a second Terminal window, `python3 -m throughline automate --status` shows the same attempts in UTC.
 - [ ] Choose **Review maintenance → R01**. For the week starting September 28, check **18 new = 11 closed + 6 open + 1 canceled**. All 11 closures have known waits. The [median from assignment to first visit](../../synthetic/expected-results.md#fictional-automation-checks) is **37.93 hours**.
 
 ## 3. Check access and recovery
 
 - [ ] Sign out between [practice accounts](../local-workspace.md#sign-in-and-accounts). `org1.rentals` sees R01 and R02; `org1.association` sees A01. `org2.admin` sees only its own organization. None can open the first firm's Automation Center.
-- [ ] In a second Terminal window in the project folder, run the command below. It uses disposable folders to test missing or changed files, incorrect calculations, overlapping and interrupted runs, access and recovery. Expect five tests ending in `OK`.
+- [ ] In a second Terminal window in the project folder, run the command below. It uses disposable folders to test missing or changed files, incorrect calculations, overlapping and interrupted runs, access and recovery. Expect ten tests ending in `OK`; they take about two minutes.
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_automation.py' -v
 ```
 
 - [ ] To reproduce the failure yourself, follow the [isolated retry exercise](../property-backend.md#practice-a-failure-and-retry). Compare the result with the screenshots below.
-- [ ] Sign in as `operator` and select **Issues → Run auto-tests now**, or run `python3 -m throughline autotest` from Terminal. With all three reports verified, expect **23 passed, 0 failed, 0 skipped**. For a failure, open the check's details and use its reproduction command.
+- [ ] Sign in as `operator` and select **Issues → Run auto-tests now**, or run `python3 -m throughline autotest` from Terminal. With all three reports verified, expect **25 passed, 0 failed, 0 skipped**. For a failure, open the check's details and use its reproduction command.
 
 ## Saved demonstration
 
-**Fictional run on one Mac, December 20, 2026.** These screenshots came from a separate test workspace. Your run numbers and times may differ.
+**Fictional run on one Mac, December 20, 2026, before the backtest rule.** These screenshots came from a separate test workspace. Runs now also show **Backtest 3 times** and take about 6 seconds longer. Your run numbers and times may differ.
 
 | Attempt | Result | Duration | New deliveries |
 |---|---|---:|---:|

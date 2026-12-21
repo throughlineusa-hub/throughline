@@ -24,3 +24,24 @@ BEGIN SELECT RAISE(ABORT, 'completed runs cannot be edited'); END;
 
 CREATE TRIGGER IF NOT EXISTS keep_run_history BEFORE DELETE ON automation_runs
 BEGIN SELECT RAISE(ABORT, 'run history cannot be deleted'); END;
+
+-- The three backtests that gate each run (automation-rule.md). One row per replay
+-- in a disposable copy; a failed backtest means the live workflow did not run.
+CREATE TABLE IF NOT EXISTS automation_backtests (
+    run_id INTEGER NOT NULL REFERENCES automation_runs (id),
+    attempt INTEGER NOT NULL CHECK (attempt BETWEEN 1 AND 3),
+    scenario TEXT NOT NULL CHECK (scenario IN ('scratch', 'saved', 'repeat')),
+    status TEXT NOT NULL CHECK (status IN ('pass', 'fail')),
+    step TEXT NOT NULL,
+    cutoff TEXT,
+    added INTEGER NOT NULL DEFAULT 0 CHECK (added >= 0),
+    duration_ms INTEGER CHECK (duration_ms >= 0),
+    message TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (run_id, attempt)
+);
+
+CREATE TRIGGER IF NOT EXISTS keep_backtests BEFORE UPDATE ON automation_backtests
+BEGIN SELECT RAISE(ABORT, 'backtest results cannot be edited'); END;
+
+CREATE TRIGGER IF NOT EXISTS keep_backtest_history BEFORE DELETE ON automation_backtests
+BEGIN SELECT RAISE(ABORT, 'backtest results cannot be deleted'); END;
