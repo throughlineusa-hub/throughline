@@ -250,7 +250,7 @@ flowchart LR
 
 **Versioned inputs.** Record code, field mappings, rules, fictional data, permitted cloud request fields and model and instruction versions. Keep client settings separate. Repeat the same tests on both computers. Numbers must match even if draft wording differs.
 
-**Registered capabilities.** Each capability, such as intake, monitoring or reporting, has a permanent identifier and its own specification in one registry; a change is tested against every capability that depends on it. An analyst-approved management report is a fingerprinted version that never changes.
+**Registered capabilities.** Each capability, such as intake, monitoring or reporting, has a permanent identifier and its own specification in one registry; a change is tested against every capability that depends on it. An analyst-approved management report is a fingerprinted version that never changes; a correction is a new version with its reason. In a fictional consulting firm, each client engagement has separate storage and only assigned consultants can open it.
 
 **Release candidate.** Package the proposed change and its test evidence together. Assign a version so the quality reviewer can test the exact package that would reach the client. A new edit requires a new build.
 

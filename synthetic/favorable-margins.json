@@ -1,0 +1,13 @@
+{
+  "note": "Favorable-change margins (Phase 4.5). A measure shows 'Favorable change (one month)' only when it moved at least this far the favorable way against the previous consecutive month, and 'Adverse movement (one month)' when it moved at least as far the other way. If that month is missing or held, the result is Unknown: nothing reaches further back. Only entries with status 'approved' are used; any other measure shows 'Not assessed'. Each entry names its source. These are fictional exercise settings, not targets.",
+  "version": "2026-12-21.1",
+  "comparison": "previous consecutive month",
+  "measures": {
+    "occupancy_pct": {"label": "Occupancy", "favorable": "up", "margin": 2, "unit": "%", "status": "approved",
+                      "source": "Founder Q16 (December 21, 2026), named 'approved margins' in the Phase 4.5 authorization"},
+    "collection_pct": {"label": "Rent collection", "favorable": "up", "margin": 1, "unit": "%", "status": "approved",
+                       "source": "Founder Q16 (December 21, 2026), named 'approved margins' in the Phase 4.5 authorization"},
+    "gross_margin_pct": {"label": "Gross margin", "favorable": "up", "margin": 2, "unit": "%", "status": "proposed",
+                         "source": "Recommended to the founder on December 21, 2026; not used until approved"}
+  }
+}

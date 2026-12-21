@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import automation, pipeline, recovery, results
+from . import automation, pipeline, recovery, results, services
 
 PROJECT = Path(__file__).resolve().parent.parent
 MANIFEST = "backup-manifest.json"
@@ -62,7 +62,11 @@ OPTIONAL = ("accounts.sqlite",)  # absent when THROUGHLINE_ACCOUNTS keeps practi
 # Found missing by the Phase 3.5 cross-phase test (a restored workspace had lost its intake evidence).
 INTAKE = ("intake.sqlite", "orchestrator.sqlite")
 # Phase 4 management reports: every version, review decision and effort record. Approved reports must survive a restore.
-MANAGEMENT = ("reports.sqlite",)
+# Phase 4.5 adds the client's stated targets.
+MANAGEMENT = ("reports.sqlite", "targets.sqlite")
+# Phase 4.5: each consulting engagement keeps its own folder with its own databases.
+ENGAGEMENTS = "engagements"
+ENGAGEMENT_DATABASES = (services.LEDGER, "intake.sqlite", "orchestrator.sqlite", "reports.sqlite", "targets.sqlite")
 
 
 def _databases(folder):
@@ -72,9 +76,33 @@ def _databases(folder):
     return [n for n in recovery.DATABASES + INTAKE + MANAGEMENT if (folder / n).is_file()]
 
 
+def _engagements(folder):
+    base = Path(folder) / ENGAGEMENTS
+    return sorted(p for p in base.iterdir() if (p / services.MARKER).is_file()) if base.is_dir() else []
+
+
+def _content(path):
+    with closing(results.reader(path)) as db:
+        if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+            raise ValueError(f"damaged practice database: {path.parent.name}/{path.name}")
+        return hashlib.sha256("\n".join(sorted(db.iterdump())).encode()).hexdigest()
+
+
 def _state(folder):
-    """recovery's content comparison, for the databases this workspace has."""
-    return recovery._state(folder, _databases(folder))
+    """recovery's content comparison, for the databases this workspace and its engagements have."""
+    state = recovery._state(folder, _databases(folder))
+    for where in _engagements(folder):
+        state[f"{ENGAGEMENTS}/{where.name}"] = {
+            services.MARKER: _hash(where / services.MARKER),
+            **{n: _content(where / n) for n in ENGAGEMENT_DATABASES if (where / n).is_file()},
+            **{n: automation._files(where / n) for n in ("intake", "inbox") if (where / n).is_dir()}}
+    return state
+
+
+def _copy_database(source, target):
+    # SQLite's online backup copies a consistent database even while it is open.
+    with closing(results.reader(source)) as src, closing(sqlite3.connect(target)) as dst:
+        src.backup(dst)
 
 
 def _copy(folder, target):
@@ -85,9 +113,17 @@ def _copy(folder, target):
     for name in REPORTS:
         shutil.copy2(folder / name, target / name)
     for name in _databases(folder):
-        # SQLite's online backup copies a consistent database even while it is open.
-        with closing(results.reader(folder / name)) as src, closing(sqlite3.connect(target / name)) as dst:
-            src.backup(dst)
+        _copy_database(folder / name, target / name)
+    for where in _engagements(folder):
+        place = target / ENGAGEMENTS / where.name
+        place.mkdir(parents=True)
+        shutil.copy2(where / services.MARKER, place / services.MARKER)
+        for name in ("intake", "inbox"):
+            if (where / name).is_dir():
+                shutil.copytree(where / name, place / name, ignore=shutil.ignore_patterns("*.sqlite*", "*.lock", "tmp*"))
+        for name in ENGAGEMENT_DATABASES:
+            if (where / name).is_file():
+                _copy_database(where / name, place / name)
 
 
 def _private(root):
@@ -106,6 +142,10 @@ def _rebuilds(root):
         receipts = pipeline.historical_reports(trial, verify=True)
         if automation._files(trial / "history") != state["history"]:
             raise ValueError("a dated report in the backup differs from the history it was built from")
+        for where in _engagements(trial):  # every recorded engagement check must rebuild from its own ledger
+            for cutoff in services.cutoffs(where):
+                for check in services.checks(where, cutoff):
+                    services.proof(where, cutoff, check["key"])
     return state, receipts
 
 
@@ -136,6 +176,7 @@ def create(folder, destination, now=None):
         manifest = {
             "created_at": (now or datetime.now(timezone.utc)).isoformat(timespec="seconds"),
             "fictional": True, "databases": _databases(target), "cutoffs": len(receipts),
+            "engagements": [p.name for p in _engagements(target)],
             "events": receipts[-1]["events"] if receipts else 0,
             "python": platform.python_version(), "files": _inventory(target),
             "not_included": ["practice-logins.md", "issues/", "temporary folders and locks"],
@@ -200,7 +241,7 @@ def exercise():
         delivery.prepare(firm / "inbox")
         recovery._check_runs(automation.run(firm, "Backup exercise", monitor=True))
         store = accounts.Store(firm / "accounts.sqlite")
-        store.seed(json.loads(config.DEFAULT_DIRECTORY.read_text(encoding="utf-8")), {"FICTIONAL": "."}, must_change=False)
+        store.seed(json.loads(config.DEFAULT_DIRECTORY.read_text(encoding="utf-8")), config.DATA_FOLDERS, must_change=False)
         (firm / "practice-logins.md").write_text("fictional temporary passwords\n", encoding="utf-8")
         started = time.perf_counter()
         made = create(firm, drive)

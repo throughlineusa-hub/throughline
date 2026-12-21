@@ -54,7 +54,7 @@ Start with a real decision. Choose a role-specific follow-up. Discussing access 
 
 ### Follow the decision
 
-**Firm principal.** What did this decision cost? Who approves a change or outside help? What do current reports already show?
+**Firm principal.** What did this decision cost? Who approves outside help? When did a client last expect more than they bought?
 
 **Coordinator.** Which times were recorded for receipt, acknowledgment, assignment, first visit and closure? What happens after a reassignment or reopening?
 

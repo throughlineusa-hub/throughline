@@ -2,6 +2,27 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-21 — Phase 4.5 reusable engagement analysis
+
+**Owner:** ThroughLine founder. **Basis:** The founder authorized Phase 4.5, Reusable Engagement Analysis: "prove ThroughLine can take an unfamiliar client's exports, establish trustworthy measures, find a meaningful problem, produce a defensible report and save the method for reuse, for a consulting firm's engagement as well as for property management." It builds on [Phase 4](#2026-12-21--phase-4-management-reporting-and-analyst-review), the [three-backtest rule](../automation-rule.md), the [agent rule](../agent-rule.md) and the founder's own design questions on favorable change (Q14 to Q18), recommendations (Q35) and corrections (Q36). Context, treated as provisional because the interview notes were partly unclear: a boutique consulting firm's COO said they have no formal analytical framework, receive client data through shared OneDrive folders, measure impact informally, struggle to align clients' expectations with package scope, and would rather spend time winning business than on non-core work. These are customer-reported problems from one discovery interview, not measured results.
+
+The founder listed eight must-haves and asked that nothing else be built:
+
+1. **A second fictional configuration.** A small services business whose revenue rises while its margin falls, with spreadsheet layouts and definitions unlike the property firm's, loaded through the existing intake and a client mapping.
+2. **A minimal hierarchy.** Consulting firm, consultant, end client, engagement, then datasets and findings. A consultant sees only assigned engagements; access is revocable and audited; engagements are isolated as strictly as organizations.
+3. **Reusable methodology templates.** Saved KPI definitions and analysis steps that contain no client data and can be reused across engagements.
+4. **A one-page, decision-focused briefing** with at most three charts.
+5. **Favorable-change detection and a separate target status** (Met, Not met, Not established, Unknown). The approved favorable-change margins are those the founder proposed in Q16 and named "approved margins" in this authorization: occupancy up at least 2 percentage points and rent collection up at least 1 point against the previous consecutive eligible month. If that month is held or missing, the comparison is Unknown rather than reaching further back. Other measures keep their existing behavior until a margin is approved.
+6. **Recommendation records** with permanent identifiers, version history, a client decision owner and an expected benefit labeled a hypothesis.
+7. **A report correction and versioning policy,** with a disclosure-incident path for access errors.
+8. **An outcome check** comparing an expected result with the actual result for one finished fictional engagement, as the pilot demonstration.
+
+**Out of scope:** live integrations, AI or MCP activation, hosting, self-service dashboards, scenario modeling and branding.
+
+**Open founder questions (asked December 21, 2026):** whether the client must be told of an access error the same day; the favorable-change margin for gross margin (recommended: 2 points); the size of a gross-margin slide that counts as a problem (recommended: 2 points in total over three months of decline, labeled proposed until approved); and whether a recommendation records the client's response as Accepted, Declined or Pending. Each is built on the recommended answer and labeled as awaiting the founder.
+
+**Limits and review:** Local and fictional only. No real client data, cloud AI, external notifications, hosting, scheduled processing or live MCP server. Phase 5 decision tracking stays a written plan; the outcome check here is a single demonstration for one finished fictional engagement. Revisit before a consulting firm's real engagement data, any new KPI or threshold, or any client-facing release.
+
 ## 2026-12-21 — Phase 4 management reporting and analyst review
 
 **Owner:** ThroughLine founder. **Basis:** The founder's Phase 4 implementation prompt (automated management reporting, business intelligence and consulting delivery), with the founder's own recommendations: an organization-scoped analyst role distinct from operators, explicit human approval, deterministic on-demand generation, and interactive reports first with a printable view second. It builds on [Phase 3.5](#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture), the [three-backtest rule](../automation-rule.md) and [what clients receive](product-overview.md#what-clients-receive).

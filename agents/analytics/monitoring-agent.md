@@ -52,7 +52,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 ## Dependencies
 
 - **Upstream:** [TL-ANL-001 Reporting](reporting-agent.md), [TL-DATA-005 Reporting history](../data/history-agent.md)
-- **Downstream (used by):** [TL-ANL-003 Alert management](alert-agent.md), [TL-ANL-005 Independent validation](validation-scenarios-agent.md), [TL-ORC-001 Run orchestration](../orchestration/workflow-orchestrator.md)
+- **Downstream (used by):** [TL-ANL-003 Alert management](alert-agent.md), [TL-ANL-005 Independent validation](validation-scenarios-agent.md), [TL-ORC-001 Run orchestration](../orchestration/workflow-orchestrator.md), [TL-DATA-006 Services engagement records](../data/services-ledger-agent.md)
 
 ## Authorized Tools
 

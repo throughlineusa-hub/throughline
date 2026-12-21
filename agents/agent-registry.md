@@ -1,6 +1,6 @@
 # ThroughLine | Capability registry
 
-**Registry version:** 2026-12-21.2 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
+**Registry version:** 2026-12-21.3 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
 
 Documentation only. This file never grants runtime permission; the server enforces access on every request.
 
@@ -33,18 +33,27 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-CON-004 | Outcome measurement | consulting | 5 | proposed | TL-CON-003, TL-DATA-005 | 1 (human_approval) | [outcome-agent.md](consulting/outcome-agent.md) |
 | TL-CON-005 | Value and cost tracking | consulting | 5 | proposed | TL-CON-004 | 1 (human_approval) | [roi-agent.md](consulting/roi-agent.md) |
 | TL-CON-006 | Report review and approval | consulting | 4 | operational | TL-CON-001 | 2 (human_approval, state_changing) | [report-review-agent.md](consulting/report-review-agent.md) |
+| TL-DATA-006 | Services engagement records | data | 4.5 | operational | TL-DATA-001, TL-DATA-002, TL-DATA-003, TL-ANL-002, TL-CON-007 | 2 (read_only, state_changing) | [services-ledger-agent.md](data/services-ledger-agent.md) |
+| TL-GOV-004 | Engagement access | governance | 4.5 | operational | TL-GOV-001 | 5 (administrative, read_only, state_changing) | [engagement-access-agent.md](governance/engagement-access-agent.md) |
+| TL-GOV-005 | Corrections and disclosure incidents | governance | 4.5 | operational | TL-CON-001, TL-CON-006, TL-GOV-001 | 4 (read_only, state_changing) | [corrections-agent.md](governance/corrections-agent.md) |
+| TL-CON-007 | Methodology templates | consulting | 4.5 | operational | none (entry point) | 1 (read_only) | [method-agent.md](consulting/method-agent.md) |
+| TL-CON-008 | Decision briefing | consulting | 4.5 | operational | TL-CON-001, TL-CON-007, TL-CON-009, TL-CON-010 | 1 (read_only) | [briefing-agent.md](consulting/briefing-agent.md) |
+| TL-CON-009 | Change direction and target status | consulting | 4.5 | operational | TL-ANL-001 | 1 (state_changing) | [assessment-agent.md](consulting/assessment-agent.md) |
+| TL-CON-010 | Recommendation records | consulting | 4.5 | operational | TL-CON-001, TL-CON-006 | 4 (human_approval, state_changing) | [recommendation-record-agent.md](consulting/recommendation-record-agent.md) |
+| TL-CON-011 | Engagement reporting | consulting | 4.5 | operational | TL-DATA-006, TL-CON-001, TL-CON-007, TL-CON-009 | 1 (read_only) | [engagement-report-agent.md](consulting/engagement-report-agent.md) |
+| TL-CON-012 | Outcome check demonstration | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-CON-010 | 1 (read_only) | [outcome-check-agent.md](consulting/outcome-check-agent.md) |
 
 ## Used by
 
 Downstream capabilities, so a change can be checked against everything that relies on it.
 
-- **TL-DATA-001 Intake:** TL-ORC-001
-- **TL-DATA-002 Client mapping:** TL-DATA-001, TL-DATA-003
-- **TL-DATA-003 Validation and quarantine:** TL-DATA-001, TL-ORC-001
+- **TL-DATA-001 Intake:** TL-ORC-001, TL-DATA-006
+- **TL-DATA-002 Client mapping:** TL-DATA-001, TL-DATA-003, TL-DATA-006
+- **TL-DATA-003 Validation and quarantine:** TL-DATA-001, TL-ORC-001, TL-DATA-006
 - **TL-DATA-004 Delivery loading:** TL-DATA-005
 - **TL-DATA-005 Reporting history:** TL-ANL-001, TL-ANL-002, TL-ANL-004, TL-ANL-006, TL-ORC-002, TL-OPS-001, TL-CON-004
-- **TL-ANL-001 Reporting:** TL-ANL-002, TL-ANL-004, TL-ANL-006, TL-ORC-002, TL-CON-001
-- **TL-ANL-002 KPI monitoring:** TL-ANL-003, TL-ANL-005, TL-ORC-001
+- **TL-ANL-001 Reporting:** TL-ANL-002, TL-ANL-004, TL-ANL-006, TL-ORC-002, TL-CON-001, TL-CON-009
+- **TL-ANL-002 KPI monitoring:** TL-ANL-003, TL-ANL-005, TL-ORC-001, TL-DATA-006
 - **TL-ANL-003 Alert management:** TL-ANL-004, TL-OPS-001, TL-CON-001
 - **TL-ANL-004 Finding verification:** TL-CON-001
 - **TL-ANL-005 Independent validation:** no registered consumer (end of a workflow)
@@ -56,15 +65,24 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-OPS-003 Release:** TL-OPS-004
 - **TL-OPS-004 Availability keep-alive:** no registered consumer (end of a workflow)
 - **TL-OPS-005 Local hosting:** TL-OPS-004
-- **TL-GOV-001 Accounts and access control:** TL-ANL-006, TL-OPS-005, TL-GOV-002
+- **TL-GOV-001 Accounts and access control:** TL-ANL-006, TL-OPS-005, TL-GOV-002, TL-GOV-004, TL-GOV-005
 - **TL-GOV-002 Capability registry and gateway:** TL-GOV-003
 - **TL-GOV-003 Documentation consistency:** TL-OPS-003
-- **TL-CON-001 Management reporting:** TL-CON-002, TL-CON-003, TL-CON-006
+- **TL-CON-001 Management reporting:** TL-CON-002, TL-CON-003, TL-CON-006, TL-GOV-005, TL-CON-008, TL-CON-010, TL-CON-011
 - **TL-CON-002 Investigation questions:** no registered consumer (end of a workflow)
 - **TL-CON-003 Decision tracking:** TL-CON-004
 - **TL-CON-004 Outcome measurement:** TL-CON-005
 - **TL-CON-005 Value and cost tracking:** no registered consumer (end of a workflow)
-- **TL-CON-006 Report review and approval:** no registered consumer (end of a workflow)
+- **TL-CON-006 Report review and approval:** TL-GOV-005, TL-CON-010
+- **TL-DATA-006 Services engagement records:** TL-CON-011, TL-CON-012
+- **TL-GOV-004 Engagement access:** no registered consumer (end of a workflow)
+- **TL-GOV-005 Corrections and disclosure incidents:** no registered consumer (end of a workflow)
+- **TL-CON-007 Methodology templates:** TL-DATA-006, TL-CON-008, TL-CON-011
+- **TL-CON-008 Decision briefing:** no registered consumer (end of a workflow)
+- **TL-CON-009 Change direction and target status:** TL-CON-008, TL-CON-011, TL-CON-012
+- **TL-CON-010 Recommendation records:** TL-CON-008, TL-CON-012
+- **TL-CON-011 Engagement reporting:** no registered consumer (end of a workflow)
+- **TL-CON-012 Outcome check demonstration:** no registered consumer (end of a workflow)
 
 ## Gateway tools (documented, not exposed)
 

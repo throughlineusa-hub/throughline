@@ -18,7 +18,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import alerts, automation, delivery, history, intake, monitoring, results
+from . import alerts, automation, delivery, history, intake, monitoring, results, services
 
 DB = "orchestrator.sqlite"
 LOCK = "orchestrator.lock"
@@ -115,6 +115,8 @@ def versions(firm):
 
 
 def _verified(folder):
+    if services.is_engagement(folder):
+        return services.cutoffs(folder)
     if not (folder / history.DB).is_file():
         return []
     with history.archive(folder) as db:
@@ -189,6 +191,8 @@ def _execute(folder, firm, run_id, lock, report_dir, resumed):
             words = [f"{n} {s}" for s, n in tally.items() if n]
             stage(2, "validate", "held" if tally["quarantined"] else "pass", (time.monotonic() - t) * 1000,
                   ", ".join(words) + "." if words else "Nothing to validate.")
+            if services.is_engagement(folder):  # Phase 4.5 services configuration
+                return _engagement_stages(folder, run_id, stage, finish, tally)
             # 3-4. Three backtests, then reporting, for every cutoff that has arrived in order.
             if not automation.available(folder):
                 stage(3, "backtests", "skipped", 0, "No accepted deliveries yet.")
@@ -246,6 +250,39 @@ def _execute(folder, firm, run_id, lock, report_dir, resumed):
             stage(position, key, "fail", 0, f"{type(exc).__name__}: the stage could not finish.")
             return finish("failed", f"{dict(STAGES)[key]} could not finish. Earlier verified results are unchanged.",
                           "Check the run history and the issue report, then run again.")
+
+
+def _engagement_stages(folder, run_id, stage, finish, tally):
+    """Stages 3-5 for an engagement: three backtests, the ledger load, then the recorded checks."""
+    client = services.marker(folder)["mapping"]
+    if not services.available(folder, client):
+        stage(3, "backtests", "skipped", 0, "No accepted deliveries yet.")
+        stage(4, "reporting", "skipped", 0, "No accepted deliveries yet.")
+        return finish("held" if tally["quarantined"] else "success",
+                      "No deliveries have been accepted yet." + (" See the held deliveries." if tally["quarantined"] else ""),
+                      "Fix the held deliveries and place them in the intake folder again." if tally["quarantined"] else "")
+    try:
+        result = services.run(folder, f"Run {run_id}")
+    except automation.Busy:
+        stage(3, "backtests", "fail", 0, "Another engagement task is running.")
+        return finish("failed", "Another engagement task was running, so this run stopped. Nothing was changed.",
+                      "Wait for it to finish, then run again.")
+    tests = result["backtests"]
+    spent = sum(b["duration_ms"] or 0 for b in tests)
+    passed = len(tests) == len(automation.BACKTESTS) and all(b["status"] == "pass" for b in tests)
+    stage(3, "backtests", "pass" if passed else "fail", spent,
+          f"{sum(b['status'] == 'pass' for b in tests)} of {len(automation.BACKTESTS)} passed.")
+    if not passed or result["status"] != "success":
+        return finish("failed", result["message"], result["recovery"])
+    stage(4, "reporting", "pass", max(0, (result["duration_ms"] or 0) - spent),
+          f"{result['added']} new deliver{'ies' if result['added'] != 1 else 'y'} in the engagement ledger.")
+    stage(5, "monitoring", "pass", 0, f"{result['new_checks']} new gross-margin check{'s' if result['new_checks'] != 1 else ''} recorded.")
+    message = (f"{tally['accepted']} new deliver{'ies' if tally['accepted'] != 1 else 'y'} accepted; "
+               f"{len(services.cutoffs(folder))} verified cutoffs. Ready for analyst review.")
+    if tally["quarantined"]:
+        return finish("held", message + f" {tally['quarantined']} deliver{'ies were' if tally['quarantined'] > 1 else 'y was'} held.",
+                      "Read why each delivery was held, fix it and place it in the intake folder again.")
+    return finish("success", message)
 
 
 def summary_row(db, run_id):

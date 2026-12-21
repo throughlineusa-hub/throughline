@@ -51,7 +51,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 ## Dependencies
 
 - **Upstream:** [TL-DATA-002 Client mapping](mapping-agent.md), [TL-DATA-003 Validation and quarantine](validation-agent.md)
-- **Downstream (used by):** [TL-ORC-001 Run orchestration](../orchestration/workflow-orchestrator.md)
+- **Downstream (used by):** [TL-ORC-001 Run orchestration](../orchestration/workflow-orchestrator.md), [TL-DATA-006 Services engagement records](services-ledger-agent.md)
 
 ## Authorized Tools
 

@@ -1,6 +1,6 @@
 # ThroughLine | Product Overview
 
-**Version:** 0.7 · **Revision date:** December 20, 2026 · **Status:** Customer discovery
+**Version:** 0.8 · **Revision date:** December 21, 2026 · **Status:** Customer discovery
 
 ThroughLine helps small businesses use the records they already keep to decide what needs attention, what to change and whether it helped. Our analysts work with the people who do the work and the person who can change it.
 
@@ -32,9 +32,9 @@ These fictional examples show how the same approach fits different businesses an
 
 **Fictional example.** Compare daily counts with delivery dates. Try ordering a fast seller earlier. Check days out of stock and how much inventory sits unsold.
 
-### Design services | When should we review scope?
+### Consulting and design | Is the work outgrowing the package?
 
-**Fictional example.** Compare hours used with milestones reached. Try a review before the last revision. Check on-time delivery and rework.
+**Fictional example.** Compare hours used with the agreed scope. Try a review before the last revision. Check on-time delivery, rework and margin.
 
 ### Commercial and mixed-use | Is rentable space occupied?
 

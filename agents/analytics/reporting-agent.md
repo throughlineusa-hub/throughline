@@ -51,7 +51,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 ## Dependencies
 
 - **Upstream:** [TL-DATA-005 Reporting history](../data/history-agent.md)
-- **Downstream (used by):** [TL-ANL-002 KPI monitoring](monitoring-agent.md), [TL-ANL-004 Finding verification](verification-agent.md), [TL-ANL-006 Property dashboard](dashboard-agent.md), [TL-ORC-002 Reporting automation](../orchestration/reporting-automation-agent.md), [TL-CON-001 Management reporting](../consulting/management-report-agent.md)
+- **Downstream (used by):** [TL-ANL-002 KPI monitoring](monitoring-agent.md), [TL-ANL-004 Finding verification](verification-agent.md), [TL-ANL-006 Property dashboard](dashboard-agent.md), [TL-ORC-002 Reporting automation](../orchestration/reporting-automation-agent.md), [TL-CON-001 Management reporting](../consulting/management-report-agent.md), [TL-CON-009 Change direction and target status](../consulting/assessment-agent.md)
 
 ## Authorized Tools
 

@@ -120,9 +120,12 @@ def check_mapping(mapping):
         elif isinstance(obj, list):
             for v in obj:
                 yield from keys(v)
+    ZoneInfo(mapping["timezone"])
+    if mapping.get("profile", "property") == "services":  # Phase 4.5 second configuration
+        from . import services
+        return services.check_mapping(mapping, BUSINESS_KEYS)
     if set(keys(mapping)) & BUSINESS_KEYS:
         raise ValueError("client mapping contains business-rule settings; keep those in the rule files")
-    ZoneInfo(mapping["timezone"])
     if set(mapping["sources"]) != set(KINDS):
         raise ValueError("client mapping must describe work orders, occupancy and leasing, and rent")
     scopes = {s[0] for s in sample.SCOPES}
@@ -177,7 +180,7 @@ def _find(folder, mapping, problems):
                          "Check that the export covers only this client's properties and period.")
             continue
         found[kinds[0]] = path
-    for kind in KINDS:
+    for kind in mapping["sources"]:
         if kind not in found and not any(p["code"] in ("empty_file", "too_large", "duplicate_file") and
                                          mapping["sources"][kind]["label"] in p["message"] for p in problems.items):
             if not any(fnmatch.fnmatch(e["name"].lower(), mapping["sources"][kind]["file"]) for e in inventory):
@@ -294,9 +297,9 @@ def _excel_month(value):
 
 def _money(text, rule):
     """Dollars and cents to whole cents with exact decimal arithmetic."""
-    sign = re.escape(rule["symbol"])
-    sep = re.escape(rule["thousands"])
-    match = re.fullmatch(rf"{sign}?([0-9]{{1,3}}(?:{sep}[0-9]{{3}})*|[0-9]+)\.([0-9]{{{rule['decimals']}}})", text)
+    sign = f"(?:{re.escape(rule['symbol'])})?" if rule["symbol"] else ""
+    grouped = rf"[0-9]{{1,3}}(?:{re.escape(rule['thousands'])}[0-9]{{3}})*|" if rule["thousands"] else ""
+    match = re.fullmatch(rf"{sign}({grouped}[0-9]+)\.([0-9]{{{rule['decimals']}}})", text)
     if not match:
         raise ValueError
     try:
@@ -816,9 +819,40 @@ def resume(folder):
                 shutil.rmtree(staged)
 
 
+class _Property:
+    """The property firm's translation, comparison and staging (Phase 3)."""
+
+    Mapped = Mapped
+
+    @staticmethod
+    def map_delivery(entry, mapping):
+        return map_delivery(entry, mapping)
+
+    @staticmethod
+    def decide(folder, out, problems, mapping):
+        return decide(folder, out, problems)
+
+    @staticmethod
+    def write_standard(out, target, mapping):
+        _write_standard(out, target)
+
+    @staticmethod
+    def verify_staged(target, out, mapping):
+        delivery.read(target, delivery.cutoffs()[out.cutoff])
+
+
+def profile(mapping):
+    """The configuration a mapping belongs to: the property firm (Phase 3) or a services client (Phase 4.5)."""
+    if mapping.get("profile", "property") == "services":
+        from . import services
+        return services
+    return _Property
+
+
 def process(folder, firm, run_id=None):
     """Decide every delivery waiting in the intake folder. Returns one outcome per delivery."""
     mapping = load_mapping(firm)
+    kind = profile(mapping)
     paths = _paths(folder)
     resume(folder)
     waiting = [p for p in sorted(paths["incoming"].iterdir()) if p.name != ".DS_Store"]
@@ -833,9 +867,9 @@ def process(folder, firm, run_id=None):
             fingerprint = _fingerprint([p for p in files if p.is_file() and not p.is_symlink()])
             if db.execute("SELECT 1 FROM deliveries WHERE fingerprint=? AND status<>'repeat'", (fingerprint,)).fetchone():
                 # The same files were decided before: never translate or load them twice.
-                candidates.append((entry, fingerprint, Mapped(), Problems(), [], started))
+                candidates.append((entry, fingerprint, kind.Mapped(), Problems(), [], started))
                 continue
-            out, problems, inventory = map_delivery(entry, mapping)
+            out, problems, inventory = kind.map_delivery(entry, mapping)
             candidates.append((entry, fingerprint, out, problems, inventory, started))
     # Earlier cutoffs first, so a week's delivery can follow the one before it in the same run.
     candidates.sort(key=lambda c: (c[2].cutoff or "9999") if c[2] else "9999")
@@ -846,7 +880,7 @@ def process(folder, firm, run_id=None):
                 problems = Problems()
                 problems.add("unexpected_entry", f"'{entry.name}' is not a delivery folder.",
                              "Put each delivery's files in their own folder inside the intake folder.")
-                out, inventory, fingerprint = Mapped(), [], hashlib.sha256(entry.name.encode()).hexdigest()
+                out, inventory, fingerprint = kind.Mapped(), [], hashlib.sha256(entry.name.encode()).hexdigest()
             earlier = db.execute("SELECT id, status FROM deliveries WHERE fingerprint=? AND status<>'repeat'",
                                  (fingerprint,)).fetchone()
             if earlier:
@@ -854,17 +888,17 @@ def process(folder, firm, run_id=None):
             elif problems:
                 status, decision = "quarantined", None
             else:
-                decision = decide(folder, out, problems)
+                decision = kind.decide(folder, out, problems, mapping)
                 status = "quarantined" if problems or decision is None else decision
             staged = None
             if status == "accepted":
                 staged = paths["staging"] / fingerprint
                 if staged.exists():
                     shutil.rmtree(staged)
-                _write_standard(out, staged)
+                kind.write_standard(out, staged, mapping)
                 try:
-                    delivery.read(staged, delivery.cutoffs()[out.cutoff])
-                except ValueError as exc:
+                    kind.verify_staged(staged, out, mapping)
+                except (ValueError, KeyError) as exc:
                     shutil.rmtree(staged)
                     staged, status = None, "quarantined"
                     problems.add("controls", f"The translated records do not match the approved fictional records "

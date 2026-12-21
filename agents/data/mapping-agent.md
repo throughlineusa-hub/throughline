@@ -4,7 +4,7 @@
 
 - Agent ID: TL-DATA-002
 - Capability ID: TL-DATA-002
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Originating phase: 3
 - Responsible role: Engineer on duty for client mappings
 - Status: Operational
@@ -50,7 +50,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 ## Dependencies
 
 - **Upstream:** None; this is an entry point.
-- **Downstream (used by):** [TL-DATA-001 Intake](intake-agent.md), [TL-DATA-003 Validation and quarantine](validation-agent.md)
+- **Downstream (used by):** [TL-DATA-001 Intake](intake-agent.md), [TL-DATA-003 Validation and quarantine](validation-agent.md), [TL-DATA-006 Services engagement records](services-ledger-agent.md)
 
 ## Authorized Tools
 
@@ -116,6 +116,7 @@ Linear in rows; bounded by intake limits. Local computing only; no paid services
 ## Testing
 
 - [`tests/test_intake.py`](../../tests/test_intake.py)
+- [`tests/test_engagements.py`](../../tests/test_engagements.py)
 
 ## Evaluation Criteria
 
@@ -127,7 +128,7 @@ Documented, not exposed. Gateway tools that reach this capability are listed in 
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.1.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
 
 ## Continuous Improvement
 
@@ -139,4 +140,4 @@ Before removal: list dependents above, preserve historical evidence and its vers
 
 ## Known Limitations
 
-- One fictional mapping exists.
+- Three fictional mappings exist: one property firm and two services clients.

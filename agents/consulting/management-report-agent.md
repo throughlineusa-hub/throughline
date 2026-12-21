@@ -4,7 +4,7 @@
 
 - Agent ID: TL-CON-001
 - Capability ID: TL-CON-001
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Originating phase: 4
 - Responsible role: Engineer on duty for management reporting
 - Status: Operational
@@ -52,14 +52,14 @@ Results use the shared classifications in [agent communication](../agent-communi
 ## Dependencies
 
 - **Upstream:** [TL-ANL-004 Finding verification](../analytics/verification-agent.md), [TL-ANL-003 Alert management](../analytics/alert-agent.md), [TL-ANL-001 Reporting](../analytics/reporting-agent.md)
-- **Downstream (used by):** [TL-CON-002 Investigation questions](recommendation-agent.md), [TL-CON-003 Decision tracking](decision-agent.md), [TL-CON-006 Report review and approval](report-review-agent.md)
+- **Downstream (used by):** [TL-CON-002 Investigation questions](recommendation-agent.md), [TL-CON-003 Decision tracking](decision-agent.md), [TL-CON-006 Report review and approval](report-review-agent.md), [TL-GOV-005 Corrections and disclosure incidents](../governance/corrections-agent.md), [TL-CON-008 Decision briefing](briefing-agent.md), [TL-CON-010 Recommendation records](recommendation-record-agent.md), [TL-CON-011 Engagement reporting](engagement-report-agent.md)
 
 ## Authorized Tools
 
-- `list_reports` · read only · `GET /api/reports` · roles: org_admin, org_analyst
-- `report_detail` · read only · `GET /api/reports/detail` · roles: org_admin, org_analyst
-- `generate_draft` · state changing · `POST /api/reports` · roles: org_admin
-- `record_effort` · state changing · `POST /api/reports/effort` · roles: org_admin, org_analyst
+- `list_reports` · read only · `GET /api/reports` · roles: org_admin, org_analyst, org_consultant
+- `report_detail` · read only · `GET /api/reports/detail` · roles: org_admin, org_analyst, org_consultant
+- `generate_draft` · state changing · `POST /api/reports` · roles: org_admin, org_consultant
+- `record_effort` · state changing · `POST /api/reports/effort` · roles: org_admin, org_analyst, org_consultant
 
 ## Prohibited Tools and Actions
 
@@ -124,6 +124,7 @@ About 1.5 s per generation including three backtests for the fictional firm. Loc
 
 - [`tests/test_reports.py`](../../tests/test_reports.py)
 - [`tests/test_cross_phase.py`](../../tests/test_cross_phase.py)
+- [`tests/test_engagements.py`](../../tests/test_engagements.py)
 
 ## Evaluation Criteria
 
@@ -135,7 +136,7 @@ Documented, not exposed. Gateway tools that reach this capability are listed in 
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.1.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
 
 ## Continuous Improvement
 
@@ -148,4 +149,4 @@ Before removal: list dependents above, preserve historical evidence and its vers
 ## Known Limitations
 
 - Arranges existing results only; calculates no new KPI and sets no target.
-- Classification maps existing monitoring outcomes; no favorable-change class without a founder decision.
+- Classification maps existing monitoring outcomes. Favorable change and target status are shown beside the findings (TL-CON-009), never as a finding class.

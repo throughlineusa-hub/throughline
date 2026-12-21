@@ -57,7 +57,7 @@ def drill():
         _check_runs(automation.run(firm, "Recovery exercise", monitor=True))
         directory = json.loads(config.DEFAULT_DIRECTORY.read_text(encoding="utf-8"))
         store = accounts.Store(firm / "accounts.sqlite")
-        logins = {u: p for _, u, _, p in store.seed(directory, {"FICTIONAL": "."}, must_change=False)}
+        logins = {u: p for _, u, _, p in store.seed(directory, config.DATA_FOLDERS, must_change=False)}
         worker = store.authenticate("org1.rentals", logins["org1.rentals"])[0]
         store.set_assignments("exercise", worker, ["R02"])
         item = next(a for a in alerts.overview(firm, ["R01"])["alerts"] if a["rule"] == "maintenance.first_visit")

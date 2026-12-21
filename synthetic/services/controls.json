@@ -1,0 +1,34 @@
+{
+  "note": "Pinned fictional services deliveries. Regenerate only with a reviewed change to throughline/services_sample.py; tests compare this file with the generator.",
+  "clients": {
+    "SVC-NORTH": {
+      "2026-04-01": {
+        "through": "2026-03-31",
+        "digest": "90dbe4120d21a80a41ff1efdf7357be80d5c10f005671daaa6458a0bc2f0989d",
+        "months": 3
+      },
+      "2026-07-01": {
+        "through": "2026-06-30",
+        "digest": "d7e36703e57f1e1338b95d91e2fbd5ab1b0022ae3ff17851d4a54400f36fdc61",
+        "months": 6
+      },
+      "2026-08-01": {
+        "through": "2026-07-31",
+        "digest": "4ae2016adab658c58dc9cc319cf185cc8a8209b2e9077841b1e3c90042e4448d",
+        "months": 7
+      },
+      "2026-10-01": {
+        "through": "2026-09-30",
+        "digest": "681994a3ff7ab4fdb2ba9d08f878a18d710368afbc828477d5e8afbbefa7c73f",
+        "months": 9
+      }
+    },
+    "SVC-SOUTH": {
+      "2026-07-01": {
+        "through": "2026-06-30",
+        "digest": "50af801115dbb43f6a4dbe0183689b64229142db7e1f31b10c44c83d62032d6c",
+        "months": 6
+      }
+    }
+  }
+}

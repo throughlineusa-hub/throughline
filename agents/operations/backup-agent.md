@@ -4,7 +4,7 @@
 
 - Agent ID: TL-OPS-001
 - Capability ID: TL-OPS-001
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Originating phase: 2.5
 - Responsible role: Engineer on duty for backup
 - Status: Operational
@@ -115,6 +115,7 @@ Seconds. Local computing only; no paid services.
 ## Testing
 
 - [`tests/test_backup.py`](../../tests/test_backup.py)
+- [`tests/test_engagements.py`](../../tests/test_engagements.py)
 
 ## Evaluation Criteria
 
@@ -126,7 +127,7 @@ Documented, not exposed. Gateway tools that reach this capability are listed in 
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.1.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
 
 ## Continuous Improvement
 

@@ -71,6 +71,42 @@ def check_calculations():
     return sum(len(expected) for _, expected in cases)
 
 
+def check_services():
+    """Phase 4.5: the services SQL and gross-margin check against small hand-worked examples (Fictional)."""
+    from . import services
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.row_factory = sqlite3.Row
+        db.executescript(services.SCHEMA)
+        db.executescript("""
+            INSERT INTO batches VALUES (1, 'X', '2026-03-01', '2026-02-28', 'd', 'v', 't');
+            INSERT INTO pl VALUES ('2026-01','revenue','A',1000000,1), ('2026-01','revenue','B',500000,1),
+                                  ('2026-01','direct_labor','',600000,1), ('2026-01','subcontract','',150000,1),
+                                  ('2026-02','revenue','A',1000000,1), ('2026-02','direct_labor','',400000,1),
+                                  ('2026-02','subcontract','',0,1);
+            INSERT INTO client_totals VALUES ('2026-01','total_revenue',1500000,1), ('2026-01','gross_profit',900000,1),
+                                             ('2026-02','total_revenue',1000000,1), ('2026-02','gross_profit',600000,1);
+            INSERT INTO jobs VALUES ('A1','A','2026-01',1000000,400000,0,1), ('B1','B','2026-01',500000,200000,150000,1),
+                                    ('A2','A','2026-02',1000000,400000,0,1);
+        """)
+        months = {m["month"]: m for m in services._months(db, "2026-03-01")}
+        # January: (15,000 − 6,000 − 1,500) ÷ 15,000 = 50%; the client's own: 9,000 ÷ 15,000 = 60%.
+        # February: (10,000 − 4,000 − 0) ÷ 10,000 = 60%. Both months reconcile with the job list.
+        cases = [(months["2026-01"]["gross_margin_pct"], 50.0), (months["2026-01"]["client_gross_margin_pct"], 60.0),
+                 (months["2026-02"]["gross_margin_pct"], 60.0), (months["2026-01"]["reconciled"], 1)]
+        db.execute("DELETE FROM jobs WHERE job='B1'")
+        cases.append((services._months(db, "2026-03-01")[0]["reconciled"], 0))  # a missing job breaks reconciliation
+    rule = services.load_rules()["rules"][0]
+    for values, kind in (([41.15, 38.01, 36.21, 33.39], "problem"), ([38.01, 36.21, 33.39, 36.93], "no_action"),
+                         ([45.42, 43.31, 41.15], "missing")):
+        points = [dict(period=f"2026-{i + 1:02}", label=f"M{i + 1}", status="known", cause=None, value=v)
+                  for i, v in enumerate(values)]
+        cases.append((monitoring.METHODS[rule["method"]](rule, points, None, None, None)["kind"], kind))
+    for actual, expected in cases:
+        if actual != expected:
+            raise ValueError(f"Services example: expected {expected}; got {actual}")
+    return len(cases)
+
+
 def scenarios():
     # The labels are specified independently of the direction and margin in the rule file.
     for name, base, adverse, favorable in (
@@ -281,6 +317,7 @@ def catalog():
 
 if __name__ == "__main__":
     print(f"Fictional independent calculations: {check_calculations()} matched.")
+    print(f"Fictional services calculations (Phase 4.5): {check_services()} matched.")
     counts, errors = score()
     print(" · ".join(f"{key}: {counts[key]}" for key in (
         "cases", "detected", "correct_quiet", "false_positive", "false_negative", "missing", "withheld")))

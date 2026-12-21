@@ -4,7 +4,7 @@
 
 - Agent ID: TL-CON-006
 - Capability ID: TL-CON-006
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Originating phase: 4
 - Responsible role: Engineer on duty for report review
 - Status: Operational
@@ -50,11 +50,11 @@ Results use the shared classifications in [agent communication](../agent-communi
 ## Dependencies
 
 - **Upstream:** [TL-CON-001 Management reporting](management-report-agent.md)
-- **Downstream (used by):** None registered; results go to people through the workspace.
+- **Downstream (used by):** [TL-GOV-005 Corrections and disclosure incidents](../governance/corrections-agent.md), [TL-CON-010 Recommendation records](recommendation-record-agent.md)
 
 ## Authorized Tools
 
-- `change_review_state` · human approval · `POST /api/reports/status` · roles: org_admin, org_analyst
+- `change_review_state` · human approval · `POST /api/reports/status` · roles: org_admin, org_analyst, org_consultant
 - `add_recommendation` · state changing · `POST /api/reports/recommend` · roles: org_analyst
 
 ## Prohibited Tools and Actions
@@ -117,6 +117,7 @@ Milliseconds plus one quality rebuild. Local computing only; no paid services.
 ## Testing
 
 - [`tests/test_reports.py`](../../tests/test_reports.py)
+- [`tests/test_engagements.py`](../../tests/test_engagements.py)
 
 ## Evaluation Criteria
 
@@ -128,7 +129,7 @@ Documented, not exposed. Gateway tools that reach this capability are listed in 
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.1.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
 
 ## Continuous Improvement
 

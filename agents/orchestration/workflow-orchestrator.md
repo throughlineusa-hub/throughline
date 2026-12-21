@@ -4,7 +4,7 @@
 
 - Agent ID: TL-ORC-001
 - Capability ID: TL-ORC-001
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Originating phase: 3
 - Responsible role: Engineer on duty for orchestration
 - Status: Operational
@@ -126,6 +126,7 @@ Whole run about 9 s for three fictional deliveries. Local computing only; no pai
 
 - [`tests/test_orchestrator.py`](../../tests/test_orchestrator.py)
 - [`tests/test_cross_phase.py`](../../tests/test_cross_phase.py)
+- [`tests/test_engagements.py`](../../tests/test_engagements.py)
 
 ## Evaluation Criteria
 
@@ -137,7 +138,7 @@ Documented, not exposed. Gateway tools that reach this capability are listed in 
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.1.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
 
 ## Continuous Improvement
 

@@ -1,6 +1,7 @@
 """Local server, organization access and auto-test reporting: python3 -m unittest tests.test_server -v"""
 
 import json
+import re
 import sqlite3
 import unittest
 from dataclasses import replace
@@ -229,7 +230,15 @@ class TableLayoutTests(unittest.TestCase):
 
     def test_current_page_passes(self):
         web = Path(autotest.ROOT) / "throughline" / "web"
-        self.assertEqual(autotest.table_layout_problems((web / "app.css").read_text(), (web / "app.js").read_text()), [])
+        for script in ("app.js", "engage.js"):
+            self.assertEqual(autotest.table_layout_problems((web / "app.css").read_text(), (web / script).read_text()), [], script)
+
+    def test_the_two_page_scripts_share_no_top_level_name(self):
+        # Both load into one page, so a repeated name stops the whole workspace from starting.
+        web = Path(server.__file__).parent / "web"
+        names = [set(re.findall(r"^(?:async )?(?:function|const|let) (\w+)", (web / f).read_text(), re.M)) for f in ("app.js", "engage.js")]
+        self.assertTrue(all(names))
+        self.assertEqual(names[0] & names[1], set())
 
     def test_broken_layouts_are_reported(self):
         problems = autotest.table_layout_problems(

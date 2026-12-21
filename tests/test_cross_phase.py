@@ -13,8 +13,8 @@ from dataclasses import replace
 from pathlib import Path
 from urllib.parse import urlencode
 
-from throughline import (alerts, autotest, backup, capabilities, config, database, delivery, history, intake,
-                         messy, orchestrator, pipeline, reports, verification)
+from throughline import (accounts, alerts, assessments, autotest, backup, briefing, capabilities, config, database,
+                         delivery, engagements, history, intake, messy, orchestrator, pipeline, reports, verification)
 from throughline.server import Workspace
 
 from tests.test_intake import drop, edit_csv
@@ -143,8 +143,11 @@ class CrossPhase(unittest.TestCase):
 
         for c in data["capabilities"]:
             if c["category"] == "consulting":
-                # Phase 4 made reporting, guidance and review operational; Phase 5 capabilities stay proposed.
-                self.assertEqual(c["status"], "operational" if c["phase"] == "4" else "proposed", c["id"])
+                # Phases 4 and 4.5 are operational by founder decision; Phase 5 capabilities stay proposed.
+                self.assertEqual(c["status"], {"4": "operational", "4.5": "operational", "5": "proposed"}[c["phase"]], c["id"])
+                if c["id"] == "TL-CON-007":
+                    self.assertEqual(c["depends_on"], [])  # a method template holds no results, so it reads none
+                    continue
                 self.assertIn("TL-DATA-005", upstream(c["id"]), c["id"])  # the original baseline is kept in history
         self.assertIn("TL-ANL-004", upstream("TL-CON-001"))  # management reports consume verified findings
         self.assertIn("TL-ANL-003", upstream("TL-CON-004"))  # outcomes keep the alert that found the problem
@@ -243,6 +246,59 @@ class Phase4(unittest.TestCase):
         later = reports.detail(self.folder, reference["report"], reference["version"])
         self.assertEqual((later["digest"], later["state"]), (reference["digest"], "approved"))
         self.assertIn(reference["finding"], [f["id"] for f in later["body"]["findings"]])
+
+
+class Phase45(unittest.TestCase):
+    """Phase 4.5 rows: engagements reuse intake, orchestration, reports and recovery, and change no property evidence."""
+
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name)
+        cls.folder = cls.root / "firm"
+        pipeline.demo(cls.folder)
+        messy.prepare(cls.folder / "intake" / "incoming")
+        orchestrator.run(cls.folder, FIRM, "phase-4.5", report_dir=cls.root / "issues")
+        cls.made = reports.generate(cls.folder, FIRM, alerts.KNOWN_CUTOFF, ["R01", "R02"])
+        cls.before = state(cls.folder)
+        cls.store = accounts.Store(cls.folder / "accounts.sqlite")
+        cls.store.seed(json.loads(config.DEFAULT_DIRECTORY.read_text(encoding="utf-8")), config.DATA_FOLDERS, must_change=False)
+        cls.north = engagements.demo(cls.store, cls.folder, report_dir=cls.root / "issues", log=lambda _: None)
+
+    def test_phase3_to_45_engagements_use_the_same_intake_and_orchestrator(self):
+        run = orchestrator.summary(self.north)
+        self.assertEqual({d["status"] for d in run["deliveries"]}, {"accepted"})
+        self.assertEqual([k["key"] for k in run["stages"]], [k for k, _ in orchestrator.STAGES])
+
+    def test_phase1_to_4_evidence_is_unchanged_by_engagements(self):
+        self.assertEqual(state(self.folder), self.before)
+        again = reports.generate(self.folder, FIRM, alerts.KNOWN_CUTOFF, ["R01", "R02"])
+        self.assertEqual((again["report_id"], again["version"], again["new_version"]), (self.made["report_id"], 1, False))
+
+    def test_phase4_to_45_a_property_report_gets_a_briefing_and_assessments(self):
+        page = briefing.build(self.folder, self.made["report_id"], 1)
+        self.assertLessEqual(len(page["charts"]), 3)
+        self.assertEqual(page["findings"][0]["scope"], "R01")
+        rows = [r for r in reports.detail(self.folder, self.made["report_id"], 1)["body"]["performance"]
+                if not r["measure"].startswith("weekly.")]
+        found = {(a["scope"], a["measure"]): a["direction"]["status"] for a in assessments.assess(rows, self.folder)}
+        self.assertEqual(found[("R02", "collection_pct")], assessments.ADVERSE)
+        self.assertEqual(found[("R01", "occupancy_pct")], assessments.NO_CHANGE)
+
+    def test_phase45_to_recovery_a_restored_copy_keeps_every_engagement(self):
+        target = self.root / "copies"
+        target.mkdir()
+        made = Path(backup.create(self.folder, target))
+        restored = self.root / "restored"
+        backup.restore(made, restored)
+        rid = reports.listing(self.north)["reports"][0]["id"]
+        self.assertEqual(reports.detail(restored / "engagements" / "ENG-101", rid, 1)["digest"],
+                         reports.detail(self.north, rid, 1)["digest"])
+        # Deliberately broken: an engagement file changed inside the backup is refused.
+        (made / "engagements" / "ENG-101" / "engagement.json").write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "damaged or changed"):
+            backup.verify(made)
 
 
 class BrokenDependencies(unittest.TestCase):

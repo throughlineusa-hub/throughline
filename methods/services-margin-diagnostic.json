@@ -1,0 +1,48 @@
+{
+  "id": "TPL-MARGIN-DIAGNOSTIC",
+  "version": "2026-12-21.1",
+  "title": "Revenue up, margin down: a margin diagnostic",
+  "profile": "services",
+  "question": "Is gross margin falling while revenue grows, and where is the fall concentrated?",
+  "decision": "Whether to change pricing, staffing or subcontractor use on the service lines where margin is falling, and how the result will be measured.",
+  "kpis": [
+    {"id": "revenue", "label": "Revenue", "unit": "USD", "fields": ["revenue"],
+     "definition": "Service revenue for the month from the accounting P&L, reconciled with the invoices in the job list."},
+    {"id": "direct_cost", "label": "Direct cost", "unit": "USD", "fields": ["direct_labor", "subcontract"],
+     "definition": "Staff time on client work plus subcontractors. Overhead such as rent and software is not a direct cost."},
+    {"id": "gross_margin_pct", "label": "Gross margin", "unit": "%", "fields": ["revenue", "direct_labor", "subcontract"],
+     "definition": "(Revenue − direct cost) ÷ revenue × 100."},
+    {"id": "client_gross_margin_pct", "label": "Gross margin, client's own definition", "unit": "%", "fields": ["revenue", "client_gross_profit"],
+     "definition": "The client's own gross profit ÷ revenue × 100, shown beside the standard definition so a difference in definitions is explained, never hidden."},
+    {"id": "line_share_pct", "label": "Share of revenue", "unit": "%", "fields": ["jobs"],
+     "definition": "A service line's invoiced revenue ÷ total revenue × 100, from the job list."},
+    {"id": "line_margin_pct", "label": "Gross margin by service line", "unit": "%", "fields": ["jobs"],
+     "definition": "(A line's invoices − its staff cost − its subcontractor cost) ÷ its invoices × 100, from the job list."}
+  ],
+  "steps": [
+    {"id": "reconcile", "text": "Reconcile P&L revenue, staff time and subcontractors with the job list for every month and service line. Hold the whole delivery if they disagree; never fill a blank with zero."},
+    {"id": "definitions", "text": "Compare the client's own gross profit with the standard definition and state the difference before any analysis."},
+    {"id": "trend", "rule": "services.gross_margin", "text": "Check whether gross margin fell beyond its recent range or for three months in a row."},
+    {"id": "related", "text": "Break revenue and margin down by service line, first month against latest month, to see where the change is concentrated. This locates a change; it does not explain it."},
+    {"id": "direction", "text": "Show a one-month favorable change only for a measure with a founder-approved margin; otherwise say Not assessed."},
+    {"id": "target", "text": "Compare with a target only when the client has stated one; otherwise show Not established."}
+  ],
+  "hypotheses": [
+    "Growth may have come mostly from a lower-margin service line, so the mix changed while each line's own margin held.",
+    "Subcontractors may be doing a larger part of the work on some lines, at a higher cost per job.",
+    "Prices on newer work may have been set below the cost of delivering it, for example to win the work.",
+    "Costs may be recorded in a different month from the invoices they belong to."
+  ],
+  "investigate_next": [
+    "Compare each service line's margin and share of revenue in the first and latest months before reading the total.",
+    "Ask how subcontractors are chosen and priced on the line where margin fell most.",
+    "Check whether the pricing of new work changed when the growth began.",
+    "Confirm that staff time and subcontractor costs are booked in the month of the work they belong to."
+  ],
+  "charts": ["revenue_and_margin", "margin_by_line", "share_by_line"],
+  "limitations": [
+    "A before-and-after comparison cannot establish cause.",
+    "Service-line figures come from the job list; overhead is not allocated to lines.",
+    "Fictional records only; not client results."
+  ]
+}

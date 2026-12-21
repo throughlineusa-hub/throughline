@@ -1,0 +1,39 @@
+{
+  "id": "TPL-PROPERTY-REVIEW",
+  "version": "2026-12-21.1",
+  "title": "Property operations review: maintenance, occupancy and collections",
+  "profile": "property",
+  "question": "Which properties need management attention at this cutoff, and what should be investigated first?",
+  "decision": "Which developing problem to investigate, who investigates it, and what information to request before the next report.",
+  "kpis": [
+    {"id": "first_visit", "label": "First-visit wait · routine repairs", "unit": "hours", "fields": ["events"],
+     "definition": "Median hours from first assignment to first recorded visit, for routine repairs closed by the cutoff."},
+    {"id": "open_work", "label": "Open routine repairs", "unit": "requests", "fields": ["requests"],
+     "definition": "Routine repairs from each intake week still open at that week's own cutoff."},
+    {"id": "occupancy_pct", "label": "Occupancy", "unit": "%", "fields": ["monthly"],
+     "definition": "Occupied homes or square feet ÷ those with known status × 100 at month end; unknown status is left out, not counted as vacant."},
+    {"id": "collection_pct", "label": "Rent collection", "unit": "%", "fields": ["monthly"],
+     "definition": "Rent collected ÷ rent due × 100 from property-level totals only."}
+  ],
+  "steps": [
+    {"id": "reconcile", "text": "Accept or hold each delivery whole, reconcile source totals and the reporting cutoff, and keep earlier verified reports unchanged."},
+    {"id": "maintenance", "rule": "maintenance.first_visit", "text": "Compare the latest routine first-visit waits with the earlier weeks."},
+    {"id": "backlog", "rule": "maintenance.open_work", "text": "Compare routine repairs still open at each week's own cutoff."},
+    {"id": "occupancy", "rule": "monthly.occupancy", "text": "Check occupancy against its recent range and trend."},
+    {"id": "collections", "rule": "monthly.collection", "text": "Check rent collection against its recent range; hold the comparison when totals are missing."},
+    {"id": "direction", "text": "Show a one-month favorable change only for a measure with a founder-approved margin; otherwise say Not assessed."},
+    {"id": "target", "text": "Compare with a target only when the firm or board has stated one; otherwise show Not established."}
+  ],
+  "hypotheses": [
+    "The hypotheses recorded with each monitoring rule apply; they are possible explanations, not verified causes."
+  ],
+  "investigate_next": [
+    "Follow the review steps recorded with each monitoring rule. Compare like weeks for the same property and urgency, and never rank staff."
+  ],
+  "charts": ["rates_change", "findings_by_class"],
+  "limitations": [
+    "A before-and-after comparison cannot establish cause.",
+    "Monitoring settings are exercise settings, not targets.",
+    "Fictional records only; not client results."
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "note": "Fictional organizations and users for the local practice workspace. No real people. `python3 -m throughline accounts seed` loads them once into the local accounts database with generated temporary passwords.",
+  "note": "Fictional organizations and users for the local practice workspace. No real people. `python3 -m throughline accounts seed` loads them once into the local accounts database with generated temporary passwords; `accounts add-missing` adds any listed here that an existing database lacks. ORG-3 is a fictional consulting firm (Phase 4.5): its clients and engagements are invented, and a consultant's engagements are grants it can revoke.",
   "organizations": [
     {
       "id": "ORG-TL",
@@ -89,6 +89,76 @@
           "scopes": [
             "R01"
           ]
+        }
+      ]
+    },
+    {
+      "id": "ORG-3",
+      "name": "Fictional Advisory Partners",
+      "operator": false,
+      "firm": "ADVISORY",
+      "clients": [
+        {
+          "id": "CL-01",
+          "name": "Fictional Services Co."
+        },
+        {
+          "id": "CL-02",
+          "name": "Fictional Studio LLC"
+        }
+      ],
+      "engagements": [
+        {
+          "id": "ENG-101",
+          "client": "CL-01",
+          "title": "Margin diagnostic",
+          "mapping": "SVC-NORTH",
+          "method": "TPL-MARGIN-DIAGNOSTIC",
+          "folder": "ENG-101"
+        },
+        {
+          "id": "ENG-201",
+          "client": "CL-02",
+          "title": "Margin review",
+          "mapping": "SVC-SOUTH",
+          "method": "TPL-MARGIN-DIAGNOSTIC",
+          "folder": "ENG-201"
+        }
+      ],
+      "members": [
+        {
+          "id": "U-301",
+          "username": "advisory.partner",
+          "name": "Managing partner (fictional)",
+          "role": "admin",
+          "scopes": []
+        },
+        {
+          "id": "U-302",
+          "username": "advisory.consultant1",
+          "name": "Engagement consultant A (fictional)",
+          "role": "consultant",
+          "scopes": [],
+          "engagements": [
+            "ENG-101"
+          ]
+        },
+        {
+          "id": "U-303",
+          "username": "advisory.consultant2",
+          "name": "Engagement consultant B (fictional)",
+          "role": "consultant",
+          "scopes": [],
+          "engagements": [
+            "ENG-201"
+          ]
+        },
+        {
+          "id": "U-304",
+          "username": "advisory.reviewer",
+          "name": "Independent reviewer (fictional)",
+          "role": "analyst",
+          "scopes": []
         }
       ]
     }

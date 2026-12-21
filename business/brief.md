@@ -8,6 +8,8 @@ ThroughLine serves **small businesses across industries**, including small prope
 
 Start with an owner or manager who makes a recurring decision, can act on the answer and can authorize access or bring in someone who can. Look for a meaningful cost of delay, rework or missed opportunities. Confirm the buyer, staff time and available evidence before proposing work.
 
+Another small consulting firm is also a possible client. ThroughLine would analyze its client engagements with the same care, one engagement at a time. This is an [early direction being tested with fictional data](decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis), not an offer.
+
 **Fictional examples.** A retailer deciding when to reorder needs to know which items run out before delivery. A design firm deciding when to review project scope needs to see hours used against work delivered. A property manager may ask why repairs remain open, whether vacant space is taking longer to lease, or whether owners receive clear reporting. The [Product Overview](product-overview.md) connects questions to possible tests.
 
 ## The service
@@ -37,7 +39,14 @@ The [feature guide](mvp-skeleton.md#hybrid-model) describes the proposed safegua
 
 Interview small business owners, managers and staff across industries. Ask what the business does, who relies on it and how one recent decision unfolded before suggesting a solution. For the property proposal, seek the perspectives of the buyer, coordinator, rental owners and board representatives. Use the [interview guide](../discovery/interview-guide.md). Count distinct firms separately from people interviewed.
 
-No interview findings are recorded. Learn the volume of work, current reports, data availability, approval paths, cost of the problem and willingness to pay. Ask separately about external services, data access and local AI. [Research](sources.md) suggests questions; it cannot establish what any firm needs.
+**What we have heard so far.** One interview, with the operating lead of a small consulting firm. The notes were partly unclear, so treat this as provisional and customer-reported, not as evidence about other firms:
+
+- Clients choose a smaller package and expect the results of a larger one. This was the strongest frustration.
+- Time goes to work outside the firm's core service, and the firm would rather spend it winning business.
+- There is no formal framework for analyzing client data, which arrives through shared folders.
+- Impact is judged informally, by whether clients come back.
+
+No property-management interview is recorded, and no measured result exists. The [Phase 4.5 guide](../docs/phase-4.5/README.md#what-we-heard-and-what-this-phase-does-about-it) shows which of these the fictional prototype addresses and which it does not. Learn the volume of work, current reports, data availability, approval paths, cost of the problem and willingness to pay. Ask separately about external services, data access and local AI. [Research](sources.md) suggests questions; it cannot establish what any firm needs.
 
 ## Proposed pilot: one firm managing rentals and condos
 

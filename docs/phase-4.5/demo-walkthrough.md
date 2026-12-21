@@ -1,0 +1,51 @@
+# ThroughLine | 5-minute demo walkthrough
+
+**Version:** 1.0 · **Revision date:** December 21, 2026 · **Status:** Fictional demonstration · **Authority:** [Phase 4.5 decision](../../business/decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis)
+
+**For:** the operating lead of a small consulting firm. **Goal:** find out whether this would help with a real engagement, not to sell it. Everything on screen is fictional. Say so first.
+
+## Before the meeting
+
+1. Run `python3 -m throughline keepalive status` and confirm the workspace is up. If the demo is missing, follow [Set it up](README.md#set-it-up).
+2. Sign in at `http://127.0.0.1:8765` as `advisory.partner` and choose your own password. Do this ahead of time so no temporary password appears on screen.
+3. Open **Engagements → Fictional Services Co.** and leave it on **Overview**. Close other tabs and the operator view.
+
+## The five minutes
+
+| Time | Show | Say |
+|---|---|---|
+| 0:00 | **Overview** | "This is an invented client of an invented consulting firm. Revenue is up and the owner feels less profitable. You told us client files arrive in shared folders and there is no set framework for analyzing them. Here is what we built around that." |
+| 0:30 | The **Definitions differ** note and **Datasets and findings** | "Two exports came in: the P&L and the job list. They must agree for every month or we use neither. We also caught that this client leaves subcontractors out of its gross margin." |
+| 1:15 | **Reports and briefing** → the July 1, 2026 report → **One-page briefing** | "This is what the client reads. The decision is at the top. Revenue rose from $60,000 to $93,000 a month while gross margin fell from 45.42% to 33.39%. By the client's own definition, margin looked like it was rising." |
+| 2:15 | The two service-line charts | "Project work grew from a quarter to almost half of revenue, and its own margin halved from 30% to 15%. That shows where the change sits. It does not say why; that takes a conversation with the client." |
+| 2:45 | The recommendation in the briefing | "One recommendation, reviewed by a second person. It names who decides at the client, what we expect, when we will check and what we are unsure about. Writing it down is meant to keep expectations the same on both sides." |
+| 3:30 | **Outcome check** | "Before, 33.39%. We expected at least 38% by September. The actual figure was 39.66%, so the expected result was met. The client's own target was 40%, so that was not met. We show both, and we do not claim our advice caused it." |
+| 4:15 | **Methods** | "The definitions and steps are saved without any client data. We used the same method for a second invented client with different spreadsheets, and it correctly said no action was needed." |
+| 4:40 | Stop sharing the screen | Ask the questions below. |
+
+## Ask, then listen
+
+1. Think of your last finished engagement. Could you have filled in that outcome screen? What was missing?
+2. When did a client last expect more than their package covered? What had been written down?
+3. Which part of this would you not trust, and what would you check?
+4. What would have to be true for you to try it on one engagement?
+
+Keep answers in approved storage outside this project, without names or client details. Bring back only coded themes ([interview guide](../../discovery/interview-guide.md)).
+
+## If they ask
+
+| Question | Honest answer |
+|---|---|
+| Does it connect to OneDrive? | Not today. A person copies the exports into a local folder. A connection would be a separate decision. |
+| Is this AI? | No. Fixed calculations, checked against answers worked by hand. A person writes each recommendation. |
+| How much time will it save? | We do not know. We have measured the computer's time, not yours. A trial would measure both. |
+| Can my consultants see each other's clients? | Only engagements they are assigned. Access ends when the engagement does. |
+| What if a report is wrong? | The old version stays, a new one replaces it with the reason, and the report shows the client has not been informed until a person records it. |
+| Does it track package scope? | Not yet. It records what was agreed for each recommendation. Tell us how you would want scope tracked. |
+| Can we use it with real client data? | Not yet. This is a fictional prototype on one computer. |
+
+## If something goes wrong
+
+- **Page will not load:** run `python3 -m throughline keepalive status`; it restarts within about 30 seconds.
+- **No engagements listed:** you are signed in as a consultant whose engagement is finished. Sign in as `advisory.partner`.
+- **Otherwise:** use a printed copy of the briefing.

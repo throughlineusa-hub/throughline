@@ -24,11 +24,12 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlsplit
 
 from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline
+from . import assessments, briefing, corrections, engagements, methods, outcomes, recommendations, services
 from . import intake, orchestrator, report, reports, results, sample, verification
 
 
 WEB = Path(__file__).with_name("web")
-STATIC = {"app.js", "app.css"}
+STATIC = {"app.js", "engage.js", "app.css"}
 DB = "fictional.sqlite"
 COOKIE = "tl_session"
 URGENCIES = ("routine", "urgent")
@@ -161,6 +162,19 @@ def _choice(query, name, allowed, default=None):
     return value
 
 
+class Space:
+    """Where one report request reads and writes: a folder found by the server, and what this person may do there."""
+
+    def __init__(self, user, folder, allowed, profile, engagement, role):
+        self.user, self.folder, self.allowed, self.profile = user, folder, allowed, profile
+        self.engagement, self.role = engagement, role
+
+
+def engagement_measures():
+    from . import engagement_report
+    return engagement_report.MEASURES
+
+
 class Context:
     """One request: who is asking, what they sent and any cookie to set."""
 
@@ -247,7 +261,7 @@ class App:
         target = self.store.user(str(user_id or ""))
         if not target or target["org"] != admin["org"]:
             raise RequestError(HTTPStatus.NOT_FOUND, "no such member in your organization")
-        if employees_only and target["role"] not in ("employee", "analyst"):
+        if employees_only and target["role"] not in ("employee", "analyst", "consultant"):
             raise RequestError(HTTPStatus.BAD_REQUEST, "admins are managed by ThroughLine operators")
         return target
 
@@ -266,8 +280,10 @@ class App:
                 "can_view_alerts": bool(scopes) and not org["operator"],
                 "can_manage_alerts": bool(scopes) and user["role"] == "admin" and not org["operator"],
                 "can_run_monitoring": bool(scopes) and self._automation_admin(user),
-                "can_view_runs": user["role"] == "admin" and not org["operator"],
+                "can_view_runs": user["role"] == "admin" and not org["operator"] and not self._engagement_list(user),
                 "can_view_reports": bool(scopes) and user["role"] in ("admin", "analyst") and not org["operator"],
+                "can_view_engagements": (bool(self._engagement_list(user)) or user["role"] == "consultant") and not user["must_change"],
+                "can_view_incidents": user["role"] in ("admin", "analyst") and not org["operator"],
                 "can_run_autotests": user["role"] == "admin" and org["operator"]}
 
     # ---- sign-in and the user's own account --------------------------------
@@ -713,75 +729,380 @@ class App:
             raise RequestError(HTTPStatus.BAD_REQUEST, "choose a report id and version number")
         return rid, version
 
+    def _space(self, ctx, source):
+        """The report store a request is about: the organization's own reports, or one engagement's.
+        The folder always comes from the accounts registry after an access check, never from the request."""
+        raw = source.pop("engagement", None)
+        eid = raw[0] if isinstance(raw, list) else raw
+        if eid is None:
+            user, ws, allowed = self._reports_user(ctx)
+            return Space(user, ws.folder, allowed, "property", None, user["role"])
+        user, eng, folder = self._engagement(ctx, eid)
+        return Space(user, folder, [eng["id"]], "services", eng, engagements.move_role(user))
+
+    def _found(self, space, rid, version):
+        found = self._report_call(reports.detail, space.folder, rid, version)
+        if found["firm"] != space.user["organization"]["firm"] or set(found["scopes"]) - set(space.allowed):
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such report version")
+        return found
+
+    def _full(self, space, found):
+        """A report version with everything recorded beside it. None of it changes the saved report."""
+        rid, version = found["id"], found["version"]
+        found["moves"] = sorted(to for (frm, to), role in reports.MOVES.items()
+                                if frm == found["state"] and role == space.role)
+        found["records"] = recommendations.for_report(space.folder, rid)
+        found["corrections"] = corrections.for_report(space.folder, rid)
+        found["assessments"] = found["body"].get("assessments") or assessments.assess(
+            [r for r in found["body"]["performance"] if not r["measure"].startswith("weekly.")], space.folder)
+        found["profile"], found["engagement"] = space.profile, space.engagement["id"] if space.engagement else None
+        role = space.user["role"]
+        found["can"] = {"author": role in recommendations.AUTHORS[space.profile],
+                        "review": role in recommendations.REVIEWERS[space.profile],
+                        "correct": space.role == "admin", "target": space.role == "admin", "username": space.user["username"]}
+        return found
+
+    def _viewed(self, space, rid, version, how):
+        self.store.record_view(space.user["id"], space.user["org"], "report_viewed", rid,
+                               {"version": version, "how": how, "engagement": space.engagement["id"] if space.engagement else None})
+
     def reports_list(self, ctx):
-        user, ws, allowed = self._reports_user(ctx)
+        space = self._space(ctx, ctx.query)
         if ctx.query:
-            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
-        found = reports.listing(ws.folder)
-        firm = user["organization"]["firm"]
-        found["reports"] = [r for r in found["reports"] if not set(r["scopes"]) - set(allowed)]
-        found.update(cutoffs=[r["stop_exclusive"][:10] for r in ws.cutoffs()], scopes=allowed,
-                     can_generate=user["role"] == "admin", can_review=user["role"] == "analyst",
-                     efficiency=reports.efficiency(ws.folder), firm=firm)
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters except an engagement")
+        found = reports.listing(space.folder)
+        found["reports"] = [r for r in found["reports"] if not set(r["scopes"]) - set(space.allowed)]
+        for r in found["reports"]:
+            r["corrections"] = [{k: c[k] for k in ("id", "category_label", "material", "status", "new_version")}
+                                for c in corrections.for_report(space.folder, r["id"])]
+        cuts = services.cutoffs(space.folder) if space.engagement else [
+            r["stop_exclusive"][:10] for r in self.workspace(space.user["organization"]).cutoffs()]
+        found.update(cutoffs=cuts, scopes=space.allowed, can_generate=space.role == "admin",
+                     can_review=space.role == "analyst", efficiency=reports.efficiency(space.folder),
+                     firm=space.user["organization"]["firm"])
         return found
 
     def generate_report(self, ctx):
-        user, ws, allowed = self._reports_user(ctx)
-        if user["role"] != "admin":
-            raise RequestError(HTTPStatus.FORBIDDEN, "only your organization's admin prepares report drafts")
-        body = ctx.body or {}
-        if set(body) != {"cutoff"} or not isinstance(body["cutoff"], str):
-            raise RequestError(HTTPStatus.BAD_REQUEST, "send the reporting cutoff only")
-        return self._report_call(reports.generate, ws.folder, user["organization"]["firm"], body["cutoff"], allowed)
+        body = dict(ctx.body or {})
+        space = self._space(ctx, body)
+        if space.role != "admin":
+            raise RequestError(HTTPStatus.FORBIDDEN, "only your organization's admin prepares report drafts" if not space.engagement
+                               else "only the partner or an assigned consultant prepares report drafts")
+        if set(body) - {"cutoff", "correction"} or not isinstance(body.get("cutoff"), str) \
+                or not isinstance(body.get("correction", ""), str):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send the reporting cutoff, and a correction id when correcting an approved report")
+        return self._report_call(lambda: reports.generate(space.folder, space.user["organization"]["firm"], body["cutoff"],
+                                                          space.allowed, correction=body.get("correction") or None,
+                                                          actor=space.user["username"]))
 
     def report_detail(self, ctx):
-        user, ws, allowed = self._reports_user(ctx)
+        space = self._space(ctx, ctx.query)
         rid, version = self._report_ref(ctx, ctx.query)
-        found = self._report_call(reports.detail, ws.folder, rid, version)
-        if found["firm"] != user["organization"]["firm"] or set(found["scopes"]) - set(allowed):
-            raise RequestError(HTTPStatus.NOT_FOUND, "no such report version")
-        return self._with_moves(user, found)
+        found = self._found(space, rid, version)
+        self._viewed(space, rid, version, "report")
+        return self._full(space, found)
 
-    @staticmethod
-    def _with_moves(user, found):
-        """The review buttons this person may press now; the server still checks each one."""
-        found["moves"] = sorted(to for (frm, to), role in reports.MOVES.items()
-                                if frm == found["state"] and role == user["role"])
-        return found
+    def report_briefing(self, ctx):
+        space = self._space(ctx, ctx.query)
+        rid, version = self._report_ref(ctx, ctx.query)
+        self._found(space, rid, version)
+        self._viewed(space, rid, version, "briefing")
+        return self._report_call(briefing.build, space.folder, rid, version)
 
     def report_status(self, ctx):
-        user, ws, allowed = self._reports_user(ctx)
-        body = ctx.body or {}
+        body = dict(ctx.body or {})
+        space = self._space(ctx, body)
         if set(body) - {"id", "version", "to", "note"} or body.get("to") not in reports.STATES:
             raise RequestError(HTTPStatus.BAD_REQUEST, "send id, version, to and an optional note")
         rid, version = self._report_ref(ctx, body)
-        return self._with_moves(user, self._report_call(
-            reports.move, ws.folder, rid, version, body["to"], user["role"], user["username"],
-            user["organization"]["firm"], allowed, body.get("note")))
+        return self._full(space, self._report_call(
+            reports.move, space.folder, rid, version, body["to"], space.role, space.user["username"],
+            space.user["organization"]["firm"], space.allowed, body.get("note")))
 
     def report_recommend(self, ctx):
+        """Phase 4 free-text note, kept for earlier reports. New recommendations use records (Phase 4.5)."""
         user, ws, allowed = self._reports_user(ctx)
         body = ctx.body or {}
         if set(body) - {"id", "version", "finding", "text"} or "text" not in body:
             raise RequestError(HTTPStatus.BAD_REQUEST, "send id, version, text and an optional finding")
         rid, version = self._report_ref(ctx, body)
-        found = self._report_call(reports.detail, ws.folder, rid, version)
-        if found["firm"] != user["organization"]["firm"] or set(found["scopes"]) - set(allowed):
-            raise RequestError(HTTPStatus.NOT_FOUND, "no such report version")
-        return self._with_moves(user, self._report_call(reports.recommend, ws.folder, rid, version, user["role"],
-                                                        user["username"], body.get("finding"), body["text"]))
+        space = Space(user, ws.folder, allowed, "property", None, user["role"])
+        self._found(space, rid, version)
+        return self._full(space, self._report_call(reports.recommend, ws.folder, rid, version, user["role"],
+                                                   user["username"], body.get("finding"), body["text"]))
 
     def report_effort(self, ctx):
-        user, ws, allowed = self._reports_user(ctx)
-        body = ctx.body or {}
+        body = dict(ctx.body or {})
+        space = self._space(ctx, body)
         if set(body) != {"id", "version", "activity", "minutes"}:
             raise RequestError(HTTPStatus.BAD_REQUEST, "send id, version, activity and minutes")
         rid, version = self._report_ref(ctx, body)
-        found = self._report_call(reports.detail, ws.folder, rid, version)
-        if set(found["scopes"]) - set(allowed):
-            raise RequestError(HTTPStatus.NOT_FOUND, "no such report version")
-        return self._with_moves(user, self._report_call(reports.record_effort, ws.folder, rid, version,
-                                                        body["activity"], body["minutes"]))
+        self._found(space, rid, version)
+        return self._full(space, self._report_call(reports.record_effort, space.folder, rid, version,
+                                                   body["activity"], body["minutes"]))
+
+    # ---- Phase 4.5 recommendation records -------------------------------------
+    def _record(self, ctx, keys, fn):
+        """Shared checks for recommendation actions: the report must be visible, then the module decides."""
+        body = dict(ctx.body or {})
+        space = self._space(ctx, body)
+        if set(body) != keys:
+            raise RequestError(HTTPStatus.BAD_REQUEST, f"send {', '.join(sorted(keys))}")
+        rid, version = self._report_ref(ctx, body)
+        self._found(space, rid, version)
+        if "recommendation" in keys:
+            record = self._report_call(recommendations.get, space.folder, str(body["recommendation"] or "")[:20])
+            if record["report_id"] != rid:
+                raise RequestError(HTTPStatus.NOT_FOUND, "no such recommendation on this report")
+        for key in ("fields",):
+            if key in keys and not isinstance(body[key], dict):
+                raise RequestError(HTTPStatus.BAD_REQUEST, "fields must be an object")
+        for key in ("record_version",):
+            if key in keys and type(body[key]) is not int:
+                raise RequestError(HTTPStatus.BAD_REQUEST, "record_version must be a whole number")
+        self._report_call(fn, space, body, rid, version)
+        return self._full(space, self._found(space, rid, version))
+
+    def recommendation_create(self, ctx):
+        return self._record(ctx, {"id", "version", "finding", "kind", "fields"}, lambda s, b, rid, v: recommendations.create(
+            s.folder, rid, v, s.profile, s.user["role"], s.user["username"], b["finding"] or None, b["kind"], b["fields"]))
+
+    def recommendation_revise(self, ctx):
+        return self._record(ctx, {"id", "version", "recommendation", "fields"}, lambda s, b, rid, v: recommendations.revise(
+            s.folder, b["recommendation"], s.profile, s.user["role"], s.user["username"], b["fields"], v))
+
+    def recommendation_review(self, ctx):
+        return self._record(ctx, {"id", "version", "recommendation", "record_version", "outcome", "note"},
+                            lambda s, b, rid, v: recommendations.review(
+                                s.folder, b["recommendation"], b["record_version"], s.profile, s.user["role"],
+                                s.user["username"], b["outcome"], b["note"]))
+
+    def recommendation_decision(self, ctx):
+        def decide(s, b, rid, v):
+            if s.role != "admin":
+                raise reports.ReportError(403, "the admin or an assigned consultant records the client's response")
+            return recommendations.decide(s.folder, b["recommendation"], b["record_version"], b["decision"], b["note"],
+                                          s.user["username"])
+        return self._record(ctx, {"id", "version", "recommendation", "record_version", "decision", "note"}, decide)
+
+    # ---- Phase 4.5 corrections, targets and disclosure incidents -----------------
+    def _exposure(self, space, rid, version=None):
+        """Who opened this report, from the audit log, and whether each person is allowed to see it now."""
+        found = self.store.views(space.user["org"], rid, version)
+        for v in found:
+            viewer = self.store.user(v["user"]) if v["user"] else None
+            if viewer is None:
+                v["authorized_now"] = False
+            elif space.engagement:
+                v["authorized_now"] = engagements.can_see(viewer, self.store.engagement(space.user["org"], space.engagement["id"]))
+            else:
+                v["authorized_now"] = viewer["org"] == space.user["org"] and viewer["role"] in ("admin", "analyst")
+        return found
+
+    def open_correction(self, ctx):
+        body = dict(ctx.body or {})
+        space = self._space(ctx, body)
+        if space.role != "admin":
+            raise RequestError(HTTPStatus.FORBIDDEN, "the admin or an assigned consultant opens corrections")
+        if set(body) != {"id", "category", "material", "reason"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send id, category, material and reason")
+        rid = str(body["id"] or "")
+        listed = {r["id"]: r for r in reports.listing(space.folder)["reports"]}
+        if rid not in listed or set(listed[rid]["scopes"]) - set(space.allowed):
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such report")
+        made = self._report_call(corrections.open_correction, space.folder, rid, body["category"], body["material"],
+                                 body["reason"], space.user["username"])
+        incident = None
+        if made["category"] == "access":
+            incident = self.store.open_incident(space.user["id"], space.user["org"], made["reason"],
+                                                self._exposure(space, rid), space.engagement["id"] if space.engagement else None,
+                                                rid, made["from_version"], made["id"])
+        return {"correction": made, "incident": incident}
+
+    def correction_event(self, ctx):
+        body = dict(ctx.body or {})
+        space = self._space(ctx, body)
+        if space.role != "admin":
+            raise RequestError(HTTPStatus.FORBIDDEN, "the admin or an assigned consultant records correction events")
+        if set(body) != {"correction", "event", "note"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send correction, event and note")
+        return self._report_call(corrections.record_event, space.folder, str(body["correction"] or "")[:20], body["event"],
+                                 body["note"], space.user["username"])
+
+    def record_target(self, ctx):
+        """A target the client stated. It applies to reports generated after it, never to an earlier version."""
+        body = dict(ctx.body or {})
+        space = self._space(ctx, body)
+        if space.role != "admin":
+            raise RequestError(HTTPStatus.FORBIDDEN, "the admin or an assigned consultant records client-stated targets")
+        if set(body) != {"scope", "measure", "comparison", "value", "source"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send scope, measure, comparison, value and source")
+        if body["scope"] not in space.allowed:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose one of your authorized properties or this engagement")
+        kinds = {"services": {k: u for k, _, u in engagement_measures()}, "property": {k: u for k, _, u, *_ in reports.MEASURES}}
+        unit = kinds[space.profile].get(body["measure"])
+        if unit is None:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose a measure from the report")
+        try:
+            found = assessments.record_target(space.folder, body["scope"], body["measure"], body["comparison"], body["value"],
+                                              unit, body["source"], space.user["username"])
+        except assessments.TargetError as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        self.store.record_view(space.user["id"], space.user["org"], "target_recorded", body["scope"], {"measure": body["measure"]})
+        return {"targets": [{"scope": s, "measure": m, **t} for (s, m), t in sorted(found.items())]}
+
+    def incidents(self, ctx):
+        user = self._ready(ctx)
+        if user["organization"]["operator"] or user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "disclosure incidents are for your organization's admin and analysts")
+        if ctx.query:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
+        return {"incidents": self.store.incidents(user["org"]), "can_record": user["role"] == "admin",
+                "policy": "An access error: contain it, tell the client's admin the same day (recommended, awaiting founder "
+                          "confirmation) and record both. Nothing is sent automatically."}
+
+    def incident_event(self, ctx):
+        admin = self._org_admin(ctx)
+        body = ctx.body or {}
+        if set(body) != {"incident", "event", "note"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send incident, event and note")
+        found = self.store.incident_event(admin["id"], admin["org"], str(body["incident"] or "")[:20], body["event"], body["note"])
+        if body["event"] == "closed" and found["correction_id"]:
+            folder = self._engagement(ctx, found["engagement_id"])[2] if found["engagement_id"] else self.workspace(admin["organization"]).folder
+            self._report_call(corrections.incident_closed, folder, found["correction_id"], found["id"], admin["username"])
+        return found
+
+    # ---- Phase 4.5 consulting engagements -----------------------------------------
+    def _engagement_list(self, user):
+        if user["organization"]["operator"] or user["role"] == "employee":
+            return []
+        return [e for e in self.store.engagements(user["org"]) if engagements.can_see(user, e)]
+
+    def _engagement(self, ctx, eid):
+        """The engagement a signed-in person may open, with its own folder. A refusal reads the same as a
+        missing engagement, so it does not reveal what else the firm is working on; it is audited."""
+        user = self._ready(ctx)
+        eng = self.store.engagement(user["org"], str(eid or "")[:20]) if not user["organization"]["operator"] else None
+        if not engagements.can_see(user, eng):
+            if eng:
+                self.store.record_view(user["id"], user["org"], "engagement_refused", eng["id"])
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such engagement, or you do not have access to it")
+        try:
+            return user, eng, engagements.folder(self.settings.data, user["organization"], eng)
+        except engagements.EngagementError as exc:
+            raise RequestError(exc.status, str(exc)) from None
+
+    def engagement_list(self, ctx):
+        user = self._ready(ctx)
+        if ctx.query:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
+        found = self._engagement_list(user)
+        if not found and user["role"] != "consultant":
+            raise RequestError(HTTPStatus.FORBIDDEN, "engagements are for a consulting firm's partner, consultants and reviewer")
+        keep = ("id", "client_id", "client_name", "title", "status", "created_at", "finished_at")
+        rows = []
+        for e in found:
+            row = {k: e[k] for k in keep}
+            if user["role"] == "admin":
+                row["consultants"] = [c["username"] for c in e["consultants"] if c["access"]]
+            rows.append(row)
+        return {"firm": user["organization"]["name"], "engagements": rows, "role": user["role"]}
+
+    def engagement_detail(self, ctx):
+        user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
+        if set(ctx.query) != {"engagement"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose one engagement")
+        self.store.record_view(user["id"], user["org"], "engagement_viewed", eng["id"])
+        info = services.marker(folder)
+        out = {k: eng[k] for k in ("id", "client_id", "client_name", "title", "status", "created_at", "finished_at", "method")}
+        out.update(engagements.summary(folder))
+        out["method_title"] = methods.load(eng["method"])["title"]
+        out["client_definition"] = info.get("client_definition")
+        out["measures"] = [{"key": k, "label": label, "unit": u} for k, label, u in engagement_measures()]
+        out["targets"] = [{"scope": s, "measure": m, **t} for (s, m), t in sorted(assessments.targets(folder).items())]
+        out["can"] = {"prepare": engagements.can_prepare(user, eng), "run": engagements.can_prepare(user, eng) and eng["status"] == "active",
+                      "manage": user["role"] == "admin" and eng["status"] == "active"}
+        if user["role"] == "admin":
+            out["consultants"], out["access_history"] = eng["consultants"], eng["access_history"]
+        return out
+
+    def engagement_verify(self, ctx):
+        """Rebuild one recorded engagement check from the verified ledger; hold it if anything differs."""
+        user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
+        if set(ctx.query) != {"engagement", "cutoff", "key"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose an engagement, cutoff and finding")
+        try:
+            found = services.proof(folder, ctx.query["cutoff"][0], ctx.query["key"][0])
+            months = services.figures(folder, ctx.query["cutoff"][0])["months"]
+        except LookupError:
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such finding in this engagement") from None
+        except services.LedgerError as exc:
+            raise RequestError(HTTPStatus.CONFLICT, f"Verification held: {exc}") from None
+        keep = ("label", "revenue", "direct_labor", "subcontract", "gross_profit", "gross_margin_pct", "client_gross_margin_pct")
+        return {"matches": True, "digest": found["digest"], "engine": found["engine"],
+                "title": found["body"]["title"], "calculation": found["body"]["calculation"],
+                "months": [{k: m[k] for k in keep} for m in months]}
+
+    def engagement_run(self, ctx):
+        """Intake, reconciliation, three backtests and recorded checks for one engagement, on demand."""
+        user, eng, folder = self._engagement(ctx, (ctx.body or {}).get("engagement"))
+        if set(ctx.body or {}) != {"engagement"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send the engagement only")
+        if not engagements.can_prepare(user, eng) or eng["status"] != "active":
+            raise RequestError(HTTPStatus.FORBIDDEN, "only the partner or an assigned consultant runs an active engagement")
+        try:
+            return orchestrator.run(folder, eng["mapping"], user["username"], report_dir=self.settings.report_dir)
+        except orchestrator.Busy as exc:
+            raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
+
+    def engagement_access(self, ctx):
+        """The partner grants or revokes a consultant's access. Revoking also ends that consultant's sessions."""
+        admin = self._org_admin(ctx)
+        body = ctx.body or {}
+        if set(body) != {"engagement", "user", "action", "reason"} or body.get("action") not in ("grant", "revoke"):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send engagement, user, action (grant or revoke) and reason")
+        eng = self.store.engagement(admin["org"], str(body["engagement"] or "")[:20])
+        target = self.store.user(str(body["user"] or ""))
+        if not eng or not target or target["org"] != admin["org"]:
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such engagement or consultant in your firm")
+        change = self.store.grant if body["action"] == "grant" else self.store.revoke
+        found = change(admin["id"], admin["org"], eng["id"], target["id"], body["reason"])
+        if body["action"] == "revoke":
+            self.sessions.end_user(target["id"])
+        return {k: found[k] for k in ("id", "status", "consultants", "access_history")}
+
+    def engagement_finish(self, ctx):
+        admin = self._org_admin(ctx)
+        body = ctx.body or {}
+        if set(body) != {"engagement", "reason"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send engagement and reason")
+        eng = self.store.engagement(admin["org"], str(body["engagement"] or "")[:20])
+        if not eng:
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such engagement in your firm")
+        for c in eng["consultants"]:
+            if c["access"]:
+                self.sessions.end_user(c["id"])
+        found = self.store.finish(admin["id"], admin["org"], eng["id"], body["reason"])
+        return {k: found[k] for k in ("id", "status", "finished_at", "access_history")}
+
+    def engagement_outcomes(self, ctx):
+        user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
+        if set(ctx.query) != {"engagement"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose one engagement")
+        self.store.record_view(user["id"], user["org"], "outcomes_viewed", eng["id"])
+        try:
+            return self._report_call(outcomes.check, folder)
+        except services.LedgerError as exc:
+            raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
+
+    def method_library(self, ctx):
+        """Methodology templates hold no client data, so every signed-in reporting role may read them."""
+        user = self._ready(ctx)
+        if user["organization"]["operator"] or user["role"] == "employee":
+            raise RequestError(HTTPStatus.FORBIDDEN, "methodology templates are for admins, consultants and analysts")
+        if ctx.query:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
+        return {"methods": methods.library()}
 
     @staticmethod
     def _has_mapping(org):
@@ -862,6 +1183,8 @@ class App:
         target = self._member(admin, body.get("user"))
         if target["role"] == "analyst":
             raise RequestError(HTTPStatus.BAD_REQUEST, "analysts review the whole organization; there is nothing to assign")
+        if target["role"] == "consultant":
+            raise RequestError(HTTPStatus.BAD_REQUEST, "grant a consultant access to engagements on the Engagements tab")
         scopes = body.get("scopes")
         properties = self._org_scopes(admin)
         if not isinstance(scopes, list) or not all(isinstance(s, str) for s in scopes):
@@ -1013,6 +1336,24 @@ class App:
         ("POST", "/api/reports/status"): "report_status",
         ("POST", "/api/reports/effort"): "report_effort",
         ("POST", "/api/reports/recommend"): "report_recommend",
+        ("GET", "/api/reports/briefing"): "report_briefing",
+        ("POST", "/api/recommendations"): "recommendation_create",
+        ("POST", "/api/recommendations/revise"): "recommendation_revise",
+        ("POST", "/api/recommendations/review"): "recommendation_review",
+        ("POST", "/api/recommendations/decision"): "recommendation_decision",
+        ("POST", "/api/corrections"): "open_correction",
+        ("POST", "/api/corrections/event"): "correction_event",
+        ("POST", "/api/targets"): "record_target",
+        ("GET", "/api/incidents"): "incidents",
+        ("POST", "/api/incidents/event"): "incident_event",
+        ("GET", "/api/engagements"): "engagement_list",
+        ("GET", "/api/engagements/detail"): "engagement_detail",
+        ("POST", "/api/engagements/run"): "engagement_run",
+        ("POST", "/api/engagements/access"): "engagement_access",
+        ("POST", "/api/engagements/finish"): "engagement_finish",
+        ("GET", "/api/engagements/outcomes"): "engagement_outcomes",
+        ("GET", "/api/engagements/verify"): "engagement_verify",
+        ("GET", "/api/methods"): "method_library",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",
         ("POST", "/api/org/members"): "add_member",

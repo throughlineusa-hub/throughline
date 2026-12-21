@@ -6,6 +6,10 @@ summary, performance overview, findings, data quality, investigation guidance an
 
 Generation is an automation, so it passes three backtests in disposable copies before it writes anything,
 and the live result must equal the backtested one. Reports are versioned; an approved version never changes.
+
+Phase 4.5: the same storage, backtests and review serve consulting engagements (engagement_report.py builds
+their content), and every change to an approved report is a new version linked to a correction record
+(corrections.py). Recommendation records with permanent IDs live beside the reports (recommendations.py).
 """
 
 import hashlib
@@ -18,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import alerts, automation, history, monitoring, pipeline
+from . import alerts, automation, engagement_report, history, monitoring, pipeline, services
 
 DB = "reports.sqlite"
 TEMPLATE = "2026-12-21.1"
@@ -73,7 +77,40 @@ CREATE TRIGGER IF NOT EXISTS transitions_keep BEFORE UPDATE ON transitions BEGIN
 CREATE TRIGGER IF NOT EXISTS transitions_stay BEFORE DELETE ON transitions BEGIN SELECT RAISE(ABORT, 'review history is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS effort_keep BEFORE UPDATE ON effort BEGIN SELECT RAISE(ABORT, 'effort records are append-only'); END;
 CREATE TRIGGER IF NOT EXISTS effort_stay BEFORE DELETE ON effort BEGIN SELECT RAISE(ABORT, 'effort records are append-only'); END;
+-- Phase 4.5: corrections. Every change to an approved report is a new version linked to one correction record.
+CREATE TABLE IF NOT EXISTS corrections (id TEXT PRIMARY KEY CHECK (id GLOB 'COR-[0-9]*'), report_id TEXT NOT NULL,
+    from_version INTEGER NOT NULL, category TEXT NOT NULL
+        CHECK (category IN ('presentation','narrative','calculation','source','scope','access')),
+    material INTEGER NOT NULL CHECK (material IN (0, 1)), reason TEXT NOT NULL CHECK (length(reason) BETWEEN 5 AND 1000),
+    opened_by TEXT NOT NULL, opened_at TEXT NOT NULL,
+    FOREIGN KEY (report_id, from_version) REFERENCES versions(report_id, version));
+CREATE TABLE IF NOT EXISTS correction_events (id INTEGER PRIMARY KEY, correction_id TEXT NOT NULL REFERENCES corrections(id),
+    event TEXT NOT NULL CHECK (event IN ('version_generated','approved','client_informed','withdrawn','incident_closed')),
+    version INTEGER, note TEXT, actor TEXT NOT NULL, at TEXT NOT NULL);
+-- Phase 4.5: recommendation records with permanent ids, versions, an independent review and the client's response.
+CREATE TABLE IF NOT EXISTS rec_records (id TEXT PRIMARY KEY CHECK (id GLOB 'REC-[0-9]*'), report_id TEXT NOT NULL REFERENCES reports(id),
+    finding TEXT, kind TEXT NOT NULL CHECK (kind IN ('recommendation','information_request')), created_by TEXT NOT NULL,
+    created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS rec_versions (rec_id TEXT NOT NULL REFERENCES rec_records(id), version INTEGER NOT NULL,
+    report_version INTEGER NOT NULL, action TEXT NOT NULL CHECK (length(action) BETWEEN 5 AND 1000),
+    decision_owner TEXT NOT NULL CHECK (length(decision_owner) BETWEEN 2 AND 120),
+    expected_benefit TEXT CHECK (expected_benefit IS NULL OR length(expected_benefit) BETWEEN 5 AND 1000),
+    measure TEXT, comparison TEXT CHECK (comparison IS NULL OR comparison IN ('at_least','at_most')), expected_value REAL,
+    by_period TEXT, limitations TEXT NOT NULL CHECK (length(limitations) BETWEEN 5 AND 1000), author TEXT NOT NULL,
+    author_role TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (rec_id, version));
+CREATE TABLE IF NOT EXISTS rec_reviews (id INTEGER PRIMARY KEY, rec_id TEXT NOT NULL, version INTEGER NOT NULL,
+    outcome TEXT NOT NULL CHECK (outcome IN ('reviewed','changes_requested')), reviewer TEXT NOT NULL, reviewer_role TEXT NOT NULL,
+    note TEXT, at TEXT NOT NULL, FOREIGN KEY (rec_id, version) REFERENCES rec_versions(rec_id, version));
+CREATE TABLE IF NOT EXISTS rec_decisions (id INTEGER PRIMARY KEY, rec_id TEXT NOT NULL, version INTEGER NOT NULL,
+    decision TEXT NOT NULL CHECK (decision IN ('accepted','declined','pending')), recorded_by TEXT NOT NULL,
+    note TEXT NOT NULL CHECK (length(note) BETWEEN 3 AND 500), at TEXT NOT NULL,
+    FOREIGN KEY (rec_id, version) REFERENCES rec_versions(rec_id, version));
 """
+for _table in ("corrections", "correction_events", "rec_records", "rec_versions", "rec_reviews", "rec_decisions"):
+    SCHEMA += (f"CREATE TRIGGER IF NOT EXISTS {_table}_keep BEFORE UPDATE ON {_table} BEGIN SELECT RAISE(ABORT, "
+               f"'{_table.replace('_', ' ')} are append-only'); END;\n"
+               f"CREATE TRIGGER IF NOT EXISTS {_table}_stay BEFORE DELETE ON {_table} BEGIN SELECT RAISE(ABORT, "
+               f"'{_table.replace('_', ' ')} are append-only'); END;\n")
 
 
 class ReportError(Exception):
@@ -224,6 +261,14 @@ def _findings(folder, cutoff, scopes):
 def build(folder, cutoff, scopes, firm):
     """The substantive content of a report. Same verified inputs and versions → the same content."""
     folder = Path(folder)
+    if services.is_engagement(folder):
+        engagement = services.marker(folder)["id"]
+        if engagement not in scopes:
+            raise ReportError(403, "this engagement is not among your assigned engagements")
+        try:
+            return engagement_report.build(folder, cutoff, firm)
+        except (LookupError, services.LedgerError) as exc:
+            raise ReportError(400, str(exc)) from None
     with history.archive(folder) as db:
         if cutoff not in [r["stop_exclusive"][:10] for r in pipeline.published(folder, db)]:
             raise ReportError(400, "choose a verified reporting cutoff")
@@ -274,6 +319,10 @@ def quality(folder, body, firm, allowed):
     """Return problems. An empty list means numbers, evidence and scope match the verified sources now."""
     problems = []
     ident = body.get("identification", {})
+    if services.is_engagement(folder):
+        if set(ident.get("scopes", [])) - set(allowed):
+            problems.append("report belongs to an engagement outside your assigned engagements")
+        return problems + engagement_report.quality(folder, body, firm)
     if ident.get("organization") != firm:
         problems.append("organization does not match the signed-in organization")
     if set(ident.get("scopes", [])) - set(allowed):
@@ -318,7 +367,7 @@ def quality(folder, body, firm, allowed):
 
 # ---- generation with three backtests --------------------------------------------------------------
 def _copy(folder, target, with_reports):
-    ignore = shutil.ignore_patterns("intake", "inbox", "*.lock", "*-journal", "*-wal", "*-shm",
+    ignore = shutil.ignore_patterns("intake", "inbox", "engagements", "*.lock", "*-journal", "*-wal", "*-shm",
                                     *(() if with_reports else (DB,)))
     shutil.copytree(folder, target, ignore=ignore)
 
@@ -329,14 +378,15 @@ def _rows(folder):
         return {}
     with closing(_db(folder)) as db:
         return {t: [tuple(r) for r in db.execute(f"SELECT * FROM {t} ORDER BY rowid")]
-                for t in ("reports", "versions", "transitions", "effort")}
+                for t in ("reports", "versions", "transitions", "effort", "corrections", "correction_events",
+                          "rec_records", "rec_versions", "rec_reviews", "rec_decisions")}
 
 
 def report_id(firm, cutoff, scopes):
     return "RPT-" + hashlib.sha256(f"{firm}|{cutoff}|{','.join(sorted(scopes))}".encode()).hexdigest()[:10]
 
 
-def _store(folder, firm, cutoff, scopes, body, ms):
+def _store(folder, firm, cutoff, scopes, body, ms, correction=None, actor="generation"):
     rid = report_id(firm, cutoff, scopes)
     digest = _digest(body)
     with closing(_db(folder)) as db, db:
@@ -347,16 +397,22 @@ def _store(folder, firm, cutoff, scopes, body, ms):
         if last and last["digest"] == digest:
             return rid, last["version"], False  # same verified inputs: no duplicate version
         version = (last["version"] if last else 0) + 1
+        from . import corrections
+        corrections.check_new_version(db, rid, version, correction, actor, _now())  # policy 36A
+        ident = body["identification"]
         inputs = {"evidence": sorted(f["evidence"]["digest"] for f in body["findings"]),
-                  "reporting_rule": body["identification"]["reporting_rule"]}
+                  "reporting_rule": ident.get("reporting_rule"), "ledger": ident.get("ledger_digest"),
+                  "method": ident.get("method")}
         db.execute("INSERT INTO versions VALUES (?,?,?,?,?,?,?,?)",
                    (rid, version, digest, json.dumps(inputs, sort_keys=True), json.dumps(body, sort_keys=True),
-                    TEMPLATE, _now(), ms))
+                    ident.get("template", TEMPLATE), _now(), ms))
         return rid, version, True
 
 
 def _expected(body):
     """Independent answers for the worked cutoff, typed from the Phase 2 acceptance cases."""
+    if body["identification"].get("template") == engagement_report.TEMPLATE:
+        return engagement_report.expected(body)
     if body["identification"]["cutoff"] != alerts.KNOWN_CUTOFF:
         return None
     keys = {f["evidence"]["key"]: f for f in body["findings"]}
@@ -382,7 +438,7 @@ def _trial(folder, firm, cutoff, scopes):
     return body, problems
 
 
-def generate(folder, firm, cutoff, scopes, now=time.perf_counter):
+def generate(folder, firm, cutoff, scopes, now=time.perf_counter, correction=None, actor="generation"):
     """Three backtests in disposable copies, then the live generation, which must match them."""
     folder = Path(folder)
     started = now()
@@ -397,14 +453,14 @@ def generate(folder, firm, cutoff, scopes, now=time.perf_counter):
             wrong = problems or ([_expected(body)] if _expected(body) else [])
             if wrong:
                 raise ReportError(409, "Backtest 1 of 3 (empty reporting history) failed: " + "; ".join(wrong))
-            _store(one, firm, cutoff, sorted(body["identification"]["scopes"]), body, 0)
+            _store(one, firm, cutoff, sorted(body["identification"]["scopes"]), body, 0, correction, actor)
             digests.append(_digest(body))
             stage = "backtest 2"
             _copy(folder, two, with_reports=True)
             body2, problems = _trial(two, firm, cutoff, scopes)
             if problems:
                 raise ReportError(409, "Backtest 2 of 3 (today's reports) failed: " + "; ".join(problems))
-            _store(two, firm, cutoff, sorted(body2["identification"]["scopes"]), body2, 0)
+            _store(two, firm, cutoff, sorted(body2["identification"]["scopes"]), body2, 0, correction, actor)
             after = _rows(two)
             for table, rows in before.items():
                 if after[table][:len(rows)] != rows:
@@ -412,7 +468,7 @@ def generate(folder, firm, cutoff, scopes, now=time.perf_counter):
             digests.append(_digest(body2))
             stage = "backtest 3"
             body3, _ = _trial(two, firm, cutoff, scopes)
-            _, _, added = _store(two, firm, cutoff, sorted(body3["identification"]["scopes"]), body3, 0)
+            _, _, added = _store(two, firm, cutoff, sorted(body3["identification"]["scopes"]), body3, 0, correction, actor)
             if added or _rows(two) != after:
                 raise ReportError(409, "Backtest 3 of 3 (repeat) failed: a repeat would add a duplicate version")
             digests.append(_digest(body3))
@@ -425,7 +481,8 @@ def generate(folder, firm, cutoff, scopes, now=time.perf_counter):
         if _digest(live) != digests[0]:
             raise ReportError(409, "The live report differs from the backtested one; nothing was written")
         ms = int((now() - started) * 1000)
-        rid, version, added = _store(folder, firm, cutoff, sorted(live["identification"]["scopes"]), live, ms)
+        rid, version, added = _store(folder, firm, cutoff, sorted(live["identification"]["scopes"]), live, ms,
+                                     correction, actor)
         _attempt(folder, cutoff, "success", None, f"{rid} v{version}" + ("" if added else " (unchanged)"), ms)
         return {"status": "success", "report_id": rid, "version": version, "new_version": added,
                 "backtests": 3, "generation_ms": ms}
@@ -490,7 +547,12 @@ def detail(folder, rid, version):
         body = json.loads(row["body"])
         if _digest(body) != row["digest"]:
             raise ReportError(409, "this saved report does not match its fingerprint; restore from a verified backup")
+        from . import corrections
+        later = corrections.superseded(db, rid, version)
+        linked = [r[0] for r in db.execute("SELECT DISTINCT correction_id FROM correction_events WHERE version=? AND "
+                                           "correction_id IN (SELECT id FROM corrections WHERE report_id=?)", (version, rid))]
         return {"id": rid, "version": version, "firm": row["firm"], "cutoff": row["cutoff"],
+                "superseded_by": later, "current_basis": later is None, "corrects": linked,
                 "scopes": json.loads(row["scopes"]), "digest": row["digest"], "template": row["template"],
                 "generated_at": row["generated_at"], "generation_ms": row["generation_ms"],
                 "state": _state(db, rid, version), "transitions": trail, "effort_minutes": effort,
@@ -520,6 +582,9 @@ def move(folder, rid, version, to, role, actor, firm, allowed, note=None):
             raise ReportError(409, "someone else changed this report; reload it")
         db.execute("INSERT INTO transitions (report_id, version, from_state, to_state, role, actor, at, note) "
                    "VALUES (?,?,?,?,?,?,?,?)", (rid, version, found["state"], to, role, actor, _now(), note))
+        if to == "approved":
+            from . import corrections
+            corrections.on_approved(db, rid, version, actor, _now())
     return detail(folder, rid, version)
 
 

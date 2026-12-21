@@ -98,6 +98,10 @@ def read(data):
             raise WorkbookError("the workbook structure could not be read") from None
 
 
+def _escape(text):
+    return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
 def _cell(ref, value):
     if value is None or value == "":
         return ""
@@ -145,7 +149,7 @@ def write(sheets):
         add(archive, "xl/workbook.xml",
             f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="{NS["m"]}" '
             f'xmlns:r="{NS["r"]}"><sheets>'
-            + "".join(f'<sheet name="{n}" sheetId="{i}" r:id="rId{i}"/>' for i, n in enumerate(names, 1))
+            + "".join(f'<sheet name="{_escape(n)}" sheetId="{i}" r:id="rId{i}"/>' for i, n in enumerate(names, 1))
             + "</sheets></workbook>")
         add(archive, "xl/_rels/workbook.xml.rels",
             f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="{NS["rel"]}">'

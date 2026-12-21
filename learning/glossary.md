@@ -142,3 +142,9 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Management report | A versioned report arranged from results ThroughLine already verified. It calculates nothing new; an analyst approves it. |
 | Percentage point | The plain difference between two rates. From 80% to 85% is +5 points, which is a 6.25% relative increase. |
 | Analyst (role) | An organization member who reviews and approves reports but cannot manage members or run intake. Not an operator. |
+| Engagement | One piece of work a consulting firm does for one client. In the workspace each has its own folder, and a consultant opens only the ones assigned. |
+| Method (template) | A saved question with its definitions, checks and steps, holding no client data, so the next engagement does not start from a blank page. |
+| Gross margin | (Revenue − direct cost) ÷ revenue × 100. Fictional Services Co. leaves subcontractors out of its own version, so its figure rises while the standard one falls. |
+| Target status | Whether the latest value reaches a goal the client stated: Met, Not met, Not established or Unknown. Separate from whether the measure improved. |
+| Hypothesis (expected benefit) | What we think a change may do, written down before trying it. It is not a promise or a result. |
+| Disclosure incident | The record opened when someone saw a report they should not have: who, what, how it was closed and when the client was told. |

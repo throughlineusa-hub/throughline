@@ -148,7 +148,9 @@ def public_checks(client):
         _expect(status == 200 and "javascript" in head.get("Content-Type", ""), f"app.js returned {status}")
         status, css, _ = client.call("/static/app.css")
         _expect(status == 200, f"app.css returned {status}")
-        problems = table_layout_problems(css.decode(), script.decode())
+        status, second, _ = client.call("/static/engage.js")
+        _expect(status == 200, f"engage.js returned {status}")
+        problems = table_layout_problems(css.decode(), (script + second).decode())
         _expect(not problems, "; ".join(problems))
         return "dashboard page, script and styles served with security headers; tables keep aligned rows and named columns"
 
@@ -156,7 +158,8 @@ def public_checks(client):
         client.cookie = None
         for path in ("/api/me", "/api/snapshot", "/api/review?scope=R01", "/api/admin/reports", "/api/org/members",
                      "/api/org/automation", "/api/alerts", "/api/alerts/detail?id=1", "/api/alerts/runs",
-                      "/api/alerts/rules", "/api/admin/monitoring", "/api/verify?scope=R01&view=review"):
+                      "/api/alerts/rules", "/api/admin/monitoring", "/api/verify?scope=R01&view=review",
+                      "/api/engagements", "/api/engagements/detail?engagement=ENG-101", "/api/incidents", "/api/methods"):
             status, _, _ = client.call(path)
             _expect(status == 401, f"{path} without sign-in returned {status}, expected 401")
         status, _, _ = client.call("/api/session", method="POST", body={"username": "x", "password": "y"}, marker=False)
@@ -509,12 +512,12 @@ class PrivateServer:
     def __init__(self, settings):
         from dataclasses import replace
         from tempfile import TemporaryDirectory
-        from . import accounts, server
+        from . import accounts, config, server
         self._temp = TemporaryDirectory(prefix="ThroughLine auto-test ")
         self.settings = replace(settings, port=0, accounts=Path(self._temp.name) / "accounts.sqlite")
         directory = json.loads(settings.directory.read_text(encoding="utf-8"))
         store = accounts.Store(self.settings.accounts)
-        seeded = store.seed(directory, {"FICTIONAL": "."}, must_change=False)
+        seeded = store.seed(directory, config.DATA_FOLDERS, must_change=False)
         self.logins = {username: password for _, username, _, password in seeded}
         self._server = None
         self.start()
@@ -743,6 +746,66 @@ def intake_run_check(settings):
             "python3 -m unittest tests.test_intake tests.test_orchestrator", run)
 
 
+def engagement_check(settings):
+    """Phase 4.5, live: two fictional services clients from exports to an outcome check, one consultant kept out of
+    the other's engagement, access that ends when revoked, and a mismatched export held whole. Disposable only."""
+    from dataclasses import replace
+    from tempfile import TemporaryDirectory
+    from . import accounts, config, engagements, orchestrator, services, services_sample
+
+    def run():
+        with TemporaryDirectory(prefix="throughline-autotest-engagements-") as temp:
+            root, issues = Path(temp) / "data", Path(temp) / "issues"
+            root.mkdir()
+            store = accounts.Store(root / "accounts.sqlite")
+            store.seed(json.loads(settings.directory.read_text(encoding="utf-8")), config.DATA_FOLDERS, must_change=False)
+            north = engagements.demo(store, root, report_dir=issues, log=lambda _: None)
+            south = north.parent / "ENG-201"
+            wrong = services.hand_check(north, "SVC-NORTH") + services.hand_check(south, "SVC-SOUTH")
+            if wrong:
+                return "fail", "a services client differs from the hand-worked answers", "; ".join(wrong)
+            server = PrivateServer(replace(settings, data=root, report_dir=issues, verify_on_start=False, autotest_minutes=0))
+            try:
+                people = {n: Client(server.url) for n in ("advisory.partner", "advisory.consultant1", "advisory.consultant2", "org1.admin")}
+                for name, client in people.items():
+                    client.sign_in(name, server.logins[name])
+                one, two = people["advisory.consultant1"], people["advisory.consultant2"]
+                report = one.json("/api/reports?engagement=ENG-101")[1]["reports"][-1]
+                page = "/api/reports/briefing?" + urllib.parse.urlencode({"engagement": "ENG-101", "id": report["id"], "version": 1})
+                status, brief = one.json(page)
+                if status != 200 or len(brief["charts"]) > 3 or not brief["decision"]:
+                    return "fail", f"the one-page briefing did not open ({status})", ""
+                checked = one.json("/api/engagements/outcomes?engagement=ENG-101")[1]["checks"][0]
+                if (checked["actual"]["value"], checked["result"], checked["target"]["status"]) != (39.66, "Met", "Not met"):
+                    return "fail", "the outcome check differs from the worked answer", json.dumps(checked["actual"])
+                blocked = [c.json(p)[0] for c in (two, people["org1.admin"]) for p in
+                           ("/api/engagements/detail?engagement=ENG-101", page, "/api/engagements/outcomes?engagement=ENG-101")]
+                if set(blocked) - {403, 404}:
+                    return "fail", f"someone without access reached an engagement ({blocked})", ""
+                status, _ = people["advisory.partner"].json("/api/engagements/access", method="POST", body={
+                    "engagement": "ENG-101", "user": "U-302", "action": "revoke", "reason": "Auto-test"})
+                after = one.json(page)[0]
+                if status != 200 or after != 401:
+                    return "fail", f"revoking access did not end the consultant's session ({status}, {after})", ""
+            finally:
+                server.close()
+            # Deliberately broken: one invoice no longer agrees with the P&L.
+            org = store.user("U-301")["organization"]
+            (Path(temp) / "broken").mkdir()
+            broken = engagements.folder(Path(temp) / "broken", org, store.engagement("ORG-3", "ENG-201"), create=True)
+            services_sample.prepare(broken / "intake" / "incoming", "SVC-SOUTH")
+            jobs = next((broken / "intake" / "incoming").glob("*/projects-*.csv"))
+            jobs.write_text(jobs.read_text(encoding="utf-8").replace("4571.42", "4571.43", 1), encoding="utf-8")
+            held = orchestrator.run(broken, "SVC-SOUTH", "Auto-test", report_dir=issues)
+            if held["status"] != "held" or services.cutoffs(broken):
+                return "fail", "an export that disagrees with the P&L was not held whole", held["message"]
+            return "pass", ("two services clients matched the hand-worked answers; briefing and outcome check opened; another "
+                            "consultant and another organization were refused; revoking ended the session; a mismatched "
+                            "invoice was held with nothing loaded"), ""
+    return ("Engagements: worked answers, isolation, revocation and a mismatched export",
+            "python3 -m unittest discover -s tests -p 'test_engagements.py'", run)
+
+
 def release_check(settings):
     """Phase 3E, live: a deliberately failing pre-release check leaves the running server alone; a passing
     one restarts only the server the keep-alive started, now from the new release. Disposable folders only."""
@@ -861,6 +924,7 @@ def project_checks(settings):
         backtest_gate_check(),
         monitoring_check(settings),
         intake_run_check(settings),
+        engagement_check(settings),
         release_check(settings),
         keepalive_check(settings),
     ]

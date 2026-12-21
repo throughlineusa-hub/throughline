@@ -246,3 +246,15 @@ The founder [authorized management reports with explicit approval](../business/d
 
 1. **Richard:** Generate the 2026-10-05 report, then explain to a board member why R02's July rent collection is "Insufficient information" rather than zero.
 2. **Lloyd:** Read `test_broken_09` in [the report tests](../tests/test_reports.py) and add another causal phrase you would want refused.
+
+## 2026-12-21 — Phase 4.5: two definitions of the same word
+
+The founder [authorized reusable engagement analysis](../business/decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis) for a fictional consulting firm.
+
+- **Ask what a client's word includes.** Fictional Services Co. reports gross margin without subcontractors. Its own figure rose from 52.92% to 55.16% while the standard one fell from 45.42% to 33.39%. Both calculations are right; they answer different questions. The report shows both.
+- **Improved is not the same as good enough.** September's 39.66% beat the expected 38% and still missed the client's 40% target.
+- **A dip is not a fall.** An early version titled a chart "gross margin fell" for the second client, whose margin moved 0.08 points. The title now follows the verified check.
+- **Test an upgrade on a copy of the real file.** The accounts upgrade passed on a new database and failed on a copy of the live one, because an earlier phase had stored a table name in quotation marks. It rolled back cleanly and now has a test for both histories.
+
+1. **Richard:** Run the [demo walkthrough](../docs/phase-4.5/demo-walkthrough.md) once on your own and time it. Which sentence would the operating lead challenge first?
+2. **Lloyd:** In [the engagement tests](../tests/test_engagements.py), find the case that refuses a method containing an amount. What other client detail could slip into a method?

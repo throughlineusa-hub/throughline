@@ -1,0 +1,52 @@
+{
+  "note": "Fictional client mapping for Fictional Studio LLC, a client of the fictional consulting firm. Translation only, in a different layout from SVC-NORTH: an income statement with ISO months, a semicolon project export and plain decimal amounts. ThroughLine's KPI definitions live in the methodology template and its rule settings in synthetic/services/rules.json, never here.",
+  "client": "SVC-SOUTH",
+  "profile": "services",
+  "version": "2026-12-21-v1",
+  "timezone": "America/Chicago",
+  "lines": {"Design projects": "DES", "Care plans": "CAR"},
+  "sources": {
+    "ledger": {
+      "label": "Income statement (accounting workbook, XLSX)",
+      "file": "income-statement*.xlsx",
+      "format": "xlsx",
+      "sheet": "Income Statement",
+      "account_header": "Line item",
+      "month_header": "%Y-%m",
+      "data_through": {"sheet": "Info", "label": "Period end", "format": "%Y-%m-%d"},
+      "accounts": {
+        "Design projects income": {"category": "revenue", "line": "DES"},
+        "Care plan income": {"category": "revenue", "line": "CAR"},
+        "Total income": {"category": "client_total", "measure": "total_revenue"},
+        "Direct labor": {"category": "direct_labor"},
+        "Freelancers": {"category": "subcontract"},
+        "Gross margin dollars": {"category": "client_total", "measure": "gross_profit"},
+        "Studio lease": {"category": "overhead"},
+        "Software": {"category": "overhead"}
+      }
+    },
+    "jobs": {
+      "label": "Projects (project tracker CSV)",
+      "file": "projects*.csv",
+      "format": "csv",
+      "delimiter": ";",
+      "encoding": "utf-8",
+      "columns": {
+        "job": ["Project ID"],
+        "line": ["Line"],
+        "completed": ["Closed on"],
+        "invoiced": ["Billed"],
+        "staff": ["Labor"],
+        "subcontract": ["Outside services"]
+      },
+      "date_format": "%Y-%m-%d",
+      "money": {"symbol": "", "thousands": "", "decimals": 2}
+    }
+  },
+  "client_definitions": {
+    "gross_profit": {
+      "subtracts": ["direct_labor", "subcontract"],
+      "text": "The client's own gross margin dollars subtract direct labor and freelancers, the same as ThroughLine's definition."
+    }
+  }
+}

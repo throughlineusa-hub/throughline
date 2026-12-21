@@ -1,0 +1,55 @@
+{
+  "note": "Fictional client mapping for Fictional Services Co., a client of the fictional consulting firm. Translation only: file names, sheets, account names, service names, columns, date formats and money format, plus a description of the client's own gross-profit definition. ThroughLine's KPI definitions live in the methodology template and its rule settings in synthetic/services/rules.json, never here.",
+  "client": "SVC-NORTH",
+  "profile": "services",
+  "version": "2026-12-21-v1",
+  "timezone": "America/New_York",
+  "lines": {"Retainer support": "RET", "Project work": "PRJ", "Training": "TRN"},
+  "sources": {
+    "ledger": {
+      "label": "Profit and loss (accounting workbook, XLSX)",
+      "file": "pnl*.xlsx",
+      "format": "xlsx",
+      "sheet": "P&L",
+      "account_header": "Account",
+      "month_header": "%b %Y",
+      "data_through": {"sheet": "Notes", "label": "Prepared through", "format": "%m/%d/%Y"},
+      "accounts": {
+        "Revenue - Retainer support": {"category": "revenue", "line": "RET"},
+        "Revenue - Project work": {"category": "revenue", "line": "PRJ"},
+        "Revenue - Training": {"category": "revenue", "line": "TRN"},
+        "Total revenue": {"category": "client_total", "measure": "total_revenue"},
+        "Cost of services - Staff time": {"category": "direct_labor"},
+        "Gross profit": {"category": "client_total", "measure": "gross_profit"},
+        "Subcontractors": {"category": "subcontract"},
+        "Software and tools": {"category": "overhead"},
+        "Office rent": {"category": "overhead"},
+        "Net operating income": {"category": "ignore"}
+      }
+    },
+    "jobs": {
+      "label": "Jobs (billing system CSV)",
+      "file": "jobs*.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "encoding": "utf-8-sig",
+      "footer": {"prefix": "Total jobs:"},
+      "columns": {
+        "job": ["Job", "Job #"],
+        "line": ["Service"],
+        "completed": ["Completed", "Completed on"],
+        "invoiced": ["Invoiced"],
+        "staff": ["Staff cost"],
+        "subcontract": ["Subcontractor cost"]
+      },
+      "date_format": "%m/%d/%Y",
+      "money": {"symbol": "$", "thousands": ",", "decimals": 2}
+    }
+  },
+  "client_definitions": {
+    "gross_profit": {
+      "subtracts": ["direct_labor"],
+      "text": "The client's chart of accounts books subcontractors below gross profit, so its own gross profit subtracts staff time only."
+    }
+  }
+}

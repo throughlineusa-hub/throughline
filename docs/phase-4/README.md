@@ -52,7 +52,7 @@ Each case edits a saved report and asks `reports.quality` whether it still match
 | TL-CON-001 and TL-CON-002 proposed | Now operational, with tests, backtests and specifications; TL-CON-006 added for review. TL-CON-003 to 005 stay proposed |
 | Gateway listed reads for Phases 1 to 3 | Eight report tools added; still read-only and not exposed |
 | No human review time recorded | Reports record preparation, review and correction minutes per version and activity |
-| Only one fictional client mapping | Unchanged; still in the Phase 3 backlog |
+| Only one fictional client mapping | Unchanged in Phase 4; [Phase 4.5](../phase-4.5/README.md) added two |
 | Agile and discovery-to-backlog not explicit | [Sprint plan](#dual-track-sprint-plan) and [discovery materials](discovery-and-feedback.md) below |
 
 ## Check it yourself
@@ -73,7 +73,7 @@ Machine time and human time are recorded separately and never per person. In the
 | Area | Assessment |
 |---|---|
 | Fictional demonstration | Ready: generation, review, approval, verification and backup work end to end |
-| Founder decisions open | The margin for a Favorable change class |
+| Founder decisions open | None from Phase 4. The margin was approved for occupancy and rent collection in [Phase 4.5](../phase-4.5/README.md), which lists its own open questions |
 | Pilot with a real firm | Not ready: needs approved data use, a client mapping, real analyst accounts and a security review ([risk register](../phase-2.5/risk-register.md)) |
 | Phase 5 | Contracts and tests ready; implementation not started |
 
@@ -107,7 +107,7 @@ Phase 5 dependencies: TL-CON-003 decision tracking, TL-CON-004 outcome measureme
 
 | # | Item | Type | Next step |
 |---:|---|---|---|
-| 1 | Favorable change class needs a margin | Policy | Founder sets the margin; then add the class with its own tests and backtests |
+| 1 | Favorable change | Policy | Done in [Phase 4.5](../phase-4.5/README.md#5-direction-and-target-status-kept-apart) for occupancy and rent collection, shown beside the findings; other measures wait for a margin |
 | 2 | Analyst recommendations are not checked for causal wording | Known limitation | They are labeled as judgment, not findings; revisit before client release |
 | 3 | Reports are generated only on demand | By design | Keep unless a founder decision approves a schedule |
 | 4 | Print view uses the browser's print to PDF | Known limitation | A dedicated renderer if a client needs one |

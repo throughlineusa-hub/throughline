@@ -4,7 +4,7 @@
 
 - Agent ID: TL-GOV-001
 - Capability ID: TL-GOV-001
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Originating phase: Platform foundation (before Phase 1)
 - Responsible role: Engineer on duty for access control
 - Status: Operational
@@ -50,7 +50,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 ## Dependencies
 
 - **Upstream:** None; this is an entry point.
-- **Downstream (used by):** [TL-ANL-006 Property dashboard](../analytics/dashboard-agent.md), [TL-OPS-005 Local hosting](../operations/hosting-agent.md), [TL-GOV-002 Capability registry and gateway](registry-agent.md)
+- **Downstream (used by):** [TL-ANL-006 Property dashboard](../analytics/dashboard-agent.md), [TL-OPS-005 Local hosting](../operations/hosting-agent.md), [TL-GOV-002 Capability registry and gateway](registry-agent.md), [TL-GOV-004 Engagement access](engagement-access-agent.md), [TL-GOV-005 Corrections and disclosure incidents](corrections-agent.md)
 
 ## Authorized Tools
 
@@ -132,6 +132,7 @@ Constant per request. Local computing only; no paid services.
 ## Testing
 
 - [`tests/test_server.py`](../../tests/test_server.py)
+- [`tests/test_engagements.py`](../../tests/test_engagements.py)
 
 ## Evaluation Criteria
 
@@ -143,7 +144,7 @@ Documented, not exposed. Gateway tools that reach this capability are listed in 
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.1.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
 
 ## Continuous Improvement
 

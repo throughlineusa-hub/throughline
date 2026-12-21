@@ -34,7 +34,13 @@ def seed_accounts(settings, quiet=False):
     note = settings.accounts.with_name("practice-logins.md")
     if note.exists() or note.is_symlink():
         raise ValueError("an earlier practice login file exists; secure it separately before seeding accounts")
-    logins = store.seed(json.loads(settings.directory.read_text(encoding="utf-8")), {"FICTIONAL": "."})
+    logins = store.seed(json.loads(settings.directory.read_text(encoding="utf-8")), config.DATA_FOLDERS)
+    _write_logins(note, logins)
+    print(f"Seeded {len(logins)} fictional practice accounts. Temporary passwords: {note}")
+    return note
+
+
+def _write_logins(note, logins):
     lines = ["# Fictional practice logins (this computer only; never commit or share)", "",
              "Each password is temporary: you must choose a new one at first sign-in.", "",
              "| Organization | Username | Role | Temporary password |", "|---|---|---|---|"]
@@ -42,7 +48,25 @@ def seed_accounts(settings, quiet=False):
     with note.open("x", encoding="utf-8") as stream:
         note.chmod(0o600)
         stream.write("\n".join(lines) + "\n")
-    print(f"Seeded {len(logins)} fictional practice accounts. Temporary passwords: {note}")
+
+
+def add_missing_accounts(settings):
+    """Phase 4.5: add organizations listed in the directory (such as the consulting firm) to an existing database.
+    Existing accounts are never changed. New temporary passwords go to a new private file, never the screen."""
+    import json
+    from datetime import datetime
+    from . import accounts
+    store = accounts.Store(settings.accounts)
+    stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
+    note = settings.accounts.with_name(f"practice-logins-added-{stamp}.md")
+    if note.exists() or note.is_symlink():
+        raise ValueError("a practice login file with this name exists; try again in a second")
+    logins = store.seed_missing(json.loads(settings.directory.read_text(encoding="utf-8")), config.DATA_FOLDERS)
+    if not logins:
+        print("Every organization in the directory is already in the accounts database; nothing added.")
+        return None
+    _write_logins(note, logins)
+    print(f"Added {len(logins)} fictional practice accounts. Temporary passwords: {note}")
     return note
 
 
@@ -50,6 +74,9 @@ def manage_accounts(settings, args):
     from . import accounts
     if args.action == "seed":
         seed_accounts(settings)
+        return
+    if args.action == "add-missing":
+        add_missing_accounts(settings)
         return
     if not settings.accounts.is_file():
         raise ValueError("no accounts yet; run python3 -m throughline accounts seed")
@@ -275,8 +302,8 @@ def main():
     keep = commands.add_parser("keepalive", help="keep the workspace running: health checks and restarts on this computer")
     keep.add_argument("action", choices=["install", "status", "uninstall", "run"],
                       help="install (macOS: now and at every login), status, uninstall, or run in this terminal")
-    acc = commands.add_parser("accounts", help="seed, list or reset the local practice accounts")
-    acc.add_argument("action", choices=["seed", "list", "reset"])
+    acc = commands.add_parser("accounts", help="seed, list or reset the local practice accounts, or add missing organizations")
+    acc.add_argument("action", choices=["seed", "list", "reset", "add-missing"])
     acc.add_argument("username", nargs="?", help="for reset: the account to give a new temporary password")
     auto = commands.add_parser("autotest", help="run every check and write an issue report on this device")
     auto.add_argument("--url", help="check a server that is already running, such as http://127.0.0.1:8765")
@@ -292,6 +319,8 @@ def main():
                       help="for prepare: only this weekly cutoff (repeat for more); default all three")
     commands.add_parser("run", help="Phase 3: intake, validation, 3 backtests, reporting, monitoring and issue report")
     commands.add_parser("release", help="Phase 3: pre-release check; only passing code replaces the running workspace")
+    eng = commands.add_parser("engagements", help="Phase 4.5: prepare fictional client exports, build the demo or show status")
+    eng.add_argument("action", choices=["prepare", "demo", "status"])
     caps = commands.add_parser("capabilities", help="Phase 3.5: check the capability registry, or regenerate its table")
     caps.add_argument("action", choices=["check", "render"])
     read = commands.add_parser("review", help="read eight routine intake weeks using sql/review.sql")
@@ -338,6 +367,25 @@ def main():
                 backup.restore(args.path, args.into)
                 print(f"Restored and checked in {args.into}. The workspace was not touched. To use it, stop the "
                       "keep-alive, set THROUGHLINE_DATA to that folder, start again and run the auto-test.")
+            return
+        if args.command == "engagements":
+            from . import accounts, engagements
+            if not settings.accounts.is_file():
+                parser.error("first run python3 -m throughline accounts seed")
+            store = accounts.Store(settings.accounts)
+            try:
+                if args.action == "prepare":
+                    engagements.prepare(store, settings.data)
+                elif args.action == "demo":
+                    engagements.demo(store, settings.data, report_dir=settings.report_dir)
+                    print("Demo ready. Sign in as advisory.partner, or see docs/phase-4.5/README.md for the walkthrough.")
+                else:
+                    for org in store.organizations():
+                        for e in store.engagements(org["id"]):
+                            held = ", ".join(c["username"] for c in e["consultants"] if c["access"]) or "no consultant"
+                            print(f"{e['id']} | {e['client_name']} | {e['title']} | {e['status']} | {held}")
+            except (engagements.EngagementError, accounts.AccountError) as exc:
+                parser.exit(1, f"ThroughLine: {exc}\n")
             return
         if args.command in ("serve", "autotest", "accounts"):
             from . import autotest
