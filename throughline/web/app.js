@@ -1298,7 +1298,7 @@ function changeHeadline(b) {
   const c = b.change, m = c.magnitude;
   if (m === undefined || m === null) return "Not compared";
   if (c.direction === "none") return b.rule.method === "separated_periods" ? "Periods overlap" : "No change";
-  const unit = { hours: " h", "%": " points", days: " days", "/ 5": " points" }[b.rule.unit] || "";
+  const unit = { hours: " h", "%": " points", days: " days", "/ 5": " points", requests: " requests" }[b.rule.unit] || "";
   return `${c.direction === "down" ? "−" : "+"}${Math.abs(m)}${unit}`;
 }
 

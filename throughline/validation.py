@@ -149,8 +149,13 @@ CATALOG = [
      [96.0, 95.4, 94.8, 94.2], {}, "problem", ATTENTION,
      "Each month is lower; the total fall of 1.8 points meets the 1.5-point margin."),
     ("Occupancy slides too slowly to notice", "Gradual deterioration", "monthly.occupancy",
-     [96.4, 96.0, 95.6, 95.2, 94.8, 94.4], {}, "no_action", ATTENTION,
-     "Five falling months total 2.0 points, but the rule only sees the last three moves (1.2 points)."),
+     [96.4, 96.0, 95.6, 95.2, 94.8, 94.4], {}, "problem", ATTENTION,
+     "The last three moves total only 1.2 points, but the longer trend sees five falling months totaling 2.0 "
+     "points, at least the 1.5-point margin. (Missed before the founder's December 21 rule change.)"),
+    ("A slide interrupted by one better month", "Gradual deterioration", "monthly.occupancy",
+     [96.4, 96.0, 95.6, 95.8, 95.2, 94.8], {}, "no_action", ATTENTION,
+     "1.6 points lower over five months, but one month rose, so neither trend test counts every move as a fall "
+     "and 94.8% is only 0.4 below the baseline. The longer trend requires a fall in every month."),
     ("One-month dip", "Temporary fluctuation", "monthly.occupancy",
      [95.0, 95.2, 95.1, 92.8], {}, "problem", ATTENTION,
      "At this cutoff nobody can know the dip is temporary; 2.2 points below the baseline deserves a look."),
@@ -164,9 +169,17 @@ CATALOG = [
      [9.0, 8.0, 7.0, 4.0], {}, "no_action", QUIET,
      "Shorter make-ready is favorable; a large favorable change is not an alert."),
     ("Every August dips", "Seasonal variation", "monthly.occupancy",
-     [96.0, 96.2, 95.9, 93.5], {}, "problem", QUIET,
-     "If August is always low, the three-month baseline cannot know that; a same-month-last-year "
-     "comparison would. The rule flags it anyway."),
+     [96.0, 96.2, 95.9, 93.6, 96.1, 96.0, 96.2, 96.1, 95.9, 96.0, 96.2, 96.1, 96.0, 96.2, 95.9, 93.5], {},
+     "no_action", QUIET,
+     "93.5% is 2.4 below the baseline, but last August was 93.6%, also beyond its own range, and this year is "
+     "only 0.1 worse: recorded as seasonal, not alerted. (Flagged before the founder's rule change.)"),
+    ("August dips further than last year", "Seasonal variation", "monthly.occupancy",
+     [96.0, 96.2, 95.9, 93.6, 96.1, 96.0, 96.2, 96.1, 95.9, 96.0, 96.2, 96.1, 96.0, 96.2, 95.9, 91.0], {},
+     "problem", ATTENTION,
+     "Last August also dipped, but 91.0% is 2.6 points worse than last year's 93.6%, more than the 1.5 margin."),
+    ("A dip with only one year of history", "Seasonal variation", "monthly.occupancy",
+     [96.0, 96.2, 95.9, 93.5], {}, "problem", ATTENTION,
+     "Without a year of history nobody can know the dip is seasonal; 2.4 points below the baseline deserves a look."),
     ("Survey with four replies", "Small sample sizes", "monthly.satisfaction",
      [4.1, 4.2, 4.0, "small"], {}, "withheld", HELD,
      "Fewer than five replies are withheld; no comparison and no hint of the value."),
@@ -181,9 +194,12 @@ CATALOG = [
     ("A 140-day lease-up", "Extreme values", "monthly.days_to_lease",
      [12, 14, 13, 140], {}, "problem", ATTENTION, "126 days beyond the baseline is flagged."),
     ("One extreme month hides a doubling", "Extreme values", "monthly.days_to_lease",
-     [12, 140, 13, 30], {}, "no_action", ATTENTION,
-     "30 days is more than double the usual 13, but one 140-day month in the baseline widens the range "
-     "so far that the rule stays quiet."),
+     [12, 140, 13, 30], {}, "problem", ATTENTION,
+     "The baseline median is 13; 140 is 127 days beyond it, more than 3 margins (21), so it is set aside. "
+     "30 days is then 17 above the highest kept month (13), beyond the 7-day margin. (Quiet before the rule change.)"),
+    ("A high month that is not extreme", "Extreme values", "monthly.days_to_lease",
+     [12, 30, 13, 34], {}, "no_action", QUIET,
+     "30 is 17 days above the median 13, within 3 margins (21), so it stays in the baseline; 34 is 4 above it."),
     ("No rent due this month", "Zero denominators", "monthly.collection",
      [97.0, 96.8, 97.2, None], {}, "missing", HELD,
      "With zero rent due the SQL divides by NULLIF(0) and returns unknown, never 0% or 100% "
@@ -209,9 +225,16 @@ CATALOG = [
      "The rule fires again; the alert lifecycle reopens a resolved alert only at a later cutoff "
      "(tests/test_monitoring.py LifecycleTests)."),
     ("Faster closures while open work grows", "Completed work faster while unfinished work grows",
-     "maintenance.first_visit", [20, 21, 19, 22, 15, 14, 13, 12], {}, "no_action", ATTENTION,
-     "Medians use closed requests only. If quick jobs close while hard ones wait, the median falls and "
-     "the rule sees an improvement. The evidence shows open counts beside the medians, but no rule watches them."),
+     "maintenance.first_visit", [20, 21, 19, 22, 15, 14, 13, 12], {}, "no_action", QUIET,
+     "The first-visit rule correctly sees faster visits for the requests that closed. The open work is the open-work "
+     "rule's job (next case)."),
+    ("Faster closures while open work grows (open work)", "Completed work faster while unfinished work grows",
+     "maintenance.open_work", [5, 6, 5, 6, 9, 11, 12, 14], {}, "problem", ATTENTION,
+     "Each recent week leaves 9 to 14 requests open against 5 to 6 before: the backlog grows while closures speed up. "
+     "(No rule watched this before the founder's rule change.)"),
+    ("Open work level with the earlier weeks", "Threshold boundaries", "maintenance.open_work",
+     [5, 6, 5, 6, 6, 7, 8, 9], {}, "no_action", QUIET,
+     "The lowest recent week (6) equals the highest earlier week (6); 'above every earlier week' is not met."),
 ]
 
 
@@ -263,5 +286,5 @@ if __name__ == "__main__":
     print(f"Named business scenarios: {totals['cases']} · rule agreed with the hand answer in "
           f"{totals['cases'] - totals['defect']} · detected {totals['detected']} · missed {totals['missed']} · "
           f"false alarms {totals['false_alarm']} · correctly quiet {totals['correct_quiet']} · held {totals['held']} · "
-          f"{totals['rule limitation']} rule limitations for founder review")
+          f"{totals['rule limitation']} rule limitation{'' if totals['rule limitation'] == 1 else 's'} for founder review")
     raise SystemExit(bool(errors) or bool(totals["defect"]))

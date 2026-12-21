@@ -49,6 +49,6 @@ The auto-test runs this exercise as **Recovery: reject damage, verify restore an
 | Corrupted or edited reports | `test_edited_report_invalidates_warm_cache_and_blocks_monitoring` |
 | Concurrent runs | `test_an_orphaned_run_is_marked_incomplete_and_runs_exclude_each_other` |
 
-## Doing it for real (not enabled)
+## Doing it for real
 
-There is no ongoing backup. The [proposed backup](pre-production-checklist.md#proposed-backup-for-founder-approval) needs your approval first. Until then, stop the server and keep-alive before copying `build/throughline/` by hand, and never copy `practice-logins.md` anywhere.
+Use the [on-demand backup](pre-production-checklist.md#on-demand-backup-approved), approved on December 21, 2026: `python3 -m throughline backup create --to FOLDER` makes a checked copy, and `backup restore` puts it into a new empty folder without touching the workspace. The auto-test runs **Backup: verified copy, damaged backup refused, restore** on a disposable firm. Nothing runs on a schedule; never copy `practice-logins.md` anywhere.

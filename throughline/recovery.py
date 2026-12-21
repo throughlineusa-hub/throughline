@@ -24,10 +24,10 @@ def _require(condition, message):
         raise ValueError(message)
 
 
-def _state(folder):
+def _state(folder, databases=DATABASES):
     """Compare logical content: a SQLite copy can have different physical page headers."""
     state = {}
-    for name in DATABASES:
+    for name in databases:
         with closing(results.reader(folder / name)) as db:
             _require(db.execute("PRAGMA integrity_check").fetchone()[0] == "ok" and
                      not db.execute("PRAGMA foreign_key_check").fetchone(), "damaged practice database")

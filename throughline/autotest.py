@@ -608,8 +608,8 @@ def monitoring_check(settings):
                     status, proof = admin.json("/api/verify?" + query)
                     if status != 200 or not proof.get("replayed") or proof["status"] != check["kind"]:
                         return "fail", "a saved check did not replay with its recorded settings", ""
-                if len(checks) != 33:
-                    return "fail", "expected 33 latest checks in the practice exercise", ""
+                if len(checks) != 36:
+                    return "fail", "expected 36 latest checks in the practice exercise", ""
                 path = "/api/verify?scope=R01&view=review&as_of=2026-09-28"
                 report = folder / "history" / "2026-09-28" / "metrics.json"
                 if admin.json(path)[0] != 200:
@@ -627,7 +627,7 @@ def monitoring_check(settings):
                 return "fail", "a broken verified report was not stopped by the monitoring backtests", broken["message"]
             return "pass", (f"{watch['new_alerts']} alerts with the worked answers after 3 of 3 backtests "
                             f"({watch['backtest_ms'] / 1000:.1f} s); a repeat added none; an acknowledgment survived a "
-                             "restart; 33 checks replayed; an employee was refused another property; a broken report stopped the run with "
+                             "restart; 36 checks replayed; an employee was refused another property; a broken report stopped the run with "
                             "the alert history untouched"), ""
     return ("Monitoring: worked answers, access, restart and a broken report",
             "python3 -m unittest discover -s tests -p 'test_monitoring.py'", run)
@@ -705,6 +705,7 @@ def project_checks(settings):
         command_check("December hand-calculated example", ["scripts/pilot_example.py"]),
         command_check("Independent KPI and monitoring answers", ["-m", "throughline.validation"]),
         command_check("Recovery: reject damage, verify restore and retry", ["-m", "throughline.recovery"]),
+        command_check("Backup: verified copy, damaged backup refused, restore", ["-m", "throughline.backup"]),
         command_check("Documentation links and shared facts", ["scripts/check_docs.py"]),
         backtest_gate_check(),
         monitoring_check(settings),

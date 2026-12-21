@@ -242,6 +242,11 @@ def main():
     auto = commands.add_parser("autotest", help="run every check and write an issue report on this device")
     auto.add_argument("--url", help="check a server that is already running, such as http://127.0.0.1:8765")
     auto.add_argument("--no-server", action="store_true", help="skip the live server checks")
+    keep_copy = commands.add_parser("backup", help="make, check or restore a verified backup (on demand only)")
+    keep_copy.add_argument("action", choices=["create", "verify", "restore"])
+    keep_copy.add_argument("path", nargs="?", help="for verify and restore: the backup folder")
+    keep_copy.add_argument("--to", help="for create: an existing folder outside the project, ideally on an encrypted drive")
+    keep_copy.add_argument("--into", help="for restore: a new or empty folder; the workspace is never overwritten")
     read = commands.add_parser("review", help="read eight routine intake weeks using sql/review.sql")
     read.add_argument("scope", choices=["R01", "R02", "A01"])
     read.add_argument("--as-of", choices=delivery.cutoffs(), help="use an accepted historical cutoff")
@@ -257,6 +262,28 @@ def main():
             return monitor(folder, args.status)
         if args.command == "keepalive":
             return keep_up(settings, args.action)
+        if args.command == "backup":
+            from . import backup
+            if args.action == "create":
+                if not args.to:
+                    parser.error("backup create needs --to FOLDER")
+                made = backup.create(folder, args.to)
+                print(f"Verified backup: {made}")
+                print("Every database, report and source file matched the workspace and every dated report rebuilt. "
+                      "Practice logins and issue reports were left out. Encryption of the drive is not checked.")
+            elif not args.path:
+                parser.error(f"backup {args.action} needs the backup folder")
+            elif args.action == "verify":
+                made = backup.verify(args.path)
+                print(f"OK: backup from {made['created_at']} matches its manifest ({len(made['files'])} files) and "
+                      f"rebuilds {made['cutoffs']} dated reports.")
+            else:
+                if not args.into:
+                    parser.error("backup restore needs --into NEW_FOLDER")
+                backup.restore(args.path, args.into)
+                print(f"Restored and checked in {args.into}. The workspace was not touched. To use it, stop the "
+                      "keep-alive, set THROUGHLINE_DATA to that folder, start again and run the auto-test.")
+            return
         if args.command in ("serve", "autotest", "accounts"):
             from . import autotest
             if args.command == "accounts":

@@ -230,6 +230,8 @@ def check_system_integrity(docs, files, errors):
         "remaining-risk register": "docs/phase-2.5/risk-register.md",
         "pre-production checklist": "docs/phase-2.5/pre-production-checklist.md",
         "release procedure": "docs/phase-2.5/release-procedure.md",
+        "on-demand verified backup": "throughline/backup.py",
+        "backup tests": "tests/test_backup.py",
     }
     for label, path in system_components.items():
         if path not in files:
@@ -340,6 +342,10 @@ def check_system_integrity(docs, files, errors):
         for token in ("alert center", "python3 -m throughline monitor"):
             if token not in docs.get(name, "").lower():
                 errors.append(f"{name}: missing KPI monitoring control {token!r}")
+    if "on-demand verified backup" not in decision or "four fictional monitoring rule changes" not in decision:
+        errors.append("Decision log: record the backup and rule-change decisions")
+    if "python3 -m throughline backup create" not in docs.get("docs/local-workspace.md", ""):
+        errors.append("docs/local-workspace.md: explain the on-demand backup command")
     if "phase 2.5 buyer trust and data integrity" not in decision:
         errors.append("Decision log: record the Phase 2.5 buyer trust and data integrity decision")
     for name in (VERIFY, "docs/local-workspace.md", "README.md", "docs/phase-2.5/README.md"):

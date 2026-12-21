@@ -2,6 +2,22 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-21 — On-demand verified backup
+
+**Owner:** ThroughLine founder. **Basis:** The [Phase 2.5 recovery exercise](../docs/phase-2.5/recovery-exercise.md) showed that a restore works, but nothing kept a copy of the workspace. Told that reports can be rebuilt while human decisions (alert reviews, notes, rule settings and assignments) cannot, the founder answered: "I would say most definitely do it then."
+
+Add the [proposed backup](../docs/phase-2.5/pre-production-checklist.md#on-demand-backup-approved) as a command a person runs: copy every workspace database with SQLite's online backup, plus reports and source files, into a dated folder outside the project; compare the copy with the workspace, rebuild every dated report from it and record a manifest of every file; refuse a damaged or changed backup; restore only into a new empty folder, never over the workspace. Leave practice logins and issue reports out.
+
+**Limits and review:** On demand only, with no schedule, no network and no cloud service. Fictional data only. The command cannot confirm that the destination drive is encrypted; the person running it chooses an encrypted drive. Possible data loss is everything after the last verified backup. Revisit before real client data, more than one person relying on the workspace, or any scheduled or off-site copy.
+
+## 2026-12-21 — Four fictional monitoring rule changes
+
+**Owner:** ThroughLine founder. **Basis:** The [Phase 2.5 independent scenarios](../docs/phase-2.5/integrity-assessment.md#4-independent-validation) showed four cases where the fictional rules worked as written but missed what a careful reviewer would want. Asked whether to build the proposed changes, the founder answered "Yes".
+
+Change the fictional monitoring rules in [`monitoring-rules.json`](../synthetic/monitoring-rules.json): (1) a **longer trend** flags a measure that moved the adverse way in every one of the last five months by at least the margin in total; (2) a **seasonal check** records, without an alert, a range break that the same month last year also showed when this year is no worse by more than the margin, once 16 months of history exist; (3) a **robust baseline** sets aside a baseline month more than three margins beyond the baseline median on the adverse side, keeping at least two months; (4) an **open-work rule** compares routine requests still open at each intake week's own cutoff, so faster closures cannot hide a growing backlog. Raise the rule-file and engine versions so earlier evaluations and evidence stay readable under their own versions. Update the hand answers before relying on the rules.
+
+**Limits and review:** Fictional teaching settings, not targets, benchmarks or client decisions; a client chooses its own settings after reviewing its history. The longer trend requires a fall in every month, so a slide interrupted by one better month is still not flagged; that case is reported for review. The "more than" and "at least" edges of the range and trend tests are unchanged. Revisit with the first client's history or if analysts find the new checks noisy. The backup is a separate decision, recorded above.
+
 ## 2026-12-21 — Phase 2.5 buyer trust and data integrity
 
 **Owner:** ThroughLine founder. **Basis:** The founder authorized Buyer Trust, Data Integrity and Engineering Excellence as the foundation after [Phase 2](#2026-12-21--phase-2-fictional-kpi-monitoring-and-alert-management). Can a manager independently verify a finding before acting? Can Richard and Lloyd operate, demonstrate and recover the fictional workspace without losing evidence?

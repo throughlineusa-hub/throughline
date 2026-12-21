@@ -19,7 +19,7 @@ Sign in as `org1.admin`. If the three cutoffs are not loaded yet, choose **Autom
 ## 2. Check detection
 
 - [ ] Open **Alerts → Monitoring runs → Run monitoring now**. Watch **Backtest 3 times** pass three times, then **Check verified reports → Evaluate rules → Update alerts → Verify alert history**. It takes about 2 seconds. Open **Details**: three passing backtests, 3 verified cutoffs and 99 checks.
-- [ ] Open **Alerts**. Expect six active alerts: two operational problems, two missing information and two withheld results, and **28 checks with no action needed** at the October 5 cutoff.
+- [ ] Open **Alerts**. Expect six active alerts: two operational problems, two missing information and two withheld results, and **31 checks with no action needed** at the October 5 cutoff (28 when Phase 2 was saved; the [December 21 rule changes](../../business/decision-log.md#2026-12-21--four-fictional-monitoring-rule-changes) added an open-work check for three properties).
 - [ ] Open **Sustained increase in first-visit wait** for R01. Check the current value **37.93 h** (week of September 28), the earlier range **16.52 h to 20.03 h**, and **32 of 75** routine repairs still open in the recent four weeks against **22 of 67** before. Read the hypotheses: they are possibilities to test, not findings.
 - [ ] Open R02's two missing-information alerts. The first-visit comparison is held because only **7 of 8** weekly medians are reportable. July rent collection is **unknown**, drawn hatched, never as zero.
 - [ ] Open A01's withheld result: only **4 of 8** weekly medians are reportable, so no comparison is made.
@@ -44,7 +44,7 @@ python3 -m throughline monitor --status
 
 - [ ] Expect 20 tests ending in `OK` in about 90 seconds. They cover correct detection, false-positive prevention, missing, stale and conflicting data, insufficient history and small groups, duplicate prevention, resolution and recurrence, organization and employee limits, interrupted processing and recovery, preservation of earlier evidence, no-alert situations and a failed backtest that blocks the live run.
 - [ ] `monitor --status` lists recent runs in UTC and every alert with its priority and status, without starting a run.
-- [ ] Sign in as `operator` and choose **Issues → Run auto-tests now**, or run `python3 -m throughline autotest`. Expect **30 passed, 0 failed, 0 skipped** (27 when Phase 2 was saved; Phase 2.5 added three checks), including **Monitoring: worked answers, access, restart and a broken report** and **Server: alert access**.
+- [ ] Sign in as `operator` and choose **Issues → Run auto-tests now**, or run `python3 -m throughline autotest`. Expect **31 passed, 0 failed, 0 skipped** (27 when Phase 2 was saved; Phase 2.5 added four checks), including **Monitoring: worked answers, access, restart and a broken report** and **Server: alert access**.
 
 ## Saved demonstration
 

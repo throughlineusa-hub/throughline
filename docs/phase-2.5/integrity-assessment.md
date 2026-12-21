@@ -1,6 +1,6 @@
 # ThroughLine | Phase 2.5 system integrity assessment
 
-**Version:** 1.0 · **Revision date:** December 21, 2026 · **Status:** Fictional prototype assessment, not a production certification · **Authority:** [Phase 2.5 decision](../../business/decision-log.md#2026-12-21--phase-25-buyer-trust-and-data-integrity)
+**Version:** 1.1 · **Revision date:** December 21, 2026 · **Status:** Fictional prototype assessment, not a production certification · **Authority:** [Phase 2.5 decision](../../business/decision-log.md#2026-12-21--phase-25-buyer-trust-and-data-integrity)
 
 **Question for the founders:** Can a buyer trust a ThroughLine finding enough to act on it, and where would that trust still break? This page records what we checked, what we found, what we fixed and what remains. It covers the fictional workspace only. The [testing checklist](README.md) shows how to repeat each check.
 
@@ -53,18 +53,20 @@ It never shows request IDs, event rows, free text or any record outside the pers
 |---|---:|---|
 | Hand-calculated KPI values from an eight-request example, including zero denominators | 40 values | 40 matched |
 | Rule mechanics: every monthly rule in both directions, missing, withheld and edges | 54 | 12 detected, 22 correctly quiet, 11 missing, 9 withheld; 0 false alarms, 0 misses |
-| Named business scenarios (14 categories) | 23 | Rule matched the hand answer in 23 of 23. Against a careful reviewer: 8 detected, 3 missed, 1 false alarm, 6 correctly quiet, 5 held |
+| Named business scenarios (14 categories) | 29 | Rule matched the hand answer in 29 of 29. Against a careful reviewer: 13 detected, 1 missed, 0 false alarms, 10 correctly quiet, 5 held |
 
-The three misses and one false alarm are **rule limitations**, not defects. The rule did what it says:
+The first run, with 23 scenarios, found four **rule limitations**: the rule did what it says, but missed what a careful reviewer would want. On December 21, 2026 the founder [approved all four changes](../../business/decision-log.md#2026-12-21--four-fictional-monitoring-rule-changes). They are now built, with new hand answers and the engine raised to version `2026-12-21.4`, so earlier evidence stays under its own version:
 
-| Scenario | What happened | Proposed change for founder approval |
-|---|---|---|
-| Occupancy slides too slowly to notice | Five falling months totaled 2.0 points; the rule sees only three moves (1.2). | Add a longer-window trend check. |
-| Every August dips | A seasonal low is flagged as a problem. | Compare with the same month last year once 13 months exist. |
-| One extreme month hides a doubling | A 140-day month in the baseline hid a jump from 13 to 30 days. | Use a robust baseline or flag extreme baseline months. |
-| Faster closures while open work grows | Medians fell because quick jobs closed while hard ones waited; nothing watches open work. | Add an open-work rule beside the closure medians. |
+| Scenario | Before | Change built | Now |
+|---|---|---|---|
+| Occupancy slides too slowly to notice | Missed: five falling months totaled 2.0 points; the rule saw only three moves (1.2). | Longer trend: a fall in every one of the last five months, at least the margin in total. | Detected |
+| Every August dips | False alarm on a seasonal low. | Same month last year: recorded as seasonal when last year also broke its range and this year is no worse by more than the margin. Needs 16 months. | Quiet, recorded |
+| One extreme month hides a doubling | Missed: a 140-day month in the baseline hid a jump from 13 to 30 days. | Robust baseline: a month more than three margins beyond the baseline median on the adverse side is set aside. | Detected |
+| Faster closures while open work grows | Missed: nothing watched open work. | Open-work rule: routine requests still open at each intake week's own cutoff. | Detected |
 
-The range test fires when a value is **more than** the margin beyond the baseline, while the trend test fires at **at least** the margin. Both behave as written; the rule file should say so plainly. No change was adopted.
+New contrasting cases check each change does not overreach: a dip with only one year of history and an August worse than last year are still flagged; a high month within three margins stays in the baseline; open work level with the earlier weeks stays quiet.
+
+**One limitation remains, for your review:** a slide interrupted by one better month (96.4% to 94.8% over five months with one rise) is not flagged, because the longer trend requires a fall in every month. The range test also fires when a value is **more than** the margin beyond the baseline while the trend tests fire at **at least** the margin; both behave as written and the rule file says so.
 
 ## 5. Security, privacy and access
 
@@ -97,7 +99,7 @@ Checked with fictional organizations and throw-away accounts in automated tests 
 | Concurrent runs | Second process and second request while a run holds the lock | Refused as busy. |
 | Restore of the last verified state | [Recovery exercise](recovery-exercise.md) in a disposable copy | A damaged restore is refused; the verified restore keeps calculations, records, assignments, alert status, evidence and audit history. |
 
-**Measured on one Mac:** copy 0.07 s (4.0 MB), verified restore 1.2 s, gated retry with all backtests 9.4 s. **Possible data loss:** anything written after the last verified copy. No ongoing backup is enabled; a [proposal](pre-production-checklist.md#proposed-backup-for-founder-approval) awaits your decision.
+**Measured on one Mac:** copy 0.07 s (4.0 MB), verified restore 1.2 s, gated retry with all backtests 9.4 s. **Possible data loss:** anything written after the last verified copy. An [on-demand verified backup](pre-production-checklist.md#on-demand-backup-approved) was approved and built on December 21, 2026 (backup 1.1 s, verify 1.0 s, restore 1.1 s on fictional data); nothing runs on a schedule.
 
 ## 7. Readiness
 
@@ -105,5 +107,5 @@ Checked with fictional organizations and throw-away accounts in automated tests 
 |---|---|---|---|
 | Development | **Ready** | Tests, auto-test, independent validation, recovery drill and documentation checks pass on one Mac. | A second Mac, Windows and Linux are not verified. |
 | Fictional demonstration | **Ready** | Workspace runs under the keep-alive; walkthroughs, screenshots and the [buyer demonstration](buyer-demo.md) use fictional records only. | Human review of the walkthrough by Richard and Lloyd. |
-| Pilot | **Not ready** | — | Founder decisions on client data, rule settings with the client, backup, hosting or portal delivery, signed data agreement and professional security review. See the [pre-production checklist](pre-production-checklist.md). |
+| Pilot | **Not ready** | — | Founder decisions on client data, rule settings with the client, a backup schedule and drive, hosting or portal delivery, signed data agreement and professional security review. See the [pre-production checklist](pre-production-checklist.md). |
 | Production | **Not ready** | — | Everything for the pilot, plus a chosen platform stack, monitoring, support, incident response and certification. |

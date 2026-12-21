@@ -9,8 +9,8 @@ Everything below must be true, with evidence, before ThroughLine touches real cl
 - [ ] **Authority:** a founder decision and a written client agreement covering the approved fields, purpose, storage, retention, deletion and who may see what ([property data limits](../../business/decision-log.md#2026-12-19--property-data-and-review-boundaries)).
 - [ ] **Security review:** an independent professional review and penetration test of sign-in, sessions, isolation, error handling and the server, with findings fixed or accepted in writing.
 - [ ] **Encryption:** disk encryption confirmed on every computer holding client data; encryption for any copy that leaves the computer.
-- [ ] **Backup and recovery:** an approved backup (see below), a tested restore with measured recovery time and an agreed maximum data loss.
-- [ ] **Rule settings:** chosen with the client after reviewing its own history, recorded as the client's decision, never as targets. The four [rule limitations](integrity-assessment.md#4-independent-validation) decided.
+- [ ] **Backup and recovery:** the [on-demand backup](#on-demand-backup-approved) run on a schedule the founders agree, on an encrypted drive, with a tested restore and an agreed maximum data loss.
+- [ ] **Rule settings:** chosen with the client after reviewing its own history, recorded as the client's decision, never as targets. The remaining [rule limitation](integrity-assessment.md#4-independent-validation) decided, and the four December 21 rule changes reviewed against the client's history.
 - [ ] **Small groups:** the client's minimum group size and disclosure rules agreed and tested.
 - [ ] **Importer:** a separate, read-only importer for the approved source with reconciliation, receipts and refusal of incomplete or changed inputs, tested on simulated pages before live use.
 - [ ] **Delivery:** reports delivered only through the firm's approved portals, restricted to each owner or board's scope ([who can see what](../../business/mvp-skeleton.md#who-can-see-what)).
@@ -26,12 +26,21 @@ Everything below must be true, with evidence, before ThroughLine touches real cl
 - [ ] Performance measured at real volumes.
 - [ ] Support and service levels written and priced ([pricing](../../business/pricing.md)).
 
-## Proposed backup for founder approval
+## On-demand backup (approved)
 
-**Not enabled.** This is a proposal only.
+**Approved and built on December 21, 2026** ([decision](../../business/decision-log.md#2026-12-21--on-demand-verified-backup)). It runs only when a person runs it.
 
-- **What:** an on-demand command, run by the founder, that copies the fictional firm's databases with SQLite's online backup, copies reports and the rule file, then verifies the copy exactly as the [recovery exercise](recovery-exercise.md) does before declaring it good.
-- **Where:** a folder on an encrypted external drive kept by the founder. No cloud service, no schedule, no client data until separately approved.
-- **Measured cost on fictional data:** about 4 MB and under 2 seconds per copy including verification.
-- **Data loss:** anything written after the last verified copy.
-- **What would justify approving it:** the first real client data, or more than one person relying on the workspace.
+```sh
+python3 -m throughline backup create --to "/Volumes/YOUR ENCRYPTED DRIVE/ThroughLine"
+python3 -m throughline backup verify "/Volumes/YOUR ENCRYPTED DRIVE/ThroughLine/ThroughLine-backup-…"
+python3 -m throughline backup restore "/Volumes/…/ThroughLine-backup-…" --into "$HOME/ThroughLine restored"
+```
+
+- **What it copies:** every workspace database through SQLite's online backup, the dated reports, the source and inbox files. Never `practice-logins.md` or issue reports.
+- **How it is checked:** the copy must match the workspace exactly, every dated report must rebuild from the copied history, and a manifest records every file's fingerprint. `verify` refuses a backup with any changed, missing or added file.
+- **Where:** a folder outside the project, ideally on an encrypted drive. The command refuses folders inside the project or workspace, and cannot check encryption.
+- **Restore:** only into a new empty folder, never over the workspace. Then stop the keep-alive, point `THROUGHLINE_DATA` at the restored folder, start it again and run the auto-test.
+- **Measured on fictional data:** about 4.1 MB; backup 1.1 s, verify 1.0 s, restore 1.1 s on one Mac.
+- **Data loss:** anything written after the last verified backup. No schedule or off-site copy is enabled.
+
+Before a pilot: decide how often to run it, who keeps the drive and whether an off-site copy is needed.

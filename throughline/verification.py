@@ -153,6 +153,9 @@ def _check(data, record, query):
         if point["status"] == "known":
             if "known" in point:
                 description = f"{point['known']} of {point['eligible']} closed timed · {_rank(point['known'])}"
+            elif rule["id"] == "maintenance.open_work":
+                d = point["detail"]
+                description = f"{d['open']} of {d['requests']} still open at the week's cutoff · {d['closed']} closed"
             else:
                 field = rule["id"].split(".")[-1]
                 labels = {"occupancy": "Occupancy", "vacancy": "Vacancy", "renewal": "Renewal",

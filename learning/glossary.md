@@ -44,6 +44,9 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Session revision | A counter of security events for an account. A password reset or disable raises it, so sessions opened earlier stop working at once. |
 | Recovery time and data loss | How long it takes to be working again after damage, and what was written after the last good copy and is gone. |
 | Readiness | Whether the evidence supports a use: development, fictional demonstration, pilot or production. Each needs its own evidence. |
+| Seasonal pattern | A change that repeats at the same time each year, such as a summer dip in occupancy. ThroughLine compares with the same month last year once 16 months exist, and records a matching dip without an alert. |
+| Robust baseline | A baseline that one unusual month cannot distort. ThroughLine sets aside a month more than three margins beyond the baseline median on the adverse side. |
+| Open work | Requests not yet closed. Closure times count only finished jobs, so ThroughLine watches how many requests from each week are still open at that week's cutoff. |
 | Health check | A quick request that asks a server whether it is working. The keep-alive asks `/api/health` every 10 seconds. |
 | Keep-alive | A small program that keeps the workspace running: it starts the server when nothing answers, restarts one it started after a crash or 3 failed health checks, and records outages on the device. |
 | Login agent | A definition the Mac runs when you sign in. `python3 -m throughline keepalive install` adds one for the keep-alive; `keepalive uninstall` removes it. |

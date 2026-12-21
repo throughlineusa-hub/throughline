@@ -107,6 +107,9 @@ def load_rules(path=RULES):
     return data
 
 
+WHOLE = ("weeks", "recent", "baseline_months", "trend_moves", "long_moves")
+
+
 def _check(rule, setting):
     """Settings must stay inside the rule file's own limits."""
     if not isinstance(setting, dict) or any(not isinstance(setting.get(k, {}), dict) for k in ("priority", "params")):
@@ -120,7 +123,7 @@ def _check(rule, setting):
         low, high = rule["limits"].get(name, (None, None))
         if low is None or isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
             raise ValueError(f"{rule['id']}: {name} must be a number from {low} to {high}")
-        if name in ("weeks", "recent", "baseline_months", "trend_moves") and value != int(value):
+        if name in WHOLE and value != int(value):
             raise ValueError(f"{rule['id']}: {name} must be a whole number")
     params = dict(rule["params"], **(setting.get("params") or {}))
     if rule["method"] == "separated_periods" and not 1 <= params["recent"] < params["weeks"]:
@@ -138,15 +141,15 @@ def effective(defaults, settings):
         merged = copy.deepcopy(rule)
         merged["enabled"] = setting.get("enabled", rule["enabled"])
         merged["priority"] = dict(rule["priority"], **(setting.get("priority") or {}))
-        merged["params"] = dict(rule["params"], **{k: (int(v) if k in ("weeks", "recent", "baseline_months", "trend_moves")
-                                                      else v) for k, v in (setting.get("params") or {}).items()})
+        merged["params"] = dict(rule["params"], **{k: (int(v) if k in WHOLE else v)
+                                                      for k, v in (setting.get("params") or {}).items()})
         rules.append(merged)
     return {"version": defaults["version"], "rules": rules}
 
 
 # Raise when a code change alters what an already evaluated cutoff produces (wording or calculation),
 # so earlier evidence is kept under the old version instead of being rewritten.
-ENGINE = "2026-12-21.3"
+ENGINE = "2026-12-21.4"
 
 
 def fingerprint(rules, engine=ENGINE):
@@ -197,6 +200,29 @@ def weekly_interval(snap, rule, scope):
                 else:
                     point.update(value=time["median_hours"], known=time["known"], eligible=time["eligible"],
                                  p90=time["p90_hours"])
+            points.append(point)
+        yield work_type.replace("_", " "), points
+
+
+@provider("weekly_open")
+def weekly_open(snap, rule, scope):
+    """Requests from each intake week still open at that week's own cutoff (same lag for every week)."""
+    src, minimum = rule["source"], snap["batch"]["minimum_group"]
+    rows = {(r["work_type"], r["week"]): r for r in snap["weekly"]
+            if r["scope"] == scope and r["urgency"] == src["urgency"]}
+    portfolio = next(s["portfolio"] for s in snap["scopes"] if s["scope"] == scope)
+    for work_type in sorted({key[0] for key in rows} or {"common_repair" if portfolio == "condo" else "repair"}):
+        points = []
+        for week in calendar(snap["batch"]):
+            row = rows.get((work_type, week))
+            point = {"period": week, "label": day_label(week), "value": None, "status": "known", "cause": None,
+                     "detail": None}
+            if row is None:
+                point.update(status="withheld", cause="small_group",
+                             reason=f"fewer than {minimum} requests in this intake week")
+            else:
+                point["detail"] = {k: row[k] for k in ("requests", "closed", "open", "canceled", "reopened", "missing_visit")}
+                point["value"] = row["open"]
             points.append(point)
         yield work_type.replace("_", " "), points
 
@@ -282,6 +308,7 @@ def _difference(left, right):
 def separated_periods(rule, points, snap, scope, subject):
     p = rule["params"]
     n, r, unit = int(p["weeks"]), int(p["recent"]), rule["unit"]
+    noun = "weekly medians" if rule["source"]["provider"] == "weekly_interval" else "weekly counts"
     if len(points) < n:
         return _insufficient(rule, points, n, "intake weeks")
     window = points[-n:]
@@ -307,12 +334,12 @@ def separated_periods(rule, points, snap, scope, subject):
     if any(q["status"] != "known" for q in window):
         kind, gaps, reportable, listed = _held(rule, window, n, "weeks")
         result.update(kind=kind, reason="coverage" if kind == "missing" else "small_group",
-                      title=(f"Comparison held: insufficient reporting coverage ({reportable} of {n} weekly medians "
+                      title=(f"Comparison held: insufficient reporting coverage ({reportable} of {n} {noun} "
                              "reportable)" if kind == "missing" else
-                             f"Comparison held: only {reportable} of {n} weekly medians reportable"),
-                      what=(f"Only {reportable} of the {n} weekly medians for {rule['label'].lower()} can be reported, "
+                             f"Comparison held: only {reportable} of {n} {noun} reportable"),
+                      what=(f"Only {reportable} of the {n} {noun} for {rule['label'].lower()} can be reported, "
                             f"so the {n}-week comparison is held. Not reportable: {listed}."),
-                      why=f"The rule needs all {n} weekly medians. A withheld or unknown week is never treated as zero.",
+                      why=f"The rule needs all {n} {noun}. A withheld or unknown week is never treated as zero.",
                       baseline=None, change={"direction": "unknown", "display": "Not compared"},
                       completeness=f"{reportable} of {n} weeks reportable. {listed}.")
         return result
@@ -324,16 +351,20 @@ def separated_periods(rule, points, snap, scope, subject):
         gap, edge = _difference(min(recent_values), max(early_values)), max(early_values)
     else:
         gap, edge = _difference(min(early_values), max(recent_values)), min(early_values)
-    known = sum(q["known"] for q in window)
-    eligible = sum(q["eligible"] for q in window)
-    result["completeness"] = (f"All {n} weekly medians reportable. {known} of {eligible} closed requests have a "
-                              f"recorded time ({eligible - known} missing).")
+    if all("known" in q for q in window):
+        known = sum(q["known"] for q in window)
+        eligible = sum(q["eligible"] for q in window)
+        result["completeness"] = (f"All {n} weekly medians reportable. {known} of {eligible} closed requests have a "
+                                  f"recorded time ({eligible - known} missing).")
+    else:
+        result["completeness"] = (f"All {n} {noun} reportable. Each week counts its own intake at its own cutoff, "
+                                  "so every week is measured after the same delay.")
     if gap > p["min_gap"]:
         pct = f" ({gap / edge * 100:.1f}%)" if edge else ""
         result.update(kind="problem", reason="sustained_change",
                       title=f"Sustained {'increase' if rule['adverse'] == 'up' else 'decrease'} in "
                             f"{rule['label'].split(' · ')[0].lower()}",
-                      what=(f"Each of the last {r} weekly medians ({fmt(min(recent_values), unit)} to "
+                      what=(f"Each of the last {r} {noun} ({fmt(min(recent_values), unit)} to "
                             f"{fmt(max(recent_values), unit)}) is {'above' if rule['adverse'] == 'up' else 'below'} "
                             f"all {len(earlier)} earlier weeks ({result['baseline']['display']})."),
                       change={"direction": rule["adverse"], "magnitude": round(gap, 2),
@@ -374,44 +405,110 @@ def monthly_range(rule, points, snap, scope, subject):
                       baseline=None, change={"direction": "unknown", "display": "Not compared"},
                       completeness=f"{reportable} of {need} months reportable. {listed}.")
         return result
-    values = [q["value"] for q in base]
-    low, high = min(values), max(values)
-    middle = sorted(values)[len(values) // 2] if len(values) % 2 else sum(sorted(values)[len(values) // 2 - 1:len(values) // 2 + 1]) / 2
-    result["baseline"] = {"label": f"Previous {b} months · {base[0]['label']} – {base[-1]['label']}",
-                          "display": f"{fmt(low, unit)} to {fmt(high, unit)} (median {fmt(middle, unit)})",
-                          "low": low, "high": high, "median": middle}
     down = rule["adverse"] == "down"
+    values = [q["value"] for q in base]
+    middle = _median(values)
+    # Robust baseline: a baseline month far beyond the others on the adverse side would widen the range
+    # and hide a later change. Set it aside when at least two baseline months remain.
+    reach = Decimal(str(p.get("extreme_margins", 3))) * Decimal(str(margin))
+    extreme = [q for q in base
+               if Decimal(str(_difference(middle, q["value"]) if down else _difference(q["value"], middle))) > reach]
+    kept = [q for q in base if q not in extreme]
+    if extreme and len(kept) < 2:
+        extreme, kept = [], base
+    used = [q["value"] for q in kept]
+    low, high = min(used), max(used)
+    result["baseline"] = {"label": f"Previous {b} months · {base[0]['label']} – {base[-1]['label']}",
+                          "display": f"{fmt(low, unit)} to {fmt(high, unit)} (median {fmt(middle, unit)})"
+                                     + ("; set aside as extreme: " + ", ".join(f"{q['label']} {fmt(q['value'], unit)}"
+                                                                              for q in extreme) if extreme else ""),
+                          "low": low, "high": high, "median": middle}
+    if extreme:
+        result["baseline"]["set_aside"] = [q["period"] for q in extreme]
     beyond = _difference(low, latest["value"]) if down else _difference(latest["value"], high)
     breach = beyond > margin
     trail = points[-(moves + 1):]
     steps = [_difference(y["value"], x["value"]) for x, y in zip(trail, trail[1:])]
     total = _difference(trail[-1]["value"], trail[0]["value"])
     trend = all((s < 0) if down else (s > 0) for s in steps) and abs(total) >= margin
-    result["completeness"] = f"All {need} months reportable. Baseline: {b} months; trend: {moves} moves."
+    notes = [f"All {need} months reportable. Baseline: {b} months; trend: {moves} moves."]
+    # Longer window: a slow slide in every one of the last long_moves months, at least the margin in total.
+    longer, long_total, span = False, None, int(p.get("long_moves", 5))
+    stretch = points[-(span + 1):]
+    if span > moves:
+        if len(stretch) < span + 1 or any(q["status"] != "known" for q in stretch):
+            have = sum(q["status"] == "known" for q in stretch)
+            notes.append(f"Longer trend not checked: {have} of {span + 1} months known.")
+        else:
+            moved = [_difference(y["value"], x["value"]) for x, y in zip(stretch, stretch[1:])]
+            long_total = _difference(stretch[-1]["value"], stretch[0]["value"])
+            longer = all((m < 0) if down else (m > 0) for m in moved) and abs(long_total) >= margin
+            sign = "+" if long_total > 0 else "−" if long_total < 0 else ""
+            notes.append(f"Longer trend: {span} moves, net {sign}{amount(long_total, unit)}"
+                         + ("; every move adverse." if longer else
+                            "; not every move adverse." if abs(long_total) >= margin else "."))
+    # Seasonality: the same month last year also broke its own range in the same direction, and this year
+    # is no worse than last year by more than the margin. Needs 12 + baseline + 1 months of history.
+    seasonal, prior = False, None
+    if len(points) >= 13 + b:
+        prior, prior_base = points[-13], points[-13 - b:-13]
+        if prior["status"] == "known" and all(q["status"] == "known" for q in prior_base):
+            then = [q["value"] for q in prior_base]
+            dipped = (_difference(min(then), prior["value"]) if down else _difference(prior["value"], max(then))) > margin
+            worse = _difference(prior["value"], latest["value"]) if down else _difference(latest["value"], prior["value"])
+            seasonal = dipped and worse <= margin
+            notes.append(f"Same month last year ({prior['label']}): {fmt(prior['value'], unit)}"
+                         + (", also beyond its own range" if dipped else "") + ".")
+        else:
+            notes.append(f"Same month last year ({prior['label']}) not compared: its months are not all known.")
+    else:
+        notes.append(f"Same month last year not compared: {len(points)} of {13 + b} months in history.")
+    result["completeness"] = " ".join(notes)
+    if seasonal and prior:
+        result["seasonal"] = {"period": prior["period"], "value": prior["value"]}
     shift = _difference(latest["value"], middle)
     change = {"direction": "up" if shift > 0 else ("down" if shift < 0 else "none"), "magnitude": round(shift, 2),
               "display": (f"{'Up' if shift > 0 else 'Down' if shift < 0 else 'No change'} {amount(shift, unit)} from the "
                           f"baseline median" + (f"; {amount(beyond, unit)} {'below the lowest' if down else 'above the highest'} "
                                                 f"baseline month" if beyond > 0 else "") + ".")}
     result["change"] = change
-    if breach or trend:
+    range_counts = breach and not seasonal
+    if range_counts or trend or longer:
         because = []
-        if breach:
+        if range_counts:
             because.append(f"{latest['label']} is {amount(beyond, unit)} {'below' if down else 'above'} every baseline "
-                           f"month, beyond the {amount(margin, unit)} setting")
+                           f"month{' kept' if extreme else ''}, beyond the {amount(margin, unit)} setting")
         if trend:
             because.append(f"it moved {'down' if down else 'up'} in each of the last {moves} months, "
                            f"{amount(total, unit)} in total")
-        result.update(kind="problem", reason="range_breach" if breach else "trend",
-                      title=f"{rule['label']} {'fell' if down else 'rose'} beyond its recent range"
-                            if breach else f"{rule['label']} {'fell' if down else 'rose'} {moves} months in a row",
+        elif longer:
+            because.append(f"it moved {'down' if down else 'up'} in each of the last {span} months, "
+                           f"{amount(long_total, unit)} in total")
+        title = (f"{rule['label']} {'fell' if down else 'rose'} beyond its recent range" if range_counts else
+                 f"{rule['label']} {'fell' if down else 'rose'} {moves if trend else span} months in a row")
+        result.update(kind="problem", reason="range_breach" if range_counts else "trend" if trend else "long_trend",
+                      title=title,
                       what=f"{rule['label']} was {fmt(latest['value'], unit)} in {latest['label']}: " + " and ".join(because) + ".")
+    elif seasonal:
+        result.update(kind="no_action", reason="seasonal",
+                      title=f"{rule['label']} matches the same month last year",
+                      what=(f"{rule['label']} was {fmt(latest['value'], unit)} in {latest['label']}, beyond its recent "
+                            f"range, but {prior['label']} was {fmt(prior['value'], unit)} and also beyond its own range. "
+                            f"This year is not worse by more than {amount(margin, unit)}, so it reads as a seasonal pattern."),
+                      why="A seasonal pattern is recorded, not alerted. It is still a pattern to understand, not proof "
+                          "that nothing changed.")
     else:
         result.update(kind="no_action", reason="within_settings",
                       title=f"{rule['label']} within its recent range",
                       what=(f"{rule['label']} was {fmt(latest['value'], unit)} in {latest['label']}, "
                             f"compared with {result['baseline']['display']} in the previous {b} months."))
     return result
+
+
+def _median(values):
+    ordered = sorted(values)
+    half = len(ordered) // 2
+    return ordered[half] if len(ordered) % 2 else (ordered[half - 1] + ordered[half]) / 2
 
 
 # ---- data checks: stale and conflicting records hold a property's findings --------------

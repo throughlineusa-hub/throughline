@@ -34,10 +34,14 @@ class IndependentAnswers(unittest.TestCase):
                        "Completed work faster while unfinished work grows"):
             self.assertIn(needed, categories)
         self.assertEqual({k: totals[k] for k in ("cases", "detected", "missed", "false_alarm", "correct_quiet", "held")},
-                         dict(cases=23, detected=8, missed=3, false_alarm=1, correct_quiet=6, held=5))
+                         dict(cases=29, detected=13, missed=1, false_alarm=0, correct_quiet=10, held=5))
+        # The founder approved four rule changes on December 21, 2026. These cases were limitations before it.
+        fixed = {r["name"]: r["verdict"] for r in rows}
+        for name in ("Every August dips", "Faster closures while open work grows (open work)",
+                     "Occupancy slides too slowly to notice", "One extreme month hides a doubling"):
+            self.assertEqual(fixed[name], "agrees", name)
         self.assertEqual(sorted(r["name"] for r in rows if r["verdict"] == "rule limitation"),
-                         ["Every August dips", "Faster closures while open work grows",
-                          "Occupancy slides too slowly to notice", "One extreme month hides a doubling"])
+                         ["A slide interrupted by one better month"])
 
     def test_suppression_covers_related_values_and_verification(self):
         with closing(sqlite3.connect(":memory:")) as db:
@@ -79,7 +83,7 @@ class IndependentAnswers(unittest.TestCase):
                 broken["intervals"] *= 2
             findings = monitoring.evaluate(broken, rules)
             checks = [r for r in findings if not r["rule"].startswith("data.")]
-            self.assertEqual([r["kind"] for r in checks], ["held"] * 9, fault)
+            self.assertEqual([r["kind"] for r in checks], ["held"] * 10, fault)
         snap["monthly"][0].update(collection_pct=None, rent_due_cents=None, rent_collected_cents=None)
         found = monitoring.evaluate(snap, rules)
         self.assertIn("monthly.collection|X||missing", [f["key"] for f in found])
@@ -121,7 +125,7 @@ class TrustWorkspace(unittest.TestCase):
         self.assertEqual(self.watch["status"], "success", self.watch["message"])
         admin = self.client("org1.admin")
         checks = [r for h in admin.json("/api/alerts")[1]["history"] for r in h["findings"]]
-        self.assertEqual(len(checks), 99)
+        self.assertEqual(len(checks), 108)
         for r in checks:
             url = "/api/verify?" + urlencode(dict(view="check", as_of=r["cutoff"], scope=r["scope"],
                                                    settings=r["settings"], key=r["key"]))

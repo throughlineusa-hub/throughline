@@ -93,11 +93,12 @@ On an empty archive expect three new deliveries. On a second run expect zero and
 
 ### Fictional monitoring checks
 
-The [Phase 2 monitoring rules](monitoring-rules.json) evaluate every scope at each accepted cutoff: 33 checks per cutoff, 99 across the three. At the **October 5** cutoff with the default settings, expect:
+The [Phase 2 monitoring rules](monitoring-rules.json) evaluate every scope at each accepted cutoff: 36 checks per cutoff, 108 across the three (33 and 99 before the [December 21 rule changes](../business/decision-log.md#2026-12-21--four-fictional-monitoring-rule-changes) added the open-work rule). At the **October 5** cutoff with the default settings, expect:
 
 | Property and measure | Result | Why |
 |---|---|---|
 | R01 · first-visit wait, routine repairs | **Operational problem** · high | Weekly medians for September 7 to 28 are 41.83, 44.28, 41.54 and 37.93 hours; every one is above the earlier four (19.75, 18.13, 20.03 and 16.52). The closest pair is 37.93 against 20.03, a gap of 17.9 hours. Still open at the weekly cutoffs: 32 of 75 recent requests against 22 of 67 earlier; reopened 5 against 8. |
+| R01 · open routine repairs | No action needed | Requests still open at each intake week's own cutoff: 6, 12, 8 and 6 for September 7 to 28 against 8, 7, 6 and 1 for August 10 to 31. The lowest recent week (6) is not above the highest earlier week (8), so the periods overlap. |
 | R02 · first-visit wait, routine repairs | **Missing information** · medium | 7 of 8 weekly medians reportable: in the week of August 10 fewer than 5 of the 5 closed requests have a recorded visit time. The comparison is held. |
 | R02 · rent collection rate | **Missing information** · medium | No rent totals were supplied for July 2026, so July is unknown, never 0%. The comparison is held. |
 | R02 · resident satisfaction | **Withheld result** · low | August 2026 had fewer than 5 replies. The comparison is held. |

@@ -15,7 +15,7 @@
 
 | Step | Show | Say |
 |---|---|---|
-| 1 | **Alerts** summary cards | "Six things need a person; 28 checks need nothing. Quiet checks are recorded too, so silence is evidence." |
+| 1 | **Alerts** summary cards | "Six things need a person; 31 checks need nothing. Quiet checks are recorded too, so silence is evidence." |
 | 2 | Open **Sustained increase in first-visit wait** (R01) and read **In plain language** | "Question 1 is what we observed. Question 2 is why the rule flagged it. Question 3 says how complete the records were." |
 | 3 | The three figures: 37.93 h now against 16.52 to 20.03 h before | "Every one of the last four weeks is slower than every one of the four before. Still open: 32 of 75 recent requests against 22 of 67 before." |
 | 4 | **Verify this finding** | "You don't have to trust us. Here is each week, how many requests were timed, which rank is the median and the rule version. Nothing here shows a tenant or an employee." |
@@ -23,8 +23,9 @@
 | 6 | Question 7 | "Whether to act and what to change is your decision. We don't rank your staff." |
 | 7 | Question 8 | "After a change, we watch request-to-closure and open repairs at the next cutoff. A better number later still won't prove the change caused it." |
 | 8 | R02's held comparison and July rent collection | "Where records are missing we say so. July collection is unknown, not zero." |
-| 9 | A01's withheld result | "With fewer than five requests we hold the comparison so nobody can be singled out." |
-| 10 | Resolve note in **Manage this alert** | "Closing an alert records that the review is done. It doesn't show the outcome improved." |
+| 9 | **Open routine repairs** check for R01 | "Faster closures can hide a growing backlog, so a separate rule watches open work. Here the open counts overlap, so nothing is flagged." |
+| 10 | A01's withheld result | "With fewer than five requests we hold the comparison so nobody can be singled out." |
+| 11 | Resolve note in **Manage this alert** | "Closing an alert records that the review is done. It doesn't show the outcome improved." |
 
 ## Showing a failure honestly (optional, 3 minutes)
 

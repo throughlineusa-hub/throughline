@@ -483,7 +483,7 @@ class ServerAccessTests(Base):
     def test_admin_runs_monitoring_and_adjusts_rules(self):
         admin = self.client("org1.admin")
         status, body = admin.json("/api/alerts/rules")
-        self.assertEqual((status, len(body["rules"])), (200, 9))
+        self.assertEqual((status, len(body["rules"])), (200, 10))
         status, saved = admin.json("/api/alerts/rules", method="PUT",
                                    body={"rule": "monthly.turnover", "setting": {"params": {"margin": 500}}})
         self.assertEqual(status, 400)

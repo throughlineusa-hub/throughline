@@ -188,6 +188,16 @@ The [Phase 2.5 decision](../business/decision-log.md#2026-12-21--phase-25-buyer-
 - **Silence must be recorded.** A property with no rent totals at all produced no check, which looked like "nothing to report". Now it says what is missing.
 - **A rule can be right and still miss things.** Twenty-three business scenarios agree with the written rules, but four show limitations (slow slides, seasons, one extreme month, faster closures hiding growing backlogs). Those go to the founder as proposals; the code does not change its own rules.
 
-1. **Richard:** Run `python3 -m throughline.validation` and read the four RULE LIMITATION lines. For a property firm you know, which would matter most, and what history would you need before changing the rule?
+1. **Richard:** Run `python3 -m throughline.validation` and read the RULE LIMITATION line. Four earlier limitations were fixed by your December 21 rule changes; one remains (a slide interrupted by one better month). Would you want it flagged, and how many better months should still count as a slide?
 2. **Lloyd:** Open [`validation.py`](../throughline/validation.py) and find `check_calculations`. Work the first-visit median and P90 for the eight requests by hand using the [walkthrough](../docs/phase-2.5/calculation-walkthrough.md), then compare.
 3. **Together:** Run `python3 -m throughline.recovery`. Which human decisions does it prove survived the restore, and what would be lost if the Mac failed an hour after the last copy?
+
+## 2026-12-21 — Rules that look further, and a backup you can trust
+
+The founder approved [four rule changes](../business/decision-log.md#2026-12-21--four-fictional-monitoring-rule-changes) and an [on-demand backup](../business/decision-log.md#2026-12-21--on-demand-verified-backup).
+
+- **Change the rule, then the answers, then the version.** The hand answers were rewritten before trusting the new rules, and the engine version was raised so evidence recorded under the old rules still replays under its own version. During the work a wording change made without a version bump was stopped by backtest 2: "evidence recorded earlier would change". That is the safeguard doing its job.
+- **A copy is not a backup until it is checked.** The backup command rebuilds every dated report from the copy and records a fingerprint of every file, so a damaged backup is refused rather than restored.
+
+1. **Richard:** Run `python3 -m throughline.validation` and find "A slide interrupted by one better month". Should one better month still count as a slide?
+2. **Lloyd:** Run `python3 -m throughline.backup`, then read `backup-manifest.json` in a real backup. Which files are left out, and why?

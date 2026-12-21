@@ -152,6 +152,7 @@ python3 -m throughline monitor
 python3 -m throughline monitor --status
 python3 -m throughline.validation
 python3 -m throughline.recovery
+python3 -m throughline.backup
 python3 -m throughline keepalive status
 python3 -m unittest discover -s tests -v
 python3 -m throughline autotest
@@ -168,7 +169,7 @@ sh scripts/pdf.sh --check
 
 Use `py -3` instead of `python3` on Windows. The [backend decision](business/decision-log.md#2026-12-20--fictional-property-reporting-backend) covers fictional inputs only. `demo` regenerates the base `build/throughline/` report; `check` compares saved files with a fresh build. `prepare --replace` recreates the three fixed fictional deliveries, `ingest` adds them in order to the separate local history database, and `check-history` checks its contents, original files and dated reports. Inspect the history timeline, compare `python3 -m throughline review R01 --as-of 2026-09-28` with the worked answer and check retry, failure, withheld and unknown cases. `autotest` repeats these checks, then tests the [local workspace](docs/local-workspace.md) live, including each role's access, and writes its report to `build/throughline/issues/`. Start `python3 -m throughline serve` and sign in as each fictional role at least once after a front-end change. Repeatability alone cannot establish a correct calculation.
 
-After the manual history commands expect `automate` to print three passing backtests, verify three reports and add zero deliveries. Compare `--status` with the admin view. Use an [isolated failure and retry](docs/property-backend.md#practice-a-failure-and-retry) to check the prior report, stored totals and recovery message without changing the usual inbox. Then expect `monitor` to pass three backtests and add no alert or evidence on a repeat, and `monitor --status` to list the six fictional alerts shown in the Alert Center. `validation` must report every hand answer matched and no defect; `recovery` must refuse the damaged restore and report everything preserved. Follow the [release procedure](docs/phase-2.5/release-procedure.md) for every important change.
+After the manual history commands expect `automate` to print three passing backtests, verify three reports and add zero deliveries. Compare `--status` with the admin view. Use an [isolated failure and retry](docs/property-backend.md#practice-a-failure-and-retry) to check the prior report, stored totals and recovery message without changing the usual inbox. Then expect `monitor` to pass three backtests and add no alert or evidence on a repeat, and `monitor --status` to list the six fictional alerts shown in the Alert Center. `validation` must report every hand answer matched and no defect; `recovery` must refuse the damaged restore and report everything preserved; `backup` must leave out the login file, refuse a damaged backup and restore a matching copy. Follow the [release procedure](docs/phase-2.5/release-procedure.md) for every important change.
 
 The PDF renderer requires macOS and the repository's Apple toolchain. The automated documentation checker covers selected links, project controls and fictional formula examples; it does not verify every claim, external website, client authorization, privacy control, AI isolation or visual readability. Record manual checks as well.
 
