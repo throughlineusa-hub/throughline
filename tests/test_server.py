@@ -233,6 +233,16 @@ class TableLayoutTests(unittest.TestCase):
         for script in ("app.js", "engage.js"):
             self.assertEqual(autotest.table_layout_problems((web / "app.css").read_text(), (web / script).read_text()), [], script)
 
+    def test_every_view_saved_in_the_address_is_restored(self):
+        # Regression: reloading an engagement's reports dropped the person back on its overview.
+        script = (Path(server.__file__).parent / "web" / "app.js").read_text()
+        saved = script[script.index("function saveHash"):script.index("function readHash")]
+        restored = script[script.index("function readHash"):script.index("// ---- sign-in")]
+        keys = re.findall(r"(\w+): state\.", saved)
+        self.assertIn("eview", keys)
+        for key in keys:
+            self.assertTrue(f'["{key}", ' in restored or f'p.get("{key}")' in restored, key)
+
     def test_the_two_page_scripts_share_no_top_level_name(self):
         # Both load into one page, so a repeated name stops the whole workspace from starting.
         web = Path(server.__file__).parent / "web"

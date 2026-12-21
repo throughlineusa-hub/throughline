@@ -250,12 +250,14 @@ async function showBriefing(side, d, back) {
       b.recommendations.length ? h("section", {}, h("h3", {}, "Recommendations, independently reviewed"), b.recommendations.map(r => h("div", { class: "rec" },
         h("p", {}, h("b", {}, `${r.id} · ${r.kind}: `), r.action),
         h("p", { class: "muted" }, `Client decision owner: ${r.decision_owner}.${r.response ? ` Client response: ${r.response}.` : " Awaiting the client's response."}`),
-        r.expected_benefit ? h("p", {}, h("b", {}, `${r.benefit_label}: `), r.expected_benefit, r.check ? ` ${r.check}` : "") : null)))
+        r.expected_benefit ? h("p", {}, h("b", {}, `${r.benefit_label}: `), r.expected_benefit, r.check ? ` ${r.check}` : "") : null,
+        r.limitations ? h("p", {}, h("b", {}, "Limits: "), r.limitations) : null)))
         : h("p", { class: "muted" }, "No independently reviewed recommendation yet."),
       b.unknown.length ? h("section", {}, h("h3", {}, "What is not known"), h("ul", { class: "note" }, b.unknown.map(x => h("li", {}, x)))) : null,
       b.more_findings ? h("p", { class: "note" }, `${b.more_findings} more finding${b.more_findings === 1 ? " is" : "s are"} in the full report.`) : null,
       h("p", { class: "note" }, `What this cannot show: ${b.limits.join(" ")}`),
       h("p", { class: "note" }, `Report ${b.report.id} version ${b.report.version} · fingerprint ${b.report.digest.slice(0, 12)} · method ${b.method}`)));
+  side.scrollIntoView({ block: "start" });
 }
 
 // ---- recommendation records, corrections and assessments, shown inside a report ----------------------------

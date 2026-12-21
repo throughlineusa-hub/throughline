@@ -119,7 +119,8 @@ function saveHash() {
 }
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  for (const [k, key] of [["tab", "tab"], ["scope", "scope"], ["mscope", "mscope"], ["stage", "stage"], ["urgency", "urgency"], ["as_of", "asOf"], ["aview", "aview"]])
+  for (const [k, key] of [["tab", "tab"], ["scope", "scope"], ["mscope", "mscope"], ["stage", "stage"], ["urgency", "urgency"], ["as_of", "asOf"], ["aview", "aview"],
+    ["engagement", "engagement"], ["eview", "engagementView"]])
     if (p.get(k)) state[key] = p.get(k);
   if (p.get("alert")) state.alertId = Number(p.get("alert"));
   // Alert filters travel in the address too; the server checks every value again.

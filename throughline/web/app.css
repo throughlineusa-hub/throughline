@@ -365,9 +365,10 @@ input.reason { width: min(100%, 420px); margin-bottom: 10px }
 .pill.big { font-size: 16px; padding: 4px 12px }
 #panel > .card + .card, #panel div > .card + .card, #panel > details.card, .buttons-row.no-print { margin-top: 14px }
 @media print {
-  body:has(.briefing) :is(.top, .banner, h1, .chips, .segmented, .eyebrow, .card:not(.briefing), .no-print, #who) { display: none !important }
+  body:has(.briefing) :is(.top, .banner, h1, h1 + p, .chips, .segmented, .eyebrow:not(.briefing *), .card:not(.briefing), .no-print, #who) { display: none !important }
   .briefing details { display: none !important }
-  .briefing .eyebrow { display: block !important }
+  html:has(.briefing), body:has(.briefing) { background: white }
+  .briefing .spec svg text { font-size: 14px } .briefing .legend { gap: 2px 10px }
   .briefing { border: 0; padding: 0; font-size: 11px }
   .brief-charts { grid-template-columns: repeat(3, 1fr) }
   .briefing :is(.note, .callout, .legend, .panel-title) { font-size: 10px; margin-top: 5px }

@@ -40,7 +40,7 @@ The decision needed comes first, then up to three findings, three charts, review
 
 ### 5. Direction and target status, kept apart
 
-- **Direction** compares the latest month with the month directly before it: Favorable change, Adverse change, No meaningful change, Unknown or Not assessed. Approved margins: occupancy 2 points, rent collection 1 point. If the month before is held or missing, the answer is Unknown.
+- **Direction** compares the latest month with the month directly before it: Favorable change, Adverse movement, No meaningful change, Unknown or Not assessed. Approved margins: occupancy 2 points, rent collection 1 point. If the month before is held or missing, the answer is Unknown.
 - **Target status** compares the latest value with a target the client stated: Met, Not met, Not established or Unknown.
 
 A measure can improve and still miss its target. Gross margin shows **Not assessed** for direction because its margin [awaits the founder](#open-founder-questions).
@@ -127,4 +127,4 @@ Fictional records on one computer. No live connection, AI, hosting, notification
 
 ## Tested environment
 
-macOS 26.2 on arm64 (Apple silicon), Python 3.12.7, SQLite 3.45.3, the built-in browser of the Claude desktop app. The services briefing was measured at about one Letter page; it was not printed on paper. No other environment was tested.
+macOS 26.2 on arm64 (Apple silicon), Python 3.12.7, SQLite 3.45.3, the built-in browser of the Claude desktop app. Both briefings printed to a one-page Letter PDF in Google Chrome; neither was printed on paper. No other environment was tested.

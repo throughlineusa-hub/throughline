@@ -86,7 +86,7 @@ The [Phase 2 decision](decision-log.md#2026-12-21--phase-2-fictional-kpi-monitor
 
 Under the [Phase 4.5 decision](decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis), a report shows two separate answers beside a measure.
 
-- **Direction:** the latest month against the month directly before it. A favorable or adverse change needs at least the approved margin: 2 percentage points for occupancy and 1 point for rent collection. If the earlier month is missing or held, direction is Unknown. Every other measure shows Not assessed until the founder approves a margin.
+- **Direction:** the latest month against the month directly before it. A favorable change or adverse movement needs at least the approved margin: 2 percentage points for occupancy and 1 point for rent collection. If the earlier month is missing or held, direction is Unknown. Every other measure shows Not assessed until the founder approves a margin.
 - **Target status:** Met, Not met, Not established or Unknown against a target the client stated. ThroughLine never sets the target.
 
 ### Services measures for the fictional engagements
