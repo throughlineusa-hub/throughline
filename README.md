@@ -43,6 +43,8 @@ python3 -m throughline review R01 --as-of 2026-09-28
 
 **[Phase 3.5 continuous engineering and capability registry](docs/phase-3.5/README.md)** — every feature has its own specification in [`agents/`](agents/README.md) under the [agent rule](agent-rule.md), a permanent identifier in the registry and cross-phase tests. Check it with `python3 -m throughline capabilities check`. A read-only gateway prepares for a future MCP integration; nothing is exposed.
 
+**[Phase 4 management reporting](docs/phase-4/README.md)** — the **Reports** tab builds versioned management reports from verified results after three backtests. An organization analyst reviews and approves; approved versions never change. Phase 5 is planned, not started.
+
 **[Phase 2 testing checklist and screenshots](docs/phase-2/README.md)** — check KPI monitoring in the Alert Center: the worked alerts, held comparisons, review and audit trail, access limits, a failed backtest and recovery.
 
 After the exercises above, start the server. Sign-in and the full tests need a [Python build with `hashlib.scrypt`](docs/running-on-different-machines.md#choose-the-task), the function used to protect practice passwords. Use a second Terminal window for the software checks.

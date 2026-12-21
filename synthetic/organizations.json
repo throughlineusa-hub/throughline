@@ -58,6 +58,13 @@
             "M01-U",
             "M01-A"
           ]
+        },
+        {
+          "id": "U-105",
+          "username": "org1.analyst",
+          "name": "Reporting analyst (fictional)",
+          "role": "analyst",
+          "scopes": []
         }
       ]
     },

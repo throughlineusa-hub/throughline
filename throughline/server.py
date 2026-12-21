@@ -24,7 +24,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlsplit
 
 from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline
-from . import intake, orchestrator, report, results, sample, verification
+from . import intake, orchestrator, report, reports, results, sample, verification
 
 
 WEB = Path(__file__).with_name("web")
@@ -247,7 +247,7 @@ class App:
         target = self.store.user(str(user_id or ""))
         if not target or target["org"] != admin["org"]:
             raise RequestError(HTTPStatus.NOT_FOUND, "no such member in your organization")
-        if employees_only and target["role"] != "employee":
+        if employees_only and target["role"] not in ("employee", "analyst"):
             raise RequestError(HTTPStatus.BAD_REQUEST, "admins are managed by ThroughLine operators")
         return target
 
@@ -267,6 +267,7 @@ class App:
                 "can_manage_alerts": bool(scopes) and user["role"] == "admin" and not org["operator"],
                 "can_run_monitoring": bool(scopes) and self._automation_admin(user),
                 "can_view_runs": user["role"] == "admin" and not org["operator"],
+                "can_view_reports": bool(scopes) and user["role"] in ("admin", "analyst") and not org["operator"],
                 "can_run_autotests": user["role"] == "admin" and org["operator"]}
 
     # ---- sign-in and the user's own account --------------------------------
@@ -680,6 +681,96 @@ class App:
             raise RequestError(HTTPStatus.FORBIDDEN, "only your organization's admin can see runs")
         return user, self.workspace(user["organization"])
 
+    # ---- Phase 4 management reports ---------------------------------------
+    def _reports_user(self, ctx):
+        """Organization admins prepare reports; analysts review and approve. Employees and operators see none."""
+        user = self._ready(ctx)
+        if user["organization"]["operator"] or user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "management reports are for your organization's admin and analysts")
+        data, ws = self._org_data(user)
+        if ws is None or data["batch"] is None:
+            raise RequestError(HTTPStatus.CONFLICT, "no verified reports are loaded for this organization yet")
+        allowed = access.allowed(user, data["batch"]["firm"], [s["scope"] for s in data["scopes"]])
+        return user, ws, allowed
+
+    @staticmethod
+    def _report_call(fn, *args):
+        try:
+            return fn(*args)
+        except reports.ReportError as exc:
+            raise RequestError(exc.status, str(exc)) from None
+        except automation.Busy as exc:
+            raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
+
+    def _report_ref(self, ctx, source):
+        rid = str(source.get("id", [""])[0] if isinstance(source.get("id"), list) else source.get("id") or "")
+        raw = source.get("version", [""])[0] if isinstance(source.get("version"), list) else source.get("version")
+        try:
+            version = int(raw)
+        except (TypeError, ValueError):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose a report id and version number") from None
+        if not rid.startswith("RPT-") or len(rid) > 20 or version < 1:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose a report id and version number")
+        return rid, version
+
+    def reports_list(self, ctx):
+        user, ws, allowed = self._reports_user(ctx)
+        if ctx.query:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
+        found = reports.listing(ws.folder)
+        firm = user["organization"]["firm"]
+        found["reports"] = [r for r in found["reports"] if not set(r["scopes"]) - set(allowed)]
+        found.update(cutoffs=[r["stop_exclusive"][:10] for r in ws.cutoffs()], scopes=allowed,
+                     can_generate=user["role"] == "admin", can_review=user["role"] == "analyst",
+                     efficiency=reports.efficiency(ws.folder), firm=firm)
+        return found
+
+    def generate_report(self, ctx):
+        user, ws, allowed = self._reports_user(ctx)
+        if user["role"] != "admin":
+            raise RequestError(HTTPStatus.FORBIDDEN, "only your organization's admin prepares report drafts")
+        body = ctx.body or {}
+        if set(body) != {"cutoff"} or not isinstance(body["cutoff"], str):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send the reporting cutoff only")
+        return self._report_call(reports.generate, ws.folder, user["organization"]["firm"], body["cutoff"], allowed)
+
+    def report_detail(self, ctx):
+        user, ws, allowed = self._reports_user(ctx)
+        rid, version = self._report_ref(ctx, ctx.query)
+        found = self._report_call(reports.detail, ws.folder, rid, version)
+        if found["firm"] != user["organization"]["firm"] or set(found["scopes"]) - set(allowed):
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such report version")
+        return self._with_moves(user, found)
+
+    @staticmethod
+    def _with_moves(user, found):
+        """The review buttons this person may press now; the server still checks each one."""
+        found["moves"] = sorted(to for (frm, to), role in reports.MOVES.items()
+                                if frm == found["state"] and role == user["role"])
+        return found
+
+    def report_status(self, ctx):
+        user, ws, allowed = self._reports_user(ctx)
+        body = ctx.body or {}
+        if set(body) - {"id", "version", "to", "note"} or body.get("to") not in reports.STATES:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send id, version, to and an optional note")
+        rid, version = self._report_ref(ctx, body)
+        return self._with_moves(user, self._report_call(
+            reports.move, ws.folder, rid, version, body["to"], user["role"], user["username"],
+            user["organization"]["firm"], allowed, body.get("note")))
+
+    def report_effort(self, ctx):
+        user, ws, allowed = self._reports_user(ctx)
+        body = ctx.body or {}
+        if set(body) != {"id", "version", "activity", "minutes"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send id, version, activity and minutes")
+        rid, version = self._report_ref(ctx, body)
+        found = self._report_call(reports.detail, ws.folder, rid, version)
+        if set(found["scopes"]) - set(allowed):
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such report version")
+        return self._with_moves(user, self._report_call(reports.record_effort, ws.folder, rid, version,
+                                                        body["activity"], body["minutes"]))
+
     @staticmethod
     def _has_mapping(org):
         try:
@@ -757,6 +848,8 @@ class App:
         admin = self._org_admin(ctx)
         body = ctx.body or {}
         target = self._member(admin, body.get("user"))
+        if target["role"] == "analyst":
+            raise RequestError(HTTPStatus.BAD_REQUEST, "analysts review the whole organization; there is nothing to assign")
         scopes = body.get("scopes")
         properties = self._org_scopes(admin)
         if not isinstance(scopes, list) or not all(isinstance(s, str) for s in scopes):
@@ -770,7 +863,8 @@ class App:
     def add_member(self, ctx):
         admin = self._org_admin(ctx)
         body = ctx.body or {}
-        made = self.store.create_employee(admin["id"], admin["org"], body.get("username"), body.get("name"))
+        made = self.store.create_employee(admin["id"], admin["org"], body.get("username"), body.get("name"),
+                                          body.get("role") or "employee")
         return {"user": self._public_member(made["user"]), "temporary_password": made["temporary_password"]}
 
     def reset_member(self, ctx):
@@ -901,6 +995,11 @@ class App:
         ("POST", "/api/runs"): "start_run",
         ("POST", "/api/runs/review-time"): "review_time",
         ("GET", "/api/admin/runs"): "runs_health",
+        ("GET", "/api/reports"): "reports_list",
+        ("POST", "/api/reports"): "generate_report",
+        ("GET", "/api/reports/detail"): "report_detail",
+        ("POST", "/api/reports/status"): "report_status",
+        ("POST", "/api/reports/effort"): "report_effort",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",
         ("POST", "/api/org/members"): "add_member",

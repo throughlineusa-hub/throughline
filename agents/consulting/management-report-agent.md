@@ -1,4 +1,4 @@
-# Management reporting (Proposed)
+# Management reporting
 
 ## Identity
 
@@ -6,54 +6,60 @@
 - Capability ID: TL-CON-001
 - Version: 1.0.0 · interface 1
 - Originating phase: 4
-- Responsible role: To be assigned when approved
-- Status: Proposed (specification only; nothing is built or exposed)
-- Implementation reference: None (proposed)
-- Last verified: 2026-12-21 (specification review only)
-- Business authority: [2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture](../../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture), [what-clients-receive](../../business/product-overview.md#what-clients-receive), [what-to-measure](../../business/pricing.md#what-to-measure)
+- Responsible role: Engineer on duty for management reporting
+- Status: Operational
+- Implementation reference: [`throughline/reports.py`](../../throughline/reports.py)
+- Last verified: 2026-12-21 by the unit tests, auto-test and release check
+- Business authority: [2026-12-21--phase-4-management-reporting-and-analyst-review](../../business/decision-log.md#2026-12-21--phase-4-management-reporting-and-analyst-review), [what-clients-receive](../../business/product-overview.md#what-clients-receive)
 
 This is a ThroughLine capability specification under the [agent rule](../../agent-rule.md) and [agent standard](../agent-standard.md). It is not an AI subagent and grants no permission.
 
 ## Mission
 
-A manager needs a short report they can trust. Management reporting would draft one from verified findings only, for an analyst to check and release.
+A manager needs a short report they can trust. Management reporting arranges what Phase 1 verified and Phase 2 recorded into a versioned report for an analyst to review; it calculates nothing new.
 
 ## Responsibilities
 
-- Draft from verified findings, with goal, source, dates, calculation and limits.
-- Keep observations separate from possible explanations.
-- Preserve the original report once issued.
+- Build sections A to G (identification, summary, performance overview, findings, data quality, considerations, evidence) from verified dated reports and recorded monitoring evidence.
+- Classify findings only by mapping existing monitoring outcomes: alert → Attention required; held, missing or withheld → Insufficient information; quiet → No action indicated.
+- Show counts with rates, percentage points apart from relative change, and unknown as unknown.
+- Run three backtests before writing; keep every version; never add a duplicate version for the same inputs.
+- Record machine generation time and human minutes per version and activity, never per person.
 
 ## Out-of-Scope Responsibilities
 
-- Publishing to clients.
-- Using AI for decisions about individual tenants, owners or employees.
-- Calculating numbers itself; it must consume verified results.
+- Calculating a KPI or setting a target or margin.
+- Stating a cause or recommending a business decision.
+- Releasing a report to a client (an analyst approves; release is a separate step).
 
 ## Activation Conditions
 
-Not active. Needs a founder decision, an implementation, its own three backtests and a live check.
+Organization admin presses Generate draft in the Reports tab (POST /api/reports). On demand only; no schedule.
 
 ## Inputs
 
-- see spec
+- verified dated reports (TL-DATA-005)
+- recorded monitoring checks and evidence (TL-ANL-002, TL-ANL-003)
 
 All inputs are fictional. Unknown or blank values stay unknown.
 
 ## Outputs
 
-- see spec
+- reports.sqlite: versions, review history, effort minutes
 
 Results use the shared classifications in [agent communication](../agent-communication.md).
 
 ## Dependencies
 
 - **Upstream:** [TL-ANL-004 Finding verification](../analytics/verification-agent.md), [TL-ANL-003 Alert management](../analytics/alert-agent.md), [TL-ANL-001 Reporting](../analytics/reporting-agent.md)
-- **Downstream (used by):** [TL-CON-002 Investigation questions](recommendation-agent.md), [TL-CON-003 Decision tracking](decision-agent.md)
+- **Downstream (used by):** [TL-CON-002 Investigation questions](recommendation-agent.md), [TL-CON-003 Decision tracking](decision-agent.md), [TL-CON-006 Report review and approval](report-review-agent.md)
 
 ## Authorized Tools
 
-- `proposed` · human approval · `none yet` · roles: org_admin
+- `list_reports` · read only · `GET /api/reports` · roles: org_admin, org_analyst
+- `report_detail` · read only · `GET /api/reports/detail` · roles: org_admin, org_analyst
+- `generate_draft` · state changing · `POST /api/reports` · roles: org_admin
+- `record_effort` · state changing · `POST /api/reports/effort` · roles: org_admin, org_analyst
 
 ## Prohibited Tools and Actions
 
@@ -67,33 +73,36 @@ The roles listed with each operation above, enforced on the server for every req
 
 ## Business Rules
 
-- [2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture](../../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture)
+- [2026-12-21--phase-4-management-reporting-and-analyst-review](../../business/decision-log.md#2026-12-21--phase-4-management-reporting-and-analyst-review)
 - [what-clients-receive](../../business/product-overview.md#what-clients-receive)
-- [what-to-measure](../../business/pricing.md#what-to-measure)
 
 ## Execution Procedure
 
-1. Not defined until approved. Expected shape: read verified results through registered interfaces, draft, hold for analyst review.
+1. Take the organization's reporting lock (shared with TL-ORC-001).
+2. Backtest 1: build in a copy with no report history and compare with the independent answers.
+3. Backtest 2: build in a copy of today's reports and confirm earlier versions and decisions are unchanged.
+4. Backtest 3: repeat and confirm no duplicate version.
+5. Build live; it must equal the backtested content; save a new version only if the content changed.
 
 ## Validation Requirements
 
-To be defined with the build; must include cross-phase tests that preserve baselines.
+`reports.quality` rebuilds the report from current sources and compares every number, count, change, evidence reference and classification; it also refuses another organization, an out-of-scope property, an unsupported template and causal wording. Twelve deliberately broken cases in tests/test_reports.py.
 
 ## Backtest Requirements
 
-Required before it can be turned on. See the [automation backtest rule](../../automation-rule.md).
+Three backtests in disposable copies (empty history, today's reports, repeat) before any live write; the live result must equal them. See the [automation backtest rule](../../automation-rule.md).
 
 ## Failure Handling
 
-Must stop and state missing evidence.
+Any backtest or quality failure writes nothing, records the attempt and says what to fix. Earlier reports and approvals are unchanged.
 
 ## Recovery Procedure
 
-To be defined.
+Fix the cause (usually rerun monitoring or restore from a verified backup), then generate again. Generation is idempotent.
 
 ## Evidence and Audit Trail
 
-Must preserve the original report, decision and baseline unchanged.
+reports.sqlite keeps each version's content, fingerprint, inputs, template and generation time; attempts are logged.
 
 ## Communication Protocol
 
@@ -101,27 +110,28 @@ Exchanges structured requests and results with its dependencies only, as defined
 
 ## Human Oversight
 
-Analyst approves every output; client owns decisions.
+The organization's analyst reviews and approves (TL-CON-006). The founder approves any new classification or threshold.
 
 ## Security and Privacy
 
-Client's approved workspace only. Fictional data only; no client records, passwords or keys.
+Server checks organization and scope on every call; employees and operators have no access. Fictional data only. Fictional data only; no client records, passwords or keys.
 
 ## Performance and Cost Limits
 
-To be measured against manual work on the same evidence. Local computing only; no paid services.
+About 1.5 s per generation including three backtests for the fictional firm. Local computing only; no paid services.
 
 ## Testing
 
-- None yet. Required before it can be turned on: unit, cross-phase, a deliberately broken case and a live check.
+- [`tests/test_reports.py`](../../tests/test_reports.py)
+- [`tests/test_cross_phase.py`](../../tests/test_cross_phase.py)
 
 ## Evaluation Criteria
 
-To be defined with the founder.
+Same inputs give the same fingerprint; the 2026-10-05 report shows 1 attention, 4 insufficient, 31 no action, with R01 at 32 of 75 open.
 
 ## MCP Readiness
 
-Not exposed. A proposed capability gets MCP tools only after it is built and a founder decision approves exposure.
+Documented, not exposed. Gateway tools that reach this capability are listed in the [registry](../agent-registry.md); all are read-only and act as the signed-in person. See [MCP readiness](../mcp-readiness.md).
 
 ## Versioning and Compatibility
 
@@ -129,7 +139,7 @@ Version 1.0.0, interface 1. A change that alters recorded output raises the rele
 
 ## Continuous Improvement
 
-Phase backlog when approved.
+Phase 4 backlog in docs/phase-4/README.md.
 
 ## Retirement Procedure
 
@@ -137,4 +147,5 @@ Before removal: list dependents above, preserve historical evidence and its vers
 
 ## Known Limitations
 
-- Proposed; nothing built.
+- Arranges existing results only; calculates no new KPI and sets no target.
+- Classification maps existing monitoring outcomes; no favorable-change class without a founder decision.

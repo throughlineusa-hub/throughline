@@ -20,7 +20,7 @@ import time
 from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 
-VERSION = 1
+VERSION = 2  # 2: adds the organization-scoped analyst role (Phase 4)
 MAX_FAILURES = 5
 LOCK_MINUTES = 15
 STEP_SECONDS = 30
@@ -42,7 +42,7 @@ CREATE TABLE users (
     org_id TEXT NOT NULL REFERENCES organizations(id),
     username TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (username GLOB '[a-z0-9]*' AND length(username) BETWEEN 3 AND 40),
     display_name TEXT NOT NULL CHECK (length(display_name) BETWEEN 1 AND 80),
-    role TEXT NOT NULL CHECK (role IN ('admin', 'employee')),
+    role TEXT NOT NULL CHECK (role IN ('admin', 'employee', 'analyst')),
     password_hash TEXT NOT NULL,
     must_change INTEGER NOT NULL DEFAULT 1,
     totp_secret TEXT,
@@ -158,6 +158,11 @@ class Store:
         self.clock = clock
         if path.is_symlink():
             raise ValueError("expected a local accounts database file")
+        if path.is_file():
+            with closing(sqlite3.connect(path, timeout=10)) as probe:
+                if probe.execute("PRAGMA user_version").fetchone()[0] == 1:
+                    probe.close()
+                    self._migrate_to_2()
         with self._db() as db:
             if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table'").fetchone():
                 db.executescript(SCHEMA)
@@ -165,6 +170,38 @@ class Store:
                 self.path.chmod(0o600)
             elif db.execute("PRAGMA user_version").fetchone()[0] != VERSION:
                 raise ValueError("unexpected accounts database version")
+
+    def _migrate_to_2(self):
+        """Allow the analyst role. SQLite cannot change a CHECK constraint, so the users table is rebuilt with
+        every row, key and trigger intact (SQLite's documented 12-step procedure), all in one transaction."""
+        with closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as db:
+            db.execute("PRAGMA foreign_keys = OFF")  # must be off so dropping the old table cascades nothing
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                if db.execute("PRAGMA user_version").fetchone()[0] != 1:
+                    db.execute("ROLLBACK")
+                    return
+                sql = db.execute("SELECT sql FROM sqlite_master WHERE name='users'").fetchone()[0]
+                old = "CHECK (role IN ('admin', 'employee'))"
+                if old not in sql:
+                    raise ValueError("unexpected accounts database layout; restore from a verified backup")
+                triggers = [r[0] for r in db.execute("SELECT sql FROM sqlite_master WHERE type='trigger'")]
+                db.execute(sql.replace(old, "CHECK (role IN ('admin', 'employee', 'analyst'))")
+                              .replace("CREATE TABLE users", "CREATE TABLE users_v2", 1))
+                db.execute("INSERT INTO users_v2 SELECT * FROM users")
+                for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type='trigger'").fetchall():
+                    db.execute(f'DROP TRIGGER "{name}"')
+                db.execute("DROP TABLE users")
+                db.execute("ALTER TABLE users_v2 RENAME TO users")
+                for trigger in triggers:
+                    db.execute(trigger)
+                if db.execute("PRAGMA foreign_key_check").fetchone():
+                    raise ValueError("accounts migration found a broken reference; nothing was changed")
+                db.execute("PRAGMA user_version = 2")
+                db.execute("COMMIT")
+            except BaseException:
+                db.execute("ROLLBACK")
+                raise
 
     @contextmanager
     def _db(self):
@@ -362,9 +399,11 @@ class Store:
         self._audit(db, actor, org_id, "user_created", user_id, {"role": role, "username": username})
         return user_id, password
 
-    def create_employee(self, actor, org_id, username, name):
+    def create_employee(self, actor, org_id, username, name, role="employee"):
+        if role not in ("employee", "analyst"):
+            raise AccountError(400, "role must be employee or analyst")
         with self._db() as db:
-            user_id, password = self._new_user(db, actor, org_id, username, name, "employee")
+            user_id, password = self._new_user(db, actor, org_id, username, name, role)
         return {"user": self.user(user_id), "temporary_password": password}
 
     def create_organization(self, actor, org_id, name, firm, admin_username, admin_name):

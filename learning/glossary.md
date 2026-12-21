@@ -139,3 +139,6 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Agent specification | The Markdown file that says what a capability may and may not do. It is not an AI and grants no permission; the server checks access. |
 | Model Context Protocol (MCP) | A standard way for an AI application to discover and call tools. ThroughLine is prepared for it but runs no MCP server. |
 | Cross-phase test | A test that runs a whole workflow across phases, such as intake through verification, including a deliberately broken step. |
+| Management report | A versioned report arranged from results ThroughLine already verified. It calculates nothing new; an analyst approves it. |
+| Percentage point | The plain difference between two rates. From 80% to 85% is +5 points, which is a 6.25% relative increase. |
+| Analyst (role) | An organization member who reviews and approves reports but cannot manage members or run intake. Not an operator. |

@@ -30,6 +30,7 @@ button, select, input { font: inherit; color: inherit }
          background: #f6d396; color: var(--ink) }
 .badge.employee { background: #cfe8f3 }
 .badge.operator { background: #76dbcd }
+.badge.analyst { background: #e5d9f2 }
 .banner { background: #fff8e8; border-bottom: 1px solid #f0dfb5; font-size: 13px; padding: 8px 0 }
 main { padding: 24px 0 60px; outline: none }
 .loading, .muted, .note { color: var(--muted) }
@@ -320,3 +321,15 @@ details.method summary { cursor: pointer; font-weight: 600 }
 .qa-tag.rec { background: #e6eef8; color: #22466e; }
 .callout.warn { background: #fcf0dc; border-left: 4px solid #c98a1b; }
 @media (max-width: 720px) { .plain-summary dl { grid-template-columns: 1fr; } }
+
+/* Phase 4 reports */
+.report h3 { margin-top: 1.2em; }
+.finding { border-top: 1px solid #e3e6ea; padding: .4em 0; }
+.finding dl { display: grid; grid-template-columns: max-content 1fr; gap: .2em 1em; }
+.finding dt { font-weight: 600; }
+.investigate { background: #f6f8fa; padding: .5em .8em; border-radius: 6px; }
+.chart svg { max-width: 100%; height: auto; }
+@media print { .tabs, .toolbar, #who, .review-actions, form, .verify-button, button { display: none !important; }
+  details { display: block; } details > * { display: block !important; } }
+.report textarea.wide { width: 100%; }
+input.minutes { width: 5em; }

@@ -1,6 +1,6 @@
 # ThroughLine | Capability registry
 
-**Registry version:** 2026-12-21.1 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
+**Registry version:** 2026-12-21.2 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
 
 Documentation only. This file never grants runtime permission; the server enforces access on every request.
 
@@ -27,11 +27,12 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-GOV-001 | Accounts and access control | governance | 0 | operational | none (entry point) | 18 (administrative, read_only, state_changing) | [access-control-agent.md](governance/access-control-agent.md) |
 | TL-GOV-002 | Capability registry and gateway | governance | 3.5 | operational | TL-GOV-001 | 2 (read_only) | [registry-agent.md](governance/registry-agent.md) |
 | TL-GOV-003 | Documentation consistency | governance | 0 | operational | TL-GOV-002 | 1 (read_only) | [documentation-agent.md](governance/documentation-agent.md) |
-| TL-CON-001 | Management reporting | consulting | 4 | proposed | TL-ANL-004, TL-ANL-003, TL-ANL-001 | 1 (human_approval) | [management-report-agent.md](consulting/management-report-agent.md) |
-| TL-CON-002 | Investigation questions | consulting | 4 | proposed | TL-CON-001 | 1 (human_approval) | [recommendation-agent.md](consulting/recommendation-agent.md) |
+| TL-CON-001 | Management reporting | consulting | 4 | operational | TL-ANL-004, TL-ANL-003, TL-ANL-001 | 4 (read_only, state_changing) | [management-report-agent.md](consulting/management-report-agent.md) |
+| TL-CON-002 | Investigation questions | consulting | 4 | operational | TL-CON-001 | 1 (read_only) | [recommendation-agent.md](consulting/recommendation-agent.md) |
 | TL-CON-003 | Decision tracking | consulting | 5 | proposed | TL-CON-001 | 1 (human_approval) | [decision-agent.md](consulting/decision-agent.md) |
 | TL-CON-004 | Outcome measurement | consulting | 5 | proposed | TL-CON-003, TL-DATA-005 | 1 (human_approval) | [outcome-agent.md](consulting/outcome-agent.md) |
 | TL-CON-005 | Value and cost tracking | consulting | 5 | proposed | TL-CON-004 | 1 (human_approval) | [roi-agent.md](consulting/roi-agent.md) |
+| TL-CON-006 | Report review and approval | consulting | 4 | operational | TL-CON-001 | 1 (human_approval) | [report-review-agent.md](consulting/report-review-agent.md) |
 
 ## Used by
 
@@ -58,11 +59,12 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-GOV-001 Accounts and access control:** TL-ANL-006, TL-OPS-005, TL-GOV-002
 - **TL-GOV-002 Capability registry and gateway:** TL-GOV-003
 - **TL-GOV-003 Documentation consistency:** TL-OPS-003
-- **TL-CON-001 Management reporting:** TL-CON-002, TL-CON-003
+- **TL-CON-001 Management reporting:** TL-CON-002, TL-CON-003, TL-CON-006
 - **TL-CON-002 Investigation questions:** no registered consumer (end of a workflow)
 - **TL-CON-003 Decision tracking:** TL-CON-004
 - **TL-CON-004 Outcome measurement:** TL-CON-005
 - **TL-CON-005 Value and cost tracking:** no registered consumer (end of a workflow)
+- **TL-CON-006 Report review and approval:** no registered consumer (end of a workflow)
 
 ## Gateway tools (documented, not exposed)
 
@@ -76,3 +78,11 @@ Downstream capabilities, so a change can be checked against everything that reli
 | `verify_finding` | TL-ANL-004 Finding verification | GET /api/verify | as_of, key, period, scope, settings, stage, urgency, view, week |
 | `get_data_quality_summary` | TL-ORC-001 Run orchestration | GET /api/runs | none |
 | `get_processing_metrics` | TL-ORC-001 Run orchestration | GET /api/runs | none |
+| `list_management_reports` | TL-CON-001 Management reporting | GET /api/reports | none |
+| `get_management_summary` | TL-CON-001 Management reporting | GET /api/reports/detail | id, version |
+| `get_report_findings` | TL-CON-001 Management reporting | GET /api/reports/detail | id, version |
+| `get_report_evidence` | TL-CON-001 Management reporting | GET /api/reports/detail | id, version |
+| `get_historical_comparison` | TL-CON-001 Management reporting | GET /api/reports/detail | id, version |
+| `get_report_quality` | TL-CON-001 Management reporting | GET /api/reports/detail | id, version |
+| `get_investigation_questions` | TL-CON-001 Management reporting | GET /api/reports/detail | id, version |
+| `get_report_versions` | TL-CON-001 Management reporting | GET /api/reports | none |

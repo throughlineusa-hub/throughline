@@ -1,1642 +1,1729 @@
 {
- "registry_version": "2026-12-21.1",
- "interface_versions": [
-  "1"
- ],
- "roles": [
-  "anyone",
-  "employee",
-  "org_admin",
-  "operator_admin",
-  "local_operator"
- ],
- "kinds": [
-  "read_only",
-  "state_changing",
-  "administrative",
-  "human_approval",
-  "prohibited"
- ],
- "note": "Documentation only. This file never grants runtime permission; the server enforces access on every request.",
- "capabilities": [
-  {
-   "id": "TL-DATA-001",
-   "name": "Intake",
-   "category": "data",
-   "phase": "3",
-   "status": "operational",
-   "spec": "agents/data/intake-agent.md",
-   "description": "Finds client exports in the organization's local intake folder, fingerprints each delivery and records it once.",
-   "implementation": [
-    "throughline/intake.py"
-   ],
-   "operations": [
+  "registry_version": "2026-12-21.2",
+  "interface_versions": [
+    "1"
+  ],
+  "roles": [
+    "anyone",
+    "employee",
+    "org_admin",
+    "org_analyst",
+    "operator_admin",
+    "local_operator"
+  ],
+  "kinds": [
+    "read_only",
+    "state_changing",
+    "administrative",
+    "human_approval",
+    "prohibited"
+  ],
+  "note": "Documentation only. This file never grants runtime permission; the server enforces access on every request.",
+  "capabilities": [
     {
-     "name": "prepare_practice_exports",
-     "kind": "state_changing",
-     "entry": "CLI intake prepare",
-     "roles": [
-      "local_operator"
-     ]
+      "id": "TL-DATA-001",
+      "name": "Intake",
+      "category": "data",
+      "phase": "3",
+      "status": "operational",
+      "spec": "agents/data/intake-agent.md",
+      "description": "Finds client exports in the organization's local intake folder, fingerprints each delivery and records it once.",
+      "implementation": [
+        "throughline/intake.py"
+      ],
+      "operations": [
+        {
+          "name": "prepare_practice_exports",
+          "kind": "state_changing",
+          "entry": "CLI intake prepare",
+          "roles": [
+            "local_operator"
+          ]
+        },
+        {
+          "name": "delivery_status",
+          "kind": "read_only",
+          "entry": "CLI intake status",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "CSV or XLSX exports in <org>/intake/incoming"
+      ],
+      "outputs": [
+        "intake.sqlite delivery records",
+        "staged delivery folder"
+      ],
+      "depends_on": [
+        "TL-DATA-002",
+        "TL-DATA-003"
+      ],
+      "backtests": "Runs inside TL-ORC-001, after validation and before any load.",
+      "tests": [
+        "tests/test_intake.py",
+        "tests/test_cross_phase.py"
+      ],
+      "limitations": [
+        "Local folder only; no upload or importer API."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
     },
     {
-     "name": "delivery_status",
-     "kind": "read_only",
-     "entry": "CLI intake status",
-     "roles": [
-      "local_operator"
-     ]
+      "id": "TL-DATA-002",
+      "name": "Client mapping",
+      "category": "data",
+      "phase": "3",
+      "status": "operational",
+      "spec": "agents/data/mapping-agent.md",
+      "description": "Translates each client's column names and layouts (messy CSV, XLSX) into shared business fields; holds no business rules.",
+      "implementation": [
+        "throughline/messy.py",
+        "throughline/xlsx.py",
+        "synthetic/mappings/FICTIONAL.json"
+      ],
+      "operations": [
+        {
+          "name": "translate_export",
+          "kind": "read_only",
+          "entry": "python intake.translate",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "one export file",
+        "the organization's approved mapping"
+      ],
+      "outputs": [
+        "rows in shared business fields"
+      ],
+      "depends_on": [],
+      "backtests": "Not an automation; exercised by every intake backtest.",
+      "tests": [
+        "tests/test_intake.py"
+      ],
+      "limitations": [
+        "One fictional mapping exists."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-DATA-003",
+      "name": "Validation and quarantine",
+      "category": "data",
+      "phase": "3",
+      "status": "operational",
+      "spec": "agents/data/validation-agent.md",
+      "description": "Accepts or holds each delivery whole against completeness, size, freshness, order and resubmission limits, with plain-language reasons and fixes.",
+      "implementation": [
+        "throughline/intake.py",
+        "throughline/database.py"
+      ],
+      "operations": [
+        {
+          "name": "validate_delivery",
+          "kind": "read_only",
+          "entry": "python intake.validate",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "translated rows",
+        "approved intake limits"
+      ],
+      "outputs": [
+        "accepted or held decision",
+        "WHY-HELD.md in intake/quarantine"
+      ],
+      "depends_on": [
+        "TL-DATA-002"
+      ],
+      "backtests": "Runs inside TL-ORC-001.",
+      "tests": [
+        "tests/test_intake.py",
+        "tests/test_backend.py"
+      ],
+      "limitations": [
+        "Limits apply to the fictional exercise until a client decision."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-DATA-004",
+      "name": "Delivery loading",
+      "category": "data",
+      "phase": "1",
+      "status": "operational",
+      "spec": "agents/data/ingestion-agent.md",
+      "description": "Converts the two fictional delivery layouts to the same fields, reconciles them against control totals and loads a reporting batch.",
+      "implementation": [
+        "throughline/delivery.py",
+        "throughline/pipeline.py",
+        "throughline/sample.py"
+      ],
+      "operations": [
+        {
+          "name": "prepare_deliveries",
+          "kind": "state_changing",
+          "entry": "CLI prepare",
+          "roles": [
+            "local_operator"
+          ]
+        },
+        {
+          "name": "build_demo",
+          "kind": "state_changing",
+          "entry": "CLI demo",
+          "roles": [
+            "local_operator"
+          ]
+        },
+        {
+          "name": "check_batch",
+          "kind": "read_only",
+          "entry": "CLI check",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "pinned fictional deliveries",
+        "synthetic/history-controls.json"
+      ],
+      "outputs": [
+        "reconciled SQLite batch"
+      ],
+      "depends_on": [],
+      "backtests": "Exercised by the three Phase 1 automation backtests.",
+      "tests": [
+        "tests/test_backend.py",
+        "tests/test_automation.py"
+      ],
+      "limitations": [
+        "Accepts only the pinned fictional exports."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-DATA-005",
+      "name": "Reporting history",
+      "category": "data",
+      "phase": "1",
+      "status": "operational",
+      "spec": "agents/data/history-agent.md",
+      "description": "Appends each accepted cumulative delivery and keeps every earlier dated report reproducible after later loads.",
+      "implementation": [
+        "throughline/history.py"
+      ],
+      "operations": [
+        {
+          "name": "ingest",
+          "kind": "state_changing",
+          "entry": "CLI ingest",
+          "roles": [
+            "local_operator"
+          ]
+        },
+        {
+          "name": "list_history",
+          "kind": "read_only",
+          "entry": "CLI history",
+          "roles": [
+            "local_operator"
+          ]
+        },
+        {
+          "name": "audit_history",
+          "kind": "read_only",
+          "entry": "CLI check-history",
+          "roles": [
+            "local_operator"
+          ]
+        },
+        {
+          "name": "list_cutoffs",
+          "kind": "read_only",
+          "entry": "GET /api/cutoffs",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        }
+      ],
+      "inputs": [
+        "a reconciled delivery"
+      ],
+      "outputs": [
+        "history.sqlite",
+        "dated reports"
+      ],
+      "depends_on": [
+        "TL-DATA-004"
+      ],
+      "backtests": "Exercised by the three Phase 1 automation backtests.",
+      "tests": [
+        "tests/test_history.py",
+        "tests/test_cross_phase.py"
+      ],
+      "limitations": [
+        "Not a tamper-proof archive."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-ANL-001",
+      "name": "Reporting",
+      "category": "analytics",
+      "phase": "1",
+      "status": "operational",
+      "spec": "agents/analytics/reporting-agent.md",
+      "description": "Computes the reviewed SQL metrics and renders the screened offline report and extracts.",
+      "implementation": [
+        "throughline/results.py",
+        "throughline/report.py",
+        "throughline/sql/metrics.sql",
+        "throughline/sql/review.sql"
+      ],
+      "operations": [
+        {
+          "name": "review_weeks",
+          "kind": "read_only",
+          "entry": "CLI review",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "a dated reporting batch"
+      ],
+      "outputs": [
+        "snapshot JSON",
+        "offline HTML report",
+        "extracts"
+      ],
+      "depends_on": [
+        "TL-DATA-005"
+      ],
+      "backtests": "Exercised by the three Phase 1 automation backtests.",
+      "tests": [
+        "tests/test_backend.py",
+        "tests/test_trust.py"
+      ],
+      "limitations": [
+        "Small groups are suppressed, so some values are withheld by design."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-ANL-002",
+      "name": "KPI monitoring",
+      "category": "analytics",
+      "phase": "2",
+      "status": "operational",
+      "spec": "agents/analytics/monitoring-agent.md",
+      "description": "Evaluates the fictional rules-based monitoring rules on every verified cutoff, deterministically and on demand.",
+      "implementation": [
+        "throughline/monitoring.py",
+        "synthetic/monitoring-rules.json"
+      ],
+      "operations": [
+        {
+          "name": "run_monitoring",
+          "kind": "state_changing",
+          "entry": "POST /api/alerts/runs",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "monitoring_runs",
+          "kind": "read_only",
+          "entry": "GET /api/alerts/runs",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "rule_settings",
+          "kind": "read_only",
+          "entry": "GET /api/alerts/rules",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        },
+        {
+          "name": "save_rule_settings",
+          "kind": "administrative",
+          "entry": "PUT /api/alerts/rules",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "monitoring_health",
+          "kind": "read_only",
+          "entry": "GET /api/admin/monitoring",
+          "roles": [
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "monitor",
+          "kind": "state_changing",
+          "entry": "CLI monitor",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "verified dated reports",
+        "effective rules"
+      ],
+      "outputs": [
+        "checks and findings with evidence"
+      ],
+      "depends_on": [
+        "TL-ANL-001",
+        "TL-DATA-005"
+      ],
+      "backtests": "Three backtests before every live monitoring run; backtest 2 stops a run that would change recorded evidence.",
+      "tests": [
+        "tests/test_monitoring.py",
+        "tests/test_trust.py"
+      ],
+      "limitations": [
+        "Seasonal check needs 16 months of history.",
+        "Rules are fictional teaching settings, not targets."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-ANL-003",
+      "name": "Alert management",
+      "category": "analytics",
+      "phase": "2",
+      "status": "operational",
+      "spec": "agents/analytics/alert-agent.md",
+      "description": "Keeps alerts, evidence and the audit trail append-only, prevents duplicates and manages status, priority and notes.",
+      "implementation": [
+        "throughline/alerts.py"
+      ],
+      "operations": [
+        {
+          "name": "list_alerts",
+          "kind": "read_only",
+          "entry": "GET /api/alerts",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        },
+        {
+          "name": "alert_detail",
+          "kind": "read_only",
+          "entry": "GET /api/alerts/detail",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        },
+        {
+          "name": "set_status",
+          "kind": "state_changing",
+          "entry": "POST /api/alerts/status",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "set_priority",
+          "kind": "state_changing",
+          "entry": "POST /api/alerts/priority",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "add_note",
+          "kind": "state_changing",
+          "entry": "POST /api/alerts/note",
+          "roles": [
+            "org_admin"
+          ]
+        }
+      ],
+      "inputs": [
+        "monitoring findings"
+      ],
+      "outputs": [
+        "alerts.sqlite"
+      ],
+      "depends_on": [
+        "TL-ANL-002"
+      ],
+      "backtests": "Inside TL-ANL-002's three backtests.",
+      "tests": [
+        "tests/test_monitoring.py"
+      ],
+      "limitations": [
+        "Resolving an alert does not show an outcome improved."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-ANL-004",
+      "name": "Finding verification",
+      "category": "analytics",
+      "phase": "2.5",
+      "status": "operational",
+      "spec": "agents/analytics/verification-agent.md",
+      "description": "Rebuilds any weekly, monthly, review or alert result from verified reports, scoped to the person's properties, and holds on a mismatch.",
+      "implementation": [
+        "throughline/verification.py"
+      ],
+      "operations": [
+        {
+          "name": "verify_finding",
+          "kind": "read_only",
+          "entry": "GET /api/verify",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        }
+      ],
+      "inputs": [
+        "cutoff, scope, view and check key"
+      ],
+      "outputs": [
+        "calculation trace or a hold"
+      ],
+      "depends_on": [
+        "TL-DATA-005",
+        "TL-ANL-001",
+        "TL-ANL-003"
+      ],
+      "backtests": "Read-only; not an automation.",
+      "tests": [
+        "tests/test_trust.py",
+        "tests/test_cross_phase.py"
+      ],
+      "limitations": [
+        "Never exposes source records."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-ANL-005",
+      "name": "Independent validation",
+      "category": "analytics",
+      "phase": "2.5",
+      "status": "operational",
+      "spec": "agents/analytics/validation-scenarios-agent.md",
+      "description": "Checks the KPI and monitoring engines against hand-worked answers and named business scenarios, and reports rule limitations for founder decision.",
+      "implementation": [
+        "throughline/validation.py",
+        "throughline/benchmark.py"
+      ],
+      "operations": [
+        {
+          "name": "run_validation",
+          "kind": "read_only",
+          "entry": "CLI python3 -m throughline.validation",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "fictional scenarios with typed hand answers"
+      ],
+      "outputs": [
+        "agreement totals and rule limitations"
+      ],
+      "depends_on": [
+        "TL-ANL-002"
+      ],
+      "backtests": "Read-only; runs in the auto-test.",
+      "tests": [
+        "tests/test_trust.py"
+      ],
+      "limitations": [
+        "Fictional cases only."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-ANL-006",
+      "name": "Property dashboard",
+      "category": "analytics",
+      "phase": "1",
+      "status": "operational",
+      "spec": "agents/analytics/dashboard-agent.md",
+      "description": "Serves the person's assigned properties: maintenance stages, monthly measures, review weeks and comparisons, read-only.",
+      "implementation": [
+        "throughline/server.py",
+        "throughline/web/app.js"
+      ],
+      "operations": [
+        {
+          "name": "snapshot",
+          "kind": "read_only",
+          "entry": "GET /api/snapshot",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        },
+        {
+          "name": "scopes",
+          "kind": "read_only",
+          "entry": "GET /api/scopes",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        },
+        {
+          "name": "maintenance",
+          "kind": "read_only",
+          "entry": "GET /api/maintenance",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        },
+        {
+          "name": "monthly",
+          "kind": "read_only",
+          "entry": "GET /api/monthly",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        },
+        {
+          "name": "review",
+          "kind": "read_only",
+          "entry": "GET /api/review",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        }
+      ],
+      "inputs": [
+        "signed-in session",
+        "cutoff",
+        "scope"
+      ],
+      "outputs": [
+        "filtered rows for assigned scopes"
+      ],
+      "depends_on": [
+        "TL-ANL-001",
+        "TL-DATA-005",
+        "TL-GOV-001"
+      ],
+      "backtests": "Read-only; not an automation.",
+      "tests": [
+        "tests/test_server.py",
+        "tests/test_trust.py"
+      ],
+      "limitations": [
+        "Shows only loaded fictional data."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-ORC-001",
+      "name": "Run orchestration",
+      "category": "orchestration",
+      "phase": "3",
+      "status": "operational",
+      "spec": "agents/orchestration/workflow-orchestrator.md",
+      "description": "Runs intake, validation, backtests, reporting, monitoring and issues in order, one run per organization, idempotent and resumable.",
+      "implementation": [
+        "throughline/orchestrator.py"
+      ],
+      "operations": [
+        {
+          "name": "runs",
+          "kind": "read_only",
+          "entry": "GET /api/runs",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "start_run",
+          "kind": "state_changing",
+          "entry": "POST /api/runs",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "record_review_time",
+          "kind": "state_changing",
+          "entry": "POST /api/runs/review-time",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "runs_health",
+          "kind": "read_only",
+          "entry": "GET /api/admin/runs",
+          "roles": [
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "run",
+          "kind": "state_changing",
+          "entry": "CLI run",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "organization folder",
+        "approved mapping"
+      ],
+      "outputs": [
+        "orchestrator.sqlite run and stage records"
+      ],
+      "depends_on": [
+        "TL-DATA-001",
+        "TL-DATA-003",
+        "TL-ORC-002",
+        "TL-ANL-002",
+        "TL-OPS-002"
+      ],
+      "backtests": "Enforces the three backtests before reporting writes; a failed backtest stops the run.",
+      "tests": [
+        "tests/test_orchestrator.py",
+        "tests/test_cross_phase.py"
+      ],
+      "limitations": [
+        "One organization has a mapping."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-ORC-002",
+      "name": "Reporting automation",
+      "category": "orchestration",
+      "phase": "1",
+      "status": "operational",
+      "spec": "agents/orchestration/reporting-automation-agent.md",
+      "description": "Loads and verifies the prepared fictional deliveries in one on-demand run after three backtests in disposable copies.",
+      "implementation": [
+        "throughline/automation.py"
+      ],
+      "operations": [
+        {
+          "name": "automation_status",
+          "kind": "read_only",
+          "entry": "GET /api/org/automation",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "run_automation",
+          "kind": "state_changing",
+          "entry": "POST /api/org/automation",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "automate",
+          "kind": "state_changing",
+          "entry": "CLI automate",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "prepared deliveries in inbox"
+      ],
+      "outputs": [
+        "dated reports ready for analyst review"
+      ],
+      "depends_on": [
+        "TL-DATA-005",
+        "TL-ANL-001"
+      ],
+      "backtests": "Three backtests in disposable copies; the live run must match them.",
+      "tests": [
+        "tests/test_automation.py",
+        "tests/test_cross_phase.py"
+      ],
+      "limitations": [
+        "Prepared fictional deliveries only."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-OPS-001",
+      "name": "Backup and restore",
+      "category": "operations",
+      "phase": "2.5",
+      "status": "operational",
+      "spec": "agents/operations/backup-agent.md",
+      "description": "Makes an on-demand copy outside the project, verifies every copy and restores only into an empty folder.",
+      "implementation": [
+        "throughline/backup.py",
+        "throughline/recovery.py"
+      ],
+      "operations": [
+        {
+          "name": "backup",
+          "kind": "administrative",
+          "entry": "CLI backup create|verify|restore",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "workspace folder"
+      ],
+      "outputs": [
+        "verified backup folder"
+      ],
+      "depends_on": [
+        "TL-DATA-005",
+        "TL-ANL-003"
+      ],
+      "backtests": "Not an automation; on demand.",
+      "tests": [
+        "tests/test_backup.py"
+      ],
+      "limitations": [
+        "No schedule or off-site copy."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-OPS-002",
+      "name": "Auto-test and issue reporting",
+      "category": "operations",
+      "phase": "0",
+      "status": "operational",
+      "spec": "agents/operations/testing-agent.md",
+      "description": "Runs every software check and live check and writes dated issue reports on this device only.",
+      "implementation": [
+        "throughline/autotest.py"
+      ],
+      "operations": [
+        {
+          "name": "reports",
+          "kind": "read_only",
+          "entry": "GET /api/admin/reports",
+          "roles": [
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "latest_report",
+          "kind": "read_only",
+          "entry": "GET /api/admin/reports/latest",
+          "roles": [
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "run_autotest",
+          "kind": "administrative",
+          "entry": "POST /api/admin/autotest",
+          "roles": [
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "autotest",
+          "kind": "administrative",
+          "entry": "CLI autotest",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "the code and a private server"
+      ],
+      "outputs": [
+        "build/throughline/issues reports"
+      ],
+      "depends_on": [],
+      "backtests": "Not an automation of business data.",
+      "tests": [
+        "tests/test_server.py"
+      ],
+      "limitations": [
+        "No outbound channel."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-OPS-003",
+      "name": "Release",
+      "category": "operations",
+      "phase": "3",
+      "status": "operational",
+      "spec": "agents/operations/release-agent.md",
+      "description": "Installs new code only after unit tests, documentation and registry checks and three backtests pass.",
+      "implementation": [
+        "throughline/release.py"
+      ],
+      "operations": [
+        {
+          "name": "release",
+          "kind": "administrative",
+          "entry": "CLI release",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "the working tree"
+      ],
+      "outputs": [
+        "build/release/<stamp>",
+        "restart request"
+      ],
+      "depends_on": [
+        "TL-OPS-002",
+        "TL-GOV-003",
+        "TL-ORC-002"
+      ],
+      "backtests": "Three backtests on a copy of live data and a fresh firm.",
+      "tests": [
+        "tests/test_release.py"
+      ],
+      "limitations": [
+        "No way to skip it, by design."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-OPS-004",
+      "name": "Availability keep-alive",
+      "category": "operations",
+      "phase": "0",
+      "status": "operational",
+      "spec": "agents/operations/availability-agent.md",
+      "description": "Keeps the local server running, restarts only the server it started and records outages on the device.",
+      "implementation": [
+        "throughline/keepalive.py"
+      ],
+      "operations": [
+        {
+          "name": "keepalive",
+          "kind": "administrative",
+          "entry": "CLI keepalive",
+          "roles": [
+            "local_operator"
+          ]
+        },
+        {
+          "name": "uptime",
+          "kind": "read_only",
+          "entry": "GET /api/admin/uptime",
+          "roles": [
+            "operator_admin"
+          ]
+        }
+      ],
+      "inputs": [
+        "current release"
+      ],
+      "outputs": [
+        "uptime log"
+      ],
+      "depends_on": [
+        "TL-OPS-003",
+        "TL-OPS-005"
+      ],
+      "backtests": "Not an automation of business data.",
+      "tests": [
+        "tests/test_keepalive.py"
+      ],
+      "limitations": [
+        "This Mac only."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-OPS-005",
+      "name": "Local hosting",
+      "category": "operations",
+      "phase": "0",
+      "status": "operational",
+      "spec": "agents/operations/hosting-agent.md",
+      "description": "Serves the workspace on loopback only, configured by session variables, with security headers and request limits.",
+      "implementation": [
+        "throughline/server.py",
+        "throughline/config.py"
+      ],
+      "operations": [
+        {
+          "name": "health",
+          "kind": "read_only",
+          "entry": "GET /api/health",
+          "roles": [
+            "anyone"
+          ]
+        },
+        {
+          "name": "config",
+          "kind": "read_only",
+          "entry": "GET /api/admin/config",
+          "roles": [
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "serve",
+          "kind": "administrative",
+          "entry": "CLI serve",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "THROUGHLINE_* session variables"
+      ],
+      "outputs": [
+        "local HTTP server"
+      ],
+      "depends_on": [
+        "TL-GOV-001"
+      ],
+      "backtests": "Not an automation.",
+      "tests": [
+        "tests/test_server.py"
+      ],
+      "limitations": [
+        "Loopback only until a founder decision."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-GOV-001",
+      "name": "Accounts and access control",
+      "category": "governance",
+      "phase": "0",
+      "status": "operational",
+      "spec": "agents/governance/access-control-agent.md",
+      "description": "Practice accounts with salted hashes, sessions, organization isolation and scope assignment, enforced on the server.",
+      "implementation": [
+        "throughline/accounts.py",
+        "throughline/access.py"
+      ],
+      "operations": [
+        {
+          "name": "sign_in",
+          "kind": "state_changing",
+          "entry": "POST /api/session",
+          "roles": [
+            "anyone"
+          ]
+        },
+        {
+          "name": "sign_in_code",
+          "kind": "state_changing",
+          "entry": "POST /api/session/code",
+          "roles": [
+            "anyone"
+          ]
+        },
+        {
+          "name": "sign_out",
+          "kind": "state_changing",
+          "entry": "DELETE /api/session",
+          "roles": [
+            "org_admin",
+            "employee",
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "me",
+          "kind": "read_only",
+          "entry": "GET /api/me",
+          "roles": [
+            "org_admin",
+            "employee",
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "change_password",
+          "kind": "state_changing",
+          "entry": "POST /api/account/password",
+          "roles": [
+            "org_admin",
+            "employee",
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "two_step_start",
+          "kind": "state_changing",
+          "entry": "POST /api/account/two-step/start",
+          "roles": [
+            "org_admin",
+            "employee",
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "two_step_confirm",
+          "kind": "state_changing",
+          "entry": "POST /api/account/two-step/confirm",
+          "roles": [
+            "org_admin",
+            "employee",
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "two_step_stop",
+          "kind": "state_changing",
+          "entry": "POST /api/account/two-step/stop",
+          "roles": [
+            "org_admin",
+            "employee",
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "members",
+          "kind": "read_only",
+          "entry": "GET /api/org/members",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "assign",
+          "kind": "administrative",
+          "entry": "PUT /api/org/members",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "add_member",
+          "kind": "administrative",
+          "entry": "POST /api/org/members",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "reset_member",
+          "kind": "administrative",
+          "entry": "POST /api/org/members/reset",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "disable_member",
+          "kind": "administrative",
+          "entry": "POST /api/org/members/disable",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "organizations",
+          "kind": "read_only",
+          "entry": "GET /api/admin/organizations",
+          "roles": [
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "add_organization",
+          "kind": "administrative",
+          "entry": "POST /api/admin/organizations",
+          "roles": [
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "reset_org_admin",
+          "kind": "administrative",
+          "entry": "POST /api/admin/organizations/reset-admin",
+          "roles": [
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "audit",
+          "kind": "read_only",
+          "entry": "GET /api/admin/audit",
+          "roles": [
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "accounts",
+          "kind": "administrative",
+          "entry": "CLI accounts",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "credentials",
+        "session cookie"
+      ],
+      "outputs": [
+        "trusted request context"
+      ],
+      "depends_on": [],
+      "backtests": "Not an automation.",
+      "tests": [
+        "tests/test_server.py"
+      ],
+      "limitations": [
+        "Practice accounts only."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-GOV-002",
+      "name": "Capability registry and gateway",
+      "category": "governance",
+      "phase": "3.5",
+      "status": "operational",
+      "spec": "agents/governance/registry-agent.md",
+      "description": "Holds this registry, checks it against the code and offers a local, read-only capability gateway for future MCP adapters.",
+      "implementation": [
+        "throughline/capabilities.py",
+        "agents/registry.json"
+      ],
+      "operations": [
+        {
+          "name": "check_registry",
+          "kind": "read_only",
+          "entry": "CLI capabilities check|render",
+          "roles": [
+            "local_operator"
+          ]
+        },
+        {
+          "name": "list_capabilities",
+          "kind": "read_only",
+          "entry": "gateway list_capabilities",
+          "roles": [
+            "org_admin",
+            "employee",
+            "operator_admin"
+          ]
+        }
+      ],
+      "inputs": [
+        "agents/registry.json"
+      ],
+      "outputs": [
+        "agents/agent-registry.md",
+        "consistency result"
+      ],
+      "depends_on": [
+        "TL-GOV-001"
+      ],
+      "backtests": "Read-only; not an automation.",
+      "tests": [
+        "tests/test_capabilities.py",
+        "tests/test_cross_phase.py"
+      ],
+      "limitations": [
+        "No live MCP server; interface readiness only."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-GOV-003",
+      "name": "Documentation consistency",
+      "category": "governance",
+      "phase": "0",
+      "status": "operational",
+      "spec": "agents/governance/documentation-agent.md",
+      "description": "Checks every Markdown link, inventory and shared fact, and the PDFs, before handoff and release.",
+      "implementation": [
+        "scripts/check_docs.py",
+        "scripts/pdf.sh"
+      ],
+      "operations": [
+        {
+          "name": "check_docs",
+          "kind": "read_only",
+          "entry": "CLI python3 scripts/check_docs.py",
+          "roles": [
+            "local_operator"
+          ]
+        }
+      ],
+      "inputs": [
+        "project Markdown"
+      ],
+      "outputs": [
+        "OK or a list of problems"
+      ],
+      "depends_on": [
+        "TL-GOV-002"
+      ],
+      "backtests": "Read-only.",
+      "tests": [
+        "tests/test_release.py"
+      ],
+      "limitations": [
+        "Checks facts it knows about; it cannot judge meaning."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-CON-001",
+      "name": "Management reporting",
+      "category": "consulting",
+      "phase": "4",
+      "status": "operational",
+      "spec": "agents/consulting/management-report-agent.md",
+      "description": "Builds versioned management reports from verified reports and recorded monitoring evidence, after three backtests, for analyst review.",
+      "implementation": [
+        "throughline/reports.py"
+      ],
+      "operations": [
+        {
+          "name": "list_reports",
+          "kind": "read_only",
+          "entry": "GET /api/reports",
+          "roles": [
+            "org_admin",
+            "org_analyst"
+          ]
+        },
+        {
+          "name": "report_detail",
+          "kind": "read_only",
+          "entry": "GET /api/reports/detail",
+          "roles": [
+            "org_admin",
+            "org_analyst"
+          ]
+        },
+        {
+          "name": "generate_draft",
+          "kind": "state_changing",
+          "entry": "POST /api/reports",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
+          "name": "record_effort",
+          "kind": "state_changing",
+          "entry": "POST /api/reports/effort",
+          "roles": [
+            "org_admin",
+            "org_analyst"
+          ]
+        }
+      ],
+      "inputs": [
+        "verified dated reports (TL-DATA-005)",
+        "recorded monitoring checks and evidence (TL-ANL-002, TL-ANL-003)"
+      ],
+      "outputs": [
+        "reports.sqlite: versions, review history, effort minutes"
+      ],
+      "depends_on": [
+        "TL-ANL-004",
+        "TL-ANL-003",
+        "TL-ANL-001"
+      ],
+      "backtests": "Three backtests in disposable copies (empty history, today's reports, repeat) before any live write; the live result must equal them.",
+      "tests": [
+        "tests/test_reports.py",
+        "tests/test_cross_phase.py"
+      ],
+      "limitations": [
+        "Arranges existing results only; calculates no new KPI and sets no target.",
+        "Classification maps existing monitoring outcomes; no favorable-change class without a founder decision."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-CON-002",
+      "name": "Investigation questions",
+      "category": "consulting",
+      "phase": "4",
+      "status": "operational",
+      "spec": "agents/consulting/recommendation-agent.md",
+      "description": "Adds investigation guidance to each finding that needs attention: possible explanations labeled unverified, next checks and what would contradict them. Never a cause.",
+      "implementation": [
+        "throughline/reports.py"
+      ],
+      "operations": [
+        {
+          "name": "investigation_guidance",
+          "kind": "read_only",
+          "entry": "inside each report (TL-CON-001)",
+          "roles": [
+            "org_admin",
+            "org_analyst"
+          ]
+        }
+      ],
+      "inputs": [
+        "recorded hypotheses and rule review steps"
+      ],
+      "outputs": [
+        "investigation section of a report finding"
+      ],
+      "depends_on": [
+        "TL-CON-001"
+      ],
+      "backtests": "Inside TL-CON-001's three backtests.",
+      "tests": [
+        "tests/test_reports.py"
+      ],
+      "limitations": [
+        "Reuses the hypotheses and steps already recorded with monitoring rules; writes none of its own."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-CON-003",
+      "name": "Decision tracking",
+      "category": "consulting",
+      "phase": "5",
+      "status": "proposed",
+      "spec": "agents/consulting/decision-agent.md",
+      "description": "Records the client's decision, owner, baseline, expected effect and review date.",
+      "implementation": [],
+      "operations": [
+        {
+          "name": "proposed",
+          "kind": "human_approval",
+          "entry": "none yet",
+          "roles": [
+            "org_admin"
+          ]
+        }
+      ],
+      "inputs": [
+        "see spec"
+      ],
+      "outputs": [
+        "see spec"
+      ],
+      "depends_on": [
+        "TL-CON-001"
+      ],
+      "backtests": "Required before it can be turned on.",
+      "tests": [],
+      "limitations": [
+        "Proposed; nothing built."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-CON-004",
+      "name": "Outcome measurement",
+      "category": "consulting",
+      "phase": "5",
+      "status": "proposed",
+      "spec": "agents/consulting/outcome-agent.md",
+      "description": "Compares later verified results with the baseline preserved at the decision.",
+      "implementation": [],
+      "operations": [
+        {
+          "name": "proposed",
+          "kind": "human_approval",
+          "entry": "none yet",
+          "roles": [
+            "org_admin"
+          ]
+        }
+      ],
+      "inputs": [
+        "see spec"
+      ],
+      "outputs": [
+        "see spec"
+      ],
+      "depends_on": [
+        "TL-CON-003",
+        "TL-DATA-005"
+      ],
+      "backtests": "Required before it can be turned on.",
+      "tests": [],
+      "limitations": [
+        "Proposed; nothing built."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-CON-005",
+      "name": "Value and cost tracking",
+      "category": "consulting",
+      "phase": "5",
+      "status": "proposed",
+      "spec": "agents/consulting/roi-agent.md",
+      "description": "Compares setup and recurring costs with pricing assumptions and measured outcomes.",
+      "implementation": [],
+      "operations": [
+        {
+          "name": "proposed",
+          "kind": "human_approval",
+          "entry": "none yet",
+          "roles": [
+            "org_admin"
+          ]
+        }
+      ],
+      "inputs": [
+        "see spec"
+      ],
+      "outputs": [
+        "see spec"
+      ],
+      "depends_on": [
+        "TL-CON-004"
+      ],
+      "backtests": "Required before it can be turned on.",
+      "tests": [],
+      "limitations": [
+        "Proposed; nothing built."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-CON-006",
+      "name": "Report review and approval",
+      "category": "consulting",
+      "phase": "4",
+      "status": "operational",
+      "spec": "agents/consulting/report-review-agent.md",
+      "description": "Moves a report version through Draft, Ready for Review, Under Review, Corrections Required, Verified, Approved and Archived with an append-only history; rechecks evidence before verifying or approving.",
+      "implementation": [
+        "throughline/reports.py"
+      ],
+      "operations": [
+        {
+          "name": "change_review_state",
+          "kind": "human_approval",
+          "entry": "POST /api/reports/status",
+          "roles": [
+            "org_admin",
+            "org_analyst"
+          ]
+        }
+      ],
+      "inputs": [
+        "a saved report version"
+      ],
+      "outputs": [
+        "transitions in reports.sqlite"
+      ],
+      "depends_on": [
+        "TL-CON-001"
+      ],
+      "backtests": "Not an automation: every move is a person's decision. Approval reruns the quality checks.",
+      "tests": [
+        "tests/test_reports.py"
+      ],
+      "limitations": [
+        "An admin prepares and sends for review; only an analyst verifies and approves.",
+        "Approval does not show an outcome improved."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "not exposed"
+      },
+      "human_approval": "Only the organization's analyst verifies and approves; nothing is released automatically.",
+      "retirement": "active"
     }
-   ],
-   "inputs": [
-    "CSV or XLSX exports in <org>/intake/incoming"
-   ],
-   "outputs": [
-    "intake.sqlite delivery records",
-    "staged delivery folder"
-   ],
-   "depends_on": [
-    "TL-DATA-002",
-    "TL-DATA-003"
-   ],
-   "backtests": "Runs inside TL-ORC-001, after validation and before any load.",
-   "tests": [
-    "tests/test_intake.py",
-    "tests/test_cross_phase.py"
-   ],
-   "limitations": [
-    "Local folder only; no upload or importer API."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-DATA-002",
-   "name": "Client mapping",
-   "category": "data",
-   "phase": "3",
-   "status": "operational",
-   "spec": "agents/data/mapping-agent.md",
-   "description": "Translates each client's column names and layouts (messy CSV, XLSX) into shared business fields; holds no business rules.",
-   "implementation": [
-    "throughline/messy.py",
-    "throughline/xlsx.py",
-    "synthetic/mappings/FICTIONAL.json"
-   ],
-   "operations": [
-    {
-     "name": "translate_export",
-     "kind": "read_only",
-     "entry": "python intake.translate",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "one export file",
-    "the organization's approved mapping"
-   ],
-   "outputs": [
-    "rows in shared business fields"
-   ],
-   "depends_on": [],
-   "backtests": "Not an automation; exercised by every intake backtest.",
-   "tests": [
-    "tests/test_intake.py"
-   ],
-   "limitations": [
-    "One fictional mapping exists."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-DATA-003",
-   "name": "Validation and quarantine",
-   "category": "data",
-   "phase": "3",
-   "status": "operational",
-   "spec": "agents/data/validation-agent.md",
-   "description": "Accepts or holds each delivery whole against completeness, size, freshness, order and resubmission limits, with plain-language reasons and fixes.",
-   "implementation": [
-    "throughline/intake.py",
-    "throughline/database.py"
-   ],
-   "operations": [
-    {
-     "name": "validate_delivery",
-     "kind": "read_only",
-     "entry": "python intake.validate",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "translated rows",
-    "approved intake limits"
-   ],
-   "outputs": [
-    "accepted or held decision",
-    "WHY-HELD.md in intake/quarantine"
-   ],
-   "depends_on": [
-    "TL-DATA-002"
-   ],
-   "backtests": "Runs inside TL-ORC-001.",
-   "tests": [
-    "tests/test_intake.py",
-    "tests/test_backend.py"
-   ],
-   "limitations": [
-    "Limits apply to the fictional exercise until a client decision."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-DATA-004",
-   "name": "Delivery loading",
-   "category": "data",
-   "phase": "1",
-   "status": "operational",
-   "spec": "agents/data/ingestion-agent.md",
-   "description": "Converts the two fictional delivery layouts to the same fields, reconciles them against control totals and loads a reporting batch.",
-   "implementation": [
-    "throughline/delivery.py",
-    "throughline/pipeline.py",
-    "throughline/sample.py"
-   ],
-   "operations": [
-    {
-     "name": "prepare_deliveries",
-     "kind": "state_changing",
-     "entry": "CLI prepare",
-     "roles": [
-      "local_operator"
-     ]
-    },
-    {
-     "name": "build_demo",
-     "kind": "state_changing",
-     "entry": "CLI demo",
-     "roles": [
-      "local_operator"
-     ]
-    },
-    {
-     "name": "check_batch",
-     "kind": "read_only",
-     "entry": "CLI check",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "pinned fictional deliveries",
-    "synthetic/history-controls.json"
-   ],
-   "outputs": [
-    "reconciled SQLite batch"
-   ],
-   "depends_on": [],
-   "backtests": "Exercised by the three Phase 1 automation backtests.",
-   "tests": [
-    "tests/test_backend.py",
-    "tests/test_automation.py"
-   ],
-   "limitations": [
-    "Accepts only the pinned fictional exports."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-DATA-005",
-   "name": "Reporting history",
-   "category": "data",
-   "phase": "1",
-   "status": "operational",
-   "spec": "agents/data/history-agent.md",
-   "description": "Appends each accepted cumulative delivery and keeps every earlier dated report reproducible after later loads.",
-   "implementation": [
-    "throughline/history.py"
-   ],
-   "operations": [
-    {
-     "name": "ingest",
-     "kind": "state_changing",
-     "entry": "CLI ingest",
-     "roles": [
-      "local_operator"
-     ]
-    },
-    {
-     "name": "list_history",
-     "kind": "read_only",
-     "entry": "CLI history",
-     "roles": [
-      "local_operator"
-     ]
-    },
-    {
-     "name": "audit_history",
-     "kind": "read_only",
-     "entry": "CLI check-history",
-     "roles": [
-      "local_operator"
-     ]
-    },
-    {
-     "name": "list_cutoffs",
-     "kind": "read_only",
-     "entry": "GET /api/cutoffs",
-     "roles": [
-      "org_admin",
-      "employee"
-     ]
-    }
-   ],
-   "inputs": [
-    "a reconciled delivery"
-   ],
-   "outputs": [
-    "history.sqlite",
-    "dated reports"
-   ],
-   "depends_on": [
-    "TL-DATA-004"
-   ],
-   "backtests": "Exercised by the three Phase 1 automation backtests.",
-   "tests": [
-    "tests/test_history.py",
-    "tests/test_cross_phase.py"
-   ],
-   "limitations": [
-    "Not a tamper-proof archive."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-ANL-001",
-   "name": "Reporting",
-   "category": "analytics",
-   "phase": "1",
-   "status": "operational",
-   "spec": "agents/analytics/reporting-agent.md",
-   "description": "Computes the reviewed SQL metrics and renders the screened offline report and extracts.",
-   "implementation": [
-    "throughline/results.py",
-    "throughline/report.py",
-    "throughline/sql/metrics.sql",
-    "throughline/sql/review.sql"
-   ],
-   "operations": [
-    {
-     "name": "review_weeks",
-     "kind": "read_only",
-     "entry": "CLI review",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "a dated reporting batch"
-   ],
-   "outputs": [
-    "snapshot JSON",
-    "offline HTML report",
-    "extracts"
-   ],
-   "depends_on": [
-    "TL-DATA-005"
-   ],
-   "backtests": "Exercised by the three Phase 1 automation backtests.",
-   "tests": [
-    "tests/test_backend.py",
-    "tests/test_trust.py"
-   ],
-   "limitations": [
-    "Small groups are suppressed, so some values are withheld by design."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-ANL-002",
-   "name": "KPI monitoring",
-   "category": "analytics",
-   "phase": "2",
-   "status": "operational",
-   "spec": "agents/analytics/monitoring-agent.md",
-   "description": "Evaluates the fictional rules-based monitoring rules on every verified cutoff, deterministically and on demand.",
-   "implementation": [
-    "throughline/monitoring.py",
-    "synthetic/monitoring-rules.json"
-   ],
-   "operations": [
-    {
-     "name": "run_monitoring",
-     "kind": "state_changing",
-     "entry": "POST /api/alerts/runs",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "monitoring_runs",
-     "kind": "read_only",
-     "entry": "GET /api/alerts/runs",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "rule_settings",
-     "kind": "read_only",
-     "entry": "GET /api/alerts/rules",
-     "roles": [
-      "org_admin",
-      "employee"
-     ]
-    },
-    {
-     "name": "save_rule_settings",
-     "kind": "administrative",
-     "entry": "PUT /api/alerts/rules",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "monitoring_health",
-     "kind": "read_only",
-     "entry": "GET /api/admin/monitoring",
-     "roles": [
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "monitor",
-     "kind": "state_changing",
-     "entry": "CLI monitor",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "verified dated reports",
-    "effective rules"
-   ],
-   "outputs": [
-    "checks and findings with evidence"
-   ],
-   "depends_on": [
-    "TL-ANL-001",
-    "TL-DATA-005"
-   ],
-   "backtests": "Three backtests before every live monitoring run; backtest 2 stops a run that would change recorded evidence.",
-   "tests": [
-    "tests/test_monitoring.py",
-    "tests/test_trust.py"
-   ],
-   "limitations": [
-    "Seasonal check needs 16 months of history.",
-    "Rules are fictional teaching settings, not targets."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-ANL-003",
-   "name": "Alert management",
-   "category": "analytics",
-   "phase": "2",
-   "status": "operational",
-   "spec": "agents/analytics/alert-agent.md",
-   "description": "Keeps alerts, evidence and the audit trail append-only, prevents duplicates and manages status, priority and notes.",
-   "implementation": [
-    "throughline/alerts.py"
-   ],
-   "operations": [
-    {
-     "name": "list_alerts",
-     "kind": "read_only",
-     "entry": "GET /api/alerts",
-     "roles": [
-      "org_admin",
-      "employee"
-     ]
-    },
-    {
-     "name": "alert_detail",
-     "kind": "read_only",
-     "entry": "GET /api/alerts/detail",
-     "roles": [
-      "org_admin",
-      "employee"
-     ]
-    },
-    {
-     "name": "set_status",
-     "kind": "state_changing",
-     "entry": "POST /api/alerts/status",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "set_priority",
-     "kind": "state_changing",
-     "entry": "POST /api/alerts/priority",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "add_note",
-     "kind": "state_changing",
-     "entry": "POST /api/alerts/note",
-     "roles": [
-      "org_admin"
-     ]
-    }
-   ],
-   "inputs": [
-    "monitoring findings"
-   ],
-   "outputs": [
-    "alerts.sqlite"
-   ],
-   "depends_on": [
-    "TL-ANL-002"
-   ],
-   "backtests": "Inside TL-ANL-002's three backtests.",
-   "tests": [
-    "tests/test_monitoring.py"
-   ],
-   "limitations": [
-    "Resolving an alert does not show an outcome improved."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-ANL-004",
-   "name": "Finding verification",
-   "category": "analytics",
-   "phase": "2.5",
-   "status": "operational",
-   "spec": "agents/analytics/verification-agent.md",
-   "description": "Rebuilds any weekly, monthly, review or alert result from verified reports, scoped to the person's properties, and holds on a mismatch.",
-   "implementation": [
-    "throughline/verification.py"
-   ],
-   "operations": [
-    {
-     "name": "verify_finding",
-     "kind": "read_only",
-     "entry": "GET /api/verify",
-     "roles": [
-      "org_admin",
-      "employee"
-     ]
-    }
-   ],
-   "inputs": [
-    "cutoff, scope, view and check key"
-   ],
-   "outputs": [
-    "calculation trace or a hold"
-   ],
-   "depends_on": [
-    "TL-DATA-005",
-    "TL-ANL-001",
-    "TL-ANL-003"
-   ],
-   "backtests": "Read-only; not an automation.",
-   "tests": [
-    "tests/test_trust.py",
-    "tests/test_cross_phase.py"
-   ],
-   "limitations": [
-    "Never exposes source records."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-ANL-005",
-   "name": "Independent validation",
-   "category": "analytics",
-   "phase": "2.5",
-   "status": "operational",
-   "spec": "agents/analytics/validation-scenarios-agent.md",
-   "description": "Checks the KPI and monitoring engines against hand-worked answers and named business scenarios, and reports rule limitations for founder decision.",
-   "implementation": [
-    "throughline/validation.py",
-    "throughline/benchmark.py"
-   ],
-   "operations": [
-    {
-     "name": "run_validation",
-     "kind": "read_only",
-     "entry": "CLI python3 -m throughline.validation",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "fictional scenarios with typed hand answers"
-   ],
-   "outputs": [
-    "agreement totals and rule limitations"
-   ],
-   "depends_on": [
-    "TL-ANL-002"
-   ],
-   "backtests": "Read-only; runs in the auto-test.",
-   "tests": [
-    "tests/test_trust.py"
-   ],
-   "limitations": [
-    "Fictional cases only."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-ANL-006",
-   "name": "Property dashboard",
-   "category": "analytics",
-   "phase": "1",
-   "status": "operational",
-   "spec": "agents/analytics/dashboard-agent.md",
-   "description": "Serves the person's assigned properties: maintenance stages, monthly measures, review weeks and comparisons, read-only.",
-   "implementation": [
-    "throughline/server.py",
-    "throughline/web/app.js"
-   ],
-   "operations": [
-    {
-     "name": "snapshot",
-     "kind": "read_only",
-     "entry": "GET /api/snapshot",
-     "roles": [
-      "org_admin",
-      "employee"
-     ]
-    },
-    {
-     "name": "scopes",
-     "kind": "read_only",
-     "entry": "GET /api/scopes",
-     "roles": [
-      "org_admin",
-      "employee"
-     ]
-    },
-    {
-     "name": "maintenance",
-     "kind": "read_only",
-     "entry": "GET /api/maintenance",
-     "roles": [
-      "org_admin",
-      "employee"
-     ]
-    },
-    {
-     "name": "monthly",
-     "kind": "read_only",
-     "entry": "GET /api/monthly",
-     "roles": [
-      "org_admin",
-      "employee"
-     ]
-    },
-    {
-     "name": "review",
-     "kind": "read_only",
-     "entry": "GET /api/review",
-     "roles": [
-      "org_admin",
-      "employee"
-     ]
-    }
-   ],
-   "inputs": [
-    "signed-in session",
-    "cutoff",
-    "scope"
-   ],
-   "outputs": [
-    "filtered rows for assigned scopes"
-   ],
-   "depends_on": [
-    "TL-ANL-001",
-    "TL-DATA-005",
-    "TL-GOV-001"
-   ],
-   "backtests": "Read-only; not an automation.",
-   "tests": [
-    "tests/test_server.py",
-    "tests/test_trust.py"
-   ],
-   "limitations": [
-    "Shows only loaded fictional data."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-ORC-001",
-   "name": "Run orchestration",
-   "category": "orchestration",
-   "phase": "3",
-   "status": "operational",
-   "spec": "agents/orchestration/workflow-orchestrator.md",
-   "description": "Runs intake, validation, backtests, reporting, monitoring and issues in order, one run per organization, idempotent and resumable.",
-   "implementation": [
-    "throughline/orchestrator.py"
-   ],
-   "operations": [
-    {
-     "name": "runs",
-     "kind": "read_only",
-     "entry": "GET /api/runs",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "start_run",
-     "kind": "state_changing",
-     "entry": "POST /api/runs",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "record_review_time",
-     "kind": "state_changing",
-     "entry": "POST /api/runs/review-time",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "runs_health",
-     "kind": "read_only",
-     "entry": "GET /api/admin/runs",
-     "roles": [
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "run",
-     "kind": "state_changing",
-     "entry": "CLI run",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "organization folder",
-    "approved mapping"
-   ],
-   "outputs": [
-    "orchestrator.sqlite run and stage records"
-   ],
-   "depends_on": [
-    "TL-DATA-001",
-    "TL-DATA-003",
-    "TL-ORC-002",
-    "TL-ANL-002",
-    "TL-OPS-002"
-   ],
-   "backtests": "Enforces the three backtests before reporting writes; a failed backtest stops the run.",
-   "tests": [
-    "tests/test_orchestrator.py",
-    "tests/test_cross_phase.py"
-   ],
-   "limitations": [
-    "One organization has a mapping."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-ORC-002",
-   "name": "Reporting automation",
-   "category": "orchestration",
-   "phase": "1",
-   "status": "operational",
-   "spec": "agents/orchestration/reporting-automation-agent.md",
-   "description": "Loads and verifies the prepared fictional deliveries in one on-demand run after three backtests in disposable copies.",
-   "implementation": [
-    "throughline/automation.py"
-   ],
-   "operations": [
-    {
-     "name": "automation_status",
-     "kind": "read_only",
-     "entry": "GET /api/org/automation",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "run_automation",
-     "kind": "state_changing",
-     "entry": "POST /api/org/automation",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "automate",
-     "kind": "state_changing",
-     "entry": "CLI automate",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "prepared deliveries in inbox"
-   ],
-   "outputs": [
-    "dated reports ready for analyst review"
-   ],
-   "depends_on": [
-    "TL-DATA-005",
-    "TL-ANL-001"
-   ],
-   "backtests": "Three backtests in disposable copies; the live run must match them.",
-   "tests": [
-    "tests/test_automation.py",
-    "tests/test_cross_phase.py"
-   ],
-   "limitations": [
-    "Prepared fictional deliveries only."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-OPS-001",
-   "name": "Backup and restore",
-   "category": "operations",
-   "phase": "2.5",
-   "status": "operational",
-   "spec": "agents/operations/backup-agent.md",
-   "description": "Makes an on-demand copy outside the project, verifies every copy and restores only into an empty folder.",
-   "implementation": [
-    "throughline/backup.py",
-    "throughline/recovery.py"
-   ],
-   "operations": [
-    {
-     "name": "backup",
-     "kind": "administrative",
-     "entry": "CLI backup create|verify|restore",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "workspace folder"
-   ],
-   "outputs": [
-    "verified backup folder"
-   ],
-   "depends_on": [
-    "TL-DATA-005",
-    "TL-ANL-003"
-   ],
-   "backtests": "Not an automation; on demand.",
-   "tests": [
-    "tests/test_backup.py"
-   ],
-   "limitations": [
-    "No schedule or off-site copy."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-OPS-002",
-   "name": "Auto-test and issue reporting",
-   "category": "operations",
-   "phase": "0",
-   "status": "operational",
-   "spec": "agents/operations/testing-agent.md",
-   "description": "Runs every software check and live check and writes dated issue reports on this device only.",
-   "implementation": [
-    "throughline/autotest.py"
-   ],
-   "operations": [
-    {
-     "name": "reports",
-     "kind": "read_only",
-     "entry": "GET /api/admin/reports",
-     "roles": [
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "latest_report",
-     "kind": "read_only",
-     "entry": "GET /api/admin/reports/latest",
-     "roles": [
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "run_autotest",
-     "kind": "administrative",
-     "entry": "POST /api/admin/autotest",
-     "roles": [
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "autotest",
-     "kind": "administrative",
-     "entry": "CLI autotest",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "the code and a private server"
-   ],
-   "outputs": [
-    "build/throughline/issues reports"
-   ],
-   "depends_on": [],
-   "backtests": "Not an automation of business data.",
-   "tests": [
-    "tests/test_server.py"
-   ],
-   "limitations": [
-    "No outbound channel."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-OPS-003",
-   "name": "Release",
-   "category": "operations",
-   "phase": "3",
-   "status": "operational",
-   "spec": "agents/operations/release-agent.md",
-   "description": "Installs new code only after unit tests, documentation and registry checks and three backtests pass.",
-   "implementation": [
-    "throughline/release.py"
-   ],
-   "operations": [
-    {
-     "name": "release",
-     "kind": "administrative",
-     "entry": "CLI release",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "the working tree"
-   ],
-   "outputs": [
-    "build/release/<stamp>",
-    "restart request"
-   ],
-   "depends_on": [
-    "TL-OPS-002",
-    "TL-GOV-003",
-    "TL-ORC-002"
-   ],
-   "backtests": "Three backtests on a copy of live data and a fresh firm.",
-   "tests": [
-    "tests/test_release.py"
-   ],
-   "limitations": [
-    "No way to skip it, by design."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-OPS-004",
-   "name": "Availability keep-alive",
-   "category": "operations",
-   "phase": "0",
-   "status": "operational",
-   "spec": "agents/operations/availability-agent.md",
-   "description": "Keeps the local server running, restarts only the server it started and records outages on the device.",
-   "implementation": [
-    "throughline/keepalive.py"
-   ],
-   "operations": [
-    {
-     "name": "keepalive",
-     "kind": "administrative",
-     "entry": "CLI keepalive",
-     "roles": [
-      "local_operator"
-     ]
-    },
-    {
-     "name": "uptime",
-     "kind": "read_only",
-     "entry": "GET /api/admin/uptime",
-     "roles": [
-      "operator_admin"
-     ]
-    }
-   ],
-   "inputs": [
-    "current release"
-   ],
-   "outputs": [
-    "uptime log"
-   ],
-   "depends_on": [
-    "TL-OPS-003",
-    "TL-OPS-005"
-   ],
-   "backtests": "Not an automation of business data.",
-   "tests": [
-    "tests/test_keepalive.py"
-   ],
-   "limitations": [
-    "This Mac only."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-OPS-005",
-   "name": "Local hosting",
-   "category": "operations",
-   "phase": "0",
-   "status": "operational",
-   "spec": "agents/operations/hosting-agent.md",
-   "description": "Serves the workspace on loopback only, configured by session variables, with security headers and request limits.",
-   "implementation": [
-    "throughline/server.py",
-    "throughline/config.py"
-   ],
-   "operations": [
-    {
-     "name": "health",
-     "kind": "read_only",
-     "entry": "GET /api/health",
-     "roles": [
-      "anyone"
-     ]
-    },
-    {
-     "name": "config",
-     "kind": "read_only",
-     "entry": "GET /api/admin/config",
-     "roles": [
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "serve",
-     "kind": "administrative",
-     "entry": "CLI serve",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "THROUGHLINE_* session variables"
-   ],
-   "outputs": [
-    "local HTTP server"
-   ],
-   "depends_on": [
-    "TL-GOV-001"
-   ],
-   "backtests": "Not an automation.",
-   "tests": [
-    "tests/test_server.py"
-   ],
-   "limitations": [
-    "Loopback only until a founder decision."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-GOV-001",
-   "name": "Accounts and access control",
-   "category": "governance",
-   "phase": "0",
-   "status": "operational",
-   "spec": "agents/governance/access-control-agent.md",
-   "description": "Practice accounts with salted hashes, sessions, organization isolation and scope assignment, enforced on the server.",
-   "implementation": [
-    "throughline/accounts.py",
-    "throughline/access.py"
-   ],
-   "operations": [
-    {
-     "name": "sign_in",
-     "kind": "state_changing",
-     "entry": "POST /api/session",
-     "roles": [
-      "anyone"
-     ]
-    },
-    {
-     "name": "sign_in_code",
-     "kind": "state_changing",
-     "entry": "POST /api/session/code",
-     "roles": [
-      "anyone"
-     ]
-    },
-    {
-     "name": "sign_out",
-     "kind": "state_changing",
-     "entry": "DELETE /api/session",
-     "roles": [
-      "org_admin",
-      "employee",
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "me",
-     "kind": "read_only",
-     "entry": "GET /api/me",
-     "roles": [
-      "org_admin",
-      "employee",
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "change_password",
-     "kind": "state_changing",
-     "entry": "POST /api/account/password",
-     "roles": [
-      "org_admin",
-      "employee",
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "two_step_start",
-     "kind": "state_changing",
-     "entry": "POST /api/account/two-step/start",
-     "roles": [
-      "org_admin",
-      "employee",
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "two_step_confirm",
-     "kind": "state_changing",
-     "entry": "POST /api/account/two-step/confirm",
-     "roles": [
-      "org_admin",
-      "employee",
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "two_step_stop",
-     "kind": "state_changing",
-     "entry": "POST /api/account/two-step/stop",
-     "roles": [
-      "org_admin",
-      "employee",
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "members",
-     "kind": "read_only",
-     "entry": "GET /api/org/members",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "assign",
-     "kind": "administrative",
-     "entry": "PUT /api/org/members",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "add_member",
-     "kind": "administrative",
-     "entry": "POST /api/org/members",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "reset_member",
-     "kind": "administrative",
-     "entry": "POST /api/org/members/reset",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "disable_member",
-     "kind": "administrative",
-     "entry": "POST /api/org/members/disable",
-     "roles": [
-      "org_admin"
-     ]
-    },
-    {
-     "name": "organizations",
-     "kind": "read_only",
-     "entry": "GET /api/admin/organizations",
-     "roles": [
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "add_organization",
-     "kind": "administrative",
-     "entry": "POST /api/admin/organizations",
-     "roles": [
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "reset_org_admin",
-     "kind": "administrative",
-     "entry": "POST /api/admin/organizations/reset-admin",
-     "roles": [
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "audit",
-     "kind": "read_only",
-     "entry": "GET /api/admin/audit",
-     "roles": [
-      "operator_admin"
-     ]
-    },
-    {
-     "name": "accounts",
-     "kind": "administrative",
-     "entry": "CLI accounts",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "credentials",
-    "session cookie"
-   ],
-   "outputs": [
-    "trusted request context"
-   ],
-   "depends_on": [],
-   "backtests": "Not an automation.",
-   "tests": [
-    "tests/test_server.py"
-   ],
-   "limitations": [
-    "Practice accounts only."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-GOV-002",
-   "name": "Capability registry and gateway",
-   "category": "governance",
-   "phase": "3.5",
-   "status": "operational",
-   "spec": "agents/governance/registry-agent.md",
-   "description": "Holds this registry, checks it against the code and offers a local, read-only capability gateway for future MCP adapters.",
-   "implementation": [
-    "throughline/capabilities.py",
-    "agents/registry.json"
-   ],
-   "operations": [
-    {
-     "name": "check_registry",
-     "kind": "read_only",
-     "entry": "CLI capabilities check|render",
-     "roles": [
-      "local_operator"
-     ]
-    },
-    {
-     "name": "list_capabilities",
-     "kind": "read_only",
-     "entry": "gateway list_capabilities",
-     "roles": [
-      "org_admin",
-      "employee",
-      "operator_admin"
-     ]
-    }
-   ],
-   "inputs": [
-    "agents/registry.json"
-   ],
-   "outputs": [
-    "agents/agent-registry.md",
-    "consistency result"
-   ],
-   "depends_on": [
-    "TL-GOV-001"
-   ],
-   "backtests": "Read-only; not an automation.",
-   "tests": [
-    "tests/test_capabilities.py",
-    "tests/test_cross_phase.py"
-   ],
-   "limitations": [
-    "No live MCP server; interface readiness only."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-GOV-003",
-   "name": "Documentation consistency",
-   "category": "governance",
-   "phase": "0",
-   "status": "operational",
-   "spec": "agents/governance/documentation-agent.md",
-   "description": "Checks every Markdown link, inventory and shared fact, and the PDFs, before handoff and release.",
-   "implementation": [
-    "scripts/check_docs.py",
-    "scripts/pdf.sh"
-   ],
-   "operations": [
-    {
-     "name": "check_docs",
-     "kind": "read_only",
-     "entry": "CLI python3 scripts/check_docs.py",
-     "roles": [
-      "local_operator"
-     ]
-    }
-   ],
-   "inputs": [
-    "project Markdown"
-   ],
-   "outputs": [
-    "OK or a list of problems"
-   ],
-   "depends_on": [
-    "TL-GOV-002"
-   ],
-   "backtests": "Read-only.",
-   "tests": [
-    "tests/test_release.py"
-   ],
-   "limitations": [
-    "Checks facts it knows about; it cannot judge meaning."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "documented, not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-CON-001",
-   "name": "Management reporting",
-   "category": "consulting",
-   "phase": "4",
-   "status": "proposed",
-   "spec": "agents/consulting/management-report-agent.md",
-   "description": "Drafts a management report from verified findings for analyst review.",
-   "implementation": [],
-   "operations": [
-    {
-     "name": "proposed",
-     "kind": "human_approval",
-     "entry": "none yet",
-     "roles": [
-      "org_admin"
-     ]
-    }
-   ],
-   "inputs": [
-    "see spec"
-   ],
-   "outputs": [
-    "see spec"
-   ],
-   "depends_on": [
-    "TL-ANL-004",
-    "TL-ANL-003",
-    "TL-ANL-001"
-   ],
-   "backtests": "Required before it can be turned on.",
-   "tests": [],
-   "limitations": [
-    "Proposed; nothing built."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-CON-002",
-   "name": "Investigation questions",
-   "category": "consulting",
-   "phase": "4",
-   "status": "proposed",
-   "spec": "agents/consulting/recommendation-agent.md",
-   "description": "Turns verified findings into questions for the client to investigate, never causes.",
-   "implementation": [],
-   "operations": [
-    {
-     "name": "proposed",
-     "kind": "human_approval",
-     "entry": "none yet",
-     "roles": [
-      "org_admin"
-     ]
-    }
-   ],
-   "inputs": [
-    "see spec"
-   ],
-   "outputs": [
-    "see spec"
-   ],
-   "depends_on": [
-    "TL-CON-001"
-   ],
-   "backtests": "Required before it can be turned on.",
-   "tests": [],
-   "limitations": [
-    "Proposed; nothing built."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-CON-003",
-   "name": "Decision tracking",
-   "category": "consulting",
-   "phase": "5",
-   "status": "proposed",
-   "spec": "agents/consulting/decision-agent.md",
-   "description": "Records the client's decision, owner, baseline, expected effect and review date.",
-   "implementation": [],
-   "operations": [
-    {
-     "name": "proposed",
-     "kind": "human_approval",
-     "entry": "none yet",
-     "roles": [
-      "org_admin"
-     ]
-    }
-   ],
-   "inputs": [
-    "see spec"
-   ],
-   "outputs": [
-    "see spec"
-   ],
-   "depends_on": [
-    "TL-CON-001"
-   ],
-   "backtests": "Required before it can be turned on.",
-   "tests": [],
-   "limitations": [
-    "Proposed; nothing built."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-CON-004",
-   "name": "Outcome measurement",
-   "category": "consulting",
-   "phase": "5",
-   "status": "proposed",
-   "spec": "agents/consulting/outcome-agent.md",
-   "description": "Compares later verified results with the baseline preserved at the decision.",
-   "implementation": [],
-   "operations": [
-    {
-     "name": "proposed",
-     "kind": "human_approval",
-     "entry": "none yet",
-     "roles": [
-      "org_admin"
-     ]
-    }
-   ],
-   "inputs": [
-    "see spec"
-   ],
-   "outputs": [
-    "see spec"
-   ],
-   "depends_on": [
-    "TL-CON-003",
-    "TL-DATA-005"
-   ],
-   "backtests": "Required before it can be turned on.",
-   "tests": [],
-   "limitations": [
-    "Proposed; nothing built."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  },
-  {
-   "id": "TL-CON-005",
-   "name": "Value and cost tracking",
-   "category": "consulting",
-   "phase": "5",
-   "status": "proposed",
-   "spec": "agents/consulting/roi-agent.md",
-   "description": "Compares setup and recurring costs with pricing assumptions and measured outcomes.",
-   "implementation": [],
-   "operations": [
-    {
-     "name": "proposed",
-     "kind": "human_approval",
-     "entry": "none yet",
-     "roles": [
-      "org_admin"
-     ]
-    }
-   ],
-   "inputs": [
-    "see spec"
-   ],
-   "outputs": [
-    "see spec"
-   ],
-   "depends_on": [
-    "TL-CON-004"
-   ],
-   "backtests": "Required before it can be turned on.",
-   "tests": [],
-   "limitations": [
-    "Proposed; nothing built."
-   ],
-   "version": "1.0.0",
-   "interface_version": "1",
-   "mcp": {
-    "status": "not exposed"
-   },
-   "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
-   "retirement": "active"
-  }
- ]
+  ]
 }

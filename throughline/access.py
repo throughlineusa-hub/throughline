@@ -23,7 +23,7 @@ def allowed(user, data_firm, data_scopes):
     org = user["organization"]
     if org["operator"] or not data_firm or org["firm"] != data_firm:
         return []  # The same scope code in another firm is a different property.
-    if user["role"] == "admin":
+    if user["role"] in ("admin", "analyst"):  # an analyst reviews the whole organization's reports, read-only
         return list(data_scopes)
     return [s for s in data_scopes if s in user["scopes"]]
 

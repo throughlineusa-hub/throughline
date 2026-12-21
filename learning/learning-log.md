@@ -235,3 +235,14 @@ The founder [made every phase a permanent lifecycle](../business/decision-log.md
 
 1. **Richard:** Open the [registry](../agents/agent-registry.md) and find what depends on Reporting history (TL-DATA-005). What would you check before changing it?
 2. **Lloyd:** Follow the "break it on purpose" step in the [Phase 3.5 checklist](../docs/phase-3.5/README.md) and read the error.
+
+## 2026-12-21 — Phase 4: a report that can be checked and cannot drift
+
+The founder [authorized management reports with explicit approval](../business/decision-log.md#2026-12-21--phase-4-management-reporting-and-analyst-review).
+
+- **A report arranges, it does not calculate.** Every figure is rebuilt from the verified report before review and approval. If one number differs, approval is refused.
+- **Points are not percent.** 80% to 85% is +5 percentage points and a 6.25% relative increase. The report shows both and labels them.
+- **A fingerprint makes silent edits visible.** Each saved version has a SHA-256 fingerprint. Changing the stored text outside the app makes the report refuse to open.
+
+1. **Richard:** Generate the 2026-10-05 report, then explain to a board member why R02's July rent collection is "Insufficient information" rather than zero.
+2. **Lloyd:** Read `test_broken_09` in [the report tests](../tests/test_reports.py) and add another causal phrase you would want refused.

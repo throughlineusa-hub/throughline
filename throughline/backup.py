@@ -61,13 +61,15 @@ OPTIONAL = ("accounts.sqlite",)  # absent when THROUGHLINE_ACCOUNTS keeps practi
 # Phase 3 records, kept when present: which deliveries were accepted or held and every run's stages.
 # Found missing by the Phase 3.5 cross-phase test (a restored workspace had lost its intake evidence).
 INTAKE = ("intake.sqlite", "orchestrator.sqlite")
+# Phase 4 management reports: every version, review decision and effort record. Approved reports must survive a restore.
+MANAGEMENT = ("reports.sqlite",)
 
 
 def _databases(folder):
     missing = [n for n in recovery.DATABASES if n not in OPTIONAL and not (folder / n).is_file()]
     if missing:
         raise ValueError("the workspace is incomplete; run the reporting workflow first (missing " + ", ".join(missing) + ")")
-    return [n for n in recovery.DATABASES + INTAKE if (folder / n).is_file()]
+    return [n for n in recovery.DATABASES + INTAKE + MANAGEMENT if (folder / n).is_file()]
 
 
 def _state(folder):

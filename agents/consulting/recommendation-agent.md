@@ -1,4 +1,4 @@
-# Investigation questions (Proposed)
+# Investigation questions
 
 ## Identity
 
@@ -6,43 +6,43 @@
 - Capability ID: TL-CON-002
 - Version: 1.0.0 · interface 1
 - Originating phase: 4
-- Responsible role: To be assigned when approved
-- Status: Proposed (specification only; nothing is built or exposed)
-- Implementation reference: None (proposed)
-- Last verified: 2026-12-21 (specification review only)
-- Business authority: [2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture](../../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture), [what-clients-receive](../../business/product-overview.md#what-clients-receive), [what-to-measure](../../business/pricing.md#what-to-measure)
+- Responsible role: Engineer on duty for investigation guidance
+- Status: Operational
+- Implementation reference: [`throughline/reports.py`](../../throughline/reports.py)
+- Last verified: 2026-12-21 by the unit tests, auto-test and release check
+- Business authority: [2026-12-21--phase-4-management-reporting-and-analyst-review](../../business/decision-log.md#2026-12-21--phase-4-management-reporting-and-analyst-review)
 
 This is a ThroughLine capability specification under the [agent rule](../../agent-rule.md) and [agent standard](../agent-standard.md). It is not an AI subagent and grants no permission.
 
 ## Mission
 
-Findings raise questions, not answers. This capability would turn verified findings into investigation questions for the client.
+Findings raise questions, not answers. Investigation guidance attaches to each finding that needs attention the questions a manager would ask, with possible explanations clearly labeled unverified.
 
 ## Responsibilities
 
-- List questions tied to evidence.
-- Never state a cause.
-- Include cases where no action is warranted.
+- For each Attention required finding: what happened, when, where, how large, the evidence, what is unknown, possible explanations, what to investigate next, information for a decision and what would contradict an explanation.
+- Reuse the hypotheses and review steps already recorded with the monitoring rule.
+- State that management decides and the outcome is unknown.
 
 ## Out-of-Scope Responsibilities
 
-- Publishing to clients.
-- Using AI for decisions about individual tenants, owners or employees.
-- Calculating numbers itself; it must consume verified results.
+- Choosing a cause.
+- Writing new hypotheses with AI.
+- Recommending a decision about an individual tenant, owner or employee.
 
 ## Activation Conditions
 
-Not active. Needs a founder decision, an implementation, its own three backtests and a live check.
+Runs inside each report generation (TL-CON-001).
 
 ## Inputs
 
-- see spec
+- recorded hypotheses and rule review steps
 
 All inputs are fictional. Unknown or blank values stay unknown.
 
 ## Outputs
 
-- see spec
+- investigation section of a report finding
 
 Results use the shared classifications in [agent communication](../agent-communication.md).
 
@@ -53,7 +53,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 
 ## Authorized Tools
 
-- `proposed` · human approval · `none yet` · roles: org_admin
+- `investigation_guidance` · read only · `inside each report (TL-CON-001)` · roles: org_admin, org_analyst
 
 ## Prohibited Tools and Actions
 
@@ -67,33 +67,33 @@ The roles listed with each operation above, enforced on the server for every req
 
 ## Business Rules
 
-- [2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture](../../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture)
-- [what-clients-receive](../../business/product-overview.md#what-clients-receive)
-- [what-to-measure](../../business/pricing.md#what-to-measure)
+- [2026-12-21--phase-4-management-reporting-and-analyst-review](../../business/decision-log.md#2026-12-21--phase-4-management-reporting-and-analyst-review)
 
 ## Execution Procedure
 
-1. Not defined until approved. Expected shape: read verified results through registered interfaces, draft, hold for analyst review.
+1. Read the finding's recorded evidence.
+2. Copy recorded hypotheses and rule steps into the ten guidance fields.
+3. Label the section as possible explanations, not verified causes.
 
 ## Validation Requirements
 
-To be defined with the build; must include cross-phase tests that preserve baselines.
+Report quality checks refuse causal wording in the summary and considerations.
 
 ## Backtest Requirements
 
-Required before it can be turned on. See the [automation backtest rule](../../automation-rule.md).
+Inside TL-CON-001's three backtests. See the [automation backtest rule](../../automation-rule.md).
 
 ## Failure Handling
 
-Must stop and state missing evidence.
+Missing evidence holds the whole report.
 
 ## Recovery Procedure
 
-To be defined.
+As TL-CON-001.
 
 ## Evidence and Audit Trail
 
-Must preserve the original report, decision and baseline unchanged.
+Stored inside each report version.
 
 ## Communication Protocol
 
@@ -101,27 +101,27 @@ Exchanges structured requests and results with its dependencies only, as defined
 
 ## Human Oversight
 
-Analyst approves every output; client owns decisions.
+Analyst reviews the wording before approval.
 
 ## Security and Privacy
 
-Client's approved workspace only. Fictional data only; no client records, passwords or keys.
+Same as TL-CON-001. Fictional data only; no client records, passwords or keys.
 
 ## Performance and Cost Limits
 
-To be measured against manual work on the same evidence. Local computing only; no paid services.
+Included in generation time. Local computing only; no paid services.
 
 ## Testing
 
-- None yet. Required before it can be turned on: unit, cross-phase, a deliberately broken case and a live check.
+- [`tests/test_reports.py`](../../tests/test_reports.py)
 
 ## Evaluation Criteria
 
-To be defined with the founder.
+Every Attention required finding carries all ten fields.
 
 ## MCP Readiness
 
-Not exposed. A proposed capability gets MCP tools only after it is built and a founder decision approves exposure.
+Documented, not exposed. Gateway tools that reach this capability are listed in the [registry](../agent-registry.md); all are read-only and act as the signed-in person. See [MCP readiness](../mcp-readiness.md).
 
 ## Versioning and Compatibility
 
@@ -129,7 +129,7 @@ Version 1.0.0, interface 1. A change that alters recorded output raises the rele
 
 ## Continuous Improvement
 
-Phase backlog when approved.
+Phase 4 backlog.
 
 ## Retirement Procedure
 
@@ -137,4 +137,4 @@ Before removal: list dependents above, preserve historical evidence and its vers
 
 ## Known Limitations
 
-- Proposed; nothing built.
+- Reuses the hypotheses and steps already recorded with monitoring rules; writes none of its own.

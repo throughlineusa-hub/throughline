@@ -111,6 +111,7 @@ def _expect(condition, message):
 # Fictional practice accounts from synthetic/organizations.json.
 OPERATOR, ORG_ADMIN, RENTAL, ASSOCIATION = "operator", "org1.admin", "org1.rentals", "org1.association"
 OTHER_ADMIN, OTHER_FIRM = "org2.admin", "org2.leasing"
+ANALYST = "org1.analyst"
 
 
 def table_layout_problems(css, script=""):
@@ -449,6 +450,26 @@ def account_checks(client, logins, restart=None):
         _expect(runs["status"] == "unauthorized", f"an employee reading Runs through the gateway got {runs['status']}")
         return "gateway reads as the signed-in person; a claimed role and an employee's Runs request are refused"
 
+    def report_access():
+        # Phase 4: management reports belong to the organization's admin and analysts. Read-only here, so the
+        # check never writes a report into the workspace people use. Broken cases: an analyst generating,
+        # an employee, an operator and another organization are all refused.
+        me = sign(ANALYST)
+        _expect(me["role"] == "analyst" and me["can_view_reports"] and not me["can_view_runs"],
+                f"analyst flags {me}")
+        status, body = client.json("/api/reports")
+        _expect(status == 200 and body["can_review"] and not body["can_generate"], f"analyst report list {status}")
+        status, _ = client.json("/api/reports", method="POST", body={"cutoff": "2026-10-05"})
+        _expect(status == 403, f"an analyst generating a draft returned {status}")
+        for name in (RENTAL, OPERATOR, OTHER_FIRM):
+            sign(name)
+            status, _ = client.json("/api/reports")
+            _expect(status in (403, 409), f"{name} reading management reports returned {status}")
+        sign(ORG_ADMIN)
+        status, body = client.json("/api/reports")
+        _expect(status == 200 and body["can_generate"] and not body["can_review"], f"admin report list {status}")
+        return f"admin prepares, analyst reviews; employee, operator and other firm refused; {len(body['reports'])} saved"
+
     def sign_out():
         sign(ASSOCIATION)
         client.json("/api/session", method="DELETE")
@@ -465,7 +486,8 @@ def account_checks(client, logins, restart=None):
             ("Server: operator tools", operator), ("Server: historical cutoffs", history),
             ("Server: refuses bad requests", rejects_bad_input),
             ("Server: every offered property opens", offered_properties_open),
-            ("Server: capability gateway acts as the signed-in person", gateway), ("Server: sign-out", sign_out)]
+            ("Server: capability gateway acts as the signed-in person", gateway),
+            ("Server: management reports by role", report_access), ("Server: sign-out", sign_out)]
 
 
 def server_checks(client, logins=None, restart=None):

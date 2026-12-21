@@ -219,6 +219,7 @@ function tabsFor(me) {
   if (state.scopes.some(s => s.maintenance)) tabs.push(["maintenance", "Maintenance"]);
   if (state.scopes.some(s => s.monthly)) tabs.push(["property", "Property measures"]);
   if (me.can_view_alerts) tabs.push(["alerts", "Alerts"]);
+  if (me.can_view_reports) tabs.push(["reports", "Reports"]);
   if (me.can_view_runs) tabs.push(["runs", "Runs"]);
   if (me.can_run_automation) tabs.push(["automation", "Automation Center"]);
   if (me.can_manage_members) tabs.push(["team", "Team and access"]);
@@ -270,7 +271,7 @@ function render() {
       "Users in an organization without loaded data see nothing from other organizations, even with the same property code.")) : null;
   put(main, 
     h("div", { class: "eyebrow" }, me.organization.operator ? "ThroughLine operations" : me.organization.name),
-    h("h1", {}, me.role === "admin" ? (me.organization.operator ? "Platform health" : "Organization overview") : "Your properties"),
+    h("h1", {}, me.role === "analyst" ? "Report review" : me.role === "admin" ? (me.organization.operator ? "Platform health" : "Organization overview") : "Your properties"),
     h("p", { class: "muted" }, me.scopes.length
       ? `You can see ${me.scopes.length} fictional ${me.scopes.length === 1 ? "property" : "properties"}: ${me.scopes.join(", ")}.`
       : (me.organization.operator ? "Operator accounts see platform checks, not client properties." : "")),
@@ -288,7 +289,7 @@ function refreshTab() {
   const panel = h("div", { id: "panel", role: "tabpanel", "aria-labelledby": `tab-${state.tab}` });
   previous.replaceWith(panel);
   put(panel, h("p", { class: "loading" }, "Loading…"));
-  const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, runs: runsView, automation: automationView,
+  const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, reports: reportsView, runs: runsView, automation: automationView,
                   team: teamView, issues: issuesView,
                   orgs: orgsView, account: accountView };
   Promise.resolve()
@@ -774,7 +775,7 @@ async function runsView(panel) {
 
   function timeForm(d) {
     const activity = h("select", { "aria-label": `Activity for delivery ${d.id}` }, h("option", { value: "review" }, "Review"), h("option", { value: "correction" }, "Correction"));
-    const minutes = h("input", { type: "number", min: 1, max: 480, step: 1, value: 10, "aria-label": `Minutes for delivery ${d.id}`, style: "width:5em" });
+    const minutes = h("input", { type: "number", min: 1, max: 480, step: 1, value: 10, "aria-label": `Minutes for delivery ${d.id}`, class: "minutes" });
     return h("form", { class: "inline", onsubmit: async e => {
       e.preventDefault();
       try {
@@ -864,13 +865,19 @@ async function teamView(panel) {
       try { await api("/api/org/members/disable", { method: "POST", body: { user: m.id, disabled: !m.disabled } }); teamView(panel); }
       catch (err) { toast(err.message); }
     } }, m.disabled ? "Enable" : "Disable");
+    if (m.role === "analyst") return h("tr", {}, who, h("td", {}, h("span", { class: "badge analyst" }, "analyst")),
+      h("td", { class: "unknown" }, "Sees every property read-only; reviews and approves reports"),
+      h("td", { class: "actions" }, h("div", { class: "buttons" }, reset, disable)));
     return h("tr", {}, who, h("td", {}, h("span", { class: "badge employee" }, "employee")), h("td", {}, holder),
       h("td", { class: "actions" }, h("div", { class: "buttons" }, save, reset, disable)));
   });
   const add = form([
     h("label", { class: "field" }, "Username", h("input", { name: "username", required: true, pattern: "[a-z0-9][a-z0-9._\\-]{2,39}", placeholder: "e.g. org1.leasing" })),
-    h("label", { class: "field" }, "Display name", h("input", { name: "name", required: true, maxlength: 80 }))],
-    "Add employee", async (values, el) => {
+    h("label", { class: "field" }, "Display name", h("input", { name: "name", required: true, maxlength: 80 })),
+    h("label", { class: "field" }, "Role", h("select", { name: "role" },
+      h("option", { value: "employee" }, "Employee · assigned properties"),
+      h("option", { value: "analyst" }, "Analyst · reviews and approves reports")))],
+    "Add member", async (values, el) => {
       const made = await api("/api/org/members", { method: "POST", body: values });
       el.reset(); await teamView(panel);
       showSecret(panel, made.user.name, made.temporary_password);
@@ -884,8 +891,9 @@ async function teamView(panel) {
         h("tbody", {}, rows))),
       h("p", { class: "note" }, "Saved on this computer and enforced by the server on every request. " +
         "This workspace measures process steps, never individual staff performance.")),
-    h("section", { class: "card grid" }, h("h2", {}, "Add an employee"), add,
-      h("p", { class: "note" }, "New employees see nothing until you tick their properties above.")),
+    h("section", { class: "card grid" }, h("h2", {}, "Add an employee or analyst"), add,
+      h("p", { class: "note" }, "New employees see nothing until you tick their properties above. " +
+        "Analysts see every property read-only and are the only members who can approve a report.")),
     h("section", { class: "card grid" }, h("h2", {}, "Recent activity"), auditTable(data.audit)));
 }
 
@@ -1654,3 +1662,130 @@ function monitoringHealthCard(health) {
     showSignIn();
   }
 })();
+
+// ---- Phase 4: management reports ---------------------------------------------------------------
+// Reports arrange verified figures and recorded monitoring evidence. Nothing here calculates a KPI.
+const RSTATE = { draft: "Draft", ready_for_review: "Ready for review", under_review: "Under review",
+  corrections_required: "Corrections required", verified: "Verified", approved: "Approved", archived: "Archived" };
+const RTONE = { draft: "idle", ready_for_review: "waiting", under_review: "running", corrections_required: "fail",
+  verified: "pass", approved: "pass", archived: "idle" };
+const CTONE = { attention_required: "fail", insufficient_information: "skip", no_action_indicated: "pass" };
+const MOVE_LABEL = { ready_for_review: "Send for review", under_review: "Start review", corrections_required: "Request corrections",
+  verified: "Mark verified", approved: "Approve", archived: "Archive" };
+
+function changeChart(rows) {
+  // Paired bars on a zero-based axis per unit, so a small change never looks large. Text alternative below.
+  const known = rows.filter(r => r.current !== null && r.prior !== null && r.unit === "%");
+  if (!known.length) return null;
+  const W = 520, rowH = 34, H = known.length * rowH + 30, left = 190, span = W - left - 60;
+  const scale = v => left + (v / 100) * span;
+  return h("figure", { class: "chart" },
+    svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Rates for the latest two months, on a 0 to 100% axis" },
+      ...known.flatMap((r, i) => {
+        const y = 10 + i * rowH;
+        return [svg("text", { x: 0, y: y + 14, "font-size": 12 }, `${r.scope} · ${r.label}`),
+          svg("rect", { x: left, y, width: Math.max(1, scale(r.prior) - left), height: 10, fill: "#9aa5b1" }),
+          svg("rect", { x: left, y: y + 12, width: Math.max(1, scale(r.current) - left), height: 10, fill: "#2f6f9f" }),
+          svg("text", { x: scale(r.current) + 4, y: y + 21, "font-size": 11 }, `${r.current}%`)];
+      }),
+      svg("text", { x: left, y: H - 4, "font-size": 11 }, "0%"), svg("text", { x: left + span - 24, y: H - 4, "font-size": 11 }, "100%")),
+    h("figcaption", { class: "note" }, "Grey: earlier month. Blue: latest month. Axis starts at 0%. Exact values and counts are in the table."));
+}
+
+async function reportsView(panel) {
+  const data = await api("/api/reports");
+  const sel = state.report && data.reports.some(r => r.id === state.report.id) ? state.report : null;
+  const list = h("div"), side = h("div", { id: "report-detail" });
+  const cutoffPick = h("select", { "aria-label": "Reporting cutoff" }, data.cutoffs.slice().reverse().map(c => h("option", { value: c }, c)));
+  const genBox = data.can_generate ? h("section", { class: "card" },
+    h("h2", {}, "Generate report"),
+    h("p", { class: "muted" }, "Builds a draft from verified reports and recorded monitoring evidence. Three backtests run first; " +
+      "the same inputs never create a duplicate version, and an approved version never changes."),
+    h("form", { class: "inline", onsubmit: async e => {
+      e.preventDefault(); const b = e.submitter; b.disabled = true; b.textContent = "Backtesting…";
+      try {
+        const r = await api("/api/reports", { method: "POST", body: { cutoff: cutoffPick.value } });
+        toast(r.new_version ? `Draft ${r.report_id} v${r.version} created after 3 backtests.` : "Same verified inputs: no new version.");
+        state.report = { id: r.report_id, version: r.version }; refreshTab();
+      } catch (err) { toast(err.message); b.disabled = false; b.textContent = "Generate draft"; }
+    } }, h("label", {}, "Cutoff ", cutoffPick), h("button", { class: "primary", type: "submit" }, "Generate draft"))) : null;
+  const eff = data.efficiency || {};
+  put(list, data.reports.length ? table(["Report", "Cutoff", "Properties", "Versions", "Latest state", "Open"],
+    data.reports.map(r => { const v = r.versions[0];
+      return [r.id, r.cutoff, r.scopes.join(", "), r.versions.length, h("span", { class: `pill ${RTONE[v.state]}` }, RSTATE[v.state]),
+        h("div", { class: "buttons-row" }, r.versions.map(x => h("button", { type: "button", class: "secondary",
+          "aria-label": `Open ${r.id} version ${x.version}`, onclick: () => { state.report = { id: r.id, version: x.version }; showReport(); } },
+          `v${x.version}`)))]; }), { left: true, numeric: [3] })
+    : h("p", { class: "muted" }, data.can_generate ? "No reports yet. Generate the first draft above." : "No reports have been prepared yet."));
+  put(panel, h("div", { class: "eyebrow" }, "Management reporting · Fictional records · Human approval required"),
+    genBox,
+    h("section", { class: "card" }, h("h2", {}, "Report history"), list,
+      h("p", { class: "note" }, `Machine time: ${eff.average_generation_ms ? seconds(eff.average_generation_ms) + " average generation" : "none yet"}. ` +
+        `Human time recorded: ${Object.entries(eff.human_minutes || {}).filter(([, m]) => m).map(([a, m]) => `${m} min ${a.replace("_", " ")}`).join(", ") || "none"}. ` +
+        "Kept per report version and activity, never per person; no labor savings are claimed.")),
+    side);
+  async function showReport() {
+    put(side, h("p", { class: "loading" }, "Checking the saved report…"));
+    try { paint(await api("/api/reports/detail" + q({ id: state.report.id, version: String(state.report.version) }))); }
+    catch (err) { put(side, h("p", { class: "error", role: "alert" }, err.message)); }
+  }
+  function paint(d) {
+    const b = d.body, id = b.identification;
+    const note = h("textarea", { "aria-label": "Review note (visible to the admin and analysts)", rows: 2, maxlength: 500, class: "wide" });
+    const act = to => async () => {
+      try { paint(await api("/api/reports/status", { method: "POST", body: { id: d.id, version: d.version, to, note: note.value || undefined } }));
+        toast(`Report ${RSTATE[to].toLowerCase()}.`); }
+      catch (err) { toast(err.message); }
+    };
+    const effort = h("form", { class: "inline", onsubmit: async e => { e.preventDefault();
+      try { paint(await api("/api/reports/effort", { method: "POST", body: { id: d.id, version: d.version,
+        activity: e.target.activity.value, minutes: Number(e.target.minutes.value) } })); toast("Minutes recorded for this version."); }
+      catch (err) { toast(err.message); } } },
+      h("select", { name: "activity", "aria-label": "Activity" }, ["review", "correction", "manual_preparation"].map(a => h("option", { value: a }, a.replace("_", " ")))),
+      h("input", { name: "minutes", type: "number", min: 1, max: 480, value: 15, "aria-label": "Minutes", class: "minutes" }),
+      h("button", { type: "submit", class: "secondary" }, "Record minutes"));
+    const finding = f => h("details", { class: "finding" },
+      h("summary", {}, h("span", { class: `pill ${CTONE[f.classification]}` }, f.classification_label), ` ${f.scope} · ${f.title}`),
+      h("dl", {}, ...[["Observed", f.current], ["Compared with", f.comparison], ["Change", f.change], ["Completeness", f.completeness],
+        ["Calculation", f.calculation]].filter(([, v]) => v).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
+      f.investigation ? h("div", { class: "investigate" }, h("h4", {}, "Investigation guidance"),
+        h("p", { class: "note" }, f.investigation.status),
+        h("p", {}, h("b", {}, "Possible explanations (not verified): ")), h("ul", {}, f.investigation.possible_explanations.map(x => h("li", {}, x))),
+        h("p", {}, h("b", {}, "Investigate next: ")), h("ul", {}, f.investigation.investigate_next.map(x => h("li", {}, x))),
+        h("p", {}, h("b", {}, "Information for a decision: "), f.investigation.information_for_a_decision || "—"),
+        h("p", {}, h("b", {}, "What would contradict an explanation: "), f.investigation.would_contradict)) : null,
+      h("ul", { class: "note" }, f.limitations.map(x => h("li", {}, x))),
+      verifyButton({ view: "check", scope: f.evidence.scope, key: f.evidence.key, as_of: f.evidence.cutoff, settings: f.evidence.settings }, `${f.scope} ${f.title}`));
+    const groups = ["attention_required", "insufficient_information", "no_action_indicated"].map(c => {
+      const items = b.findings.filter(f => f.classification === c);
+      return items.length ? h("section", {}, h("h3", {}, `${items[0].classification_label} (${items.length})`),
+        c === "no_action_indicated" ? h("details", {}, h("summary", {}, "Show checks with no action indicated"), items.map(finding)) : items.map(finding)) : null;
+    });
+    put(side, h("article", { class: "card report", "aria-labelledby": "report-title" },
+      h("div", { class: "run-heading" }, h("div", {},
+        h("div", { class: "eyebrow" }, `${d.id} · version ${d.version} · template ${d.template}`),
+        h("h2", { id: "report-title" }, `Management report · ${d.cutoff} `, h("span", { class: `pill ${RTONE[d.state]}` }, RSTATE[d.state]))),
+        h("button", { type: "button", class: "secondary", onclick: () => window.print() }, "Print")),
+      h("p", { class: "note" }, `Properties ${id.scopes.join(", ")} · reporting rule ${id.reporting_rule} · monitoring ` +
+        id.monitoring_versions.map(v => `engine ${v.engine}, rules ${v.rules}`).join("; ") + ` · fingerprint ${d.digest.slice(0, 12)}`),
+      h("h3", {}, "Management summary"), h("ul", {}, b.summary.map(x => h("li", {}, x))),
+      h("h3", {}, "Findings"), ...groups,
+      h("details", {}, h("summary", {}, `Performance overview (${b.performance.length} measures, latest two periods)`),
+        changeChart(b.performance),
+        table(["Property", "Measure", "Earlier", "Latest", "Counts (latest)", "Change"], b.performance.map(r => [r.scope, r.label,
+          `${num(r.prior)} ${r.unit} · ${r.prior_period}`, `${num(r.current)} ${r.unit} · ${r.period}`,
+          r.counts.current.map(num).join(" of "), r.change.display]), { left: true })),
+      h("details", {}, h("summary", {}, `Data quality and limitations (${b.data_quality.length})`),
+        h("ul", {}, b.data_quality.map(x => h("li", {}, x.text)), b.limitations.map(x => h("li", {}, x)))),
+      h("details", {}, h("summary", {}, "Management considerations"), h("ul", {}, b.management_considerations.map(x => h("li", {}, x)))),
+      h("details", { open: d.transitions.length > 0 }, h("summary", {}, `Review history (${d.transitions.length})`),
+        d.transitions.length ? table(["When", "From", "To", "Role", "Note"], d.transitions.map(t =>
+          [when(t.at), RSTATE[t.from_state], RSTATE[t.to_state], t.role, t.note || "—"]), { left: true }) : h("p", { class: "muted" }, "No review steps yet.")),
+      d.moves.length ? h("section", { class: "review-actions" }, h("h3", {}, "Review and approval"), note,
+        h("div", { class: "buttons-row" }, d.moves.map(to => h("button", { type: "button", class: to === "approved" ? "primary" : "secondary",
+          onclick: act(to) }, MOVE_LABEL[to])))) : null,
+      h("p", { class: "note" }, `Human time on this version: ${Object.entries(d.effort_minutes).map(([a, m]) => `${m} min ${a.replace("_", " ")}`).join(", ") || "none recorded"}. `,
+        `Machine generation: ${seconds(d.generation_ms)}.`), effort));
+  }
+  if (sel) showReport();
+}

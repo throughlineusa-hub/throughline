@@ -255,6 +255,11 @@ def check_system_integrity(docs, files, errors):
         "Phase 1 backlog": "docs/phase-1/backlog.md",
         "Phase 2 backlog": "docs/phase-2/backlog.md",
         "Phase 3.5 checklist": "docs/phase-3.5/README.md",
+        "management reports": "throughline/reports.py",
+        "management report tests": "tests/test_reports.py",
+        "report review specification": "agents/consulting/report-review-agent.md",
+        "Phase 4 guide and Phase 5 plan": "docs/phase-4/README.md",
+        "Phase 4 discovery questions and feedback template": "docs/phase-4/discovery-and-feedback.md",
     }
     for label, path in system_components.items():
         if path not in files:
@@ -385,6 +390,14 @@ def check_system_integrity(docs, files, errors):
         for token in ("agent-rule.md", "python3 -m throughline capabilities check"):
             if token not in docs.get(name, "").lower():
                 errors.append(f"{name}: missing Phase 3.5 control {token!r}")
+    if "phase 4 management reporting and analyst review" not in decision:
+        errors.append("Decision log: record the Phase 4 management reporting decision")
+    for name in (VERIFY, "AGENTS.md", "README.md", "docs/local-workspace.md", "docs/phase-4/README.md"):
+        for token in ("management report", "analyst"):
+            if token not in docs.get(name, "").lower():
+                errors.append(f"{name}: missing Phase 4 control {token!r}")
+    if "not started" not in docs.get("docs/phase-4/README.md", "").lower():
+        errors.append("Phase 4 guide: state that Phase 5 is not started")
     import sys
     sys.path.insert(0, str(ROOT))
     from throughline import capabilities

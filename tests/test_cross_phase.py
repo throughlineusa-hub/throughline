@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from throughline import (alerts, autotest, backup, capabilities, config, database, delivery, history, intake,
-                         messy, orchestrator, pipeline, verification)
+                         messy, orchestrator, pipeline, reports, verification)
 from throughline.server import Workspace
 
 from tests.test_intake import drop, edit_csv
@@ -143,10 +143,106 @@ class CrossPhase(unittest.TestCase):
 
         for c in data["capabilities"]:
             if c["category"] == "consulting":
-                self.assertEqual(c["status"], "proposed")
+                # Phase 4 made reporting, guidance and review operational; Phase 5 capabilities stay proposed.
+                self.assertEqual(c["status"], "operational" if c["phase"] == "4" else "proposed", c["id"])
                 self.assertIn("TL-DATA-005", upstream(c["id"]), c["id"])  # the original baseline is kept in history
         self.assertIn("TL-ANL-004", upstream("TL-CON-001"))  # management reports consume verified findings
         self.assertIn("TL-ANL-003", upstream("TL-CON-004"))  # outcomes keep the alert that found the problem
+
+
+class Phase4(unittest.TestCase):
+    """Phase 4 rows: management reports read every earlier phase and change none of them."""
+
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name)
+        cls.folder = cls.root / "firm"
+        pipeline.demo(cls.folder)
+        messy.prepare(cls.folder / "intake" / "incoming")
+        cls.first = orchestrator.run(cls.folder, FIRM, "phase-4", report_dir=cls.root / "issues")
+        cls.before = state(cls.folder)
+        settings = replace(config.load(), data=cls.folder, report_dir=cls.root / "issues",
+                           verify_on_start=False, autotest_minutes=0)
+        cls.server = autotest.PrivateServer(settings)
+        cls.addClassCleanup(cls.server.close)
+        cls.admin = cls.client("org1.admin")
+        status, cls.made = cls.admin.json("/api/reports", method="POST", body={"cutoff": alerts.KNOWN_CUTOFF})
+        assert status == 200, cls.made
+        cls.ref = {"id": cls.made["report_id"], "version": str(cls.made["version"])}
+        cls.report = cls.admin.json("/api/reports/detail?" + urlencode(cls.ref))[1]
+
+    @classmethod
+    def client(cls, name):
+        c = autotest.Client(cls.server.url)
+        c.sign_in(name, cls.server.logins[name])
+        return c
+
+    def test_phase1_to_4_every_figure_is_the_verified_figure(self):
+        data, _ = Workspace(self.folder).verified(alerts.KNOWN_CUTOFF)
+        monthly = {(r["scope"], r["month"]): r for r in data["monthly"]}
+        rows = [r for r in self.report["body"]["performance"] if not r["measure"].startswith("weekly.")]
+        self.assertTrue(rows)
+        for r in rows:
+            self.assertEqual(r["current"], monthly[(r["scope"], r["period"])][r["measure"]], r["label"])
+            self.assertEqual(r["prior"], monthly[(r["scope"], r["prior_period"])][r["measure"]], r["label"])
+
+    def test_phase2_to_4_findings_are_exactly_the_recorded_checks(self):
+        found = alerts.overview(self.folder, ["R01", "R02", "A01", "C01", "M01-U", "M01-A"])
+        day = next(h for h in found["history"] if h["cutoff"] == alerts.KNOWN_CUTOFF)
+        self.assertEqual(sorted(f["evidence"]["key"] + f["scope"] for f in self.report["body"]["findings"]),
+                         sorted(c["key"] + c["scope"] for c in day["findings"]))
+
+    def test_phase25_to_4_every_finding_verifies(self):
+        for f in self.report["body"]["findings"]:
+            e = f["evidence"]
+            status, body = self.admin.json("/api/verify?" + urlencode(dict(
+                view="check", as_of=e["cutoff"], scope=e["scope"], settings=e["settings"], key=e["key"])))
+            self.assertEqual(status, 200, (e["key"], body))
+
+    def test_phase3_to_4_reports_use_only_accepted_cutoffs_and_change_nothing_upstream(self):
+        self.assertIn(self.report["cutoff"], self.first["cutoffs"])
+        self.assertEqual(state(self.folder), self.before)
+
+    def test_phase35_to_4_gateway_reads_reports_as_the_signed_in_person(self):
+        g = capabilities.Gateway(self.client("org1.analyst").json)
+        found = g.call(capabilities.request("get_investigation_questions", self.ref))
+        self.assertEqual(found["status"], "successful", found)
+        self.assertEqual([f["scope"] for f in found["output"]["findings"]], ["R01"])
+        forged = g.call(dict(capabilities.request("get_report_findings", self.ref), role="org_admin"))
+        self.assertEqual(forged["status"], "unauthorized")
+        refused = capabilities.Gateway(self.client("org1.rentals").json).call(
+            capabilities.request("get_management_summary", self.ref))
+        self.assertEqual(refused["status"], "unauthorized")
+        other = capabilities.Gateway(self.client("org2.admin").json).call(
+            capabilities.request("get_report_versions"))
+        self.assertIn(other["status"], ("unauthorized", "held"))
+
+    def test_phase4_to_recovery_a_restored_copy_keeps_the_report(self):
+        target = self.root / "copies"
+        target.mkdir(exist_ok=True)
+        made = Path(backup.create(self.folder, target))
+        restored = self.root / "restored"
+        backup.restore(made, restored)
+        again = reports.detail(restored, self.made["report_id"], self.made["version"])
+        self.assertEqual(again["digest"], self.report["digest"])
+
+    def test_phase4_to_5_a_decision_can_reference_an_approved_report_that_never_changes(self):
+        # The Phase 5 contract: a decision record keeps (report id, version, fingerprint, finding id).
+        analyst = self.client("org1.analyst")
+        for who, to in ((self.admin, "ready_for_review"), (analyst, "under_review"), (analyst, "verified"),
+                        (analyst, "approved")):
+            status, body = who.json("/api/reports/status", method="POST", body=dict(self.ref, to=to))
+            self.assertEqual(status, 200, (to, body))
+        finding = next(f for f in body["body"]["findings"] if f["classification"] == "attention_required")
+        reference = {"report": body["id"], "version": body["version"], "digest": body["digest"], "finding": finding["id"]}
+        # A later generation, with the same inputs, adds nothing and leaves the approved version intact.
+        again = self.admin.json("/api/reports", method="POST", body={"cutoff": alerts.KNOWN_CUTOFF})[1]
+        self.assertFalse(again["new_version"])
+        later = reports.detail(self.folder, reference["report"], reference["version"])
+        self.assertEqual((later["digest"], later["state"]), (reference["digest"], "approved"))
+        self.assertIn(reference["finding"], [f["id"] for f in later["body"]["findings"]])
 
 
 class BrokenDependencies(unittest.TestCase):

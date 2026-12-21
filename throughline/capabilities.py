@@ -201,6 +201,7 @@ def render(data=None):
 
 
 # ---- communication contract and the local gateway ---------------------------------------------
+REPORT = {"id", "version"}
 TOOLS = {
     "list_capabilities": {"capability": "TL-GOV-002", "route": None, "params": set()},
     "get_run_status": {"capability": "TL-ORC-001", "route": "GET /api/runs", "params": set(), "keep": ("runs",)},
@@ -213,11 +214,44 @@ TOOLS = {
     "get_data_quality_summary": {"capability": "TL-ORC-001", "route": "GET /api/runs", "params": set(),
                                  "keep": ("deliveries", "incoming")},
     "get_processing_metrics": {"capability": "TL-ORC-001", "route": "GET /api/runs", "params": set(), "keep": ("time", "stages")},
+    # Phase 4 management reports. Read-only, as the signed-in admin or analyst; "body.x" picks one report section.
+    "list_management_reports": {"capability": "TL-CON-001", "route": "GET /api/reports", "params": set(),
+                                "keep": ("reports", "cutoffs")},
+    "get_management_summary": {"capability": "TL-CON-001", "route": "GET /api/reports/detail", "params": REPORT,
+                               "keep": ("id", "version", "state", "cutoff", "body.identification", "body.summary",
+                                        "body.classification_counts")},
+    "get_report_findings": {"capability": "TL-CON-001", "route": "GET /api/reports/detail", "params": REPORT,
+                            "keep": ("id", "version", "state", "body.findings")},
+    "get_report_evidence": {"capability": "TL-CON-001", "route": "GET /api/reports/detail", "params": REPORT,
+                            "keep": ("id", "version", "digest", "template", "body.identification", "body.findings")},
+    "get_historical_comparison": {"capability": "TL-CON-001", "route": "GET /api/reports/detail", "params": REPORT,
+                                  "keep": ("id", "version", "body.performance")},
+    "get_report_quality": {"capability": "TL-CON-001", "route": "GET /api/reports/detail", "params": REPORT,
+                           "keep": ("id", "version", "body.data_quality", "body.limitations")},
+    "get_investigation_questions": {"capability": "TL-CON-001", "route": "GET /api/reports/detail", "params": REPORT,
+                                    "keep": ("id", "version", "body.findings"), "only": "investigation"},
+    "get_report_versions": {"capability": "TL-CON-001", "route": "GET /api/reports", "params": set(),
+                            "keep": ("reports", "attempts")},
 }
 ENVELOPE = {"request_id", "correlation_id", "tool", "interface_version", "params", "chain"}
 IDENTITY = {"user", "username", "user_id", "role", "organization", "org", "firm", "operator", "scopes", "admin"}
 MAX_DEPTH = 3
 MAX_PARAM = 200
+
+
+def _pick(body, tool):
+    """Keep only the named fields; "body.x" lifts one report section. "only" keeps findings that carry that field."""
+    keep = tool.get("keep")
+    if not keep:
+        return body
+    out = {}
+    for k in keep:
+        top, _, inner = k.partition(".")
+        out[inner or top] = body[top][inner] if inner else body[top]
+    if tool.get("only"):
+        out["findings"] = [{"id": f["id"], "title": f["title"], "scope": f["scope"], tool["only"]: f[tool["only"]]}
+                           for f in out["findings"] if f.get(tool["only"])]
+    return out
 
 
 def classify(http_status):
@@ -315,8 +349,7 @@ class Gateway:
                 result = self._result(req, "failed", errors=["the workspace did not answer; nothing was changed"])
             else:
                 if status == 200:
-                    keep = tool.get("keep")
-                    result = self._result(req, "successful", output={k: body[k] for k in keep} if keep else body)
+                    result = self._result(req, "successful", output=_pick(body, tool))
                 else:
                     result = self._result(req, classify(status), errors=[str((body or {}).get("error", status))])
         self.seen[req["request_id"]] = (key, result)
