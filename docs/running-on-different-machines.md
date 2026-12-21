@@ -84,6 +84,7 @@ python3 -m throughline check-history
 python3 -m unittest discover -s tests -v
 python3 scripts/pilot_example.py
 python3 scripts/check_docs.py
+python3 -m throughline autotest
 ```
 
 ### Windows
@@ -105,6 +106,7 @@ py -3 -m throughline check-history
 py -3 -m unittest discover -s tests -v
 py -3 scripts\pilot_example.py
 py -3 scripts\check_docs.py
+py -3 -m throughline autotest
 ```
 
 If `py` is unavailable but `python --version` reports a suitable Python 3 installation, replace `py -3` with `python`. Select a supported Python release for a new installation.
@@ -117,6 +119,8 @@ Run the commands separately. Stop on an error. The `demo` output, generated fict
 2. **History exercise:** `ingest` lists three cutoffs: **1,052 requests** with **5,320 events**; **1,098** with **5,559**; then **1,143** with **5,796**. The second delivery adds **46 requests and 239 events**, not the cumulative totals again. `check-history` reports that receipts and dated reports match.
 3. [The one-week example](../scripts/pilot_example.py) reads only the bundled [fictional event log](../synthetic/work-orders.csv) and [expected results](../synthetic/expected-results.md). Expect five rental requests and three condominium requests. Median completion times are **10 hours** and **19 hours**, respectively. The last line is `OK: both portfolios match the hand calculations.` Compare both groups, not a combined average.
 4. [The documentation check](../scripts/check_docs.py) prints `OK:` followed by Markdown and local link counts. It checks local links, headings, navigation, working rules, selected scope wording, status and contact details. It checks the single Executive Summary against the pilot terms and the [return on investment formula](../business/kpi-register.md#evaluating-the-return-on-a-change), and checks the four publication paths and configured page counts. Use the Mac checks below for the actual PDF pages. External websites and the meaning of each claim still need separate review.
+
+5. **Interactive workspace and auto-tests:** `autotest` ends with `PASS: 18 passed, 0 failed, 0 skipped` and names its report under `build/throughline/issues/`. To use the workspace, run `python3 -m throughline serve` (Windows: `py -3 -m throughline serve`) and open `http://127.0.0.1:8765`. Settings come from `THROUGHLINE_*` session variables; in PowerShell set one with `$env:THROUGHLINE_PORT = "8800"`. The [workspace guide](local-workspace.md) covers roles and limits. If the port is busy, choose another.
 
 If these checks pass on both computers, record the commit ID, operating system, processor, Python and SQLite versions and results together. They cannot establish that production access controls or client delivery work.
 

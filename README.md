@@ -34,6 +34,17 @@ python3 -m throughline check-history
 
 Open `build/throughline/history/index.html`. The separate [walkthrough](docs/property-backend.md#practice-file-ingestion-and-history) explains how the Python mapper and SQLite history work, what the counts mean and how to verify an earlier report after a later delivery.
 
+## Explore the interactive workspace
+
+The [platform development rule](platform-rule.md) asks for an interactive front end and back end, a server configured by session variables and automated tests that report issues to the admin team. After the two exercises above, run:
+
+```sh
+python3 -m throughline serve
+python3 -m throughline autotest
+```
+
+Open `http://127.0.0.1:8765` and sign in as a fictional organization admin, employee or ThroughLine operator. Each role sees only what the server allows. `autotest` writes an issue report to `build/throughline/issues/latest.md` on this computer only. The [workspace guide](docs/local-workspace.md) lists the settings, roles, checks and limits. Sign-in is practice without passwords, not authentication.
+
 ## How the proposed service works
 
 | Step | Responsibility |
@@ -66,7 +77,7 @@ python3 scripts/pilot_example.py
 python3 scripts/check_docs.py
 ```
 
-The [calculation tests](tests/test_backend.py) check known answers, failures and repeat runs. The [history tests](tests/test_history.py) check both file layouts, retries, cutoffs, rollback and preserved reports. The separate December example checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). Expect median completion times of 10 hours for rentals and 19 hours for common areas. The documentation checker checks local links and selected shared facts. None of these commands needs a model, a network connection or client records.
+The [calculation tests](tests/test_backend.py) check known answers, failures and repeat runs. The [history tests](tests/test_history.py) check both file layouts, retries, cutoffs, rollback and preserved reports. The [workspace tests](tests/test_server.py) check settings, organization roles, isolation and issue reports; `python3 -m throughline autotest` runs all of these plus live server checks. The separate December example checks [fictional work orders](synthetic/work-orders.csv) against [hand-calculated answers](synthetic/expected-results.md). Expect median completion times of 10 hours for rentals and 19 hours for common areas. The documentation checker checks local links and selected shared facts. None of these commands needs a model, a network connection or client records.
 
 ## Start here
 
@@ -98,4 +109,4 @@ Look up terms in the [glossary](learning/glossary.md) or try an example in the [
 
 Richard and Lloyd both develop software and consult. Use the [machine guide](docs/running-on-different-machines.md#working-together-on-two-macs) to share the same version through an authorized private GitHub repository or ZIP. Compare the fictional calculations on both Macs before testing any local drafting tool.
 
-[opencode.jsonc](opencode.jsonc) selects the development assistant and adds the brief, pricing and [ISM verification standard](verify.md) to OpenCode's project instructions. `AGENTS.md` is discovered automatically. Under the [founder decision](business/decision-log.md#2026-12-20--hosted-coding-assistant-for-project-materials), the hosted assistant may receive project code, documentation and fictional data only. Keep client records, interviews, private reports and credentials out of the shared project and coding assistant. These settings do not run ThroughLine's proposed local AI.
+[opencode.jsonc](opencode.jsonc) selects the development assistant and adds the brief, pricing, [ISM verification standard](verify.md) and [platform development rule](platform-rule.md) to OpenCode's project instructions. `AGENTS.md` is discovered automatically. Under the [founder decision](business/decision-log.md#2026-12-20--hosted-coding-assistant-for-project-materials), the hosted assistant may receive project code, documentation and fictional data only. Keep client records, interviews, private reports and credentials out of the shared project and coding assistant. These settings do not run ThroughLine's proposed local AI.

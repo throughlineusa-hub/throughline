@@ -190,6 +190,18 @@ def check_system_integrity(docs, files, errors):
         "PDF verification logic": "scripts/pdf/Checks.swift",
         "PDF template registry": "scripts/pdf/main.swift",
         "OpenCode project settings": "opencode.jsonc",
+        "platform development rule": "platform-rule.md",
+        "workspace guide": "docs/local-workspace.md",
+        "local server settings": "throughline/config.py",
+        "organization access": "throughline/access.py",
+        "local web server": "throughline/server.py",
+        "auto-test runner": "throughline/autotest.py",
+        "workspace page": "throughline/web/index.html",
+        "workspace script": "throughline/web/app.js",
+        "workspace styles": "throughline/web/app.css",
+        "fictional organizations": "synthetic/organizations.json",
+        "example session settings": ".env.example",
+        "workspace tests": "tests/test_server.py",
     }
     for label, path in system_components.items():
         if path not in files:
@@ -260,6 +272,15 @@ def check_system_integrity(docs, files, errors):
                   "python3 -m throughline history", "python3 -m throughline check-history"):
         if token not in feature or token not in verify:
             errors.append(f"History controls: missing operator or verification command {token!r}")
+    if "local interactive workspace, organization roles and auto-tests" not in decision or "only to the device" not in decision:
+        errors.append("Decision log: record the local workspace, organization roles and device-only issue reports")
+    for token in ("python3 -m throughline serve", "python3 -m throughline autotest"):
+        if token not in feature or token not in verify:
+            errors.append(f"Workspace controls: missing operator or verification command {token!r}")
+    if "not authentication" not in feature or "not authentication" not in docs.get("platform-rule.md", "").lower():
+        errors.append("Workspace: state that the practice sign-in is not authentication")
+    if config_path.is_file() and '"platform-rule.md"' not in config_path.read_text(encoding="utf-8"):
+        errors.append("opencode.jsonc: load platform-rule.md as a standing project instruction")
     if "no client file" not in feature or "not a tamper-proof archive" not in feature:
         errors.append("Feature guide: distinguish the fictional file exercise from client access and a tamper-proof archive")
 

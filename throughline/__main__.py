@@ -3,6 +3,8 @@
 import argparse
 import csv
 import sqlite3
+import sys
+import threading
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -107,6 +109,29 @@ def review(db, scope):
     print("— = unknown or withheld. Open is weekly intake only. Reopened overlaps other statuses.")
 
 
+def serve(settings):
+    from . import server
+    if settings.verify_on_start:
+        if not (settings.data / DB).is_file():
+            raise ValueError("first run python3 -m throughline demo (or set THROUGHLINE_VERIFY_ON_START=0)")
+        check(settings.data)
+        print("OK: fictional batch matches a fresh run.")
+    httpd = server.Server(settings)
+    stop = threading.Event()
+    if settings.autotest_minutes:
+        threading.Thread(target=server.schedule, args=(httpd.app, settings.autotest_minutes, stop),
+                         name="throughline-schedule", daemon=True).start()
+        print(f"Auto-tests every {settings.autotest_minutes} minutes → {settings.report_dir}")
+    print(f"ThroughLine fictional workspace on {httpd.url} (this computer only). Press Ctrl+C to stop.")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+    finally:
+        stop.set()
+        httpd.server_close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="ThroughLine · offline fictional property exercise")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -119,6 +144,10 @@ def main():
     ingest.add_argument("cutoff", nargs="?", choices=delivery.cutoffs())
     commands.add_parser("history", help="list accepted deliveries and rebuild their dated reports")
     commands.add_parser("check-history", help="audit history, incoming files and saved reports")
+    commands.add_parser("serve", help="start the local interactive workspace (settings from THROUGHLINE_* variables)")
+    auto = commands.add_parser("autotest", help="run every check and write an issue report on this device")
+    auto.add_argument("--url", help="check a server that is already running, such as http://127.0.0.1:8765")
+    auto.add_argument("--no-server", action="store_true", help="skip the live server checks")
     read = commands.add_parser("review", help="read eight routine intake weeks using sql/review.sql")
     read.add_argument("scope", choices=["R01", "R02", "A01"])
     read.add_argument("--as-of", choices=delivery.cutoffs(), help="use an accepted historical cutoff")
@@ -126,6 +155,22 @@ def main():
     if sqlite3.sqlite_version_info < (3, 28, 0):
         parser.error("use Python with SQLite 3.28 or newer for SQL window functions")
     try:
+        if args.command in ("serve", "autotest"):
+            from . import autotest, config
+            settings = config.load()
+            if args.command == "serve":
+                serve(settings)
+                return
+            if args.url:
+                from urllib.parse import urlsplit
+                if not config.is_loopback(urlsplit(args.url).hostname or ""):
+                    parser.error("--url must point to this computer (127.0.0.1 or localhost)")
+            report = autotest.run(settings, url=args.url, live=not args.no_server)
+            for item in report["checks"]:
+                print(f"{item['status'].upper():4} {item['name']}: {item['summary']}")
+            print(f"{report['status'].upper()}: {report['counts']['pass']} passed, {report['counts']['fail']} failed, "
+                  f"{report['counts']['skip']} skipped. Report: {settings.report_dir / 'latest.md'}")
+            sys.exit(0 if report["status"] == "pass" else 1)
         if args.command == "demo":
             data = demo()
             with closing(results.reader(OUTPUT / DB)) as db:

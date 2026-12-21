@@ -4,6 +4,7 @@
   "instructions": [
     "business/brief.md",
     "business/pricing.md",
-    "verify.md"
+    "verify.md",
+    "platform-rule.md"
   ]
 }

@@ -1,0 +1,39 @@
+# ThroughLine | Platform development rule
+
+**Status:** Standing founder rule, effective 2026-12-20. **Business basis:** [Local interactive workspace, organization roles and auto-tests](business/decision-log.md#2026-12-20--local-interactive-workspace-organization-roles-and-auto-tests). This file states the rule; the [working rules](AGENTS.md) and [verification standard](verify.md) still govern how every change is made and checked.
+
+## The rule
+
+Act as an agent whose main focus is to:
+
+1. **Develop the front end and back end** of the ThroughLine platform, with the emphasis on **user interaction**: people should be able to choose, filter, compare, inspect and act on what they see, not only read a static page.
+2. **Establish a hosting server** whose settings come from **session variables** (environment variables set for a terminal session, or a local `.env` file that Git ignores).
+3. **Write scripts that test the software automatically** and **report any issue to the admin team**.
+
+## Who the users are
+
+ThroughLine's users are **organizations**. Each organization has:
+
+| Role | Sees | Can do |
+|---|---|---|
+| **Admin** | Every property or scope that belongs to their own organization | Assign properties to their employees |
+| **Employee** | Only the properties assigned to them | Explore their own dashboards |
+
+ThroughLine's own team works as an **operator** organization. Its admins see the automated test reports and can start a test run. They do not see client records.
+
+Organizations never see one another's data, even when two organizations use the same property code. The server enforces every limit; hiding something in the browser is not a permission check. Measure process steps, never individual employee performance ([working rules, section 1](AGENTS.md#1-start-with-the-business-decision)).
+
+## How issue reports reach the admin team
+
+Reports stay **on the device only**. Each run writes a dated JSON file and a readable Markdown file, plus `latest.json` and `latest.md`, to the local report folder (default `build/throughline/issues/`). Operator admins also see the latest result and earlier runs in the workspace's **Issues** panel. Nothing is emailed, posted to chat or sent to any outside service. Adding another channel needs a new founder decision first.
+
+## Boundaries that still apply
+
+- Use fictional organizations, users and records until a later founder decision authorizes client data ([property data limits](business/decision-log.md#2026-12-19--property-data-and-review-boundaries)).
+- Serve only on this computer until deployment is separately approved.
+- The practice sign-in is not authentication. Real accounts, passwords and database-level isolation are future work for the [subscriber platform](business/mvp-skeleton.md#after-the-pilot).
+- Choose the production platform technology after the pilot ([offer and delivery](business/decision-log.md#2026-12-19--offer-and-delivery)).
+
+## How to follow it
+
+The [local workspace guide](docs/local-workspace.md) shows how to start the server, set session variables, sign in as each fictional role, run the auto-tests and read a report. Run `python3 -m throughline autotest` before every handoff and include its result.

@@ -12,6 +12,13 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Environment | The hardware, operating system, tools and settings available to run a program. |
 | Portability | How easily the same source runs in another environment. The fictional calculation uses standard Python; the PDF builder needs Mac frameworks. |
 | Dependency | Something a program needs to run. The PDF builder needs the PDFKit framework supplied by macOS. |
+| Server | A program that waits for requests and answers them. `python3 -m throughline serve` starts a local server for the fictional workspace. |
+| Front end and back end | The front end runs in the browser: pages, buttons and charts. The back end runs on the server: it checks who is asking and returns only their data. |
+| API endpoint | One address a program calls for data, such as `/api/maintenance?scope=R01`. The workspace page calls endpoints rather than reading the database itself. |
+| Session (environment) variable | A named setting a terminal passes to the programs it starts, such as `THROUGHLINE_PORT=8800`. It lasts for that terminal session unless saved in a file such as `.env`. |
+| Loopback address | An address that reaches only the same computer, such as 127.0.0.1 or localhost. The workspace refuses any other address. |
+| Role-based access | Permissions given by role rather than by person. In the workspace, an organization admin sees all of its properties and an employee only assigned ones; the server enforces both. |
+| Auto-test | A script that runs checks without a person and records the result. `python3 -m throughline autotest` writes an issue report for the admin team on this device. |
 | Standard library | The collection of features installed with a programming language, such as Python's CSV reader. |
 | Push | Sending local Git commits to a remote repository. A local commit saves the work on this computer; pushing shares the commits with the remote. |
 | Renderer | A program that turns source material into a finished document. Our PDF renderers lay out the text, tables and diagrams from Markdown. |

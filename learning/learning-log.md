@@ -18,7 +18,7 @@ Open [AGENTS.md](../AGENTS.md). The title names the document, section headings g
 
 ## 2026-12-17 — Instructions and settings
 
-`AGENTS.md` explains how to work with you. `opencode.jsonc` sets the development model and names the business documents and the [verification rule](../verify.md) OpenCode should load. Changing the teaching style belongs in the first file; changing the default model belongs in the second.
+`AGENTS.md` explains how to work with you. `opencode.jsonc` sets the development model and names the business documents, the [verification rule](../verify.md) and the [platform development rule](../platform-rule.md) OpenCode should load. Changing the teaching style belongs in the first file; changing the default model belongs in the second.
 
 ## 2026-12-17 — Choosing a stakeholder document
 
@@ -105,3 +105,18 @@ python3 -m throughline check-history
 3. **Together:** Compare `review R01 --as-of 2026-09-28` and `review R01 --as-of 2026-10-05`. Rebuild both reports and verify the earlier cutoff does not change.
 
 The test suite also removes a source file, tries a skipped cutoff, retries an accepted delivery and checks that a failed operation leaves previous data intact. These controls cover only the fictional exercise, not permissions, file security or production data retention.
+
+## 2026-12-20 — Roles, a local server and automated issue reports
+
+The [interactive workspace](../docs/local-workspace.md) puts the fictional backend behind a local server. ThroughLine's users are organizations with admins and employees, so the server decides what each person may see before any data leaves it.
+
+```sh
+python3 -m throughline serve
+python3 -m throughline autotest
+```
+
+1. **Richard:** Sign in as the rental coordinator and then the leasing employee at the second firm. Both have "R01" in their assignments. Explain why only one sees data, and connect it to the architecture note about combining codes across portfolios.
+2. **Lloyd:** Read `allowed()` in [access.py](../throughline/access.py) and `restrict()` in [server.py](../throughline/server.py). Find where a hidden scope is removed before the response is written, not just hidden on the page.
+3. **Together:** Break something on purpose, such as changing the expected R01 median in [autotest.py](../throughline/autotest.py) to 38. Run `autotest`, open `build/throughline/issues/latest.md`, read the issue and the command to reproduce it, then undo the change and run it again.
+
+A green report says the listed checks passed. It does not prove the sign-in is secure or that the server is ready for a network or client data.
