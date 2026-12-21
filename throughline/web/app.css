@@ -304,3 +304,19 @@ details.method summary { cursor: pointer; font-weight: 600 }
 }
 .alert-body .segmented { flex-wrap: wrap }
 .buttons-row { display: flex; gap: 8px; flex-wrap: wrap }
+
+/* Phase 2.5: plain-language summary and freshness */
+.plain-summary { border: 1px solid var(--line, #d8e0de); border-radius: 10px; padding: 14px 18px; margin: 12px 0; background: #fbfcfc; }
+.plain-summary h3 { margin-top: 0; }
+.plain-summary dl { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 8px 18px; margin: 0; }
+.plain-summary .qa { display: contents; }
+.plain-summary dt { font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.plain-summary dd { margin: 0; }
+.qa-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%; background: #e4ecea; font-size: 12px; }
+.qa-tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #eef2f1; }
+.qa-tag.observed { background: #fde8e6; color: #8c2b20; }
+.qa-tag.gap { background: #fcf0dc; color: #7a4b00; }
+.qa-tag.quiet { background: #e3f1e8; color: #1f5e37; }
+.qa-tag.rec { background: #e6eef8; color: #22466e; }
+.callout.warn { background: #fcf0dc; border-left: 4px solid #c98a1b; }
+@media (max-width: 720px) { .plain-summary dl { grid-template-columns: 1fr; } }

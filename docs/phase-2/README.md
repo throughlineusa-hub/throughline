@@ -44,7 +44,7 @@ python3 -m throughline monitor --status
 
 - [ ] Expect 20 tests ending in `OK` in about 90 seconds. They cover correct detection, false-positive prevention, missing, stale and conflicting data, insufficient history and small groups, duplicate prevention, resolution and recurrence, organization and employee limits, interrupted processing and recovery, preservation of earlier evidence, no-alert situations and a failed backtest that blocks the live run.
 - [ ] `monitor --status` lists recent runs in UTC and every alert with its priority and status, without starting a run.
-- [ ] Sign in as `operator` and choose **Issues → Run auto-tests now**, or run `python3 -m throughline autotest`. Expect **27 passed, 0 failed, 0 skipped**, including **Monitoring: worked answers, access, restart and a broken report** and **Server: alert access**.
+- [ ] Sign in as `operator` and choose **Issues → Run auto-tests now**, or run `python3 -m throughline autotest`. Expect **30 passed, 0 failed, 0 skipped** (27 when Phase 2 was saved; Phase 2.5 added three checks), including **Monitoring: worked answers, access, restart and a broken report** and **Server: alert access**.
 
 ## Saved demonstration
 

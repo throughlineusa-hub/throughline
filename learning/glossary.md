@@ -35,6 +35,15 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Idempotent | Giving the same result however many times it runs. Monitoring the same cutoffs again adds no alert and no evidence. |
 | Fingerprint (digest) | A short code computed from content (SHA-256). If any character of recorded evidence changed, its fingerprint would differ, so the backtests can prove nothing was rewritten. |
 | Database trigger | A rule inside the database that runs on a change. Triggers refuse any edit or deletion of alert evidence and the audit trail. |
+| Traceability | Being able to follow a number back to its source file, reporting cutoff, calculation version and rule version. **Verify this finding** shows this for every ThroughLine result. |
+| Independent check | Comparing a result with an answer worked out another way, such as by hand. Running the same code twice only proves it is consistent, not correct. |
+| Rule limitation | A case where the code follows the written rule exactly, but the rule misses something a careful reviewer would want, such as a seasonal dip. It needs a founder decision, not a bug fix. |
+| False alarm and miss | A false alarm (false positive) flags something that needs no action; a miss (false negative) stays quiet about something that does. The validation counts both against a reviewer's view. |
+| Floating point | How computers store decimals in binary. 94.0 − 94.6 comes out as −0.5999…, so ThroughLine compares reported decimals with Python's `Decimal` at thresholds. |
+| Zero denominator | Dividing by nothing, such as collection with no rent due. ThroughLine returns unknown, using SQL's `NULLIF(x, 0)`, never 0% or 100%. |
+| Session revision | A counter of security events for an account. A password reset or disable raises it, so sessions opened earlier stop working at once. |
+| Recovery time and data loss | How long it takes to be working again after damage, and what was written after the last good copy and is gone. |
+| Readiness | Whether the evidence supports a use: development, fictional demonstration, pilot or production. Each needs its own evidence. |
 | Health check | A quick request that asks a server whether it is working. The keep-alive asks `/api/health` every 10 seconds. |
 | Keep-alive | A small program that keeps the workspace running: it starts the server when nothing answers, restarts one it started after a crash or 3 failed health checks, and records outages on the device. |
 | Login agent | A definition the Mac runs when you sign in. `python3 -m throughline keepalive install` adds one for the keep-alive; `keepalive uninstall` removes it. |

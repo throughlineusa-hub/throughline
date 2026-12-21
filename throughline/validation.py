@@ -58,6 +58,12 @@ def check_calculations():
                                              ("first_visit", 6, 5, 2, 10), ("after_visit", 6, 5, 10, 18),
                                              ("completion", 6, 6, 14, 20)):
         cases.append((stages[name], dict(eligible=eligible, known=known, median_hours=median, p90_hours=p90)))
+    # Zero denominators: no rent due and no stock must give unknown rates, never 0% or 100%.
+    with closing(sqlite3.connect(":memory:")) as db:
+        example(db)
+        db.execute("UPDATE monthly SET rent_due_cents=0, rent_collected_cents=0, occupied=0, vacant=0, unknown=100")
+        empty = results.snapshot(db)["monthly"][0]
+    cases.append((empty, dict(collection_pct=None, occupancy_pct=None, vacancy_pct=None)))
     for row, expected in cases:
         for k, v in expected.items():
             if row[k] != v:
@@ -121,6 +127,127 @@ def score():
     return totals, disagreements
 
 
+# ---- named business scenarios ---------------------------------------------------------
+# Each case states two independent expectations, written by hand before running the engine:
+#   by_rule  what the written rule says should happen (a disagreement is a defect);
+#   reviewer what a careful analyst would want to see for the business question
+#            (attention, quiet or held). When the two differ the rule works as written,
+#            but the case shows a limitation of the rule itself. Limitations are reported
+#            for founder review; they never change the rule automatically.
+ATTENTION, QUIET, HELD = "attention", "quiet", "held"
+REVIEW = {"problem": ATTENTION, "no_action": QUIET, "missing": HELD, "withheld": HELD}
+
+CATALOG = [
+    # name, category, rule, series (oldest first), params, by_rule, reviewer, note
+    ("Steady occupancy", "Normal operating conditions", "monthly.occupancy",
+     [95.0, 95.4, 94.8, 95.1], {}, "no_action", QUIET,
+     "95.1% sits inside the 94.8-95.4% baseline and the months do not fall three times in a row."),
+    ("Occupancy drops sharply", "Genuine operational deterioration", "monthly.occupancy",
+     [95.0, 95.2, 94.9, 91.0], {}, "problem", ATTENTION,
+     "91.0% is 3.9 points below the lowest baseline month (94.9%), more than the 1.5-point margin."),
+    ("Occupancy slides three months running", "Gradual deterioration", "monthly.occupancy",
+     [96.0, 95.4, 94.8, 94.2], {}, "problem", ATTENTION,
+     "Each month is lower; the total fall of 1.8 points meets the 1.5-point margin."),
+    ("Occupancy slides too slowly to notice", "Gradual deterioration", "monthly.occupancy",
+     [96.4, 96.0, 95.6, 95.2, 94.8, 94.4], {}, "no_action", ATTENTION,
+     "Five falling months total 2.0 points, but the rule only sees the last three moves (1.2 points)."),
+    ("One-month dip", "Temporary fluctuation", "monthly.occupancy",
+     [95.0, 95.2, 95.1, 92.8], {}, "problem", ATTENTION,
+     "At this cutoff nobody can know the dip is temporary; 2.2 points below the baseline deserves a look."),
+    ("Dip recovers the next month", "Temporary fluctuation", "monthly.occupancy",
+     [95.2, 95.1, 92.8, 95.0], {}, "no_action", QUIET,
+     "95.0% is back inside the 92.8-95.2% baseline; the earlier alert stays for review, not deleted."),
+    ("Occupancy improving", "Improving performance", "monthly.occupancy",
+     [93.0, 93.8, 94.5, 95.6], {}, "no_action", QUIET,
+     "Rising occupancy is the favorable direction; the rule raises nothing."),
+    ("Make-ready time improving", "Improving performance", "monthly.make_ready",
+     [9.0, 8.0, 7.0, 4.0], {}, "no_action", QUIET,
+     "Shorter make-ready is favorable; a large favorable change is not an alert."),
+    ("Every August dips", "Seasonal variation", "monthly.occupancy",
+     [96.0, 96.2, 95.9, 93.5], {}, "problem", QUIET,
+     "If August is always low, the three-month baseline cannot know that; a same-month-last-year "
+     "comparison would. The rule flags it anyway."),
+    ("Survey with four replies", "Small sample sizes", "monthly.satisfaction",
+     [4.1, 4.2, 4.0, "small"], {}, "withheld", HELD,
+     "Fewer than five replies are withheld; no comparison and no hint of the value."),
+    ("First visits in a tiny week", "Small sample sizes", "maintenance.first_visit",
+     [20, 21, 19, 22, 30, "small", 31, 33], {}, "withheld", HELD,
+     "One recent week is below the group minimum; the eight-week comparison is held."),
+    ("July rent totals never arrived", "Missing and inconsistent records", "monthly.collection",
+     [97.0, 96.8, None, 97.1], {}, "missing", HELD,
+     "An unknown month holds the comparison; it is never read as 0% collected."),
+    ("Latest month missing", "Missing and inconsistent records", "monthly.vacancy",
+     [5.0, 5.2, 4.9, None], {}, "missing", HELD, "No latest value means nothing can be compared."),
+    ("A 140-day lease-up", "Extreme values", "monthly.days_to_lease",
+     [12, 14, 13, 140], {}, "problem", ATTENTION, "126 days beyond the baseline is flagged."),
+    ("One extreme month hides a doubling", "Extreme values", "monthly.days_to_lease",
+     [12, 140, 13, 30], {}, "no_action", ATTENTION,
+     "30 days is more than double the usual 13, but one 140-day month in the baseline widens the range "
+     "so far that the rule stays quiet."),
+    ("No rent due this month", "Zero denominators", "monthly.collection",
+     [97.0, 96.8, 97.2, None], {}, "missing", HELD,
+     "With zero rent due the SQL divides by NULLIF(0) and returns unknown, never 0% or 100% "
+     "(checked against SQL in check_calculations)."),
+    ("Fall exactly equal to the margin", "Threshold boundaries", "monthly.occupancy",
+     [94.6, 94.4, 94.2, 94.0], {"margin": 0.6}, "problem", ATTENTION,
+     "Three falls totaling exactly 0.6 points meet 'at least the margin'. Binary floating point "
+     "once read this as 0.5999 and missed it."),
+    ("Gap exactly equal to the margin", "Threshold boundaries", "monthly.occupancy",
+     [95.0, 95.0, 95.0, 93.5], {}, "no_action", QUIET,
+     "1.5 points below the baseline is not 'more than' 1.5, so the range test stays quiet. Note the trend "
+     "test uses 'at least' the margin: the two edges differ, which the rule file should state plainly."),
+    ("Recent weeks just above the earlier ones", "Threshold boundaries", "maintenance.first_visit",
+     [10, 12, 11, 10, 12.01, 13, 14, 15], {}, "problem", ATTENTION,
+     "Every recent week is above every earlier week by 0.01 h, more than the 0 h setting."),
+    ("Occupancy up while collection falls", "Conflicting indicators", "monthly.collection",
+     [97.0, 97.2, 96.9, 94.0], {}, "problem", ATTENTION,
+     "Measures are checked one at a time; a strong occupancy month does not cancel a collection drop."),
+    ("Occupancy up while collection falls (occupancy side)", "Conflicting indicators", "monthly.occupancy",
+     [94.0, 94.5, 95.0, 96.0], {}, "no_action", QUIET, "The occupancy side of the same property is favorable."),
+    ("Waits return after a quiet period", "Previously resolved problems recurring", "maintenance.first_visit",
+     [18, 20, 19, 17, 31, 33, 30, 34], {}, "problem", ATTENTION,
+     "The rule fires again; the alert lifecycle reopens a resolved alert only at a later cutoff "
+     "(tests/test_monitoring.py LifecycleTests)."),
+    ("Faster closures while open work grows", "Completed work faster while unfinished work grows",
+     "maintenance.first_visit", [20, 21, 19, 22, 15, 14, 13, 12], {}, "no_action", ATTENTION,
+     "Medians use closed requests only. If quick jobs close while hard ones wait, the median falls and "
+     "the rule sees an improvement. The evidence shows open counts beside the medians, but no rule watches them."),
+]
+
+
+def catalog():
+    """Run every named scenario and classify it. Returns (rows, totals)."""
+    defaults = monitoring.load_rules()
+    rows, totals = [], Counter()
+    for name, category, rule_id, values, params, by_rule, reviewer, note in CATALOG:
+        rules = monitoring.effective(defaults, {rule_id: {"params": params}} if params else {})
+        rule = next(r for r in rules["rules"] if r["id"] == rule_id)
+        points = []
+        for i, v in enumerate(values):
+            status = "withheld" if v == "small" else "unknown" if v is None else "known"
+            points.append(dict(period=f"2026-{i + 1:02}-01", label=f"P{i + 1}", known=6, eligible=6, status=status,
+                               cause="small_group" if v == "small" else "coverage",
+                               value=v if status == "known" else None))
+        actual = monitoring.METHODS[rule["method"]](rule, points, None, None, None)["kind"]
+        if actual != by_rule:
+            verdict = "defect"
+        elif REVIEW[by_rule] != reviewer:
+            verdict = "rule limitation"
+        else:
+            verdict = "agrees"
+        if REVIEW[actual] == HELD:
+            totals["held"] += 1
+        elif reviewer == ATTENTION:
+            totals["detected" if actual == "problem" else "missed"] += 1
+        elif reviewer == QUIET:
+            totals["false_alarm" if actual == "problem" else "correct_quiet"] += 1
+        totals[verdict] += 1
+        rows.append(dict(name=name, category=category, rule=rule_id, expected=by_rule, actual=actual,
+                         reviewer=reviewer, verdict=verdict, note=note))
+    totals["cases"] = len(rows)
+    return rows, totals
+
+
 if __name__ == "__main__":
     print(f"Fictional independent calculations: {check_calculations()} matched.")
     counts, errors = score()
@@ -128,4 +255,13 @@ if __name__ == "__main__":
         "cases", "detected", "correct_quiet", "false_positive", "false_negative", "missing", "withheld")))
     for error in errors:
         print("Rule, series, expected, actual:", error)
-    raise SystemExit(bool(errors))
+    rows, totals = catalog()
+    for row in rows:
+        if row["verdict"] != "agrees":
+            print(f"  {row['verdict'].upper()}: {row['name']} ({row['category']}): {row['note']}")
+    # Last line is the summary the auto-test shows.
+    print(f"Named business scenarios: {totals['cases']} · rule agreed with the hand answer in "
+          f"{totals['cases'] - totals['defect']} · detected {totals['detected']} · missed {totals['missed']} · "
+          f"false alarms {totals['false_alarm']} · correctly quiet {totals['correct_quiet']} · held {totals['held']} · "
+          f"{totals['rule limitation']} rule limitations for founder review")
+    raise SystemExit(bool(errors) or bool(totals["defect"]))

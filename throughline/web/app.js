@@ -1071,7 +1071,8 @@ async function alertListView(body) {
     });
     put(results, h("section", { class: "card grid alert-list" },
       h("div", { class: "run-heading" }, h("h2", {}, `${data.alerts.length} ${data.alerts.length === 1 ? "alert" : "alerts"}`),
-        h("span", { class: "muted" }, data.latest_cutoff ? `Latest evaluated: ${cutoffLabel(data.latest_cutoff)}` : "")),
+        h("span", { class: "muted" }, data.latest_cutoff ? `Monitoring last checked the verified ${cutoffLabel(data.latest_cutoff)}` : "")),
+      freshness(data.latest_cutoff),
       data.alerts.length ? h("div", { class: "scroll" }, h("table", { class: "left" }, h("thead", {}, h("tr", {}, heads)),
         h("tbody", {}, rows))) : h("p", { class: "muted" }, "No alerts match these filters. Clear filters to see every alert for your properties."),
       h("p", { class: "note" }, "Cutoffs are the weekly reporting dates (records before that day). Resolving an alert records " +
@@ -1213,6 +1214,7 @@ function renderDetail(d, holder, refresh, index) {
       `alert ${a.id}, ${record.cutoff}`), picker,
     latest ? null : h("p", { class: "callout" }, `You are reading the evidence exactly as it was recorded at the ${cutoffLabel(record.cutoff)}. ` +
       "Later runs never change it."),
+    plainSummary(a, b, record),
     h("div", { class: "stats facts" },
       fact("Current value", b.current ? b.current.display : "—", b.current ? b.current.label : ""),
       fact("Historical baseline", b.baseline ? b.baseline.display : "Not compared", b.baseline ? b.baseline.label : "A gap holds the comparison"),
@@ -1243,6 +1245,52 @@ function renderDetail(d, holder, refresh, index) {
     table(["When", "By", "What", "Cutoff", "Note"], d.events.slice().reverse().map(e => [when(e.at), e.actor,
       `${EVENT_LABEL[e.action] || e.action}${e.from_status || e.to_status ? ` · ${[e.from_status, e.to_status].filter(Boolean).join(" → ").replaceAll("_", " ")}` : ""}`,
       e.cutoff ? short(e.cutoff) : "—", e.note || "—"]), { left: true })));
+}
+
+// Results are only as current as the last monitoring run. Say so when a newer verified report has not been checked.
+function freshness(checked) {
+  const published = state.cutoffs.length ? state.cutoffs[state.cutoffs.length - 1] : null;
+  if (!checked) return h("p", { class: "callout warn", role: "status" }, h("b", {}, "Results awaiting verification. "),
+    "Monitoring has not checked any verified report yet, so there is nothing to show. An admin can run it from Monitoring runs.");
+  if (published && checked < published) return h("p", { class: "callout warn", role: "status" },
+    h("b", {}, "Outdated: results awaiting verification. "),
+    `The ${cutoffLabel(published)} report is verified, but monitoring last checked the ${cutoffLabel(checked)}. ` +
+    "Treat these alerts as of that earlier date until monitoring runs again.");
+  return null;
+}
+
+// The eight questions a business owner asks of any finding, answered from the recorded evidence only.
+const ANSWER_TYPE = { problem: ["Verified observation", "observed"], missing: ["Missing information", "gap"],
+  withheld: ["Withheld result", "gap"], no_action: ["No action needed", "quiet"] };
+function plainSummary(a, b, record) {
+  const [typeLabel, tone] = ANSWER_TYPE[a.kind] || ["Awaiting verification", "gap"];
+  const compared = !!b.baseline;
+  const missing = a.kind === "problem" || a.kind === "no_action"
+    ? "No period in this comparison is missing or withheld. Records without a time are counted under question 3."
+    : b.completeness || b.what;
+  const row = (n, q, tag, text, extra) => h("div", { class: "qa" },
+    h("dt", {}, h("span", { class: "qa-n", "aria-hidden": "true" }, n), q),
+    h("dd", {}, tag ? h("span", { class: `qa-tag ${tag[1]}` }, tag[0]) : null, " ", text, extra || null));
+  return h("section", { class: "plain-summary", "aria-label": "Plain-language summary" },
+    h("h3", {}, "In plain language"),
+    h("dl", {},
+      row(1, "What happened?", [typeLabel, tone], b.what),
+      row(2, "Why does it deserve attention?", null, b.why),
+      row(3, "How reliable is the information?", null, (compared ? "Every period in the comparison was reportable. " :
+        "The comparison was not made. ") + (b.completeness || ""),
+        h("span", { class: "muted" }, ` Recorded ${when(record.recorded_at)} from the verified ${cutoffLabel(record.cutoff)} report; ` +
+          `evidence ID ${record.digest.slice(0, 12)}. Use “Verify this finding” to rebuild it.`)),
+      row(4, "What evidence supports it?", null, compared
+        ? `Current ${b.current ? b.current.display : "value unavailable"} against a baseline of ${b.baseline.display}.`
+        : "No comparison is shown, because a gap would make it misleading."),
+      row(5, "What information is missing?", a.kind === "missing" ? ["Missing information", "gap"] :
+        a.kind === "withheld" ? ["Withheld result", "gap"] : null, missing),
+      row(6, "What should be investigated?", ["Recommendation", "rec"], b.steps[0] || "No investigation is needed.",
+        b.hypotheses.length ? h("span", { class: "muted" }, ` Possible explanations are listed below as hypotheses, not findings.`) : null),
+      row(7, "What decision remains with the business?", null,
+        "Whether to act, what to change, who owns it and when to review it. ThroughLine prepares evidence; it does not decide, " +
+        "establish a cause or rank staff."),
+      row(8, "What should be measured afterward?", null, b.review_next || "The same measure at the next cutoff.")));
 }
 
 // A short signed figure for the change card; the full sentence sits underneath it.

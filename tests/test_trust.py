@@ -18,10 +18,26 @@ from throughline import pipeline, results, server, validation, verification
 
 class IndependentAnswers(unittest.TestCase):
     def test_additional_cases(self):
-        self.assertEqual(validation.check_calculations(), 37)
+        self.assertEqual(validation.check_calculations(), 40)
         scores, errors = validation.score()
         self.assertEqual(errors, [])
         self.assertEqual(dict(scores), dict(cases=54, detected=12, correct_quiet=22, missing=11, withheld=9))
+
+    def test_named_business_scenarios(self):
+        rows, totals = validation.catalog()
+        self.assertEqual(totals["defect"], 0, [r for r in rows if r["verdict"] == "defect"])
+        categories = {r["category"] for r in rows}
+        for needed in ("Normal operating conditions", "Genuine operational deterioration", "Gradual deterioration",
+                       "Temporary fluctuation", "Improving performance", "Seasonal variation", "Small sample sizes",
+                       "Missing and inconsistent records", "Extreme values", "Zero denominators", "Threshold boundaries",
+                       "Conflicting indicators", "Previously resolved problems recurring",
+                       "Completed work faster while unfinished work grows"):
+            self.assertIn(needed, categories)
+        self.assertEqual({k: totals[k] for k in ("cases", "detected", "missed", "false_alarm", "correct_quiet", "held")},
+                         dict(cases=23, detected=8, missed=3, false_alarm=1, correct_quiet=6, held=5))
+        self.assertEqual(sorted(r["name"] for r in rows if r["verdict"] == "rule limitation"),
+                         ["Every August dips", "Faster closures while open work grows",
+                          "Occupancy slides too slowly to notice", "One extreme month hides a doubling"])
 
     def test_suppression_covers_related_values_and_verification(self):
         with closing(sqlite3.connect(":memory:")) as db:
@@ -197,6 +213,19 @@ class TrustWorkspace(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertNotIn(note, json.dumps(result))
         self.assertNotIn("org1.admin", json.dumps(result))
+
+    def test_workspace_page_answers_the_buyer_questions(self):
+        """A static interface check: the served script carries the plain-language summary and freshness warning."""
+        script = (Path(server.__file__).parent / "web" / "app.js").read_text(encoding="utf-8")
+        for text in ("What happened?", "Why does it deserve attention?", "How reliable is the information?",
+                     "What evidence supports it?", "What information is missing?", "What should be investigated?",
+                     "What decision remains with the business?", "What should be measured afterward?",
+                     "Verified observation", "Missing information", "Withheld result", "No action needed",
+                     "Results awaiting verification", "Possible explanations", "Verify this finding",
+                     "it does not show that the business outcome improved"):
+            self.assertIn(text, script)
+        for misleading in ("confidence score", "guaranteed", "proves improvement"):
+            self.assertNotIn(misleading, script.lower())
 
     def test_wrong_verification_result_reaches_operator_report(self):
         client = autotest.Client(self.private.url)

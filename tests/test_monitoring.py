@@ -368,6 +368,21 @@ class GateAndRecoveryTests(Base):
         self.assertEqual(done["status"], "failed")
         self.assertFalse((empty / alerts.ALERTS).exists())
 
+    def test_failed_monitoring_after_successful_reporting_keeps_both_states(self):
+        """Phase 2.5, stage 5: reporting succeeds, monitoring breaks; reports stay published, alerts unchanged."""
+        self.run_monitoring()
+        reports = automation._files(self.folder / "history")
+        before = digest(self.folder / alerts.ALERTS)
+        with patch.object(monitoring, "evaluate", side_effect=RuntimeError("engine fault")):
+            done = automation.run(self.folder, "Test", monitor=True)
+        self.assertEqual(done["status"], "success")
+        self.assertEqual(done["monitoring"]["status"], "failed")
+        self.assertNotIn("engine fault", done["monitoring"]["message"])  # no internals in the admin's message
+        self.assertEqual(automation._files(self.folder / "history"), reports)
+        self.assertEqual(digest(self.folder / alerts.ALERTS), before)
+        retry = self.run_monitoring()
+        self.assertEqual((retry["status"], retry["new_alerts"], retry["evidence"]), ("success", 0, 0))
+
     def test_reporting_run_chains_monitoring_and_cli(self):
         fresh = self.folder.parent / "fresh"
         delivery.prepare(fresh / "inbox")

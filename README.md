@@ -37,6 +37,8 @@ python3 -m throughline review R01 --as-of 2026-09-28
 
 **[Phase 1 testing checklist and screenshots](docs/phase-1/README.md)** — run the workflow, check the fictional figures and permissions, and reproduce a failure and successful retry.
 
+**[Phase 2.5 testing checklist, integrity assessment and screenshots](docs/phase-2.5/README.md)** — verify a finding yourself with **Verify this finding**, check the independent answers (`python3 -m throughline.validation`), run the recovery exercise (`python3 -m throughline.recovery`) and read the risk register, readiness assessment and release procedure.
+
 **[Phase 2 testing checklist and screenshots](docs/phase-2/README.md)** — check KPI monitoring in the Alert Center: the worked alerts, held comparisons, review and audit trail, access limits, a failed backtest and recovery.
 
 After the exercises above, start the server. Sign-in and the full tests need a [Python build with `hashlib.scrypt`](docs/running-on-different-machines.md#choose-the-task), the function used to protect practice passwords. Use a second Terminal window for the software checks.

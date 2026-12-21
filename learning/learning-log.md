@@ -178,3 +178,16 @@ The [Phase 2 decision](../business/decision-log.md#2026-12-21--phase-2-fictional
 3. **Together:** Run `python3 -m throughline monitor --status`, then compare the time from detection to your first review in **Monitoring runs → Work measures** with how long the same check takes by hand from the Maintenance tab. Record both, as process times, never as one person's speed.
 
 While this was built, the new tests caught two real problems: alerts for missing data had no hypotheses at all, and a wording change in the code would have stopped every later run because earlier evidence could no longer be reproduced. The engine now carries a version, so earlier evidence stays under the version that produced it.
+
+## 2026-12-21 — Trust you can check: verification, independent answers and recovery
+
+The [Phase 2.5 decision](../business/decision-log.md#2026-12-21--phase-25-buyer-trust-and-data-integrity) asked whether a buyer could check a finding before acting on it. The [Phase 2.5 checklist](../docs/phase-2.5/README.md) and [integrity assessment](../docs/phase-2.5/integrity-assessment.md) record what changed.
+
+**What we learned while building it.**
+- **Consistent is not correct.** Every Phase 2 run gave the same answer, yet the threshold rule missed a fall of exactly 0.6 points, because the computer stored 94.0 − 94.6 as −0.5999. Only an answer worked out by hand exposed it. Try it: type `python3` and run `94.0 - 94.6`.
+- **Silence must be recorded.** A property with no rent totals at all produced no check, which looked like "nothing to report". Now it says what is missing.
+- **A rule can be right and still miss things.** Twenty-three business scenarios agree with the written rules, but four show limitations (slow slides, seasons, one extreme month, faster closures hiding growing backlogs). Those go to the founder as proposals; the code does not change its own rules.
+
+1. **Richard:** Run `python3 -m throughline.validation` and read the four RULE LIMITATION lines. For a property firm you know, which would matter most, and what history would you need before changing the rule?
+2. **Lloyd:** Open [`validation.py`](../throughline/validation.py) and find `check_calculations`. Work the first-visit median and P90 for the eight requests by hand using the [walkthrough](../docs/phase-2.5/calculation-walkthrough.md), then compare.
+3. **Together:** Run `python3 -m throughline.recovery`. Which human decisions does it prove survived the restore, and what would be lost if the Mac failed an hour after the last copy?

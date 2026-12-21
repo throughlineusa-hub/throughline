@@ -217,6 +217,19 @@ def check_system_integrity(docs, files, errors):
         "fictional monitoring rules": "synthetic/monitoring-rules.json",
         "monitoring and alert tests": "tests/test_monitoring.py",
         "Phase 2 testing checklist": "docs/phase-2/README.md",
+        "finding verification": "throughline/verification.py",
+        "independent validation": "throughline/validation.py",
+        "recovery exercise": "throughline/recovery.py",
+        "performance measurements": "throughline/benchmark.py",
+        "trust and traceability tests": "tests/test_trust.py",
+        "Phase 2.5 testing checklist": "docs/phase-2.5/README.md",
+        "system integrity assessment": "docs/phase-2.5/integrity-assessment.md",
+        "calculation verification walkthrough": "docs/phase-2.5/calculation-walkthrough.md",
+        "recovery exercise guide": "docs/phase-2.5/recovery-exercise.md",
+        "buyer demonstration": "docs/phase-2.5/buyer-demo.md",
+        "remaining-risk register": "docs/phase-2.5/risk-register.md",
+        "pre-production checklist": "docs/phase-2.5/pre-production-checklist.md",
+        "release procedure": "docs/phase-2.5/release-procedure.md",
     }
     for label, path in system_components.items():
         if path not in files:
@@ -327,6 +340,15 @@ def check_system_integrity(docs, files, errors):
         for token in ("alert center", "python3 -m throughline monitor"):
             if token not in docs.get(name, "").lower():
                 errors.append(f"{name}: missing KPI monitoring control {token!r}")
+    if "phase 2.5 buyer trust and data integrity" not in decision:
+        errors.append("Decision log: record the Phase 2.5 buyer trust and data integrity decision")
+    for name in (VERIFY, "docs/local-workspace.md", "README.md", "docs/phase-2.5/README.md"):
+        for token in ("verify this finding", "python3 -m throughline.validation", "python3 -m throughline.recovery"):
+            if token not in docs.get(name, "").lower():
+                errors.append(f"{name}: missing Phase 2.5 control {token!r}")
+    readiness = docs.get("docs/phase-2.5/integrity-assessment.md", "").lower()
+    if "not production-certified" not in readiness or "| pilot | **not ready**" not in readiness:
+        errors.append("Integrity assessment: state that the prototype is not production-certified and the pilot is not ready")
     if "monitoring-rules.json" not in kpis or "never a target" not in kpis:
         errors.append("business/kpi-register.md: point to the fictional monitoring rules and state they are not targets")
 

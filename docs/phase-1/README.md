@@ -31,7 +31,7 @@ python3 -m unittest discover -s tests -p 'test_automation.py' -v
 ```
 
 - [ ] To reproduce the failure yourself, follow the [isolated retry exercise](../property-backend.md#practice-a-failure-and-retry). Compare the result with the screenshots below.
-- [ ] Sign in as `operator` and select **Issues → Run auto-tests now**, or run `python3 -m throughline autotest` from Terminal. With all three reports verified, expect **27 passed, 0 failed, 0 skipped** (25 when Phase 1 was saved; Phase 2 added two monitoring checks). For a failure, open the check's details and use its reproduction command.
+- [ ] Sign in as `operator` and select **Issues → Run auto-tests now**, or run `python3 -m throughline autotest` from Terminal. With all three reports verified, expect **30 passed, 0 failed, 0 skipped** (25 when Phase 1 was saved; Phases 2 and 2.5 added five checks). For a failure, open the check's details and use its reproduction command.
 
 ## Saved demonstration
 

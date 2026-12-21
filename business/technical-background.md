@@ -1,10 +1,10 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.11 · **Revision date:** December 21, 2026 · **Status:** Proposed design
+**Version:** 0.12 · **Revision date:** December 21, 2026 · **Status:** Proposed design
 
 ThroughLine helps small businesses across industries use existing records to decide where work slows down, what to change and whether it helped. Property-management work can cover residential, commercial, mixed-use and association portfolios.
 
-The offline demonstration turns fictional repair histories and property totals into charts and tables. A practice administrator can run and check three dated reports in the local Automation Center, then review rules-based alerts in a local Alert Center. It accepts only prepared fictional files and keeps the last verified reports available on failure. Live connections and artificial intelligence (AI) integrations are proposed. A subscriber platform is planned after the pilot.
+The offline demonstration turns fictional repair histories and property totals into charts and tables. A practice administrator can run and check three dated reports in the local Automation Center, then review rules-based alerts in a local Alert Center and rebuild any result with Verify this finding. It accepts only prepared fictional files and keeps the last verified reports available on failure. Live connections and artificial intelligence (AI) integrations are proposed. A subscriber platform is planned after the pilot.
 
 ### What to expect each week
 
