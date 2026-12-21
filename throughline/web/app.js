@@ -1781,6 +1781,21 @@ async function reportsView(panel) {
       h("details", { open: d.transitions.length > 0 }, h("summary", {}, `Review history (${d.transitions.length})`),
         d.transitions.length ? table(["When", "From", "To", "Role", "Note"], d.transitions.map(t =>
           [when(t.at), RSTATE[t.from_state], RSTATE[t.to_state], t.role, t.note || "—"]), { left: true }) : h("p", { class: "muted" }, "No review steps yet.")),
+      h("section", {}, h("h3", {}, `Analyst recommendations (${d.recommendations.length})`),
+        h("p", { class: "note" }, "An analyst's judgment, not a verified finding. Visible to the organization's admin and analysts only; " +
+          "kept beside the report, so the report's content never changes."),
+        d.recommendations.length ? h("ul", {}, d.recommendations.map(r => h("li", {},
+          r.finding ? h("b", {}, `${(b.findings.find(f => f.id === r.finding) || {}).title || r.finding}: `) : null, r.text,
+          h("span", { class: "note" }, ` · ${r.actor}, ${when(r.at)}`)))) : h("p", { class: "muted" }, "None yet."),
+        state.me.role === "analyst" && d.state !== "archived" ? h("form", { class: "review-actions", onsubmit: async e => {
+          e.preventDefault();
+          try { paint(await api("/api/reports/recommend", { method: "POST", body: { id: d.id, version: d.version,
+            finding: e.target.finding.value || undefined, text: e.target.text.value } })); toast("Recommendation added."); }
+          catch (err) { toast(err.message); } } },
+          h("select", { name: "finding", "aria-label": "Finding the recommendation is about" }, h("option", { value: "" }, "Whole report"),
+            b.findings.filter(f => f.classification !== "no_action_indicated").map(f => h("option", { value: f.id }, `${f.scope} · ${f.title}`))),
+          h("textarea", { name: "text", class: "wide", rows: 2, maxlength: 1000, required: true, "aria-label": "Recommendation" }),
+          h("button", { type: "submit", class: "secondary" }, "Add recommendation")) : null),
       d.moves.length ? h("section", { class: "review-actions" }, h("h3", {}, "Review and approval"), note,
         h("div", { class: "buttons-row" }, d.moves.map(to => h("button", { type: "button", class: to === "approved" ? "primary" : "secondary",
           onclick: act(to) }, MOVE_LABEL[to])))) : null,

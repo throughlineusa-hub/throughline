@@ -55,6 +55,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 ## Authorized Tools
 
 - `change_review_state` · human approval · `POST /api/reports/status` · roles: org_admin, org_analyst
+- `add_recommendation` · state changing · `POST /api/reports/recommend` · roles: org_analyst
 
 ## Prohibited Tools and Actions
 

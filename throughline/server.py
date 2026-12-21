@@ -759,6 +759,18 @@ class App:
             reports.move, ws.folder, rid, version, body["to"], user["role"], user["username"],
             user["organization"]["firm"], allowed, body.get("note")))
 
+    def report_recommend(self, ctx):
+        user, ws, allowed = self._reports_user(ctx)
+        body = ctx.body or {}
+        if set(body) - {"id", "version", "finding", "text"} or "text" not in body:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send id, version, text and an optional finding")
+        rid, version = self._report_ref(ctx, body)
+        found = self._report_call(reports.detail, ws.folder, rid, version)
+        if found["firm"] != user["organization"]["firm"] or set(found["scopes"]) - set(allowed):
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such report version")
+        return self._with_moves(user, self._report_call(reports.recommend, ws.folder, rid, version, user["role"],
+                                                        user["username"], body.get("finding"), body["text"]))
+
     def report_effort(self, ctx):
         user, ws, allowed = self._reports_user(ctx)
         body = ctx.body or {}
@@ -1000,6 +1012,7 @@ class App:
         ("GET", "/api/reports/detail"): "report_detail",
         ("POST", "/api/reports/status"): "report_status",
         ("POST", "/api/reports/effort"): "report_effort",
+        ("POST", "/api/reports/recommend"): "report_recommend",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",
         ("POST", "/api/org/members"): "add_member",

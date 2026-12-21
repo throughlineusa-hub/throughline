@@ -32,7 +32,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-CON-003 | Decision tracking | consulting | 5 | proposed | TL-CON-001 | 1 (human_approval) | [decision-agent.md](consulting/decision-agent.md) |
 | TL-CON-004 | Outcome measurement | consulting | 5 | proposed | TL-CON-003, TL-DATA-005 | 1 (human_approval) | [outcome-agent.md](consulting/outcome-agent.md) |
 | TL-CON-005 | Value and cost tracking | consulting | 5 | proposed | TL-CON-004 | 1 (human_approval) | [roi-agent.md](consulting/roi-agent.md) |
-| TL-CON-006 | Report review and approval | consulting | 4 | operational | TL-CON-001 | 1 (human_approval) | [report-review-agent.md](consulting/report-review-agent.md) |
+| TL-CON-006 | Report review and approval | consulting | 4 | operational | TL-CON-001 | 2 (human_approval, state_changing) | [report-review-agent.md](consulting/report-review-agent.md) |
 
 ## Used by
 

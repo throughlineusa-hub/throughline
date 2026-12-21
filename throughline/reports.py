@@ -60,6 +60,11 @@ CREATE TABLE IF NOT EXISTS effort (id INTEGER PRIMARY KEY, report_id TEXT NOT NU
     activity TEXT NOT NULL CHECK (activity IN ('manual_preparation','review','correction')),
     minutes INTEGER NOT NULL CHECK (minutes BETWEEN 1 AND 480), at TEXT NOT NULL,
     FOREIGN KEY (report_id, version) REFERENCES versions(report_id, version));
+CREATE TABLE IF NOT EXISTS recommendations (id INTEGER PRIMARY KEY, report_id TEXT NOT NULL, version INTEGER NOT NULL,
+    finding TEXT, text TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 1000), actor TEXT NOT NULL, at TEXT NOT NULL,
+    FOREIGN KEY (report_id, version) REFERENCES versions(report_id, version));
+CREATE TRIGGER IF NOT EXISTS recommendations_keep BEFORE UPDATE ON recommendations BEGIN SELECT RAISE(ABORT, 'recommendations are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS recommendations_stay BEFORE DELETE ON recommendations BEGIN SELECT RAISE(ABORT, 'recommendations are append-only'); END;
 CREATE TABLE IF NOT EXISTS attempts (id INTEGER PRIMARY KEY, at TEXT NOT NULL, cutoff TEXT NOT NULL,
     status TEXT NOT NULL, stage TEXT, message TEXT, ms INTEGER NOT NULL);
 CREATE TRIGGER IF NOT EXISTS versions_keep BEFORE UPDATE ON versions BEGIN SELECT RAISE(ABORT, 'report versions never change'); END;
@@ -480,13 +485,16 @@ def detail(folder, rid, version):
                                             "WHERE report_id=? AND version=? ORDER BY id", (rid, version))]
         effort = {r["activity"]: r["m"] for r in db.execute(
             "SELECT activity, sum(minutes) m FROM effort WHERE report_id=? AND version=? GROUP BY 1", (rid, version))}
+        notes = [dict(r) for r in db.execute("SELECT finding, text, actor, at FROM recommendations "
+                                             "WHERE report_id=? AND version=? ORDER BY id", (rid, version))]
         body = json.loads(row["body"])
         if _digest(body) != row["digest"]:
             raise ReportError(409, "this saved report does not match its fingerprint; restore from a verified backup")
         return {"id": rid, "version": version, "firm": row["firm"], "cutoff": row["cutoff"],
                 "scopes": json.loads(row["scopes"]), "digest": row["digest"], "template": row["template"],
                 "generated_at": row["generated_at"], "generation_ms": row["generation_ms"],
-                "state": _state(db, rid, version), "transitions": trail, "effort_minutes": effort, "body": body}
+                "state": _state(db, rid, version), "transitions": trail, "effort_minutes": effort,
+                "recommendations": notes, "body": body}
 
 
 def move(folder, rid, version, to, role, actor, firm, allowed, note=None):
@@ -512,6 +520,24 @@ def move(folder, rid, version, to, role, actor, firm, allowed, note=None):
             raise ReportError(409, "someone else changed this report; reload it")
         db.execute("INSERT INTO transitions (report_id, version, from_state, to_state, role, actor, at, note) "
                    "VALUES (?,?,?,?,?,?,?,?)", (rid, version, found["state"], to, role, actor, _now(), note))
+    return detail(folder, rid, version)
+
+
+def recommend(folder, rid, version, role, actor, finding, text):
+    """An analyst's free-text recommendation (founder decision). Stored beside the report, never inside it,
+    so the approved content and its fingerprint never change. Visible to the organization's admin and analysts only."""
+    if role != "analyst":
+        raise ReportError(403, "only the organization's analyst adds recommendations")
+    if not isinstance(text, str) or not 1 <= len(text.strip()) <= 1000:
+        raise ReportError(400, "a recommendation is text of 1 to 1,000 characters")
+    found = detail(folder, rid, version)
+    if found["state"] == "archived":
+        raise ReportError(409, "an archived report takes no new recommendations")
+    if finding is not None and finding not in {f["id"] for f in found["body"]["findings"]}:
+        raise ReportError(400, "choose a finding from this report")
+    with closing(_db(folder)) as db, db:
+        db.execute("INSERT INTO recommendations (report_id, version, finding, text, actor, at) VALUES (?,?,?,?,?,?)",
+                   (rid, version, finding, text.strip(), actor, _now()))
     return detail(folder, rid, version)
 
 

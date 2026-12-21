@@ -136,6 +136,7 @@ The **Reports** tab turns verified reports and recorded alerts into a versioned 
 
 - **Organization admin:** choose a cutoff and press **Generate draft**. Three backtests run first; the same inputs never make a second version. Then **Send for review**, and later **Archive**.
 - **Analyst:** **Start review**, **Request corrections** (a note is required), **Mark verified** and **Approve**. Approval reruns the checks and is refused if the evidence changed. Nobody approves their own draft.
+- **Analysts** can also add **recommendations**, for the whole report or one finding. Only the admin and analysts see them; they sit beside the report and never change it.
 - **Employees and operators** have no Reports tab.
 - A workspace whose practice accounts were created before Phase 4 has no analyst yet: as `org1.admin`, open **Team and access**, add a member with the role **Analyst**, and give them the temporary password shown once.
 

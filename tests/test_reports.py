@@ -202,6 +202,20 @@ class Lifecycle(unittest.TestCase):
         finally:
             lock.close()
 
+    def test_only_an_analyst_adds_recommendations_and_the_report_is_unchanged(self):
+        before = reports.detail(*self.ref)["digest"]
+        finding = reports.detail(*self.ref)["body"]["findings"][0]["id"]
+        with self.assertRaises(reports.ReportError):
+            reports.recommend(*self.ref, "admin", "org1.admin", None, "Ask the coordinator.")
+        for bad in ((None, ""), (None, "x" * 1001), ("F-nothere", "Ask.")):
+            with self.assertRaises(reports.ReportError):
+                reports.recommend(*self.ref, "analyst", "org1.analyst", *bad)
+        found = reports.recommend(*self.ref, "analyst", "org1.analyst", finding, "Confirm visit logging first.")
+        self.assertEqual((found["digest"], len(found["recommendations"])), (before, 1))
+        with closing(sqlite3.connect(self.folder / reports.DB)) as db:
+            with self.assertRaises(sqlite3.DatabaseError):
+                db.execute("DELETE FROM recommendations")
+
     def test_effort_is_per_version_and_activity_not_person(self):
         found = reports.record_effort(*self.ref, "review", 20)
         self.assertEqual(found["effort_minutes"], {"review": 20})
@@ -255,6 +269,12 @@ class ServerAccess(unittest.TestCase):
         # Another organization's admin cannot open it, even knowing the id.
         status, _ = self.client("org2.admin").json("/api/reports/detail?" + urlencode(ref))
         self.assertIn(status, (403, 404, 409))
+        note = dict(ref, text="Check visit logging before the next cutoff.")
+        self.assertEqual(admin.json("/api/reports/recommend", method="POST", body=note)[0], 403)
+        self.assertEqual(self.client("org1.rentals").json("/api/reports/recommend", method="POST", body=note)[0], 403)
+        status, found = analyst.json("/api/reports/recommend", method="POST", body=note)
+        self.assertEqual((status, len(found["recommendations"])), (200, 1))
+        self.assertEqual(len(admin.json("/api/reports/detail?" + urlencode(ref))[1]["recommendations"]), 1)
         # An organization admin adds an analyst; an analyst cannot add members or be given scopes.
         status, made = admin.json("/api/org/members", method="POST",
                                   body={"username": "org1.reviewer", "name": "Second analyst", "role": "analyst"})

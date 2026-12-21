@@ -13,7 +13,8 @@
 | Authorization recorded before the work | [Decision log](../../business/decision-log.md#2026-12-21--phase-4-management-reporting-and-analyst-review) |
 | Reports center in the workspace | **Reports** tab: Generate report, Report history, management summary, findings by class, performance overview with chart, data quality, considerations, review history, review and approval, effort minutes, Print |
 | Deterministic generation, sections A to G | [`reports.py`](../../throughline/reports.py) `build`: identification with versions, summary (no health score), performance with counts and both kinds of change, findings with evidence, data quality, considerations, limitations |
-| Findings classification with no new policy | Alert → Attention required; held, missing or withheld → Insufficient information; quiet → No action indicated. Favorable change left out pending a founder decision |
+| Findings classification with no new policy | Alert → Attention required; held, missing or withheld → Insufficient information; quiet → No action indicated (founder confirmed). Favorable change waits for the margin the founder will set |
+| Analyst recommendations | Free text by analysts only, visible to the admin and analysts only, append-only and stored beside the report so its fingerprint never changes |
 | Investigation guidance, never a cause | Ten fields for every Attention required finding, copied from the hypotheses and steps already recorded with the monitoring rule ([TL-CON-002](../../agents/consulting/recommendation-agent.md)) |
 | Analyst review workflow | [TL-CON-006](../../agents/consulting/report-review-agent.md): seven states, append-only history, approval refused on stale evidence, admin cannot approve |
 | Analyst role, operators still excluded | Accounts database version 2 (users table rebuilt to allow `analyst`; tested on a version 1 database); fictional `org1.analyst` |
@@ -72,7 +73,7 @@ Machine time and human time are recorded separately and never per person. In the
 | Area | Assessment |
 |---|---|
 | Fictional demonstration | Ready: generation, review, approval, verification and backup work end to end |
-| Founder decisions open | Classification mapping and free-text analyst recommendations are recommended defaults awaiting confirmation |
+| Founder decisions open | The margin for a Favorable change class |
 | Pilot with a real firm | Not ready: needs approved data use, a client mapping, real analyst accounts and a security review ([risk register](../phase-2.5/risk-register.md)) |
 | Phase 5 | Contracts and tests ready; implementation not started |
 
@@ -106,8 +107,8 @@ Phase 5 dependencies: TL-CON-003 decision tracking, TL-CON-004 outcome measureme
 
 | # | Item | Type | Next step |
 |---:|---|---|---|
-| 1 | Classification mapping awaits founder confirmation | Policy | Confirm or change; no Favorable change class without a margin |
-| 2 | Free-text analyst recommendations not built | Policy | Build if the founder approves, visible to admin and analysts only |
+| 1 | Favorable change class needs a margin | Policy | Founder sets the margin; then add the class with its own tests and backtests |
+| 2 | Analyst recommendations are not checked for causal wording | Known limitation | They are labeled as judgment, not findings; revisit before client release |
 | 3 | Reports are generated only on demand | By design | Keep unless a founder decision approves a schedule |
 | 4 | Print view uses the browser's print to PDF | Known limitation | A dedicated renderer if a client needs one |
 | 5 | Release to a client channel is outside the workspace | By design | Pilot uses the firm's existing portals |

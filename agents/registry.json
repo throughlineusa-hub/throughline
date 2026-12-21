@@ -1698,6 +1698,14 @@
             "org_admin",
             "org_analyst"
           ]
+        },
+        {
+          "name": "add_recommendation",
+          "kind": "state_changing",
+          "entry": "POST /api/reports/recommend",
+          "roles": [
+            "org_analyst"
+          ]
         }
       ],
       "inputs": [
