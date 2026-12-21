@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import automation, database, history, monitoring, results
+from . import automation, database, history, monitoring, pipeline, results
 
 
 ALERTS = "alerts.sqlite"
@@ -146,6 +146,7 @@ def save_setting(folder, rule_id, setting, actor):
     if not isinstance(setting, dict):
         raise ValueError("setting must be an object")
     with closing(connect(folder)) as db:
+        db.execute("BEGIN IMMEDIATE")
         current = settings(db)
         before = current.get(rule_id, {})
         clean = {k: setting[k] for k in monitoring.EDITABLE if k in setting}
@@ -153,7 +154,6 @@ def save_setting(folder, rule_id, setting, actor):
             raise ValueError(f"only {', '.join(monitoring.EDITABLE)} can be changed")
         current[rule_id] = clean
         monitoring.effective(defaults, current)  # refuses anything outside the rule file's limits
-        db.execute("BEGIN IMMEDIATE")
         db.execute("INSERT OR REPLACE INTO rule_settings VALUES (?, ?, ?, ?)",
                    (rule_id, json.dumps(clean, sort_keys=True), _now(), actor))
         db.execute("INSERT INTO rule_changes (rule, at, actor, before, after) VALUES (?, ?, ?, ?, ?)",
@@ -175,6 +175,9 @@ def findings_digest(findings):
 
 def record(db, day, fp, findings, run_id, now):
     """Apply one cutoff's findings inside the caller's transaction. Idempotent for a repeated cutoff."""
+    if not findings or any(f["cutoff"] != day or f["evidence"]["source"] != monitoring.SOURCE.format(day=day)
+                           for f in findings):
+        raise ValueError("finding does not belong to this reporting cutoff")
     counts = Counter()
     seal = findings_digest(findings)
     seen = db.execute("SELECT digest FROM evaluations WHERE cutoff=? AND settings=?", (day, fp)).fetchone()
@@ -187,8 +190,14 @@ def record(db, day, fp, findings, run_id, now):
                     kinds["held"], seal, now, run_id))
         db.executemany("INSERT INTO checks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                        [(day, fp, f["key"], f["rule"], f["kpi"], f["scope"], f["subject"] or "", f["kind"], f["title"])
-                        for f in findings])
+                         for f in findings])
+        db.executemany("INSERT INTO check_evidence VALUES (?, ?, ?, ?, ?)",
+                       [(day, fp, f["key"], monitoring.digest(f), json.dumps(f["evidence"], sort_keys=True, allow_nan=False))
+                        for f in findings if f["kind"] not in monitoring.ALERT_KINDS])
         counts["evaluations"] += 1
+    db.execute("""INSERT INTO selected_evaluation VALUES (?, ?)
+                  ON CONFLICT(cutoff) DO UPDATE SET settings=excluded.settings
+                  WHERE settings<>excluded.settings""", (day, fp))
     # Applying a cutoff again changes nothing unless the settings changed what it found.
     for f in findings:
         if f["kind"] == "held":
@@ -236,6 +245,8 @@ def record(db, day, fp, findings, run_id, now):
         updates = {}
         if day > alert["last_cutoff"]:
             updates.update(last_cutoff=day, last_detected_at=now, title=f["title"], reason=f["reason"])
+        elif day == alert["last_cutoff"] and (alert["title"], alert["reason"]) != (f["title"], f["reason"]):
+            updates.update(title=f["title"], reason=f["reason"])
         if day >= alert["checked_cutoff"]:
             if not alert["present"]:
                 updates["present"] = 1
@@ -258,7 +269,12 @@ def decision_state(db):
     """Everything a run decides, without clock times or row numbers, for comparing runs."""
     if db is None or not db.execute("SELECT 1 FROM sqlite_master WHERE name='alerts'").fetchone():
         return {"alerts": [], "evidence": [], "events": [], "evaluations": []}
+    upgraded = db.execute("SELECT 1 FROM sqlite_master WHERE name='rule_versions'").fetchone()
     return {
+        "versions": [tuple(r) for r in db.execute("SELECT * FROM rule_versions ORDER BY settings")] if upgraded else [],
+        "selected": [tuple(r) for r in db.execute("SELECT * FROM selected_evaluation ORDER BY cutoff")] if upgraded else [],
+        "quiet": [tuple(r) for r in db.execute(
+            "SELECT cutoff, settings, key, digest FROM check_evidence ORDER BY 1,2,3")] if upgraded else [],
         "alerts": [tuple(r) for r in db.execute("""
             SELECT key, kind, title, priority, status, first_cutoff, last_cutoff, present, checked_cutoff,
                    resolved_cutoff, resolution, reopened FROM alerts ORDER BY key""")],
@@ -354,6 +370,57 @@ def add_note(folder, alert_id, note, actor):
 
 
 # ---- reading alerts for the workspace --------------------------------------------------
+def selected(db, day):
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='selected_evaluation'").fetchone():
+        row = db.execute("SELECT settings FROM selected_evaluation WHERE cutoff=?", (day,)).fetchone()
+        if row:
+            return row[0]
+    return db.execute("SELECT settings FROM evaluations WHERE cutoff=? ORDER BY recorded_at DESC LIMIT 1",
+                      (day,)).fetchone()[0]
+
+
+def validate_body(scope, rule, day, record):
+    body = record["body"]
+    if (monitoring.digest({"evidence": body}) != record["digest"] or body["rule"]["id"] != rule
+            or scope not in body["where"].split(" · ") or body["source"] != monitoring.SOURCE.format(day=day)):
+        raise ChangedEvidence(day)
+
+
+def proof(folder, scope, day, fp, key):
+    """Fetch the specified scoped check, never the current editable rule in its place."""
+    db = reader(folder)
+    if db is None:
+        raise LookupError
+    with closing(db):
+        db.execute("BEGIN")
+        args = (day, fp, key, scope)
+        row = db.execute("""SELECT c.rule, c.kind, c.title, e.recorded_at, e.run_id
+                            FROM checks c JOIN evaluations e USING (cutoff,settings)
+                            WHERE c.cutoff=? AND c.settings=? AND c.key=? AND c.scope=?""", args).fetchone()
+        if not row:
+            raise LookupError
+        version = None
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='rule_versions'").fetchone():
+            version = db.execute("SELECT engine, rules FROM rule_versions WHERE settings=?", (fp,)).fetchone()
+        if row["kind"] in monitoring.ALERT_KINDS:
+            found = db.execute("""SELECT e.body, e.digest FROM evidence e JOIN alerts a ON a.id=e.alert_id
+                                  WHERE e.cutoff=? AND e.settings=? AND a.key=? AND a.scope=?""", args).fetchone()
+        elif version:
+            found = db.execute("SELECT body, digest FROM check_evidence WHERE cutoff=? AND settings=? AND key=?",
+                               args[:3]).fetchone()
+        else:
+            found = None  # Phase 2 stored titles only for quiet checks.
+        if not found:
+            raise ChangedEvidence(day)
+        record = dict(row, body=json.loads(found["body"]), digest=found["digest"], engine=None, rules=None)
+        validate_body(scope, row["rule"], day, record)
+        if version:
+            record.update(engine=version["engine"], rules=json.loads(version["rules"]))
+            if monitoring.fingerprint(record["rules"], record["engine"]) != fp:
+                raise ChangedEvidence(day)
+        return record
+
+
 def overview(folder, scopes):
     """Alerts, latest checks and history for the given scopes only."""
     keep = set(scopes)
@@ -367,20 +434,17 @@ def overview(folder, scopes):
         db.execute("BEGIN")
         alerts = [dict(r) for r in db.execute("SELECT * FROM alerts ORDER BY id") if r["scope"] in keep]
         latest = db.execute("SELECT max(cutoff) FROM evaluations").fetchone()[0]
-        fp = None
-        if latest:
-            fp = db.execute("SELECT settings FROM evaluations WHERE cutoff=? ORDER BY recorded_at DESC LIMIT 1",
-                            (latest,)).fetchone()[0]
-        current = {}
+        fp = selected(db, latest) if latest else None
+        current = []
         cutoffs = [r[0] for r in db.execute("SELECT DISTINCT cutoff FROM evaluations ORDER BY cutoff")]
         history_rows = []
         for day in cutoffs:
-            setting = db.execute("SELECT settings FROM evaluations WHERE cutoff=? ORDER BY recorded_at DESC LIMIT 1",
-                                 (day,)).fetchone()[0]
+            setting = selected(db, day)
             rows = [dict(r) for r in db.execute("SELECT * FROM checks WHERE cutoff=? AND settings=? ORDER BY key",
                                                 (day, setting)) if r["scope"] in keep]
             tally = Counter(r["kind"] for r in rows)
-            history_rows.append({"cutoff": day, **{k: tally[k] for k in monitoring.KINDS}, "checks": len(rows)})
+            history_rows.append({"cutoff": day, **{k: tally[k] for k in monitoring.KINDS}, "checks": len(rows),
+                                 "findings": rows})
             if day == latest:
                 current = rows
         for a in alerts:
@@ -398,15 +462,24 @@ def detail(folder, alert_id, scopes):
         db.execute("BEGIN")
         alert = dict(_alert(db, alert_id))
         if alert["scope"] not in set(scopes):
-            raise PermissionError(f"{alert['scope']} is not assigned to you")
+            raise PermissionError("this alert is outside your assigned properties")
         evidence = [dict(r, body=json.loads(r["body"])) for r in db.execute(
             "SELECT cutoff, settings, digest, body, recorded_at, run_id FROM evidence WHERE alert_id=? ORDER BY cutoff, recorded_at",
             (alert["id"],))]
+        for record in evidence:
+            validate_body(alert["scope"], alert["rule"], record["cutoff"], record)
+        if not evidence:
+            raise ChangedEvidence(alert["last_cutoff"])
         events = [dict(r) for r in db.execute("SELECT * FROM alert_events WHERE alert_id=? ORDER BY id", (alert["id"],))]
-        later = db.execute("""SELECT c.cutoff, c.kind FROM checks c JOIN evaluations e USING (cutoff, settings)
-                              WHERE c.rule=? AND c.scope=? AND c.subject=? AND c.cutoff > ?
-                              ORDER BY c.cutoff DESC, e.recorded_at DESC LIMIT 1""",
-                           (alert["rule"], alert["scope"], alert["subject"], alert["resolved_cutoff"] or "9999")).fetchone()
+        later = None
+        if alert["resolved_cutoff"]:
+            for row in db.execute("""SELECT DISTINCT cutoff FROM evaluations WHERE cutoff > ? ORDER BY cutoff DESC""",
+                                  (alert["resolved_cutoff"],)):
+                later = db.execute("""SELECT cutoff, kind FROM checks
+                                      WHERE rule=? AND scope=? AND subject=? AND cutoff=? AND settings=?""",
+                                   (alert["rule"], alert["scope"], alert["subject"], row[0], selected(db, row[0]))).fetchone()
+                if later:
+                    break
     alert["status_label"] = STATUSES[alert["status"]]
     alert["kind_label"] = monitoring.KINDS[alert["kind"]]
     alert["resolution_label"] = RESOLUTIONS.get(alert["resolution"])
@@ -481,15 +554,14 @@ def _inputs(folder):
     """Rebuild each accepted cutoff from history and require it to match the verified dated report."""
     snapshots = []
     with history.archive(folder) as db:
-        days = [row[0][:10] for row in db.execute("SELECT stop_exclusive FROM batches ORDER BY stop_exclusive")]
+        days = [r["stop_exclusive"][:10] for r in pipeline.published(folder, db)]
+        if len(days) != db.execute("SELECT count(*) FROM batches").fetchone()[0]:
+            raise InputProblem(None, "Unpublished cutoff. Finish the reporting workflow first.")
         for day in days:
-            with history.as_of(db, day) as dated:
-                snap = results.snapshot(dated)
-            saved = folder / "history" / day / "metrics.json"
-            if saved.is_symlink() or not saved.is_file():
-                raise InputProblem(day, f"{day}: no verified report. Run the reporting workflow first.")
-            if json.loads(saved.read_text(encoding="utf-8")) != json.loads(json.dumps(snap, allow_nan=False)):
-                raise InputProblem(day, f"{day}: the verified report differs from the history it was built from.")
+            try:
+                snap = pipeline.verified_report(folder, db, day)
+            except (OSError, ValueError):
+                raise InputProblem(day, f"{day}: the verified report differs from the history it was built from.") from None
             snapshots.append((day, snap))
     return snapshots
 
@@ -539,18 +611,32 @@ def _process(folder, rules, run_id=None, progress=lambda step, day=None: None, e
     with closing(connect(folder)) as db:
         db.execute("BEGIN IMMEDIATE")
         try:
+            version = json.dumps(rules, sort_keys=True, allow_nan=False)
+            db.execute("INSERT OR IGNORE INTO rule_versions VALUES (?, ?, ?)", (fp, monitoring.ENGINE, version))
+            stored = db.execute("SELECT engine, rules FROM rule_versions WHERE settings=?", (fp,)).fetchone()
+            if tuple(stored) != (monitoring.ENGINE, version):
+                raise ChangedEvidence(evaluated[0][0])
             for day, findings in evaluated:
                 progress("record", day)
                 totals.update(record(db, day, fp, findings, run_id, now()))
             progress("verify")
             if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or db.execute("PRAGMA foreign_key_check").fetchone():
                 raise ValueError("alert database integrity check failed")
+            for row in db.execute("""
+                    SELECT a.scope, a.rule, e.cutoff, e.digest, e.body FROM evidence e JOIN alerts a ON a.id=e.alert_id
+                    UNION ALL
+                    SELECT c.scope, c.rule, q.cutoff, q.digest, q.body FROM check_evidence q
+                    JOIN checks c USING (cutoff,settings,key)"""):
+                validate_body(row["scope"], row["rule"], row["cutoff"], dict(row, body=json.loads(row["body"])))
             for day, findings in evaluated:
                 for f in findings:
-                    if f["kind"] in monitoring.ALERT_KINDS and not db.execute("""
-                            SELECT 1 FROM evidence e JOIN alerts a ON a.id = e.alert_id
-                            WHERE a.key=? AND e.cutoff=? AND e.settings=? AND e.digest=?""",
-                            (f["key"], day, fp, monitoring.digest(f))).fetchone():
+                    if not db.execute("""
+                            SELECT 1 FROM checks c LEFT JOIN alerts a ON a.key=c.key
+                            LEFT JOIN evidence e ON e.alert_id=a.id AND e.cutoff=c.cutoff AND e.settings=c.settings
+                            LEFT JOIN check_evidence q ON q.key=c.key AND q.cutoff=c.cutoff AND q.settings=c.settings
+                            WHERE c.key=? AND c.cutoff=? AND c.settings=? AND coalesce(e.digest,q.digest)=?
+                              AND c.scope=? AND c.kind=? AND c.title=?""",
+                            (f["key"], day, fp, monitoring.digest(f), f["scope"], f["kind"], f["title"])).fetchone():
                         raise ValueError("a finding has no matching evidence")
             state = decision_state(db)
             digests = {day: findings_digest(findings) for day, findings in evaluated}
@@ -567,13 +653,11 @@ def _process(folder, rules, run_id=None, progress=lambda step, day=None: None, e
 def _files(folder):
     found = {}
     for name in (history.DB, ALERTS):
-        path = folder / name
+        path = automation._local(folder, name)
         if path.is_file():
             found[name] = hashlib.sha256(path.read_bytes()).hexdigest()
-    reports = folder / "history"
-    if reports.is_dir():
-        for path in sorted(reports.glob("*/metrics.json")):
-            found[path.relative_to(folder).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    found.update({"history/" + key: value for key, value in automation._files(folder / "history").items()})
+    found["rules"] = hashlib.sha256(monitoring.RULES.read_bytes()).hexdigest()
     return found
 
 
@@ -594,8 +678,6 @@ def _copy_state(source, target, with_alerts):
 
 def _describe(step, exc):
     if isinstance(exc, (InputProblem, ChangedEvidence)):
-        return str(exc)
-    if isinstance(exc, ValueError) and step in ("record", "verify", "evaluate"):
         return str(exc)
     return f"{STEPS[step]} could not finish."
 
@@ -705,8 +787,8 @@ def _execute(folder, run_id, lock):
 
         try:
             progress("backtest")
-            rules = rules_for(folder)
             live = _files(folder)
+            rules = rules_for(folder)
             outcome = _backtest(folder, rules, save)
             if "problem" in outcome:
                 return finish("failed", f"Backtest {outcome['attempt']} of {len(BACKTESTS)} ({outcome['label']}) "

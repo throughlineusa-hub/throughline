@@ -162,11 +162,14 @@ class Store:
             if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table'").fetchone():
                 db.executescript(SCHEMA)
                 db.execute(f"PRAGMA user_version = {VERSION}")
+                self.path.chmod(0o600)
             elif db.execute("PRAGMA user_version").fetchone()[0] != VERSION:
                 raise ValueError("unexpected accounts database version")
 
     @contextmanager
     def _db(self):
+        if self.path.is_symlink():
+            raise ValueError("expected a local accounts database file")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.path, timeout=10)) as db:
             db.row_factory = sqlite3.Row
@@ -187,8 +190,16 @@ class Store:
             return not db.execute("SELECT 1 FROM organizations").fetchone()
 
     # ---- reading ---------------------------------------------------------------
+    @staticmethod
+    def _revision(db, user_id):
+        """The latest security event invalidates even sessions held by another local server."""
+        return db.execute("""SELECT coalesce(max(id), 0) FROM audit_log WHERE target=?
+                             AND action IN ('password_changed','two_step_on','two_step_off','sign_in_reset','disabled')""",
+                          (user_id,)).fetchone()[0]
+
     def user(self, user_id):
         with self._db() as db:
+            db.execute("BEGIN")
             row = db.execute("""
                 SELECT u.*, o.name AS org_name, o.operator, o.firm, o.data_folder
                 FROM users u JOIN organizations o ON o.id = u.org_id WHERE u.id = ?
@@ -197,7 +208,9 @@ class Store:
                 return None
             scopes = [r[0] for r in db.execute(
                 "SELECT scope FROM assignments WHERE user_id = ? AND org_id = ? ORDER BY scope", (user_id, row["org_id"]))]
+            revision = self._revision(db, user_id)
         return {
+            "revision": revision,
             "id": row["id"], "username": row["username"], "name": row["display_name"], "role": row["role"],
             "org": row["org_id"], "scopes": scopes, "must_change": bool(row["must_change"]),
             "two_step": bool(row["totp_enabled"]), "disabled": bool(row["disabled"]),
@@ -235,11 +248,12 @@ class Store:
             return [dict(r) for r in rows]
 
     # ---- sign-in ---------------------------------------------------------------
-    def authenticate(self, username, password):
+    def authenticate(self, username, password, *, with_revision=False):
         """Return the user's id, or raise. The same message covers unknown names and wrong passwords."""
         username = str(username or "").strip().lower()
         refusal = None
         with self._db() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
             if not row:
                 check_password(str(password), DUMMY_HASH)  # take the same time as a real check
@@ -256,11 +270,13 @@ class Store:
             elif row["disabled"]:
                 refusal = AccountError(403, "this account is disabled; ask your organization's admin")
             else:
+                revision = self._revision(db, row["id"])
                 db.execute("UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?", (row["id"],))
         # Raise only after the transaction commits, so a failed attempt is still counted.
         if refusal:
             raise refusal
-        return row["id"], bool(row["totp_enabled"])
+        result = row["id"], bool(row["totp_enabled"])
+        return (*result, revision) if with_revision else result
 
     def record_sign_in(self, user_id):
         with self._db() as db:
@@ -271,15 +287,19 @@ class Store:
         """Accept the code for this 30-second step or the one either side, each only once."""
         code = str(code or "").strip()
         with self._db() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
             secret = row["totp_secret"] if row else None
-            if not secret or (not pending and not row["totp_enabled"]) or not re.fullmatch(r"[0-9]{6}", code):
+            if not secret or row["disabled"] or bool(row["totp_enabled"]) == pending or not re.fullmatch(r"[0-9]{6}", code):
                 raise AccountError(401, "incorrect code")
             now = current_step(self.clock)
             last = row["totp_last_step"] or -1
             for step in (now - 1, now, now + 1):
                 if step > last and hmac.compare_digest(totp(secret, step), code):
                     db.execute("UPDATE users SET totp_last_step = ? WHERE id = ?", (step, user_id))
+                    if pending:
+                        db.execute("UPDATE users SET totp_enabled = 1 WHERE id = ?", (user_id,))
+                        self._audit(db, user_id, row["org_id"], "two_step_on", user_id)
                     return True
             self._audit(db, None, row["org_id"], "code_failed", user_id)
         raise AccountError(401, "incorrect or already used code")
@@ -287,6 +307,7 @@ class Store:
     # ---- the user's own account -------------------------------------------------
     def change_password(self, user_id, current, new):
         with self._db() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
             if not check_password(str(current or ""), row["password_hash"]):
                 raise AccountError(400, "current password is incorrect")
@@ -301,6 +322,7 @@ class Store:
     def start_two_step(self, user_id):
         secret = new_secret()
         with self._db() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT username, totp_enabled FROM users WHERE id = ?", (user_id,)).fetchone()
             if row["totp_enabled"]:
                 raise AccountError(409, "two-step sign-in is already on")
@@ -310,13 +332,10 @@ class Store:
 
     def confirm_two_step(self, user_id, code):
         self.verify_code(user_id, code, pending=True)
-        with self._db() as db:
-            db.execute("UPDATE users SET totp_enabled = 1 WHERE id = ?", (user_id,))
-            org = db.execute("SELECT org_id FROM users WHERE id = ?", (user_id,)).fetchone()[0]
-            self._audit(db, user_id, org, "two_step_on", user_id)
 
     def stop_two_step(self, user_id, password):
         with self._db() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
             if not check_password(str(password or ""), row["password_hash"]):
                 raise AccountError(400, "password is incorrect")

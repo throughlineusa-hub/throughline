@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -45,7 +46,10 @@ def command_check(name, args, timeout=600, skip=None):
         done = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, text=True,
                               timeout=timeout, env=_clean_env())
         output = (done.stdout + done.stderr).strip()
-        tail = "\n".join(output.splitlines()[-25:])
+        # The test runner may print account data or request bodies in a failed assertion.
+        # Only publish test identifiers, never the raw output, to the operator panel.
+        tail = "\n".join(line for line in output.splitlines()
+                         if re.fullmatch(r"(?:FAIL|ERROR): test_[\w_]+ \([\w.]+\)", line))[:1000]
         if done.returncode:
             return "fail", f"exit code {done.returncode}", tail
         return "pass", (output.splitlines() or ["OK"])[-1][:200], ""
@@ -95,7 +99,7 @@ class Client:
     def sign_in(self, username, password, expect=200):
         self.cookie = None
         status, body = self.json("/api/session", method="POST", body={"username": username, "password": password})
-        _expect(status == expect, f"sign-in as fictional {username} returned {status}, expected {expect}: {body}")
+        _expect(status == expect, f"sign-in as fictional {username} returned {status}, expected {expect}")
         return body
 
 
@@ -132,7 +136,7 @@ def public_checks(client):
 
     def health():
         status, body = client.json("/api/health")
-        _expect(status == 200 and body["status"] == "ok" and body["fictional"], f"health returned {status} {body}")
+        _expect(status == 200 and body["status"] == "ok" and body["fictional"], f"health returned {status}")
         return "server healthy"
 
     def page():
@@ -151,7 +155,7 @@ def public_checks(client):
         client.cookie = None
         for path in ("/api/me", "/api/snapshot", "/api/review?scope=R01", "/api/admin/reports", "/api/org/members",
                      "/api/org/automation", "/api/alerts", "/api/alerts/detail?id=1", "/api/alerts/runs",
-                     "/api/alerts/rules", "/api/admin/monitoring"):
+                      "/api/alerts/rules", "/api/admin/monitoring", "/api/verify?scope=R01&view=review"):
             status, _, _ = client.call(path)
             _expect(status == 401, f"{path} without sign-in returned {status}, expected 401")
         status, _, _ = client.call("/api/session", method="POST", body={"username": "x", "password": "y"}, marker=False)
@@ -250,6 +254,21 @@ def account_checks(client, logins, restart=None):
         return (f"{len(everyone)} alerts: admin sees all, employees only their properties, the other firm none; "
                 "operators see run health only")
 
+    def verify_findings():
+        sign(RENTAL)
+        path = "/api/verify?scope=R01&view=weekly&period=2026-09-28"
+        status, data = client.json(path)
+        _expect(status == 200 and data.get("result") == "37.93 h median" and data.get("verified_at"),
+                "missing or incorrect first-visit proof")
+        for month, label, expected in (("07", "Collection", "Unknown"), ("08", "Survey response", "Withheld")):
+            status, data = client.json(f"/api/verify?scope=R02&view=monthly&period=2026-{month}")
+            _expect(status == 200 and any(r[0] == label and r[2] == expected for r in data["rows"]),
+                    "missing or withheld input not explained")
+        for name in (ASSOCIATION, OTHER_FIRM, OPERATOR):
+            sign(name)
+            _expect(client.json(path)[0] == 403, "verification did not enforce assigned scopes")
+        return "weekly calculation, missing collection, withheld survey and three role refusals verified"
+
     def passwords():
         client.cookie = None
         status, body = client.json("/api/session", method="POST", body={"username": ASSOCIATION, "password": "wrong-password-1"})
@@ -265,7 +284,7 @@ def account_checks(client, logins, restart=None):
     def new_employee():
         sign(ORG_ADMIN)
         status, made = client.json("/api/org/members", method="POST", body={"username": "org1.autotest", "name": "Auto-test hire"})
-        _expect(status == 200 and made["temporary_password"], f"adding an employee returned {status} {made}")
+        _expect(status == 200 and made["temporary_password"], f"adding an employee returned {status}")
         status, _ = client.json("/api/org/members", method="POST", body={"username": "org1.autotest", "name": "Again"})
         _expect(status == 409, f"duplicate username returned {status}, expected 409")
         status, _ = client.json("/api/org/members", method="PUT", body={"user": made["user"]["id"], "scopes": ["A01"]})
@@ -280,7 +299,7 @@ def account_checks(client, logins, restart=None):
         new = "Auto-test hire " + made["temporary_password"][:6]
         status, me = client.json("/api/account/password", method="POST",
                                  body={"current": made["temporary_password"], "new": new})
-        _expect(status == 200 and not me["must_change"] and me["scopes"] == ["A01"], f"password change returned {status} {me}")
+        _expect(status == 200 and not me["must_change"] and me["scopes"] == ["A01"], f"password change returned {status}; must_change={me.get('must_change')}, scopes={me.get('scopes')}")
         logins["org1.autotest"] = new
         sign(ORG_ADMIN)
         status, _ = client.json("/api/org/members/disable", method="POST", body={"user": made["user"]["id"], "disabled": True})
@@ -301,14 +320,14 @@ def account_checks(client, logins, restart=None):
         _expect(status == 200 and me["two_step"], f"confirming two-step returned {status}")
         client.json("/api/session", method="DELETE")
         status, pending = client.json("/api/session", method="POST", body={"username": RENTAL, "password": logins[RENTAL]})
-        _expect(status == 200 and pending.get("two_step") and "id" not in pending, f"password alone signed in: {pending}")
+        _expect(status == 200 and pending.get("two_step") and "id" not in pending, "a password alone signed in without the second step")
         status, _ = client.json("/api/me")
         _expect(status == 401, "a session exists before the code was entered")
         status, _ = client.json("/api/session/code", method="POST", body={"challenge": pending["challenge"], "code": first})
         _expect(status == 401, f"reusing a code returned {status}, expected 401")
         status, me = client.json("/api/session/code", method="POST",
                                  body={"challenge": pending["challenge"], "code": acct.totp(setup["secret"], step + 1)})
-        _expect(status == 200 and me["username"] == RENTAL, f"a fresh code returned {status} {me}")
+        _expect(status == 200 and me["username"] == RENTAL, f"a fresh code returned {status}")
         status, me = client.json("/api/account/two-step/stop", method="POST", body={"password": logins[RENTAL]})
         _expect(status == 200 and not me["two_step"], f"turning two-step off returned {status}")
         return "two-step: wrong and reused codes refused; password alone does not sign in"
@@ -358,7 +377,7 @@ def account_checks(client, logins, restart=None):
 
     def operator():
         me = sign(OPERATOR)
-        _expect(me["can_run_autotests"] and me["scopes"] == [], f"operator profile {me}")
+        _expect(me["can_run_autotests"] and me["scopes"] == [], f"operator profile: can_run_autotests={me.get('can_run_autotests')}, scopes={me.get('scopes')}")
         status, body = client.json("/api/admin/reports")
         _expect(status == 200 and "reports" in body, f"operator reports returned {status}")
         status, body = client.json("/api/snapshot")
@@ -366,7 +385,7 @@ def account_checks(client, logins, restart=None):
         status, made = client.json("/api/admin/organizations", method="POST", body={
             "id": "ORG-AUTO", "name": "Auto-test Firm", "firm": "AUTO-FIRM", "admin_username": "auto.admin",
             "admin_name": "Auto admin"})
-        _expect(status == 200 and made["temporary_password"], f"creating an organization returned {status} {made}")
+        _expect(status == 200 and made["temporary_password"], f"creating an organization returned {status}")
         status, log = client.json("/api/admin/audit")
         _expect(status == 200, f"audit trail returned {status}")
         named = [e for e in log["audit"] if e["action"] == "signed_in"]
@@ -424,6 +443,7 @@ def account_checks(client, logins, restart=None):
 
     return [("Server: org admin and R01 known answer", org_admin), ("Server: weekly and monthly totals", reconciles),
             ("Server: automation access", automation_access), ("Server: alert access", alert_access),
+            ("Server: Verify this finding and privacy", verify_findings),
             ("Server: passwords and lockout", passwords), ("Server: new employee and password change", new_employee),
             ("Server: two-step sign-in", two_step), ("Server: employee sees assigned properties only", employee_scope),
             ("Server: organizations are isolated", other_firm), ("Server: saved assignments survive restart", persistence),
@@ -581,20 +601,33 @@ def monitoring_check(settings):
                 kept = admin.json(f"/api/alerts/detail?id={r01}")[1]["alert"]["status"]
                 if kept != "acknowledged":
                     return "fail", f"an acknowledged alert came back as {kept} after a restart", ""
+                checks = admin.json("/api/alerts")[1]["checks"]
+                for check in checks:
+                    query = urllib.parse.urlencode({"view": "check", "scope": check["scope"], "as_of": check["cutoff"],
+                                                    "settings": check["settings"], "key": check["key"]})
+                    status, proof = admin.json("/api/verify?" + query)
+                    if status != 200 or not proof.get("replayed") or proof["status"] != check["kind"]:
+                        return "fail", "a saved check did not replay with its recorded settings", ""
+                if len(checks) != 33:
+                    return "fail", "expected 33 latest checks in the practice exercise", ""
+                path = "/api/verify?scope=R01&view=review&as_of=2026-09-28"
+                report = folder / "history" / "2026-09-28" / "metrics.json"
+                if admin.json(path)[0] != 200:
+                    return "fail", "the earlier comparison could not be verified", ""
+                before = (folder / alerts.ALERTS).read_bytes()
+                data = json.loads(report.read_text(encoding="utf-8"))
+                data["weekly"][0]["requests"] += 1
+                report.write_text(json.dumps(data), encoding="utf-8")
+                if admin.json(path)[0] != 409:
+                    return "fail", "an edited report was still served from the cache", ""
             finally:
                 server.close()
-            # Deliberately broken: a verified dated report no longer matches the history it was built from.
-            before = (folder / alerts.ALERTS).read_bytes()
-            report = folder / "history" / "2026-09-28" / "metrics.json"
-            data = json.loads(report.read_text(encoding="utf-8"))
-            data["weekly"][0]["requests"] += 1
-            report.write_text(json.dumps(data), encoding="utf-8")
             broken = alerts.run(folder, "Auto-test")
             if broken["status"] == "success" or broken["step"] != "backtest" or (folder / alerts.ALERTS).read_bytes() != before:
                 return "fail", "a broken verified report was not stopped by the monitoring backtests", broken["message"]
             return "pass", (f"{watch['new_alerts']} alerts with the worked answers after 3 of 3 backtests "
                             f"({watch['backtest_ms'] / 1000:.1f} s); a repeat added none; an acknowledgment survived a "
-                            "restart; an employee was refused another property; a broken report stopped the run with "
+                             "restart; 33 checks replayed; an employee was refused another property; a broken report stopped the run with "
                             "the alert history untouched"), ""
     return ("Monitoring: worked answers, access, restart and a broken report",
             "python3 -m unittest discover -s tests -p 'test_monitoring.py'", run)
@@ -670,6 +703,8 @@ def project_checks(settings):
         command_check("Fictional batch matches a fresh run", ["-m", "throughline", "check"]),
         command_check("History and dated reports", ["-m", "throughline", "check-history"], skip=no_history),
         command_check("December hand-calculated example", ["scripts/pilot_example.py"]),
+        command_check("Independent KPI and monitoring answers", ["-m", "throughline.validation"]),
+        command_check("Recovery: reject damage, verify restore and retry", ["-m", "throughline.recovery"]),
         command_check("Documentation links and shared facts", ["scripts/check_docs.py"]),
         backtest_gate_check(),
         monitoring_check(settings),
@@ -688,7 +723,7 @@ def run(settings, url=None, checks=None, live=True, out=None):
         except subprocess.TimeoutExpired as exc:
             status, summary, detail = "fail", f"timed out after {exc.timeout} s", ""
         except Exception as exc:  # noqa: BLE001 - a crashed check is itself an issue to report
-            status, summary, detail = "fail", f"{type(exc).__name__}: {exc}", ""
+            status, summary, detail = "fail", f"{type(exc).__name__}: check stopped; reproduce locally", ""
         results.append({"name": name, "status": status, "seconds": round(time.perf_counter() - t, 2),
                         "summary": summary, "detail": detail, "reproduce": how})
 
@@ -708,14 +743,14 @@ def run(settings, url=None, checks=None, live=True, out=None):
                     status = "skip" if summary.startswith("skipped") else "pass"
                     detail = ""
                 except AssertionError as exc:
-                    status, summary, detail = "fail", str(exc), ""
+                    status, summary, detail = "fail", str(exc), ""  # our own wording: never response bodies or passwords
                 except Exception as exc:  # noqa: BLE001
-                    status, summary, detail = "fail", f"{type(exc).__name__}: {exc}", ""
+                    status, summary, detail = "fail", f"{type(exc).__name__}: server check stopped", ""
                 results.append({"name": name, "status": status, "seconds": round(time.perf_counter() - t, 2),
                                 "summary": summary, "detail": detail,
                                 "reproduce": "python3 -m throughline autotest" + (" --url " + url if not private else "")})
         except (OSError, ValueError) as exc:
-            results.append({"name": "Server: start", "status": "fail", "seconds": 0, "summary": str(exc),
+            results.append({"name": "Server: start", "status": "fail", "seconds": 0, "summary": type(exc).__name__,
                             "detail": "", "reproduce": "python3 -m throughline serve"})
         finally:
             if private:
@@ -772,6 +807,8 @@ def write(data, folder):
     note = markdown(data)
     for name, content in ((f"{stem}.json", text), (f"{stem}.md", note), ("latest.json", text), ("latest.md", note)):
         temp = folder / (name + ".tmp")
+        if temp.is_symlink():
+            raise ValueError("expected a local issue file")
         temp.write_text(content, encoding="utf-8")
         temp.replace(folder / name)
     dated = sorted(p for p in folder.glob("*.json") if p.name != "latest.json")
@@ -785,6 +822,8 @@ def list_reports(folder):
     found = []
     for path in sorted((p for p in folder.glob("*.json") if p.name != "latest.json"), reverse=True)[:KEEP]:
         try:
+            if path.is_symlink():
+                raise ValueError("expected a local issue file")
             data = json.loads(path.read_text(encoding="utf-8"))
             found.append({"file": path.name, "started_at": data["started_at"], "status": data["status"],
                           "counts": data["counts"], "issues": [i["check"] for i in data["issues"]]})
@@ -795,6 +834,6 @@ def list_reports(folder):
 
 def latest(folder):
     path = Path(folder) / "latest.json"
-    if not path.is_file():
+    if path.is_symlink() or not path.is_file():
         return None
     return json.loads(path.read_text(encoding="utf-8"))

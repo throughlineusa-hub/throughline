@@ -20,6 +20,7 @@ import copy
 import hashlib
 import json
 from datetime import date, timedelta
+from decimal import Decimal
 
 from . import database, report
 
@@ -108,6 +109,8 @@ def load_rules(path=RULES):
 
 def _check(rule, setting):
     """Settings must stay inside the rule file's own limits."""
+    if not isinstance(setting, dict) or any(not isinstance(setting.get(k, {}), dict) for k in ("priority", "params")):
+        raise ValueError(f"{rule['id']}: settings, priority and params must be objects")
     if not isinstance(setting.get("enabled", True), bool):
         raise ValueError(f"{rule['id']}: enabled must be true or false")
     for kind, level in (setting.get("priority") or {}).items():
@@ -128,10 +131,10 @@ def effective(defaults, settings):
     """Overlay one organization's saved settings on the fictional rule file."""
     rules = []
     for rule in defaults["rules"]:
-        setting = settings.get(rule["id"]) or {}
+        setting = settings.get(rule["id"], {})
+        _check(rule, setting)
         if set(setting) - set(EDITABLE):
             raise ValueError(f"{rule['id']}: only {', '.join(EDITABLE)} can be changed")
-        _check(rule, setting)
         merged = copy.deepcopy(rule)
         merged["enabled"] = setting.get("enabled", rule["enabled"])
         merged["priority"] = dict(rule["priority"], **(setting.get("priority") or {}))
@@ -143,12 +146,12 @@ def effective(defaults, settings):
 
 # Raise when a code change alters what an already evaluated cutoff produces (wording or calculation),
 # so earlier evidence is kept under the old version instead of being rewritten.
-ENGINE = "2026-12-21.2"
+ENGINE = "2026-12-21.3"
 
 
-def fingerprint(rules):
+def fingerprint(rules, engine=ENGINE):
     """Identifies the exact settings and engine version an evaluation used, so its evidence can be compared later."""
-    text = json.dumps({"engine": ENGINE, "rules": rules}, sort_keys=True, separators=(",", ":"))
+    text = json.dumps({"engine": engine, "rules": rules}, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
@@ -170,7 +173,8 @@ def weekly_interval(snap, rule, scope):
             if r["scope"] == scope and r["urgency"] == src["urgency"]}
     times = {(r["work_type"], r["week"]): r for r in snap["intervals"]
              if r["scope"] == scope and r["urgency"] == src["urgency"] and r["stage"] == src["stage"]}
-    for work_type in sorted({key[0] for key in rows}):
+    portfolio = next(s["portfolio"] for s in snap["scopes"] if s["scope"] == scope)
+    for work_type in sorted({key[0] for key in rows} or {"common_repair" if portfolio == "condo" else "repair"}):
         points = []
         for week in calendar(snap["batch"]):
             row, time = rows.get((work_type, week)), times.get((work_type, week))
@@ -214,8 +218,10 @@ MONTHLY_PARTS = {
 def monthly(snap, rule, scope):
     field, count = rule["source"]["field"], rule["source"].get("count")
     rows = {r["month"]: r for r in snap["monthly"] if r["scope"] == scope}
-    if not any(r[field] is not None for r in rows.values()):
-        return  # The measure does not apply to this property's records.
+    # Applicability comes from the portfolio rule, not the presence of non-null values.
+    if not rows:
+        yield None, []
+        return
     month, last, points = min(rows), max(rows), []
     while month <= last:
         row = rows.get(month)
@@ -267,6 +273,11 @@ def _insufficient(rule, points, needed, noun):
     }
 
 
+def _difference(left, right):
+    """Compare reported decimals without binary subtraction changing equality at a margin."""
+    return float(Decimal(str(left)) - Decimal(str(right)))
+
+
 @method("separated_periods")
 def separated_periods(rule, points, snap, scope, subject):
     p = rule["params"]
@@ -310,9 +321,9 @@ def separated_periods(rule, points, snap, scope, subject):
                           "display": f"{fmt(min(early_values), unit)} to {fmt(max(early_values), unit)}",
                           "low": min(early_values), "high": max(early_values)}
     if rule["adverse"] == "up":
-        gap, edge = min(recent_values) - max(early_values), max(early_values)
+        gap, edge = _difference(min(recent_values), max(early_values)), max(early_values)
     else:
-        gap, edge = min(early_values) - max(recent_values), min(early_values)
+        gap, edge = _difference(min(early_values), max(recent_values)), min(early_values)
     known = sum(q["known"] for q in window)
     eligible = sum(q["eligible"] for q in window)
     result["completeness"] = (f"All {n} weekly medians reportable. {known} of {eligible} closed requests have a "
@@ -343,13 +354,12 @@ def separated_periods(rule, points, snap, scope, subject):
 def monthly_range(rule, points, snap, scope, subject):
     p = rule["params"]
     b, moves, margin, unit = int(p["baseline_months"]), int(p["trend_moves"]), p["margin"], rule["unit"]
-    need = b + 1
+    need = max(b, moves) + 1
     if len(points) < need:
         return _insufficient(rule, points, need, "months")
     window = points[-need:]
-    latest, base = window[-1], window[:-1]
-    result = {"period": f"{window[0]['label']} – {latest['label']}", "series": points[-max(need, moves + 1):],
-              "split": max(need, moves + 1) - 1,
+    latest, base = window[-1], window[-(b + 1):-1]
+    result = {"period": f"{window[0]['label']} – {latest['label']}", "series": window, "split": need - 1,
               "current": {"label": latest["label"], "value": latest["value"], "display": fmt(latest["value"], unit)}}
     if any(q["status"] != "known" for q in window):
         kind, gaps, reportable, listed = _held(rule, window, need, "months")
@@ -360,7 +370,7 @@ def monthly_range(rule, points, snap, scope, subject):
                              f"{rule['label']} withheld for {', '.join(q['label'] for q in gaps)}: comparison held"),
                       what=(f"{rule['label']} cannot be compared across {result['period']}. {listed}. "
                             "The value is reported as unknown or withheld, never as zero."),
-                      why=f"The rule needs all {need} months to compare the latest month with its baseline.",
+                       why=f"The rule needs all {need} months to check both the baseline and trend.",
                       baseline=None, change={"direction": "unknown", "display": "Not compared"},
                       completeness=f"{reportable} of {need} months reportable. {listed}.")
         return result
@@ -371,19 +381,14 @@ def monthly_range(rule, points, snap, scope, subject):
                           "display": f"{fmt(low, unit)} to {fmt(high, unit)} (median {fmt(middle, unit)})",
                           "low": low, "high": high, "median": middle}
     down = rule["adverse"] == "down"
-    beyond = (low - latest["value"]) if down else (latest["value"] - high)
+    beyond = _difference(low, latest["value"]) if down else _difference(latest["value"], high)
     breach = beyond > margin
     trail = points[-(moves + 1):]
-    trend, total = None, None
-    if len(trail) == moves + 1 and all(q["status"] == "known" for q in trail):
-        steps = [trail[i + 1]["value"] - trail[i]["value"] for i in range(moves)]
-        total = trail[-1]["value"] - trail[0]["value"]
-        trend = all((s < 0) if down else (s > 0) for s in steps) and abs(total) >= margin
-    trend_note = ("" if trend is not None else f" The {moves}-month trend could not be checked: a month is not reportable.")
-    result["completeness"] = (f"All {need} months reportable" +
-                              (f"; numerator and denominator shown for each month." if latest.get("detail") else ".")
-                              + trend_note)
-    shift = latest["value"] - middle
+    steps = [_difference(y["value"], x["value"]) for x, y in zip(trail, trail[1:])]
+    total = _difference(trail[-1]["value"], trail[0]["value"])
+    trend = all((s < 0) if down else (s > 0) for s in steps) and abs(total) >= margin
+    result["completeness"] = f"All {need} months reportable. Baseline: {b} months; trend: {moves} moves."
+    shift = _difference(latest["value"], middle)
     change = {"direction": "up" if shift > 0 else ("down" if shift < 0 else "none"), "magnitude": round(shift, 2),
               "display": (f"{'Up' if shift > 0 else 'Down' if shift < 0 else 'No change'} {amount(shift, unit)} from the "
                           f"baseline median" + (f"; {amount(beyond, unit)} {'below the lowest' if down else 'above the highest'} "
@@ -410,15 +415,38 @@ def monthly_range(rule, points, snap, scope, subject):
 
 
 # ---- data checks: stale and conflicting records hold a property's findings --------------
+def _valid_interval(row, minimum):
+    known, missing = row["known"], row["missing"]
+    if row["status"] == "withheld":
+        return all(row[k] is None for k in ("known", "missing", "median_hours", "p90_hours"))
+    if row["status"] == "unknown":
+        return known == 0 and missing == row["eligible"] and row["median_hours"] is row["p90_hours"] is None
+    return (row["status"] == "known" and known is not None and known >= minimum and missing is not None
+            and missing >= 0 and known + missing == row["eligible"] and row["median_hours"] is not None
+            and row["p90_hours"] is not None and min(row["median_hours"], row["p90_hours"]) >= 0)
+
+
 def data_checks(snap, scope):
     """Reconcile the screened figures for one property. Returns {family: [problems]} with an entry per family."""
     weeks = calendar(snap["batch"])
     weekly = [r for r in snap["weekly"] if r["scope"] == scope]
     monthly = [r for r in snap["monthly"] if r["scope"] == scope]
     found = {}
-    if weekly:
+    portfolio = next(s["portfolio"] for s in snap["scopes"] if s["scope"] == scope)
+    if weekly or portfolio in ("rental", "condo"):
         problems = []
+        by_group = {(r["work_type"], r["urgency"], r["week"]): r for r in weekly}
+        if len(by_group) != len(weekly):
+            problems.append(("conflicting", "duplicate intake group"))
+        if not weekly or (weeks and not any(r["week"] == weeks[-1] and r["urgency"] == "routine" for r in weekly)):
+            problems.append(("stale", "latest routine intake week unavailable"))
         for r in weekly:
+            if (r["week"] >= snap["batch"]["stop_exclusive"][:10]
+                    or r["cutoff"][:10] != (date.fromisoformat(r["week"]) + timedelta(days=7)).isoformat()
+                    or r["requests"] < snap["batch"]["minimum_group"]
+                    or min(r["closed"], r["open"], r["canceled"], r["reopened"]) < 0
+                    or r["reopened"] > r["requests"]):
+                problems.append(("conflicting", "inconsistent cohort, status or cutoff"))
             if r["closed"] + r["open"] + r["canceled"] != r["requests"]:
                 problems.append(("conflicting", f"week of {day_label(r['week'])}: {r['requests']} new requests but "
                                                 f"{r['closed']} closed + {r['open']} open + {r['canceled']} canceled"))
@@ -430,29 +458,44 @@ def data_checks(snap, scope):
         for period in (p for p in snap["periods"] if p["scope"] == scope):
             rows = [r for r in sums.get((period["work_type"], period["urgency"]), [])
                     if period["start_week"] <= r["week"] and r["cutoff"] <= period["stop_exclusive"]]
-            if len(rows) == 4 and any(sum(r[k] for r in rows) != period[k]
+            if len(rows) != 4 or any(sum(r[k] for r in rows) != period[k]
                                       for k in ("requests", "closed", "open", "canceled", "reopened")):
                 problems.append(("conflicting", f"four weeks from {day_label(period['start_week'])}: period totals differ "
                                                 "from the sum of the weekly rows"))
+        seen = set()
         for r in snap["intervals"]:
-            if r["scope"] == scope and r["status"] == "known" and r["known"] + r["missing"] != r["eligible"]:
-                problems.append(("conflicting", f"week of {day_label(r['week'])}: known + missing times differ from eligible"))
-                break
-        recent = weeks[-2:]
-        if not any(r["week"] in recent for r in weekly):
-            latest = max(r["week"] for r in weekly)
-            problems.append(("stale", f"no reportable intake week since the week of {day_label(latest)}; "
-                                      f"expected one in the last two weeks before the cutoff"))
+            if r["scope"] != scope:
+                continue
+            group = (r["work_type"], r["urgency"], r["week"])
+            row = by_group.get(group)
+            key = group + (r["stage"],)
+            if not row or key in seen or r["stage"] not in report.STAGES:
+                problems.append(("conflicting", "duplicate or unmatched interval"))
+                continue
+            seen.add(key)
+            eligible = row["closed"] + (row["open"] if r["stage"] == "response" else 0)
+            if r["eligible"] != eligible or not _valid_interval(r, snap["batch"]["minimum_group"]):
+                problems.append(("conflicting", f"week of {day_label(r['week'])}: interval coverage does not reconcile"))
+        for key, row in by_group.items():
+            for stage in report.STAGES:
+                if (row["closed"] or (stage == "response" and row["open"])) and key + (stage,) not in seen:
+                    problems.append(("conflicting", "missing interval for a reportable cohort"))
         found["maintenance"] = problems
-    if monthly:
+    if monthly or portfolio != "condo":
         problems = []
         cutoff = snap["batch"]["stop_exclusive"][:7]
         expected = f"{int(cutoff[:4]) - (cutoff[5:7] == '01')}-{(int(cutoff[5:7]) - 2) % 12 + 1:02d}"
-        latest = max(r["month"] for r in monthly)
-        if latest < expected:
-            problems.append(("stale", f"latest monthly totals are for {month_label(latest)}; {month_label(expected)} "
-                                      "is complete before this cutoff"))
+        months = sorted(r["month"] for r in monthly)
+        if not months or months[-1] < expected:
+            problems.append(("stale", f"missing {month_label(expected)} totals before this cutoff"))
+        if ((months and months[-1] > expected) or
+                any(_month_after(a) != b for a, b in zip(months, months[1:]))):
+            problems.append(("conflicting", "duplicate, missing or unfinished monthly period"))
         for r in monthly:
+            if r["known"] != r["occupied"] + r["vacant"] or min(r["occupied"], r["vacant"], r["unknown"]) < 0:
+                problems.append(("conflicting", "known stock differs from occupied plus vacant"))
+            if (r["rent_due_cents"] is None) != (r["rent_collected_cents"] is None):
+                problems.append(("conflicting", "incomplete property rent totals"))
             if r["stock"] is not None and r["occupied"] + r["vacant"] + r["unknown"] != r["stock"]:
                 problems.append(("conflicting", f"{month_label(r['month'])}: occupied + vacant + unknown "
                                                 f"({r['occupied'] + r['vacant'] + r['unknown']:,}) differs from the stock "
@@ -478,7 +521,7 @@ def _data_finding(snap, scope, family, problems, cutoff):
     title = (f"{label}: conflicting totals" if conflicting else f"{label}: records are stale")
     return dict(base, kind="missing", reason=reason, title=title,
                 what=("The screened figures do not reconcile or are out of date, so every "
-                      f"{'maintenance' if family == 'maintenance' else 'monthly'} comparison for this property is held. "
+                      "comparison for this property is held. "
                       + " ".join(f"{d[0].upper()}{d[1:]}." for d in stale + conflicting)),
                 why="Findings are held on incomplete, stale or conflicting records until the source is reconciled.",
                 completeness=f"{len(conflicting)} conflicting and {len(stale)} stale check(s) failed.")
@@ -499,7 +542,7 @@ def evaluate(snap, rules):
             if not rule["enabled"] or portfolios[scope] not in rule["applies_to"]:
                 continue
             for subject, points in PROVIDERS[rule["source"]["provider"]](snap, rule, scope):
-                if checks.get(rule["family"]):
+                if any(checks.values()):
                     result = {"kind": "held", "reason": "data_check", "subject": subject,
                               "title": f"{rule['label']}: held until the data checks pass",
                               "what": "A data check failed for this property; see its data-check alert.",

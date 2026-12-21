@@ -15,6 +15,7 @@ import sys
 import unittest
 from contextlib import closing
 from dataclasses import replace
+from datetime import date, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -209,11 +210,24 @@ class LifecycleTests(Base):
         self.assertIn("does not show that the outcome improved", done["outcome"])
         # Re-running the same cutoffs does not reopen it.
         self.assertEqual(self.run_monitoring()["reopened"], 0)
-        # The same condition at a later cutoff does (recorded as if a later delivery repeated it).
+        # A new reporting week can reopen an alert. Move the fictional weekly cohorts too:
+        # a different label on the same cutoff is not a new observation.
+        def later(weeks):
+            snap = copy.deepcopy(self.snap)
+            for row in [snap["batch"], *snap["weekly"], *snap["intervals"], *snap["periods"]]:
+                for key in ("first_week", "stop_exclusive", "week", "cutoff", "start_week"):
+                    if key in row:
+                        day = date.fromisoformat(row[key][:10]) + timedelta(weeks=weeks)
+                        row[key] = day.isoformat() + row[key][10:]
+            return snap
+
         with closing(alerts.connect(self.folder)) as db:
             db.execute("BEGIN IMMEDIATE")
+            with self.assertRaisesRegex(ValueError, "reporting cutoff"):
+                alerts.record(db, "2026-10-12", monitoring.fingerprint(self.rules),
+                              monitoring.evaluate(self.snap, self.rules), None, alerts._now())
             counts = alerts.record(db, "2026-10-12", monitoring.fingerprint(self.rules),
-                                   monitoring.evaluate(self.snap, self.rules), None, alerts._now())
+                                   monitoring.evaluate(later(1), self.rules), None, alerts._now())
             db.execute("COMMIT")
         self.assertEqual(counts["reopened"], 1)
         again = alerts.detail(self.folder, r01["id"], EVERY)
@@ -222,10 +236,10 @@ class LifecycleTests(Base):
         # A condition no longer detected at a later cutoff is an observation, not proof.
         satisfaction = self.alert("monthly.satisfaction|R02||withheld")
         alerts.transition(self.folder, satisfaction["id"], "resolved", "org1.admin", "Survey gap explained", "data_gap")
-        fixed = copy.deepcopy(self.snap)
+        fixed = later(2)
         for row in fixed["monthly"]:
             if row["scope"] == "R02" and row["survey_status"] == "withheld":
-                row.update(survey_status="known", satisfaction=4.0, responses=20)
+                row.update(survey_status="known", satisfaction=4.0, responses=20, invitations=50, score_sum=80, response_pct=40)
         with closing(alerts.connect(self.folder)) as db:
             db.execute("BEGIN IMMEDIATE")
             alerts.record(db, "2026-10-19", monitoring.fingerprint(self.rules), monitoring.evaluate(fixed, self.rules),
@@ -243,7 +257,9 @@ class LifecycleTests(Base):
         with closing(sqlite3.connect(self.folder / alerts.ALERTS)) as db:
             for sql in ("UPDATE evidence SET body='{}'", "DELETE FROM evidence", "UPDATE alert_events SET note='x'",
                         "DELETE FROM alert_events", "DELETE FROM alerts", "UPDATE checks SET kind='no_action'",
-                        "DELETE FROM evaluations", "UPDATE rule_changes SET actor='x'"):
+                        "DELETE FROM evaluations", "UPDATE rule_changes SET actor='x'",
+                        "UPDATE rule_versions SET rules='{}'", "DELETE FROM rule_versions",
+                        "UPDATE check_evidence SET body='{}'", "DELETE FROM check_evidence"):
                 with self.assertRaises(sqlite3.IntegrityError, msg=sql):
                     db.execute(sql)
         with closing(sqlite3.connect(self.folder / alerts.RUNS)) as db:

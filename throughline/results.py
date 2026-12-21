@@ -13,6 +13,8 @@ def _no_other_files(action, *args):
 
 def reader(path):
     """Open an existing database for reading; never silently create a new file or attach another."""
+    if path.is_symlink():
+        raise ValueError("expected a local database file")
     db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
     db.set_authorizer(_no_other_files)
     db.row_factory = sqlite3.Row
@@ -42,11 +44,11 @@ def snapshot(source):
             if row["closed"] < minimum or 0 < recorded < minimum:
                 _hide(item, "missing_visit", "missing_visit_pct")
             weekly.append(item)
-        for row in db.execute("""
-            SELECT i.* FROM weekly_intervals i
-            JOIN weekly_maintenance w USING (scope, week, work_type, urgency)
-            WHERE w.requests >= ? ORDER BY scope, week, work_type, urgency, stage
-        """, (minimum,)):
+        # Reuse the screened cohort keys. Joining the weekly view again re-ranks every event.
+        keys = {(w["scope"], w["week"], w["work_type"], w["urgency"]) for w in weekly}
+        for row in db.execute("SELECT * FROM weekly_intervals ORDER BY scope, week, work_type, urgency, stage"):
+            if (row["scope"], row["week"], row["work_type"], row["urgency"]) not in keys:
+                continue
             item = dict(row)
             item["status"] = "known" if row["known"] else "unknown"
             if row["eligible"] < minimum or 0 < row["known"] < minimum:

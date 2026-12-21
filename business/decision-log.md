@@ -2,6 +2,14 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-21 — Phase 2.5 buyer trust and data integrity
+
+**Owner:** ThroughLine founder. **Basis:** The founder authorized Buyer Trust, Data Integrity and Engineering Excellence as the foundation after [Phase 2](#2026-12-21--phase-2-fictional-kpi-monitoring-and-alert-management). Can a manager independently verify a finding before acting? Can Richard and Lloyd operate, demonstrate and recover the fictional workspace without losing evidence?
+
+Audit the baseline and correct demonstrated defects. Add scoped **Verify this finding** controls for reports, measures and alerts. Preserve historical calculations, settings, evidence, human decisions and access limits. Check the [KPI definitions](kpi-register.md) independently on additional fictional cases, counting detections, misses, false alarms and held comparisons separately. Strengthen security, recovery, automated tests, measured performance, accessibility, release checks and operating documentation. Keep both on-demand workflows subject to [three mandatory backtests](../automation-rule.md). Demonstrate failures and restores only in disposable copies. Record remaining risks, untested environments and readiness separately for development, demonstration, pilot and production.
+
+**Limits and review:** Local fictional work only. No new business rule, ongoing backup, client data, external notifications, public hosting, scheduled business processing, paid infrastructure, cloud AI, production stack selection or Phase 3. Keep analyst review, the existing pilot proposal and [pricing](pricing.md) separate from these engineering checks. Revisit after founder review of the evidence, before any of those changes or a live pilot.
+
 ## 2026-12-21 — Phase 2 fictional KPI monitoring and alert management
 
 **Owner:** ThroughLine founder. **Basis:** The founder authorized Phase 2 of the fictional MVP, intelligent KPI monitoring and alert management, after [Phase 1](#2026-12-20--phase-1-fictional-reporting-automation). The decision for a manager is which measures need attention now, which are held because evidence is missing or withheld, and which need no action. The [Alert Center guide](../docs/local-workspace.md#alert-center) describes operation.

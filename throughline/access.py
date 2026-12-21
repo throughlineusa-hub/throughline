@@ -37,13 +37,17 @@ class Sessions:
         self._lock = threading.Lock()
         self._items = {}
 
-    def start(self, user_id, seconds=None):
+    def start(self, user_id, seconds=None, *, revision=None):
         sid = secrets.token_urlsafe(32)
         with self._lock:
             now = self.clock()
             self._items = {k: v for k, v in self._items.items() if v[1] > now}
-            self._items[sid] = (user_id, now + (seconds or self.seconds))
+            self._items[sid] = (user_id, now + (seconds or self.seconds), revision, 0)
         return sid
+
+    def revision(self, sid):
+        with self._lock:
+            return self._items[sid][2] if sid in self._items else None
 
     def user_id(self, sid):
         if not sid:
@@ -74,15 +78,12 @@ class Challenges(Sessions):
 
     def __init__(self, clock=time.monotonic):
         super().__init__(5, clock)
-        self._tries = {}
 
     def attempt(self, token):
-        user_id = self.user_id(token)
-        if not user_id:
-            return None
         with self._lock:
-            self._tries[token] = self._tries.get(token, 0) + 1
-            if self._tries[token] > self.TRIES:
+            item = self._items.get(token)
+            if not item or item[1] <= self.clock() or item[3] >= self.TRIES:
                 self._items.pop(token, None)
                 return None
-        return user_id
+            self._items[token] = (*item[:3], item[3] + 1)
+            return item[0]

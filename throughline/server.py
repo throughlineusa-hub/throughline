@@ -10,6 +10,7 @@ import json
 import mimetypes
 import socket
 import sqlite3
+import stat
 import sys
 import threading
 import time
@@ -22,7 +23,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import access, accounts, alerts, automation, autotest, database, history, keepalive, monitoring, report, results
+from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline
+from . import report, results, sample, verification
 
 
 WEB = Path(__file__).with_name("web")
@@ -78,17 +80,26 @@ class Workspace:
 
     def _stamp(self, name):
         path = self.folder / name
-        return path.stat().st_mtime_ns if path.is_file() else None
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            return None
+        if stat.S_ISLNK(info.st_mode):
+            raise ValueError("expected local files")
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
     def ready(self):
         return {"data": self._stamp(DB) is not None, "history": self._stamp(history.DB) is not None}
 
-    def _cached(self, key, stamp, compute):
+    def _cached(self, key, names, compute):
+        stamp = tuple(self._stamp(name) for name in names)
         with self._lock:
             hit = self._cache.get(key)
             if hit and hit[0] == stamp:
                 return hit[1]
         value = compute()
+        if stamp != tuple(self._stamp(name) for name in names):
+            raise ValueError("records changed during verification")
         with self._lock:
             self._cache[key] = (stamp, value)
         return value
@@ -99,36 +110,46 @@ class Workspace:
 
         def compute():
             with history.archive(self.folder) as db:
-                return [dict(r) for r in db.execute("SELECT * FROM import_history ORDER BY stop_exclusive")]
-        return self._cached(("cutoffs",), self._stamp(history.DB), compute)
+                return pipeline.published(self.folder, db)
+        return self._cached(("cutoffs",), [history.DB, history.DB + "-wal", "history", "history/index.html"], compute)
 
-    def _read(self, as_of, use):
+    def verified(self, as_of=None):
+        """Cache the check time with its inputs. Never substitute today's batch for a dated report."""
+        root = ""
+        database_file = DB
+        layout = "standard"
         if as_of:
-            days = [r["stop_exclusive"][:10] for r in self.cutoffs()]
+            days = {r["stop_exclusive"][:10]: r for r in self.cutoffs()}
             if as_of not in days:
                 raise RequestError(HTTPStatus.BAD_REQUEST,
                                    "unknown or unloaded cutoff; choose one of: " + (", ".join(days) or "none loaded"))
-            with history.archive(self.folder) as db, history.as_of(db, as_of) as dated:
-                return use(dated)
-        if not self.ready()["data"]:
-            raise RequestError(HTTPStatus.CONFLICT, "no fictional batch yet; run python3 -m throughline demo")
-        with closing(results.reader(self.folder / DB)) as db:
-            return use(db)
+            root = f"history/{as_of}/"
+            database_file = history.DB
+            layout = days[as_of]["layout"]
+        files = [database_file, database_file + "-wal", database_file + "-journal"]
+        files += ["history", "history/index.html", root] if as_of else ["source", *(
+            "source/" + name + ".csv" for name in sample.FIELDS)]
+        files += [root + name for name in ("metrics.json", "index.html", "weekly.csv", "intervals.csv",
+                                          "periods.csv", "monthly.csv")]
+
+        def compute():
+            if as_of:
+                with history.archive(self.folder) as db:
+                    if as_of not in [r["stop_exclusive"][:10] for r in pipeline.published(self.folder, db)]:
+                        raise ValueError("unpublished cutoff")
+                    data = pipeline.verified_report(self.folder, db, as_of)
+            else:
+                pipeline.check(self.folder)
+                data = results.snapshot(self.folder / DB)
+            return data, {"verified_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "layout": layout}
+
+        return self._cached(("snapshot", as_of), files, compute)
 
     def snapshot(self, as_of=None):
-        stamp = self._stamp(history.DB if as_of else DB)
-        return self._cached(("snapshot", as_of), stamp, lambda: self._read(as_of, results.snapshot))
+        return self.verified(as_of)[0]
 
     def review(self, scope, as_of=None):
-        def use(db):
-            query = (database.SQL / "review.sql").read_text(encoding="utf-8")
-            cursor = db.execute(query, {"scope": scope})
-            columns = [c[0] for c in cursor.description]
-            rows = [dict(zip(columns, row)) for row in cursor]
-            day = db.execute("SELECT stop_exclusive FROM batch").fetchone()[0]
-            return {"columns": columns, "rows": rows, "stop_exclusive": day}
-        stamp = self._stamp(history.DB if as_of else DB)
-        return self._cached(("review", scope, as_of), stamp, lambda: self._read(as_of, use))
+        return verification.review(self.snapshot(as_of), scope)
 
 
 def _choice(query, name, allowed, default=None):
@@ -174,9 +195,9 @@ class App:
         if org["operator"] or not org.get("data_folder"):
             return None
         root = self.settings.data.resolve()
-        folder = (root / org["data_folder"]).resolve()
-        if folder != root and root not in folder.parents:
-            raise RequestError(HTTPStatus.CONFLICT, "organization data folder is outside the data root")
+        folder = root / org["data_folder"]
+        if folder != folder.resolve() or (folder != root and root not in folder.parents):
+            raise RequestError(HTTPStatus.CONFLICT, "expected the organization's own local data folder")
         with self._ws_lock:
             return self._workspaces.setdefault(folder, Workspace(folder))
 
@@ -252,19 +273,32 @@ class App:
         return {"status": "ok", "fictional": True, "started_at": self.started, "code": self.code,
                 "accounts_ready": not self.store.empty()}
 
-    def _begin_session(self, ctx, user_id):
+    def _begin_session(self, ctx, user_id, revision):
+        user = self.store.user(user_id)
+        if not user or user["disabled"] or user["revision"] != revision:
+            raise RequestError(HTTPStatus.UNAUTHORIZED, "sign-in changed; start again")
+        profile = self._me(user)
         if ctx.sid:
             self.sessions.end(ctx.sid)
-        ctx.set_cookie = self.sessions.start(user_id)
+        ctx.set_cookie = self.sessions.start(user_id, revision=revision)
         self.store.record_sign_in(user_id)
-        return self._me(self.store.user(user_id))
+        return profile
+
+    def _rotate(self, ctx, user_id):
+        self.sessions.end_user(user_id)
+        self.challenges.end_user(user_id)
+        user = self.store.user(user_id)
+        if user["disabled"]:
+            raise RequestError(HTTPStatus.UNAUTHORIZED, "sign in again")
+        ctx.set_cookie = self.sessions.start(user_id, revision=user["revision"])
+        return self._me(user)
 
     def sign_in(self, ctx):
         body = ctx.body or {}
-        user_id, two_step = self.store.authenticate(body.get("username"), body.get("password"))
+        user_id, two_step, revision = self.store.authenticate(body.get("username"), body.get("password"), with_revision=True)
         if two_step:
-            return {"two_step": True, "challenge": self.challenges.start(user_id)}
-        return self._begin_session(ctx, user_id)
+            return {"two_step": True, "challenge": self.challenges.start(user_id, revision=revision)}
+        return self._begin_session(ctx, user_id, revision)
 
     def sign_in_code(self, ctx):
         body = ctx.body or {}
@@ -272,9 +306,10 @@ class App:
         user_id = self.challenges.attempt(token)
         if not user_id:
             raise RequestError(HTTPStatus.UNAUTHORIZED, "sign-in expired or too many tries; start again")
+        revision = self.challenges.revision(token)
         self.store.verify_code(user_id, body.get("code"))
         self.challenges.end(token)
-        return self._begin_session(ctx, user_id)
+        return self._begin_session(ctx, user_id, revision)
 
     def sign_out(self, ctx):
         if ctx.sid:
@@ -289,8 +324,7 @@ class App:
         user = self._signed_in(ctx)
         body = ctx.body or {}
         self.store.change_password(user["id"], body.get("current"), body.get("new"))
-        self.sessions.end_user(user["id"], keep=ctx.sid)
-        return self._me(self.store.user(user["id"]))
+        return self._rotate(ctx, user["id"])
 
     def two_step_start(self, ctx):
         return self.store.start_two_step(self._ready(ctx)["id"])
@@ -298,12 +332,12 @@ class App:
     def two_step_confirm(self, ctx):
         user = self._ready(ctx)
         self.store.confirm_two_step(user["id"], (ctx.body or {}).get("code"))
-        return self._me(self.store.user(user["id"]))
+        return self._rotate(ctx, user["id"])
 
     def two_step_stop(self, ctx):
         user = self._ready(ctx)
         self.store.stop_two_step(user["id"], (ctx.body or {}).get("password"))
-        return self._me(self.store.user(user["id"]))
+        return self._rotate(ctx, user["id"])
 
     # ---- data routes -------------------------------------------------------
     def _as_of(self, ctx):
@@ -379,6 +413,29 @@ class App:
         result["observation"] = {"level": level, "text": text}
         return result
 
+    def verify(self, ctx):
+        user, ws, scopes = self._alert_reader(ctx)
+        scope = ctx.query.get("scope", [""])[0]
+        if ws is None or scope not in scopes:
+            raise RequestError(HTTPStatus.FORBIDDEN, "choose an assigned property")
+        day = self._as_of(ctx)
+        view = _choice(ctx.query, "view", ["weekly", "monthly", "review", "check"])
+        data, stamp = ws.verified(day)
+        if data["batch"]["firm"] != user["organization"]["firm"]:
+            raise RequestError(HTTPStatus.FORBIDDEN, "choose an assigned property")
+        data = restrict(data, [scope])
+        record = None
+        if view == "check":
+            try:
+                record = alerts.proof(ws.folder, scope, day, ctx.query.get("settings", [""])[0],
+                                      ctx.query.get("key", [""])[0])
+            except LookupError:
+                raise RequestError(HTTPStatus.NOT_FOUND, "no such check for this property and cutoff") from None
+        try:
+            return verification.explain(data, stamp, view, {k: v[0] for k, v in ctx.query.items()}, record)
+        except LookupError:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose a reportable period for this property") from None
+
     # ---- organization admin routes ----------------------------------------
     @staticmethod
     def _automation_admin(user):
@@ -441,8 +498,13 @@ class App:
 
     def alert_list(self, ctx):
         user, ws, scopes = self._alert_reader(ctx)
-        found = alerts.overview(ws.folder, scopes) if ws else {"alerts": [], "checks": [], "cutoffs": [],
+        found = alerts.overview(ws.folder, scopes) if ws and scopes else {"alerts": [], "checks": [], "cutoffs": [],
                                                                 "latest_cutoff": None, "history": []}
+        for day in found["cutoffs"]:
+            ws.verified(day)
+        if user["role"] != "admin":
+            for alert in found["alerts"]:
+                alert.pop("resolution_note", None)
         query = ctx.query
         status = _choice(query, "status", ["active", "all", *alerts.STATUSES], "active")
         priority = _choice(query, "priority", ["", *monitoring.PRIORITIES], "") if query.get("priority", [""])[0] else ""
@@ -455,6 +517,8 @@ class App:
         if kpi and kpi not in kpis:
             raise RequestError(HTTPStatus.BAD_REQUEST, f"unknown kpi; choose one of: {', '.join(sorted(kpis)) or 'none'}")
         start, stop = query.get("from", [""])[0], query.get("to", [""])[0]
+        if start and stop and start > stop:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "start date must be on or before end date")
         for value in (start, stop):
             if value and value not in found["cutoffs"]:
                 raise RequestError(HTTPStatus.BAD_REQUEST, "from and to must be evaluated cutoffs: "
@@ -498,6 +562,13 @@ class App:
             raise RequestError(HTTPStatus.NOT_FOUND, "no such alert")
         try:
             found = alerts.detail(ws.folder, ctx.query.get("id", [""])[0], scopes)
+            for record in found["evidence"]:
+                ws.verified(record["cutoff"])
+            if user["role"] != "admin":
+                found["alert"].pop("resolution_note", None)
+                for event in found["events"]:
+                    if event["actor"] != "monitoring":
+                        event.update(actor="Organization admin", note="")
             return found | {"can_manage": user["role"] == "admin", "statuses": alerts.STATUSES}
         except LookupError:
             raise RequestError(HTTPStatus.NOT_FOUND, "no such alert in your organization") from None
@@ -639,15 +710,19 @@ class App:
         target = self._member(admin, (ctx.body or {}).get("user"))
         made = self.store.reset_sign_in(admin["id"], target["id"])
         self.sessions.end_user(target["id"])
+        self.challenges.end_user(target["id"])
         return {"user": self._public_member(made["user"]), "temporary_password": made["temporary_password"]}
 
     def disable_member(self, ctx):
         admin = self._org_admin(ctx)
         body = ctx.body or {}
         target = self._member(admin, body.get("user"))
-        updated = self.store.set_disabled(admin["id"], target["id"], bool(body.get("disabled")))
+        if not isinstance(body.get("disabled"), bool):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "disabled must be true or false")
+        updated = self.store.set_disabled(admin["id"], target["id"], body["disabled"])
         if updated["disabled"]:
             self.sessions.end_user(target["id"])
+            self.challenges.end_user(target["id"])
         return self._public_member(updated)
 
     # ---- operator admin routes ---------------------------------------------
@@ -672,11 +747,12 @@ class App:
             raise RequestError(HTTPStatus.NOT_FOUND, "no such client-organization admin")
         made = self.store.reset_sign_in(operator["id"], target["id"])
         self.sessions.end_user(target["id"])
+        self.challenges.end_user(target["id"])
         return {"user": self._public_member(made["user"]), "temporary_password": made["temporary_password"]}
 
     def audit(self, ctx):
         self._operator(ctx)
-        return {"audit": self.store.audit_tail(None, 100)}
+        return {"audit": [dict(e, detail=None) for e in self.store.audit_tail(None, 100)]}
 
     def config(self, ctx):
         self._operator(ctx)
@@ -719,7 +795,7 @@ class App:
             # A private server with its own practice accounts; this server's accounts are untouched.
             status = autotest.run(self.settings)["status"]
         except Exception as exc:  # noqa: BLE001 - surface any runner crash to the admin panel
-            status, error = "error", f"{type(exc).__name__}: {exc}"
+            status, error = "error", f"{type(exc).__name__}: run the checks in Terminal to investigate"
         with self._job_lock:
             self.job.update(running=False, status=status, error=error,
                             finished_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
@@ -740,6 +816,7 @@ class App:
         ("GET", "/api/maintenance"): "maintenance",
         ("GET", "/api/monthly"): "monthly",
         ("GET", "/api/review"): "review",
+        ("GET", "/api/verify"): "verify",
         ("GET", "/api/org/automation"): "automation_status",
         ("POST", "/api/org/automation"): "run_automation",
         ("GET", "/api/alerts"): "alert_list",
@@ -784,6 +861,11 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "ThroughLineLocal/1"
     sys_version = ""
     protocol_version = "HTTP/1.1"
+    timeout = 30
+
+    def log_request(self, code="-", size="-"):
+        # Never log query text, form values or cookies.
+        self.log_message("local request · %s", code)
 
     def log_message(self, fmt, *args):
         if not getattr(self.server, "quiet", False):
@@ -824,8 +906,14 @@ class Handler(BaseHTTPRequestHandler):
         self._send(HTTPStatus.OK, body, kind, {"Cache-Control": "no-cache"})
 
     def _context(self, parts):
-        length = int(self.headers.get("Content-Length") or 0)
+        lengths = self.headers.get_all("Content-Length") or ["0"]
+        if (len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit()
+                or len(lengths[0]) > 10 or self.headers.get("Transfer-Encoding")):
+            self.close_connection = True
+            raise RequestError(HTTPStatus.BAD_REQUEST, "invalid request length")
+        length = int(lengths[0])
         if length > 4096:
+            self.close_connection = True
             raise RequestError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "request body too large")
         raw = self.rfile.read(length) if length else b""
         body = None
@@ -836,7 +924,7 @@ class Handler(BaseHTTPRequestHandler):
             if raw:
                 try:
                     body = json.loads(raw.decode("utf-8"))
-                except ValueError:
+                except (ValueError, RecursionError):
                     raise RequestError(HTTPStatus.BAD_REQUEST, "body must be JSON") from None
                 if not isinstance(body, dict):
                     raise RequestError(HTTPStatus.BAD_REQUEST, "body must be a JSON object")
@@ -849,16 +937,23 @@ class Handler(BaseHTTPRequestHandler):
         app = self.server.app
         user_id = app.sessions.user_id(sid)
         user = app.store.user(user_id) if user_id else None
-        if user and user["disabled"]:
+        if user and (user["disabled"] or user["revision"] != app.sessions.revision(sid)):
             app.sessions.end(sid)
             user = None
-        query = parse_qs(parts.query, keep_blank_values=True)
+        try:
+            query = parse_qs(parts.query, keep_blank_values=True, max_num_fields=24)
+        except ValueError:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "too many parameters") from None
+        if any(len(values) != 1 for values in query.values()):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose one value per parameter")
         return Context(query, body, user, sid if user else None)
 
     def _handle(self):
         start = time.perf_counter()
-        parts = urlsplit(self.path)
+        route = "invalid"
         try:
+            parts = urlsplit(self.path)
+            route = parts.path
             if not self._allowed_host():
                 raise RequestError(HTTPStatus.MISDIRECTED_REQUEST, "use http://127.0.0.1 or http://localhost")
             if parts.path.startswith("/api/"):
@@ -871,14 +966,14 @@ class Handler(BaseHTTPRequestHandler):
                 raise RequestError(HTTPStatus.METHOD_NOT_ALLOWED, "method not allowed")
         except RequestError as exc:
             self._json(exc.status, {"error": str(exc), "status": int(exc.status)})
-        except (ValueError, sqlite3.Error, OSError) as exc:
-            # A data check failed: report the reason without a stack trace.
-            self._json(HTTPStatus.CONFLICT, {"error": f"fictional data check failed: {exc}", "status": 409})
+        except (ValueError, sqlite3.Error, OSError):
+            self._json(HTTPStatus.CONFLICT, {"error": "Verification held. Ask the organization admin to check the "
+                                          "saved reports and source history before retrying.", "status": 409})
         except Exception as exc:  # noqa: BLE001
-            self.log_message("unexpected error on %s: %r", parts.path, exc)
+            self.log_message("unexpected error: %s", type(exc).__name__)
             self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "unexpected server error", "status": 500})
         finally:
-            self.server.timings.append((parts.path, time.perf_counter() - start))
+            self.server.timings.append((route, time.perf_counter() - start))
             del self.server.timings[:-200]
 
     do_GET = do_HEAD = do_POST = do_PUT = do_DELETE = _handle

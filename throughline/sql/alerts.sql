@@ -30,6 +30,36 @@ CREATE TABLE IF NOT EXISTS checks (
     FOREIGN KEY (cutoff, settings) REFERENCES evaluations
 );
 
+-- Additive: keep older Phase 2 evaluations and evidence under their original settings.
+CREATE TABLE IF NOT EXISTS rule_versions (
+    settings TEXT PRIMARY KEY,
+    engine TEXT NOT NULL,
+    rules TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS check_evidence (
+    cutoff TEXT NOT NULL,
+    settings TEXT NOT NULL,
+    key TEXT NOT NULL,
+    digest TEXT NOT NULL,
+    body TEXT NOT NULL,
+    PRIMARY KEY (cutoff, settings, key),
+    FOREIGN KEY (cutoff, settings, key) REFERENCES checks
+);
+-- A return to an earlier configuration must select that evaluation, not the newest insert.
+CREATE TABLE IF NOT EXISTS selected_evaluation (
+    cutoff TEXT PRIMARY KEY,
+    settings TEXT NOT NULL,
+    FOREIGN KEY (cutoff, settings) REFERENCES evaluations
+);
+CREATE TRIGGER IF NOT EXISTS keep_versions BEFORE UPDATE ON rule_versions
+BEGIN SELECT RAISE(ABORT, 'recorded rules cannot be edited'); END;
+CREATE TRIGGER IF NOT EXISTS keep_version_rows BEFORE DELETE ON rule_versions
+BEGIN SELECT RAISE(ABORT, 'recorded rules cannot be deleted'); END;
+CREATE TRIGGER IF NOT EXISTS keep_check_evidence BEFORE UPDATE ON check_evidence
+BEGIN SELECT RAISE(ABORT, 'check evidence cannot be edited'); END;
+CREATE TRIGGER IF NOT EXISTS keep_check_evidence_rows BEFORE DELETE ON check_evidence
+BEGIN SELECT RAISE(ABORT, 'check evidence cannot be deleted'); END;
+
 -- One row per condition: the same rule, property, subject and kind. A repeated
 -- reporting run updates this row; it never creates a second alert.
 CREATE TABLE IF NOT EXISTS alerts (

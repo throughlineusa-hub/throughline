@@ -133,17 +133,24 @@ def _attach_backtests(db, runs):
 # ---- backtests -------------------------------------------------------------------
 def _files(root):
     """Content fingerprints of every file under a folder, keyed by relative path."""
+    if root.is_symlink():
+        raise ValueError("expected local workflow folders")
     if not root.is_dir():
         return {}
-    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(root.rglob("*")) if p.is_file()}
+    found = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError("expected local workflow files")
+        if path.is_file():
+            found[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return found
 
 
 def _live_state(folder):
     """Everything a run reads or changes: the inbox, the archive and the published reports."""
     state = {"inbox/" + k: v for k, v in _files(folder / "inbox").items()}
     state.update({"history/" + k: v for k, v in _files(folder / "history").items()})
-    archive = folder / history.DB
+    archive = _local(folder, history.DB)
     if archive.is_file():
         state[history.DB] = hashlib.sha256(archive.read_bytes()).hexdigest()
     return state

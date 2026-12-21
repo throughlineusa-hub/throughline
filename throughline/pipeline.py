@@ -48,8 +48,38 @@ def compare_files(fresh, target, command):
     for path in fresh.rglob("*"):
         if path.is_file() and path.name != DB:
             saved = target / path.relative_to(fresh)
-            if not saved.is_file() or path.read_bytes() != saved.read_bytes():
+            if saved.is_symlink() or not saved.is_file() or path.read_bytes() != saved.read_bytes():
                 raise ValueError(f"missing or changed {path.relative_to(fresh)}; run {command} again")
+
+
+def published(folder, db):
+    """Only the timeline commits a delivery. An interrupted refresh can leave a longer archive."""
+    receipts = [dict(r) for r in db.execute("SELECT * FROM import_history ORDER BY stop_exclusive")]
+    root = folder / "history"
+    index = root / "index.html"
+    if root.is_symlink() or index.is_symlink():
+        raise ValueError("expected a local timeline")
+    if not index.exists():
+        return []
+    contents = index.read_bytes()
+    for n in range(len(receipts), 0, -1):
+        if contents == report.timeline(receipts[:n]).encode("utf-8"):
+            return receipts[:n]
+    raise ValueError("timeline differs from accepted deliveries")
+
+
+def verified_report(folder, db, day):
+    """Rebuild from audited history and check every artifact, including HTML and CSV."""
+    target = folder / "history" / day
+    if target.is_symlink() or not target.is_dir():
+        raise ValueError("missing dated report")
+    with history.as_of(db, day) as dated:
+        snap = results.snapshot(dated)
+    with TemporaryDirectory() as temp:
+        stage = Path(temp)
+        write_report(snap, stage, historical=True)
+        compare_files(stage, target, "history")
+    return snap
 
 
 def check(target=OUTPUT):

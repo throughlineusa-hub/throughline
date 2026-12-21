@@ -31,14 +31,17 @@ def seed_accounts(settings, quiet=False):
         if not quiet:
             print("Accounts already exist; nothing seeded. Use: python3 -m throughline accounts reset USERNAME")
         return None
-    logins = store.seed(json.loads(settings.directory.read_text(encoding="utf-8")), {"FICTIONAL": "."})
     note = settings.accounts.with_name("practice-logins.md")
+    if note.exists() or note.is_symlink():
+        raise ValueError("an earlier practice login file exists; secure it separately before seeding accounts")
+    logins = store.seed(json.loads(settings.directory.read_text(encoding="utf-8")), {"FICTIONAL": "."})
     lines = ["# Fictional practice logins (this computer only; never commit or share)", "",
              "Each password is temporary: you must choose a new one at first sign-in.", "",
              "| Organization | Username | Role | Temporary password |", "|---|---|---|---|"]
     lines += [f"| {org} | {user} | {role} | `{password}` |" for org, user, role, password in logins]
-    note.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    note.chmod(0o600)
+    with note.open("x", encoding="utf-8") as stream:
+        note.chmod(0o600)
+        stream.write("\n".join(lines) + "\n")
     print(f"Seeded {len(logins)} fictional practice accounts. Temporary passwords: {note}")
     return note
 

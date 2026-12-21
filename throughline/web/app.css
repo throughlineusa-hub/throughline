@@ -116,6 +116,45 @@ tbody tr:hover { background: #f8fbfb }
 .primary:disabled { opacity: .55; cursor: progress }
 .secondary { background: white; border: 1px solid var(--rule); border-radius: 7px; padding: 6px 12px; cursor: pointer }
 .secondary:hover { border-color: var(--teal) }
+.verify-button { display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 7px;
+  background: var(--teal-soft); color: #005b56; border: 1px solid #a3d5ce; cursor: pointer; font-size: 14px;
+  font-weight: 650; margin-top: 12px; white-space: nowrap; width: fit-content }
+.verify-button.compact { background: white; font-size: 13px; margin: 0; padding: 6px 9px }
+.verify-button:hover { background: var(--teal); color: white; border-color: var(--teal) }
+.proof { width: min(790px, 95vw); max-height: 90vh; padding: 0; color: var(--ink); border: none; border-radius: 15px;
+  box-shadow: 0 15px 65px #102d405c; overscroll-behavior: contain }
+.proof::backdrop { background: #102c41a6 }
+body:has(.proof[open]) { overflow: hidden }
+.proof-head { position: sticky; z-index: 2; top: 0; padding: 12px 24px; display: flex; align-items: center;
+  justify-content: space-between; background: var(--ink); color: white }
+.proof-head button { color: var(--ink); font-size: 14px }
+.proof-content { padding: 22px 24px 26px; font-size: 14px; overflow-wrap: anywhere }
+.proof-content h2 { font-size: 26px; margin: 10px 0 5px }
+.proof-content h3 { margin: 20px 0 6px }
+.proof-kicker { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center }
+.proof-check { font-size: 13px; color: var(--teal); font-weight: 600 }
+.proof-result { margin: 16px 0; padding: 12px 16px; background: var(--teal-soft); border-radius: 8px }
+.proof-result strong { display: block; font-size: 19px; margin-bottom: 2px }
+.proof-result.gap { background: var(--warn-soft) }
+.proof .scroll { margin-top: 14px }
+.proof table.left { table-layout: fixed; white-space: normal; font-size: 13px }
+.proof table.left :is(th,td) { white-space: normal; text-align: left; vertical-align: top }
+.proof table.left :is(th,td):nth-child(2) { width: 43% }
+.proof table.left td:last-child { font-weight: 600 }
+.proof dl { margin: 0 }
+.proof dl div { display: grid; grid-template-columns: 145px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--rule) }
+.proof dt { color: var(--muted) }
+.proof dd { margin: 0 }
+.tabs .tab:focus-visible, .segmented button:focus-visible { outline-offset: -3px }
+@media (max-width: 600px) {
+  .proof-content, .proof-head { padding: 14px }
+  .proof-content h2 { font-size: 22px }
+  .proof dl div { grid-template-columns: 1fr; gap: 2px }
+  .proof table.left :is(th,td) { padding: 8px 4px; font-size: 12px }
+  .segmented { flex-wrap: wrap }
+  .toolbar label { max-width: 100% }
+  .who { flex-wrap: wrap }
+}
 .pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12px; font-weight: 650 }
 .pill.pass { background: var(--good-soft); color: var(--good) }
 .pill.fail, .pill.error { background: var(--bad-soft); color: var(--bad) }

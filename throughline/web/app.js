@@ -55,6 +55,60 @@ async function api(path, options = {}) {
 }
 const q = params => "?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
 
+// ---- verification: the server checks the signed-in scope and rebuilds the selected evidence ----
+function verifyButton(options, context, compact = false) {
+  const button = h("button", { type: "button", class: `verify-button${compact ? " compact" : ""}`,
+    "aria-label": `Verify this finding: ${context}`, "aria-haspopup": "dialog", onclick: () => openProof(options, button) },
+    svg("svg", { width: 16, height: 16, viewBox: "0 0 20 20", fill: "none", stroke: "currentColor",
+      "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" },
+      svg("circle", { cx: 8.5, cy: 8.5, r: 6.5 }), svg("path", { d: "M13.5 13.5L18 18M5.5 8.5l2 2 4-4" })),
+    compact ? "Verify" : "Verify this finding");
+  return button;
+}
+
+async function openProof(options, trigger) {
+  const content = h("div", { class: "proof-content", "aria-live": "polite" },
+    h("p", { class: "loading" }, "Checking the saved report and calculation…"));
+  const dialog = h("dialog", { class: "proof", "aria-labelledby": "proof-name",
+    onclose: () => { dialog.remove(); if (trigger.isConnected) trigger.focus({ preventScroll: true }); } },
+    h("div", { class: "proof-head" }, h("strong", { id: "proof-name" }, "Verify this finding"),
+      h("button", { type: "button", class: "secondary", autofocus: true, onclick: () => dialog.close() }, "Close")),
+    content);
+  document.body.append(dialog);
+  dialog.showModal();
+  try {
+    const p = await api("/api/verify" + q(options));
+    if (!dialog.open) return;
+    const held = ["held", "partial", "withheld", "unknown", "missing"].includes(p.status);
+    const check = p.replayed === false ? "Original evidence · report rechecked" :
+      p.replayed ? "Report and rule replay matched" : "Report matched the source";
+    const field = (name, value) => h("div", {}, h("dt", {}, name), h("dd", {}, value));
+    const cutoff = `${p.cutoff.slice(0, 10)} · 00:00 Boston time, excluded`;
+    put(content,
+      h("div", { class: "proof-kicker" }, h("span", { class: "eyebrow" }, `Fictional · ${p.scope}`),
+        h("span", { class: "proof-check" }, "✓ ", check)),
+      h("h2", {}, p.title), h("p", { class: "muted" }, p.period),
+      h("div", { class: `proof-result ${held ? "gap" : ""}` },
+        h("strong", {}, p.result), h("p", {}, p.baseline)),
+      p.reasoning ? h("p", {}, p.reasoning) : null,
+      h("h3", {}, "How to check it"), h("p", {}, p.formula),
+      table(["Measure or period", "Inputs and coverage", "Result"], p.rows, { left: true }),
+      h("p", { class: "note" }, p.exclusions),
+      h("h3", {}, "Source and review"),
+      h("dl", {}, field("Source", p.source), field("Cutoff", cutoff), field("Calculation", p.calculation_version),
+        p.rule ? field("Rule", p.rule) : null,
+        p.engine ? field("Engine / settings", `${p.engine} · ${p.settings}`) : null,
+        p.recorded_at ? field("Recorded", p.recorded_at) : null, field("Report checked", p.verified_at),
+        p.digest ? field("Evidence ID", p.digest) : null),
+      p.replayed === false ? h("p", { class: "callout" },
+        "The saved evidence matches its original fingerprint. This rule version was not rerun.") : null,
+      h("p", { class: "note" }, p.limitations));
+  } catch (err) {
+    put(content, h("div", { class: "run-message fail", role: "alert" }, h("b", {}, "Finding held"),
+      h("p", {}, err.message), h("p", {}, "Wait for a verified report before making a comparison.")));
+  }
+}
+
 // ---- URL state so a view can be bookmarked or shared on this computer ----------
 function saveHash() {
   const p = { tab: state.tab, scope: state.scope, mscope: state.mscope, stage: state.stage, urgency: state.urgency, as_of: state.asOf };
@@ -78,7 +132,9 @@ function field(label, attrs) {
 }
 
 async function showSignIn(message) {
-  document.getElementById("who").hidden = true;
+  const who = document.getElementById("who");
+  who.hidden = true; put(who); put(main);
+  document.querySelector("dialog.proof")?.close();
   clearInterval(state.poll);
   const health = await api("/api/health").catch(() => null);
   if (!health) return put(main, h("p", { class: "error" }, "Could not reach the local server. Is python3 -m throughline serve running?"));
@@ -151,7 +207,9 @@ function showPasswordChange() {
 
 async function signOut() {
   await api("/api/session", { method: "DELETE" }).catch(() => {});
-  state.me = null; clearInterval(state.poll); history.replaceState(null, "", "#");
+  Object.assign(state, { me: null, tab: null, scope: null, mscope: null, scopes: [], cutoffs: [], asOf: "",
+    af: null, alertId: null, aview: "list", urgency: "routine", stage: "first_visit" });
+  clearInterval(state.poll); history.replaceState(null, "", "#");
   showSignIn();
 }
 
@@ -194,12 +252,18 @@ function render() {
   if (!tabs.some(([id]) => id === state.tab)) state.tab = tabs.length ? tabs[0][0] : null;
   const cutoff = state.cutoffs.length ? h("label", {}, "Records as of",
     h("select", { onchange: e => { state.asOf = e.target.value; refreshTab(); } },
-      h("option", { value: "" }, "Latest batch"),
+      h("option", { value: "" }, "Fixed demo · Oct 5, 2026"),
       state.cutoffs.map(d => h("option", { value: d, selected: d === state.asOf }, `Delivery before ${d}`)))) : null;
-  const tabBar = h("div", { class: "tabs", role: "tablist" }, tabs.map(([id, label]) =>
-    h("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(id === state.tab),
-                  onclick: () => { state.tab = id; render(); } }, label)));
-  const empty = !tabs.length ? h("div", { class: "card", style: null },
+  const activate = id => { state.tab = id; render(); document.getElementById(`tab-${id}`)?.focus(); };
+  const tabBar = h("div", { class: "tabs", role: "tablist", "aria-label": "Workspace" }, tabs.map(([id, label], i) =>
+    h("button", { class: "tab", role: "tab", type: "button", id: `tab-${id}`, "aria-controls": "panel",
+      tabindex: id === state.tab ? 0 : -1, "aria-selected": String(id === state.tab),
+      onkeydown: e => {
+        const target = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length,
+          Home: 0, End: tabs.length - 1 }[e.key];
+        if (target !== undefined) { e.preventDefault(); activate(tabs[target][0]); }
+      }, onclick: () => activate(id) }, label)));
+  const empty = !me.scopes.length && !me.organization.operator ? h("div", { class: "card", style: null },
     h("h2", {}, "No properties assigned yet"),
     h("p", { class: "muted" }, "Ask your organization's admin to assign properties to you. " +
       "Users in an organization without loaded data see nothing from other organizations, even with the same property code.")) : null;
@@ -217,16 +281,19 @@ function render() {
 function refreshTab() {
   saveHash();
   clearInterval(state.poll);
-  const panel = document.getElementById("panel");
-  if (!panel) return;
+  const previous = document.getElementById("panel");
+  if (!previous) return;
+  // A slow answer to the previous selection must never paint under the new labels.
+  const panel = h("div", { id: "panel", role: "tabpanel", "aria-labelledby": `tab-${state.tab}` });
+  previous.replaceWith(panel);
   put(panel, h("p", { class: "loading" }, "Loading…"));
   const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, automation: automationView,
                   team: teamView, issues: issuesView,
                   orgs: orgsView, account: accountView };
   Promise.resolve()
     .then(() => (views[state.tab] || (() => put(panel, )))(panel))
-    .then(saveHash)
-    .catch(err => put(panel, h("p", { class: "error" }, err.message)));
+    .then(() => { if (panel.isConnected) saveHash(); })
+    .catch(err => put(panel, h("p", { class: "error", role: "alert" }, err.message)));
 }
 
 function chips(list, current, pick, sub) {
@@ -243,6 +310,7 @@ async function maintenanceView(panel) {
   if (!data) return refreshTab();
   const review = state.urgency === "routine" ? await api("/api/review" + q({ scope: state.scope, as_of: state.asOf })) : null;
   const last = data.weeks[data.weeks.length - 1];
+  const proof = { view: "weekly", scope: data.scope, stage: data.stage, urgency: data.urgency, as_of: state.asOf };
   const controls = h("div", { class: "toolbar" },
     h("label", {}, "Urgency", h("span", { class: "segmented" }, ["routine", "urgent"].map(u =>
       h("button", { type: "button", "aria-pressed": String(u === state.urgency), onclick: () => { state.urgency = u; refreshTab(); } }, u)))),
@@ -268,18 +336,20 @@ async function maintenanceView(panel) {
         h("div", { class: "eyebrow" }, `${data.weeks.length} weeks · median hours`),
         h("h2", {}, data.stage_label), chart(data.weeks),
         h("p", { class: "note" }, "Hover or tab to a bar for counts. Held means too few known waits to report, not zero hours. " +
-          "The last four weeks are darker. Waits include weekends.")),
+           "The last four displayed weeks are darker. Waits include weekends."),
+        verifyButton({ ...proof, period: last.week }, `${data.stage_label}, ${last.week}`)),
       h("section", { class: "card" },
         h("div", { class: "eyebrow" }, `Latest week · ${short(last.week)}`), h("h2", {}, "Time at each step"),
         table(["Interval", "Known", "Median h", "P90 h"], (data.latest_stages || []).map(r => r.status === "known"
           ? [r.label, `${r.known}/${r.eligible}`, num(r.median_hours), num(r.p90_hours)]
           : [r.label, cell(r.status === "withheld" ? "Withheld" : "Unknown"), cell("—"), cell("—")])),
         h("p", { class: "note" }, "Do not add the medians together. P90: 90% of known waits were at or below this."),
-        review ? reviewBlock(review) : null)),
+        review ? reviewBlock(review, state.asOf) : null)),
     h("section", { class: "card grid" },
       h("h2", {}, "Weekly status history"),
-      sortable(["Week of", "New", "Closed", "Open", "Canceled", "Reopened", "Missing visit / closed", "Known waits", "Median h"],
-        data.weeks.slice().reverse().map(r => [r.week, r.requests, r.closed, r.open, r.canceled, r.reopened,
+      sortable(["Week of", "Evidence", "New", "Closed", "Open", "Canceled", "Reopened", "Missing visit / closed", "Known waits", "Median h"],
+        data.weeks.slice().reverse().map(r => [r.week, verifyButton({ ...proof, period: r.week }, r.week, true),
+          r.requests, r.closed, r.open, r.canceled, r.reopened,
           r.missing_visit === null ? cell("Withheld") : `${r.missing_visit}/${r.closed}`,
           r.interval && r.interval.status === "known" ? `${r.interval.known}/${r.interval.eligible}` : cell(r.interval ? r.interval.status : "Unknown"),
           r.interval && r.interval.median_hours !== null ? r.interval.median_hours : cell("—")])),
@@ -288,12 +358,13 @@ async function maintenanceView(panel) {
   put(panel, ...parts);
 }
 
-function reviewBlock(review) {
+function reviewBlock(review, asOf) {
   const o = review.observation;
   return h("div", {},
     h("h3", { style: null }, "Should we follow up sooner?"),
     h("div", { class: `callout ${o.level}` }, o.text),
-    h("p", { class: "note" }, `Reads sql/review.sql: the last eight routine weeks before ${review.stop_exclusive.slice(0, 10)}, closed requests only.`));
+    h("p", { class: "note" }, `Eight routine intake weeks before ${review.stop_exclusive.slice(0, 10)} · closed requests only.`),
+    verifyButton({ view: "review", scope: review.scope, as_of: asOf }, "eight-week first-visit comparison"));
 }
 
 function chart(weeks) {
@@ -360,8 +431,8 @@ function sortable(headings, rows) {
   const tbody = h("tbody");
   const keyOf = v => v && typeof v === "object" ? null : v;
   let sorted = { col: 0, dir: -1 };
-  const ths = headings.map((t, i) => h("th", { scope: "col", "aria-sort": i === 0 ? "descending" : "none" },
-    h("button", { type: "button", onclick: () => sortBy(i) }, t)));
+  const ths = headings.map((t, i) => h("th", { scope: "col", "aria-sort": i === 0 ? "descending" : null },
+    t === "Evidence" ? t : h("button", { type: "button", onclick: () => sortBy(i) }, t)));
   function paint() {
     put(tbody, ...rows.map(r => h("tr", {}, r.map(td))));
   }
@@ -395,19 +466,22 @@ async function propertyView(panel) {
   const area = rows[0].basis === "sq_ft";
   const unit = area ? "sq ft" : rows[0].basis === "homes" ? "homes" : rows[0].basis;
   const pct = v => v === null ? cell("Unknown") : `${v}%`;
+  const verifyMonth = (month, compact = true) => verifyButton({ view: "monthly", scope: data.scope, period: month,
+    as_of: state.asOf }, `property measures, ${month}`, compact);
   const parts = [picker, gap,
     h("section", { class: "card grid" },
       h("div", { class: "eyebrow" }, `Month-end occupancy · ${unit}`),
       h("h2", {}, `${rows[0].month} to ${rows[rows.length - 1].month}`),
       occupancyBars(rows),
-      table(["Month", area ? "Leased" : "Occupied", "Vacant", "Unknown", "Known / total", "Occupancy", "Vacancy"],
-        rows.map(r => [r.month, num(r.occupied), num(r.vacant), num(r.unknown),
+      table(["Month", "Evidence", area ? "Leased" : "Occupied", "Vacant", "Unknown", "Known / total", "Occupancy", "Vacancy"],
+        rows.map(r => [r.month, verifyMonth(r.month), num(r.occupied), num(r.vacant), num(r.unknown),
           r.stock === null ? cell("Unknown") : `${num(r.known)} / ${num(r.stock)}`, pct(r.occupancy_pct), pct(r.vacancy_pct)])),
-      h("p", { class: "note" }, `Rates use known ${unit} only; unknown status is left out of both rates, not counted as vacant.`))];
+      h("p", { class: "note" }, `Rates use known ${unit} only; unknown status is left out of both rates, not counted as vacant.`),
+      h("div", { class: "buttons" }, verifyMonth(rows[rows.length - 1].month, false), `Latest month · ${rows[rows.length - 1].month}`))];
   if (rows[0].expiring !== undefined && rows.some(r => r.rent_due_cents !== null || r.expiring !== null)) {
     parts.push(h("section", { class: "card grid" }, h("h2", {}, "Leasing, turnover, collection and resident experience"),
-      table(["Month", "Renewed / eligible", "Renewal", "Turnover", "Ready days (n)", "Lease days (n)", "Rent due", "Collected", "Collection", "Mean score", "Replies / invited"],
-        rows.map(r => [r.month,
+      table(["Month", "Evidence", "Renewed / eligible", "Renewal", "Turnover", "Ready days (n)", "Lease days (n)", "Rent due", "Collected", "Collection", "Mean score", "Replies / invited"],
+        rows.map(r => [r.month, verifyMonth(r.month),
           r.expiring === null ? cell("Withheld") : `${r.renewed}/${r.expiring}`, r.expiring === null ? cell("Withheld") : pct(r.renewal_pct),
           pct(r.turnover_pct),
           r.made_ready === null ? cell("Withheld") : `${num(r.days_to_ready)} (${r.made_ready})`,
@@ -786,7 +860,7 @@ async function issuesView(panel) {
   const job = list.job;
   const run = h("button", { class: "primary", type: "button", disabled: job.running, onclick: async () => {
     run.disabled = true;
-    try { await api("/api/admin/autotest", { method: "POST" }); toast("Auto-tests started. This takes about a minute."); refreshTab(); }
+    try { await api("/api/admin/autotest", { method: "POST" }); toast("Auto-tests started. Allow several minutes."); refreshTab(); }
     catch (err) { toast(err.message); run.disabled = false; }
   } }, job.running ? "Running…" : "Run auto-tests now");
   const status = job.running ? h("span", { class: "pill running" }, `running since ${job.started_at.slice(11, 19)} UTC`)
@@ -891,7 +965,11 @@ async function alertsView(panel) {
     h("span", { class: "note" }, "Fictional records · rules-based · runs on this computer only"));
   const body = h("div");
   put(panel, nav, body);
-  await ({ list: alertListView, runs: monitoringRunsView, rules: alertRulesView }[state.aview])(body);
+  try {
+    await ({ list: alertListView, runs: monitoringRunsView, rules: alertRulesView }[state.aview])(body);
+  } catch (err) {
+    put(body, h("div", { class: "run-message fail", role: "alert" }, err.message));
+  }
 }
 
 // ---- the alert list --------------------------------------------------------------
@@ -916,13 +994,19 @@ async function alertListView(body) {
     search.value = ""; apply(freshFilters());
   } }, "Clear filters");
 
+  let request = 0;
   async function apply(changes) {
+    const number = ++request;
     Object.assign(f, changes);
     try {
       const fresh = await api("/api/alerts" + q(f));
-      if (!active()) return;
+      if (!active() || number !== request) return;
       data = fresh; paint(); saveHash();
-    } catch (err) { toast(err.message); }
+    } catch (err) {
+      if (!active() || number !== request) return;
+      put(results, h("p", { class: "run-message fail", role: "alert" }, err.message));
+      put(cards); put(extra);
+    }
   }
   const choose = (label, key, list) => h("label", {}, label, h("select", { onchange: e => apply({ [key]: e.target.value }) },
     list.map(([v, t]) => h("option", { value: v, selected: f[key] === v }, t))));
@@ -1011,15 +1095,23 @@ async function alertListView(body) {
 
   function paintHistory() {
     if (!data.history.length) return put(extra);
-    const checks = data.checks.slice().sort((x, y) => KIND_ORDER.indexOf(x.kind) - KIND_ORDER.indexOf(y.kind)
-      || x.scope.localeCompare(y.scope) || x.title.localeCompare(y.title));
+    const list = h("div");
+    function showDay(day) {
+      const checks = day.findings.slice().sort((x, y) => KIND_ORDER.indexOf(x.kind) - KIND_ORDER.indexOf(y.kind)
+        || x.scope.localeCompare(y.scope) || x.title.localeCompare(y.title));
+      put(list, h("h2", {}, `All ${checks.length} checks · ${cutoffLabel(day.cutoff)}`),
+        table(["Property", "Check", "Result", "Evidence"], checks.map(c => [c.scope, c.title, pill(KIND_TONE[c.kind], KIND_NAME[c.kind]),
+          verifyButton({ view: "check", as_of: c.cutoff, scope: c.scope, settings: c.settings, key: c.key },
+            `${c.scope}, ${c.title}`, true)]), { left: true }));
+    }
+    showDay(data.history[data.history.length - 1]);
     put(extra,
       h("section", { class: "card grid" }, h("div", { class: "eyebrow" }, "Every check at every verified cutoff"),
         h("h2", {}, "What each run found"), historyChart(data.history),
         h("p", { class: "note" }, "Counts cover your properties only. A check with no alert is recorded too, so “nothing found” is evidence, not silence.")),
-      h("section", { class: "card grid", id: "latest-checks" }, h("div", { class: "eyebrow" }, cutoffLabel(data.latest_cutoff)),
-        h("h2", {}, `All ${checks.length} checks at the latest cutoff`),
-        table(["Property", "Check", "Result"], checks.map(c => [c.scope, c.title, pill(KIND_TONE[c.kind], KIND_NAME[c.kind])]), { left: true }),
+      h("section", { class: "card grid", id: "latest-checks" },
+        h("label", {}, "Check history · ", h("select", { onchange: e => showDay(data.history.find(d => d.cutoff === e.target.value)) },
+          data.history.slice().reverse().map(d => h("option", { value: d.cutoff }, d.cutoff)))), list,
         h("p", { class: "note" }, "No action needed means the rule ran on complete, reconciled data and found nothing to investigate.")));
   }
 
@@ -1110,14 +1202,15 @@ function renderDetail(d, holder, refresh, index) {
         ? `${cutoffLabel(e.cutoff)} · recorded ${when(e.recorded_at)}` : cutoffLabel(e.cutoff)))))) : null;
   const counts = b.counts ? table(["Routine repairs at the weekly cutoffs", "Earlier period", "Recent period"],
     [["New requests", "requests"], ["Still open", "open"], ["Closed", "closed"], ["Canceled", "canceled"], ["Reopened", "reopened"]]
-      .map(([label, key]) => [label, b.counts.earlier[key], b.counts.recent[key]]), { left: true, numeric: [1, 2] }) : null;
+      .map(([label, key]) => [label, b.counts.earlier?.[key] ?? "Held", b.counts.recent?.[key] ?? "Held"]), { left: true, numeric: [1, 2] }) : null;
   const latest = index === d.evidence.length - 1;
   put(holder, h("div", { class: "alert-body" },
     h("div", { class: "alert-head" },
       h("div", {}, priorityPill(a.priority, true), " ", pill(KIND_TONE[a.kind], a.kind_label), " ", pill(STATUS_TONE[a.status], a.status_label),
         a.present ? null : [" ", pill("idle", "Not detected at the latest cutoff")]),
       h("h3", {}, b.title || a.title), h("p", { class: "muted" }, `${b.where} · ${b.when}`)),
-    picker,
+    verifyButton({ view: "check", scope: a.scope, key: a.key, as_of: record.cutoff, settings: record.settings },
+      `alert ${a.id}, ${record.cutoff}`), picker,
     latest ? null : h("p", { class: "callout" }, `You are reading the evidence exactly as it was recorded at the ${cutoffLabel(record.cutoff)}. ` +
       "Later runs never change it."),
     h("div", { class: "stats facts" },
@@ -1233,6 +1326,7 @@ async function monitoringRunsView(body) {
         "Nothing runs on a schedule."));
     const m = data.measures;
     put(measures, h("section", { class: "card grid" }, h("div", { class: "eyebrow" }, "Work measures · the process, never a person"),
+      h("p", { class: "note" }, "Elapsed time includes waiting. Active review and correction labor must be timed separately."),
       h("div", { class: "stats" },
         [["Processing time", m.median_run_seconds === null ? "—" : `${m.median_run_seconds} s`, `Median of ${m.successful_runs} successful runs`],
          ["Backtests", m.median_backtest_seconds === null ? "—" : `${m.median_backtest_seconds} s`, "Median, all three together"],
