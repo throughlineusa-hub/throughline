@@ -21,7 +21,7 @@ ThroughLine's users are **organizations**. Each organization has:
 
 ThroughLine's own team works as an **operator** organization. Its admins see the automated test reports and can start a test run. They do not see client records.
 
-Organizations never see one another's data, even when two organizations use the same property code. The server enforces every limit; hiding something in the browser is not a permission check. Measure process steps, never individual employee performance ([working rules, section 1](AGENTS.md#1-start-with-the-business-decision)).
+Organizations never see one another's data, even when two organizations use the same property code. Each organization's figures sit in its own database file, and the server enforces every limit; hiding something in the browser is not a permission check. People sign in with a username and password, can add a two-step code, and admins reset or disable sign-ins in their own organization. Measure process steps, never individual employee performance ([working rules, section 1](AGENTS.md#1-start-with-the-business-decision)).
 
 ## How issue reports reach the admin team
 
@@ -31,7 +31,7 @@ Reports stay **on the device only**. Each run writes a dated JSON file and a rea
 
 - Use fictional organizations, users and records until a later founder decision authorizes client data ([property data limits](business/decision-log.md#2026-12-19--property-data-and-review-boundaries)).
 - Serve only on this computer until deployment is separately approved.
-- The practice sign-in is not authentication. Real accounts, passwords and database-level isolation are future work for the [subscriber platform](business/mvp-skeleton.md#after-the-pilot).
+- Accounts are practice accounts with password sign-in, optional two-step codes and a separate database file per organization ([decision](business/decision-log.md#2026-12-20--password-sign-in-saved-accounts-and-per-organization-databases)). They are not client accounts. Hosting, client data intake, backups and legal terms are not approved yet.
 - Choose the production platform technology after the pilot ([offer and delivery](business/decision-log.md#2026-12-19--offer-and-delivery)).
 
 ## How to follow it

@@ -1,12 +1,13 @@
 """Local server, organization access and auto-test reporting: python3 -m unittest tests.test_server -v"""
 
 import json
+import sqlite3
 import unittest
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from throughline import access, autotest, config, server
+from throughline import access, accounts, autotest, config, results, server
 from throughline.__main__ import demo
 
 
@@ -23,6 +24,7 @@ class SettingsTests(unittest.TestCase):
         s = self.load()
         self.assertEqual((s.host, s.port, s.session_minutes, s.autotest_minutes), ("127.0.0.1", 8765, 60, 0))
         self.assertEqual(s.report_dir, s.data / "issues")
+        self.assertEqual(s.accounts, s.data / "accounts.sqlite")
 
     def test_session_variables_win_over_dotenv(self):
         self.dotenv.write_text("# local\nTHROUGHLINE_PORT=9000\nexport THROUGHLINE_AUTOTEST_MINUTES='15'\n")
@@ -50,32 +52,18 @@ class SettingsTests(unittest.TestCase):
 class AccessTests(unittest.TestCase):
     SCOPES = ["R01", "R02", "A01"]
 
-    def setUp(self):
-        self.directory = access.Directory.load(config.DEFAULT_DIRECTORY)
+    @staticmethod
+    def user(role, firm="FICTIONAL", scopes=(), operator=False):
+        return {"role": role, "scopes": list(scopes),
+                "organization": {"operator": operator, "firm": None if operator else firm}}
 
     def test_roles_and_isolation(self):
-        d = self.directory
-        self.assertEqual(d.allowed(d.user("U-101"), "FICTIONAL", self.SCOPES), self.SCOPES)
-        self.assertEqual(d.allowed(d.user("U-102"), "FICTIONAL", self.SCOPES), ["R01", "R02"])
-        self.assertEqual(d.allowed(d.user("U-103"), "FICTIONAL", self.SCOPES), ["A01"])
+        allowed = access.allowed
+        self.assertEqual(allowed(self.user("admin"), "FICTIONAL", self.SCOPES), self.SCOPES)
+        self.assertEqual(allowed(self.user("employee", scopes=["R02", "R01"]), "FICTIONAL", self.SCOPES), ["R01", "R02"])
         # Same scope code in another firm, and the operator team, see no client rows.
-        self.assertEqual(d.allowed(d.user("U-202"), "FICTIONAL", self.SCOPES), [])
-        self.assertEqual(d.allowed(d.user("U-TL1"), "FICTIONAL", self.SCOPES), [])
-
-    def test_only_own_org_admin_assigns(self):
-        d = self.directory
-        self.assertEqual(d.assign(d.user("U-101"), "U-102", ["A01"], "FICTIONAL", self.SCOPES)["scopes"], ["A01"])
-        cases = [("U-102", "U-103", []), ("U-TL1", "U-102", []), ("U-201", "U-202", []),
-                 ("U-101", "U-202", []), ("U-101", "U-101", []), ("U-101", "U-102", ["ZZZ"])]
-        for admin, target, scopes in cases:
-            with self.subTest(admin=admin, target=target), self.assertRaises(access.AccessError):
-                d.assign(d.user(admin), target, scopes, "FICTIONAL", self.SCOPES)
-
-    def test_directory_validation(self):
-        bad = {"organizations": [{"id": "X", "name": "x", "operator": False, "firm": "F",
-                                  "members": [{"id": "U", "name": "u", "role": "owner", "scopes": []}]}]}
-        with self.assertRaises(ValueError):
-            access.Directory(bad)
+        self.assertEqual(allowed(self.user("employee", "FICTIONAL-B", ["R01"]), "FICTIONAL", self.SCOPES), [])
+        self.assertEqual(allowed(self.user("admin", operator=True), "FICTIONAL", self.SCOPES), [])
 
     def test_sessions_expire_and_end(self):
         now = [0.0]
@@ -85,9 +73,84 @@ class AccessTests(unittest.TestCase):
         self.assertIsNone(sessions.user_id("guess"))
         now[0] = 301
         self.assertIsNone(sessions.user_id(sid))
-        sid = sessions.start("U-101")
-        sessions.end(sid)
-        self.assertIsNone(sessions.user_id(sid))
+        keep, drop = sessions.start("U-101"), sessions.start("U-101")
+        sessions.end_user("U-101", keep=keep)
+        self.assertEqual((sessions.user_id(keep), sessions.user_id(drop)), ("U-101", None))
+
+    def test_code_challenge_allows_five_tries(self):
+        challenges = access.Challenges()
+        token = challenges.start("U-102")
+        self.assertEqual([challenges.attempt(token) for _ in range(6)], ["U-102"] * 5 + [None])
+
+
+class AccountTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.now = [1_800_000_000.0]
+        self.store = accounts.Store(Path(temp.name) / "accounts.sqlite", clock=lambda: self.now[0])
+        directory = json.loads(config.DEFAULT_DIRECTORY.read_text())
+        self.logins = {u: p for _, u, _, p in self.store.seed(directory, {"FICTIONAL": "."})}
+
+    def test_passwords_are_hashed_and_checked(self):
+        stored = accounts.hash_password("correct horse battery")
+        self.assertNotIn("correct", stored)
+        self.assertTrue(accounts.check_password("correct horse battery", stored))
+        self.assertFalse(accounts.check_password("wrong horse battery", stored))
+        self.assertNotEqual(stored, accounts.hash_password("correct horse battery"))  # salted
+        for bad in ("short", "password1234", "aaaaaaaaaaaaaa", "org1.admin-is-me"):
+            self.assertIsNotNone(accounts.password_problem(bad, "org1.admin"), bad)
+        self.assertIsNone(accounts.password_problem("Quiet river at dawn 42", "org1.admin"))
+
+    def test_lockout_and_unlock(self):
+        for _ in range(accounts.MAX_FAILURES):
+            with self.assertRaises(accounts.AccountError):
+                self.store.authenticate("org1.admin", "nope-nope-nope")
+        with self.assertRaises(accounts.AccountError) as locked:
+            self.store.authenticate("org1.admin", self.logins["org1.admin"])
+        self.assertEqual(locked.exception.status, 429)
+        self.now[0] += accounts.LOCK_MINUTES * 60 + 1
+        self.assertEqual(self.store.authenticate("org1.admin", self.logins["org1.admin"])[0], "U-101")
+
+    def test_two_step_codes_cannot_be_reused(self):
+        self.assertEqual(accounts.totp("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", 1), "287082")  # RFC 6238 test vector
+        setup = self.store.start_two_step("U-102")
+        step = accounts.current_step(lambda: self.now[0])
+        code = accounts.totp(setup["secret"], step)
+        self.store.confirm_two_step("U-102", code)
+        with self.assertRaises(accounts.AccountError):
+            self.store.verify_code("U-102", code)
+        self.assertTrue(self.store.verify_code("U-102", accounts.totp(setup["secret"], step + 1)))
+        self.assertEqual(self.store.authenticate("org1.rentals", self.logins["org1.rentals"]), ("U-102", True))
+
+    def test_database_refuses_cross_organization_assignment_and_audit_edits(self):
+        with self.store._db() as db, self.assertRaises(sqlite3.IntegrityError):
+            db.execute("INSERT INTO assignments VALUES ('U-202', 'ORG-1', 'R01')")  # user belongs to ORG-2
+        with self.store._db() as db, self.assertRaises(sqlite3.IntegrityError):
+            db.execute("INSERT INTO assignments VALUES ('U-101', 'ORG-1', 'R01')")  # admins are not assigned
+        with self.store._db() as db, self.assertRaises(sqlite3.IntegrityError):
+            db.execute("DELETE FROM audit_log")
+
+    def test_saved_across_reopen(self):
+        self.store.set_assignments("U-101", "U-102", ["R01"])
+        again = accounts.Store(self.store.path)
+        self.assertEqual(again.user("U-102")["scopes"], ["R01"])
+        self.assertEqual(again.audit_tail("ORG-1", 1)[0]["action"], "assignments_changed")
+
+
+class IsolationTests(unittest.TestCase):
+    def test_data_connection_cannot_attach_another_file(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "org.sqlite"
+            sqlite3.connect(path).close()
+            other = Path(temp) / "other.sqlite"
+            sqlite3.connect(other).close()
+            db = results.reader(path)
+            try:
+                with self.assertRaises(sqlite3.DatabaseError):
+                    db.execute("ATTACH DATABASE ? AS other", (str(other),))
+            finally:
+                db.close()
 
 
 class ServerTests(unittest.TestCase):
@@ -99,30 +162,30 @@ class ServerTests(unittest.TestCase):
         cls.addClassCleanup(temp.cleanup)
         cls.folder = Path(temp.name) / "batch"
         demo(cls.folder)
-        settings = replace(config.Settings(), data=cls.folder, report_dir=cls.folder / "issues", port=0)
-        cls.server, _ = server.background(settings)
-        cls.addClassCleanup(cls.server.server_close)
-        cls.addClassCleanup(cls.server.shutdown)
+        settings = replace(config.Settings(), data=cls.folder, report_dir=cls.folder / "issues",
+                           accounts=cls.folder / "unused.sqlite")
+        cls.private = autotest.PrivateServer(settings)
+        cls.addClassCleanup(cls.private.close)
 
     def test_live_checks(self):
-        client = autotest.Client(self.server.url)
-        for name, check in autotest.server_checks(client):
+        client = autotest.Client(self.private.url)
+        for name, check in autotest.server_checks(client, dict(self.private.logins), self.private.restart):
             with self.subTest(check=name):
                 check()
 
     def test_post_needs_marker_header_and_json(self):
-        client = autotest.Client(self.server.url)
-        status, _, _ = client.call("/api/session", method="POST", body={"user": "U-101"}, marker=False)
+        client = autotest.Client(self.private.url)
+        status, _, _ = client.call("/api/session", method="POST", body={"username": "a"}, marker=False)
         self.assertEqual(status, 403)
         status, _, _ = client.call("/api/session", method="POST", headers={"Content-Type": "application/json"})
-        self.assertEqual(status, 400)
+        self.assertEqual(status, 401)
 
     def test_session_cookie_is_http_only_and_strict(self):
-        client = autotest.Client(self.server.url)
-        request_headers = {"X-ThroughLine": "1", "Content-Type": "application/json"}
         import urllib.request
-        req = urllib.request.Request(self.server.url + "/api/session", data=b'{"user":"U-103"}',
-                                     method="POST", headers=request_headers)
+        client = autotest.Client(self.private.url)
+        body = json.dumps({"username": "org1.association", "password": self.private.logins["org1.association"]})
+        req = urllib.request.Request(self.private.url + "/api/session", data=body.encode(), method="POST",
+                                     headers={"X-ThroughLine": "1", "Content-Type": "application/json"})
         with client.opener.open(req) as response:
             cookie = response.headers["Set-Cookie"]
         self.assertIn("HttpOnly", cookie)

@@ -20,7 +20,7 @@ DEFAULT_DATA = ROOT / "build" / "throughline"
 DEFAULT_DIRECTORY = ROOT / "synthetic" / "organizations.json"
 LOOPBACK_NAMES = {"localhost"}
 NAMES = (
-    "THROUGHLINE_HOST", "THROUGHLINE_PORT", "THROUGHLINE_DATA", "THROUGHLINE_DIRECTORY",
+    "THROUGHLINE_HOST", "THROUGHLINE_PORT", "THROUGHLINE_DATA", "THROUGHLINE_DIRECTORY", "THROUGHLINE_ACCOUNTS",
     "THROUGHLINE_SESSION_MINUTES", "THROUGHLINE_AUTOTEST_MINUTES", "THROUGHLINE_REPORT_DIR",
     "THROUGHLINE_VERIFY_ON_START",
 )
@@ -32,6 +32,7 @@ class Settings:
     port: int = 8765
     data: Path = DEFAULT_DATA
     directory: Path = DEFAULT_DIRECTORY
+    accounts: Path = DEFAULT_DATA / "accounts.sqlite"
     session_minutes: int = 60
     autotest_minutes: int = 0
     report_dir: Path = DEFAULT_DATA / "issues"
@@ -41,6 +42,7 @@ class Settings:
         """Settings shown to operator admins in the browser. None of them is a secret."""
         return {
             "host": self.host, "port": self.port, "data": str(self.data), "directory": str(self.directory),
+            "accounts": str(self.accounts),
             "report_dir": str(self.report_dir), "session_minutes": self.session_minutes,
             "autotest_minutes": self.autotest_minutes, "verify_on_start": self.verify_on_start,
         }
@@ -111,4 +113,5 @@ def load(environ=None, dotenv=ROOT / ".env"):
     data = _path(env["THROUGHLINE_DATA"]) if env.get("THROUGHLINE_DATA") else DEFAULT_DATA
     reports = _path(env["THROUGHLINE_REPORT_DIR"]) if env.get("THROUGHLINE_REPORT_DIR") else data / "issues"
     directory = _path(env["THROUGHLINE_DIRECTORY"]) if env.get("THROUGHLINE_DIRECTORY") else DEFAULT_DIRECTORY
-    return Settings(host, port, data, directory, session, minutes, reports, verify in {"1", "true", "yes"})
+    accounts = _path(env["THROUGHLINE_ACCOUNTS"]) if env.get("THROUGHLINE_ACCOUNTS") else data / "accounts.sqlite"
+    return Settings(host, port, data, directory, accounts, session, minutes, reports, verify in {"1", "true", "yes"})

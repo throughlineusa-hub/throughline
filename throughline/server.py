@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import access, autotest, database, history, report, results
+from . import access, accounts, autotest, database, history, report, results
 
 
 WEB = Path(__file__).with_name("web")
@@ -68,7 +68,8 @@ def restrict(data, scopes):
 
 
 class Workspace:
-    """Read the verified fictional files and cache each screened snapshot until a file changes."""
+    """One organization's own data folder: read its verified fictional files read-only and
+    cache each screened snapshot until a file changes."""
 
     def __init__(self, folder):
         self.folder = Path(folder)
@@ -147,74 +148,128 @@ class Context:
         self.set_cookie = None
 
 
-class App:
-    """Route API requests. Data routes are read-only and filtered to the user's scopes."""
+EMPTY = {"batch": None, "scopes": [], "periods": [], "weekly": [], "intervals": [], "monthly": []}
 
-    def __init__(self, settings, workspace=None, directory=None):
+
+class App:
+    """Route API requests. Data routes are read-only, use the user's own organization's
+    database file and are filtered to the user's scopes."""
+
+    def __init__(self, settings, store=None):
         self.settings = settings
-        self.workspace = workspace or Workspace(settings.data)
-        self.directory = directory or access.Directory.load(settings.directory)
+        self.store = store or accounts.Store(settings.accounts)
         self.sessions = access.Sessions(settings.session_minutes)
+        self.challenges = access.Challenges()
         self.started = datetime.now(timezone.utc).isoformat(timespec="seconds")
         self.job = {"running": False, "started_at": None, "finished_at": None, "status": None, "error": None}
         self._job_lock = threading.Lock()
+        self._workspaces = {}
+        self._ws_lock = threading.Lock()
         self.base_url = None
 
-    # ---- who is asking -----------------------------------------------------
-    def _org(self, user):
-        return self.directory.orgs[user["org"]]
+    # ---- which database file belongs to this organization ------------------
+    def workspace(self, org):
+        """Resolve the organization's own folder inside the data root; never a path from the request."""
+        if org["operator"] or not org.get("data_folder"):
+            return None
+        root = self.settings.data.resolve()
+        folder = (root / org["data_folder"]).resolve()
+        if folder != root and root not in folder.parents:
+            raise RequestError(HTTPStatus.CONFLICT, "organization data folder is outside the data root")
+        with self._ws_lock:
+            return self._workspaces.setdefault(folder, Workspace(folder))
 
+    def _org_data(self, user, as_of=None):
+        """Everything in the user's own organization file, if it belongs to their firm."""
+        ws = self.workspace(user["organization"])
+        if ws is None or not ws.ready()["data"]:
+            if as_of:
+                raise RequestError(HTTPStatus.BAD_REQUEST, "unknown or unloaded cutoff; choose one of: none loaded")
+            return dict(EMPTY), None
+        data = ws.snapshot(as_of)
+        if data["batch"]["firm"] != user["organization"]["firm"]:
+            return dict(EMPTY), None  # a misfiled folder is treated as empty, never shown
+        return data, ws
+
+    def _visible(self, ctx, as_of=None):
+        data, _ = self._org_data(self._ready(ctx), as_of)
+        if data["batch"] is None:
+            return data
+        return restrict(data, access.allowed(ctx.user, data["batch"]["firm"], [s["scope"] for s in data["scopes"]]))
+
+    # ---- who is asking ----------------------------------------------------
     def _signed_in(self, ctx):
         if not ctx.user:
             raise RequestError(HTTPStatus.UNAUTHORIZED, "sign in first")
         return ctx.user
 
-    def _scopes(self, ctx, data):
+    def _ready(self, ctx):
         user = self._signed_in(ctx)
-        return self.directory.allowed(user, data["batch"]["firm"], [s["scope"] for s in data["scopes"]])
-
-    def _visible(self, ctx, as_of=None):
-        data = self.workspace.snapshot(as_of)
-        return restrict(data, self._scopes(ctx, data))
+        if user["must_change"]:
+            raise RequestError(HTTPStatus.FORBIDDEN, "change your temporary password first")
+        return user
 
     def _operator(self, ctx):
-        user = self._signed_in(ctx)
-        if not (self._org(user)["operator"] and user["role"] == "admin"):
-            raise RequestError(HTTPStatus.FORBIDDEN, "only ThroughLine operator admins can see or run the auto-tests")
+        user = self._ready(ctx)
+        if not (user["organization"]["operator"] and user["role"] == "admin"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only ThroughLine operator admins can do this")
         return user
 
     def _org_admin(self, ctx):
-        user = self._signed_in(ctx)
-        if user["role"] != "admin" or self._org(user)["operator"]:
+        user = self._ready(ctx)
+        if user["role"] != "admin" or user["organization"]["operator"]:
             raise RequestError(HTTPStatus.FORBIDDEN, "only your organization's admin can manage members")
         return user
 
+    def _member(self, admin, user_id, employees_only=True):
+        target = self.store.user(str(user_id or ""))
+        if not target or target["org"] != admin["org"]:
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such member in your organization")
+        if employees_only and target["role"] != "employee":
+            raise RequestError(HTTPStatus.BAD_REQUEST, "admins are managed by ThroughLine operators")
+        return target
+
     def _me(self, user):
-        org = self._org(user)
+        org = user["organization"]
         scopes = []
-        if self.workspace.ready()["data"]:
-            data = self.workspace.snapshot()
-            scopes = self.directory.allowed(user, data["batch"]["firm"], [s["scope"] for s in data["scopes"]])
-        return {"id": user["id"], "name": user["name"], "role": user["role"],
+        if not user["must_change"]:
+            data, _ = self._org_data(user)
+            if data["batch"]:
+                scopes = access.allowed(user, data["batch"]["firm"], [s["scope"] for s in data["scopes"]])
+        return {"id": user["id"], "username": user["username"], "name": user["name"], "role": user["role"],
                 "organization": {"id": org["id"], "name": org["name"], "operator": org["operator"]},
-                "scopes": scopes, "can_manage_members": user["role"] == "admin" and not org["operator"],
+                "scopes": scopes, "must_change": user["must_change"], "two_step": user["two_step"],
+                "can_manage_members": user["role"] == "admin" and not org["operator"],
                 "can_run_autotests": user["role"] == "admin" and org["operator"]}
 
-    # ---- session routes ----------------------------------------------------
+    # ---- sign-in and the user's own account --------------------------------
     def health(self, ctx):
-        return {"status": "ok", "fictional": True, "started_at": self.started, **self.workspace.ready()}
+        return {"status": "ok", "fictional": True, "started_at": self.started,
+                "accounts_ready": not self.store.empty()}
 
-    def directory_list(self, ctx):
-        return {"note": "Fictional practice accounts. Not authentication.", "organizations": self.directory.public()}
-
-    def sign_in(self, ctx):
-        user = self.directory.user(str((ctx.body or {}).get("user", "")))
-        if not user:
-            raise RequestError(HTTPStatus.BAD_REQUEST, "choose a fictional user from the directory")
+    def _begin_session(self, ctx, user_id):
         if ctx.sid:
             self.sessions.end(ctx.sid)
-        ctx.set_cookie = self.sessions.start(user["id"])
-        return self._me(user)
+        ctx.set_cookie = self.sessions.start(user_id)
+        self.store.record_sign_in(user_id)
+        return self._me(self.store.user(user_id))
+
+    def sign_in(self, ctx):
+        body = ctx.body or {}
+        user_id, two_step = self.store.authenticate(body.get("username"), body.get("password"))
+        if two_step:
+            return {"two_step": True, "challenge": self.challenges.start(user_id)}
+        return self._begin_session(ctx, user_id)
+
+    def sign_in_code(self, ctx):
+        body = ctx.body or {}
+        token = str(body.get("challenge", ""))
+        user_id = self.challenges.attempt(token)
+        if not user_id:
+            raise RequestError(HTTPStatus.UNAUTHORIZED, "sign-in expired or too many tries; start again")
+        self.store.verify_code(user_id, body.get("code"))
+        self.challenges.end(token)
+        return self._begin_session(ctx, user_id)
 
     def sign_out(self, ctx):
         if ctx.sid:
@@ -225,17 +280,38 @@ class App:
     def me(self, ctx):
         return self._me(self._signed_in(ctx))
 
+    def change_password(self, ctx):
+        user = self._signed_in(ctx)
+        body = ctx.body or {}
+        self.store.change_password(user["id"], body.get("current"), body.get("new"))
+        self.sessions.end_user(user["id"], keep=ctx.sid)
+        return self._me(self.store.user(user["id"]))
+
+    def two_step_start(self, ctx):
+        return self.store.start_two_step(self._ready(ctx)["id"])
+
+    def two_step_confirm(self, ctx):
+        user = self._ready(ctx)
+        self.store.confirm_two_step(user["id"], (ctx.body or {}).get("code"))
+        return self._me(self.store.user(user["id"]))
+
+    def two_step_stop(self, ctx):
+        user = self._ready(ctx)
+        self.store.stop_two_step(user["id"], (ctx.body or {}).get("password"))
+        return self._me(self.store.user(user["id"]))
+
     # ---- data routes -------------------------------------------------------
     def _as_of(self, ctx):
         return ctx.query.get("as_of", [""])[0] or None
 
     def cutoffs(self, ctx):
         """Dates only: import receipts count every scope, so they stay out of the browser."""
-        self._signed_in(ctx)
-        if not self.workspace.ready()["data"] or not self._visible(ctx)["scopes"]:
+        user = self._ready(ctx)
+        data, ws = self._org_data(user)
+        if ws is None or not self._visible(ctx)["scopes"]:
             return {"latest": None, "history": []}
-        latest = self.workspace.snapshot()["batch"]["stop_exclusive"][:10]
-        return {"latest": latest, "history": [r["stop_exclusive"][:10] for r in self.workspace.cutoffs()]}
+        return {"latest": data["batch"]["stop_exclusive"][:10],
+                "history": [r["stop_exclusive"][:10] for r in ws.cutoffs()]}
 
     def snapshot(self, ctx):
         return self._visible(ctx, self._as_of(ctx))
@@ -250,11 +326,12 @@ class App:
         scope = ctx.query.get("scope", [""])[0]
         if not scope:
             raise RequestError(HTTPStatus.BAD_REQUEST, "scope is required")
-        full = self.workspace.snapshot(self._as_of(ctx))
-        if scope in {s["scope"] for s in full["scopes"]} and scope not in {s["scope"] for s in data["scopes"]}:
+        everything, _ = self._org_data(ctx.user, self._as_of(ctx))
+        if scope not in {s["scope"] for s in everything["scopes"]}:
+            raise RequestError(HTTPStatus.NOT_FOUND, f"no property {scope} in your organization")
+        if scope not in {s["scope"] for s in data["scopes"]}:
             raise RequestError(HTTPStatus.FORBIDDEN, f"{scope} is not assigned to you")
-        allowed = sorted({r["scope"] for r in data[kind]})
-        return _choice(ctx.query, "scope", allowed)
+        return _choice(ctx.query, "scope", sorted({r["scope"] for r in data[kind]}))
 
     def maintenance(self, ctx):
         data = self._visible(ctx, self._as_of(ctx))
@@ -283,29 +360,90 @@ class App:
         as_of = self._as_of(ctx)
         data = self._visible(ctx, as_of)
         scope = self._scope(ctx, data, "weekly")
-        result = dict(self.workspace.review(scope, as_of), scope=scope)
+        _, ws = self._org_data(ctx.user, as_of)
+        result = dict(ws.review(scope, as_of), scope=scope)
         level, text = observation([r["median_h"] for r in reversed(result["rows"])])
         result["observation"] = {"level": level, "text": text}
         return result
 
     # ---- organization admin routes ----------------------------------------
+    def _org_scopes(self, admin):
+        data, _ = self._org_data(admin)
+        return [s["scope"] for s in data["scopes"]]
+
+    def _public_member(self, user):
+        return {k: user[k] for k in ("id", "username", "name", "role", "scopes", "two_step", "disabled", "must_change")}
+
     def members(self, ctx):
         admin = self._org_admin(ctx)
-        data = self.workspace.snapshot()
-        scopes = self.directory.allowed(admin, data["batch"]["firm"], [s["scope"] for s in data["scopes"]])
-        return {"organization": self._org(admin)["name"], "properties": scopes,
-                "members": [{k: m[k] for k in ("id", "name", "role", "scopes")} for m in self.directory.members(admin)],
-                "note": "Changes last until the server restarts."}
+        return {"organization": admin["organization"]["name"], "properties": self._org_scopes(admin),
+                "members": [self._public_member(m) for m in self.store.members(admin["org"])],
+                "audit": self.store.audit_tail(admin["org"], 30)}
 
     def assign(self, ctx):
         admin = self._org_admin(ctx)
-        data = self.workspace.snapshot()
         body = ctx.body or {}
-        updated = self.directory.assign(admin, str(body.get("user", "")), body.get("scopes"),
-                                        data["batch"]["firm"], [s["scope"] for s in data["scopes"]])
-        return {k: updated[k] for k in ("id", "name", "role", "scopes")}
+        target = self._member(admin, body.get("user"))
+        scopes = body.get("scopes")
+        properties = self._org_scopes(admin)
+        if not isinstance(scopes, list) or not all(isinstance(s, str) for s in scopes):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "scopes must be a list of property codes")
+        unknown = sorted(set(scopes) - set(properties))
+        if unknown:
+            raise RequestError(HTTPStatus.BAD_REQUEST, f"not a property of this organization: {', '.join(unknown)}")
+        updated = self.store.set_assignments(admin["id"], target["id"], [s for s in properties if s in scopes])
+        return self._public_member(updated)
+
+    def add_member(self, ctx):
+        admin = self._org_admin(ctx)
+        body = ctx.body or {}
+        made = self.store.create_employee(admin["id"], admin["org"], body.get("username"), body.get("name"))
+        return {"user": self._public_member(made["user"]), "temporary_password": made["temporary_password"]}
+
+    def reset_member(self, ctx):
+        admin = self._org_admin(ctx)
+        target = self._member(admin, (ctx.body or {}).get("user"))
+        made = self.store.reset_sign_in(admin["id"], target["id"])
+        self.sessions.end_user(target["id"])
+        return {"user": self._public_member(made["user"]), "temporary_password": made["temporary_password"]}
+
+    def disable_member(self, ctx):
+        admin = self._org_admin(ctx)
+        body = ctx.body or {}
+        target = self._member(admin, body.get("user"))
+        updated = self.store.set_disabled(admin["id"], target["id"], bool(body.get("disabled")))
+        if updated["disabled"]:
+            self.sessions.end_user(target["id"])
+        return self._public_member(updated)
 
     # ---- operator admin routes ---------------------------------------------
+    def organizations(self, ctx):
+        self._operator(ctx)
+        admins = [self._public_member(u) | {"org": u["org"]} for org in self.store.organizations()
+                  if not org["operator"] for u in self.store.members(org["id"]) if u["role"] == "admin"]
+        return {"organizations": self.store.organizations(), "admins": admins}
+
+    def add_organization(self, ctx):
+        operator = self._operator(ctx)
+        b = ctx.body or {}
+        made = self.store.create_organization(operator["id"], b.get("id"), b.get("name"), b.get("firm"),
+                                              b.get("admin_username"), b.get("admin_name"))
+        return {"organization": made["organization"], "admin": self._public_member(made["admin"]),
+                "temporary_password": made["temporary_password"]}
+
+    def reset_org_admin(self, ctx):
+        operator = self._operator(ctx)
+        target = self.store.user(str((ctx.body or {}).get("user", "")))
+        if not target or target["role"] != "admin" or target["organization"]["operator"]:
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such client-organization admin")
+        made = self.store.reset_sign_in(operator["id"], target["id"])
+        self.sessions.end_user(target["id"])
+        return {"user": self._public_member(made["user"]), "temporary_password": made["temporary_password"]}
+
+    def audit(self, ctx):
+        self._operator(ctx)
+        return {"audit": self.store.audit_tail(None, 100)}
+
     def config(self, ctx):
         self._operator(ctx)
         return self.settings.public()
@@ -337,7 +475,8 @@ class App:
     def _run_autotest(self):
         status, error = None, None
         try:
-            status = autotest.run(self.settings, url=self.base_url)["status"]
+            # A private server with its own practice accounts; this server's accounts are untouched.
+            status = autotest.run(self.settings)["status"]
         except Exception as exc:  # noqa: BLE001 - surface any runner crash to the admin panel
             status, error = "error", f"{type(exc).__name__}: {exc}"
         with self._job_lock:
@@ -346,10 +485,14 @@ class App:
 
     ROUTES = {
         ("GET", "/api/health"): "health",
-        ("GET", "/api/directory"): "directory_list",
         ("POST", "/api/session"): "sign_in",
+        ("POST", "/api/session/code"): "sign_in_code",
         ("DELETE", "/api/session"): "sign_out",
         ("GET", "/api/me"): "me",
+        ("POST", "/api/account/password"): "change_password",
+        ("POST", "/api/account/two-step/start"): "two_step_start",
+        ("POST", "/api/account/two-step/confirm"): "two_step_confirm",
+        ("POST", "/api/account/two-step/stop"): "two_step_stop",
         ("GET", "/api/cutoffs"): "cutoffs",
         ("GET", "/api/snapshot"): "snapshot",
         ("GET", "/api/scopes"): "scopes",
@@ -358,6 +501,13 @@ class App:
         ("GET", "/api/review"): "review",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",
+        ("POST", "/api/org/members"): "add_member",
+        ("POST", "/api/org/members/reset"): "reset_member",
+        ("POST", "/api/org/members/disable"): "disable_member",
+        ("GET", "/api/admin/organizations"): "organizations",
+        ("POST", "/api/admin/organizations"): "add_organization",
+        ("POST", "/api/admin/organizations/reset-admin"): "reset_org_admin",
+        ("GET", "/api/admin/audit"): "audit",
         ("GET", "/api/admin/config"): "config",
         ("GET", "/api/admin/reports"): "reports",
         ("GET", "/api/admin/reports/latest"): "latest_report",
@@ -372,7 +522,7 @@ class App:
             raise RequestError(HTTPStatus.NOT_FOUND, "no such API route")
         try:
             return getattr(self, name)(ctx)
-        except access.AccessError as exc:
+        except accounts.AccountError as exc:
             raise RequestError(exc.status, str(exc)) from None
 
 
@@ -444,7 +594,10 @@ class Handler(BaseHTTPRequestHandler):
         sid = cookies[COOKIE].value if COOKIE in cookies else None
         app = self.server.app
         user_id = app.sessions.user_id(sid)
-        user = app.directory.user(user_id) if user_id else None
+        user = app.store.user(user_id) if user_id else None
+        if user and user["disabled"]:
+            app.sessions.end(sid)
+            user = None
         query = parse_qs(parts.query, keep_blank_values=True)
         return Context(query, body, user, sid if user else None)
 

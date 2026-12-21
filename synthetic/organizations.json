@@ -1,5 +1,5 @@
 {
-  "note": "Fictional organizations and users for practice sign-in on the local server. No real people, no passwords. Not authentication.",
+  "note": "Fictional organizations and users for the local practice workspace. No real people. `python3 -m throughline accounts seed` loads them once into the local accounts database with generated temporary passwords.",
   "organizations": [
     {
       "id": "ORG-TL",
@@ -7,7 +7,13 @@
       "operator": true,
       "firm": null,
       "members": [
-        {"id": "U-TL1", "name": "Operator admin", "role": "admin", "scopes": []}
+        {
+          "id": "U-TL1",
+          "username": "operator",
+          "name": "Operator admin",
+          "role": "admin",
+          "scopes": []
+        }
       ]
     },
     {
@@ -16,10 +22,43 @@
       "operator": false,
       "firm": "FICTIONAL",
       "members": [
-        {"id": "U-101", "name": "Org admin", "role": "admin", "scopes": []},
-        {"id": "U-102", "name": "Rental coordinator", "role": "employee", "scopes": ["R01", "R02"]},
-        {"id": "U-103", "name": "Association manager", "role": "employee", "scopes": ["A01"]},
-        {"id": "U-104", "name": "Commercial and mixed-use manager", "role": "employee", "scopes": ["C01", "M01-U", "M01-A"]}
+        {
+          "id": "U-101",
+          "username": "org1.admin",
+          "name": "Org admin",
+          "role": "admin",
+          "scopes": []
+        },
+        {
+          "id": "U-102",
+          "username": "org1.rentals",
+          "name": "Rental coordinator",
+          "role": "employee",
+          "scopes": [
+            "R01",
+            "R02"
+          ]
+        },
+        {
+          "id": "U-103",
+          "username": "org1.association",
+          "name": "Association manager",
+          "role": "employee",
+          "scopes": [
+            "A01"
+          ]
+        },
+        {
+          "id": "U-104",
+          "username": "org1.commercial",
+          "name": "Commercial and mixed-use manager",
+          "role": "employee",
+          "scopes": [
+            "C01",
+            "M01-U",
+            "M01-A"
+          ]
+        }
       ]
     },
     {
@@ -28,8 +67,22 @@
       "operator": false,
       "firm": "FICTIONAL-B",
       "members": [
-        {"id": "U-201", "name": "Org admin", "role": "admin", "scopes": []},
-        {"id": "U-202", "name": "Leasing employee", "role": "employee", "scopes": ["R01"]}
+        {
+          "id": "U-201",
+          "username": "org2.admin",
+          "name": "Org admin",
+          "role": "admin",
+          "scopes": []
+        },
+        {
+          "id": "U-202",
+          "username": "org2.leasing",
+          "name": "Leasing employee",
+          "role": "employee",
+          "scopes": [
+            "R01"
+          ]
+        }
       ]
     }
   ]

@@ -6,9 +6,15 @@ import sqlite3
 from contextlib import closing, nullcontext
 
 
+def _no_other_files(action, *args):
+    # A data connection reads its own file only: attaching another database is refused.
+    return sqlite3.SQLITE_DENY if action in (sqlite3.SQLITE_ATTACH, sqlite3.SQLITE_DETACH) else sqlite3.SQLITE_OK
+
+
 def reader(path):
-    """Open an existing database for reading; never silently create a new file."""
+    """Open an existing database for reading; never silently create a new file or attach another."""
     db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    db.set_authorizer(_no_other_files)
     db.row_factory = sqlite3.Row
     return db
 

@@ -17,6 +17,11 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | API endpoint | One address a program calls for data, such as `/api/maintenance?scope=R01`. The workspace page calls endpoints rather than reading the database itself. |
 | Session (environment) variable | A named setting a terminal passes to the programs it starts, such as `THROUGHLINE_PORT=8800`. It lasts for that terminal session unless saved in a file such as `.env`. |
 | Loopback address | An address that reaches only the same computer, such as 127.0.0.1 or localhost. The workspace refuses any other address. |
+| Password hash | A one-way scramble of a password, stored instead of the password. The workspace uses scrypt with a random salt, so two people with the same password still get different hashes. |
+| Two-step sign-in | A second check after the password: a six-digit code from an authenticator app that changes every 30 seconds (time-based one-time password, TOTP). |
+| Lockout | Refusing further sign-in attempts for a while after repeated wrong passwords. The workspace locks an account for 15 minutes after 5 failures. |
+| Audit trail | An append-only record of who did what and when, such as sign-ins, resets and assignment changes. The database refuses edits and deletions to it. |
+| Database-level isolation | Keeping each organization's records in its own database file, so a query for one organization cannot reach another's file. |
 | Role-based access | Permissions given by role rather than by person. In the workspace, an organization admin sees all of its properties and an employee only assigned ones; the server enforces both. |
 | Auto-test | A script that runs checks without a person and records the result. `python3 -m throughline autotest` writes an issue report for the admin team on this device. |
 | Standard library | The collection of features installed with a programming language, such as Python's CSV reader. |

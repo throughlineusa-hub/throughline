@@ -120,3 +120,13 @@ python3 -m throughline autotest
 3. **Together:** Break something on purpose, such as changing the expected R01 median in [autotest.py](../throughline/autotest.py) to 38. Run `autotest`, open `build/throughline/issues/latest.md`, read the issue and the command to reproduce it, then undo the change and run it again.
 
 A green report says the listed checks passed. It does not prove the sign-in is secure or that the server is ready for a network or client data.
+
+## 2026-12-20 — Passwords, two-step codes and one file per organization
+
+The [password and isolation decision](../business/decision-log.md#2026-12-20--password-sign-in-saved-accounts-and-per-organization-databases) replaced the practice user picker with real sign-in. See [accounts.py](../throughline/accounts.py) and the [workspace guide](../docs/local-workspace.md#sign-in-and-accounts).
+
+1. **Richard:** Run `python3 -m throughline accounts list`, then sign in as `org1.admin`, add an employee and read the **Recent activity** table. Which actions does the audit trail record, and which would a board want for a review?
+2. **Lloyd:** In `accounts.py`, find why a failed password is counted *after* the transaction commits. Then open `accounts.sqlite` with `sqlite3` and try `DELETE FROM audit_log;` to see the trigger refuse it.
+3. **Together:** Turn on two-step sign-in for one account with an authenticator app. Try the same code twice and explain why the second attempt fails.
+
+The auto-test found a real bug while this was built: the lockout counter was rolled back with the refused sign-in, so accounts never locked. A check that fails on purpose is how we know a control works.

@@ -43,7 +43,7 @@ python3 -m throughline serve
 python3 -m throughline autotest
 ```
 
-Open `http://127.0.0.1:8765` and sign in as a fictional organization admin, employee or ThroughLine operator. Each role sees only what the server allows. `autotest` writes an issue report to `build/throughline/issues/latest.md` on this computer only. The [workspace guide](docs/local-workspace.md) lists the settings, roles, checks and limits. Sign-in is practice without passwords, not authentication.
+Open `http://127.0.0.1:8765` and sign in with a fictional practice account. The first `serve` creates the accounts and writes their temporary passwords to `build/throughline/practice-logins.md` on this computer only; each person chooses a new password at first sign-in and can turn on two-step codes. Each role sees only what the server allows, and each organization reads only its own database file. `autotest` writes an issue report to `build/throughline/issues/latest.md` on this computer only. The [workspace guide](docs/local-workspace.md) lists the settings, roles, checks and limits.
 
 ## How the proposed service works
 

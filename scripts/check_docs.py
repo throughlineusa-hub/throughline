@@ -194,6 +194,7 @@ def check_system_integrity(docs, files, errors):
         "workspace guide": "docs/local-workspace.md",
         "local server settings": "throughline/config.py",
         "organization access": "throughline/access.py",
+        "accounts database": "throughline/accounts.py",
         "local web server": "throughline/server.py",
         "auto-test runner": "throughline/autotest.py",
         "workspace page": "throughline/web/index.html",
@@ -277,8 +278,10 @@ def check_system_integrity(docs, files, errors):
     for token in ("python3 -m throughline serve", "python3 -m throughline autotest"):
         if token not in feature or token not in verify:
             errors.append(f"Workspace controls: missing operator or verification command {token!r}")
-    if "not authentication" not in feature or "not authentication" not in docs.get("platform-rule.md", "").lower():
-        errors.append("Workspace: state that the practice sign-in is not authentication")
+    if "password sign-in, saved accounts and per-organization databases" not in decision:
+        errors.append("Decision log: record the password sign-in, saved accounts and per-organization database decision")
+    if "practice accounts" not in feature or "practice accounts" not in docs.get("platform-rule.md", "").lower():
+        errors.append("Workspace: state that the accounts are practice accounts, not client accounts")
     if config_path.is_file() and '"platform-rule.md"' not in config_path.read_text(encoding="utf-8"):
         errors.append("opencode.jsonc: load platform-rule.md as a standing project instruction")
     if "no client file" not in feature or "not a tamper-proof archive" not in feature:

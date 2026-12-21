@@ -91,10 +91,10 @@ class Client:
         status, raw, _ = self.call(path, **kwargs)
         return status, json.loads(raw.decode("utf-8")) if raw else None
 
-    def sign_in(self, user):
+    def sign_in(self, username, password, expect=200):
         self.cookie = None
-        status, body = self.json("/api/session", method="POST", body={"user": user})
-        _expect(status == 200 and body["id"] == user, f"sign-in as fictional {user} returned {status}")
+        status, body = self.json("/api/session", method="POST", body={"username": username, "password": password})
+        _expect(status == expect, f"sign-in as fictional {username} returned {status}, expected {expect}: {body}")
         return body
 
 
@@ -104,17 +104,17 @@ def _expect(condition, message):
 
 
 # Fictional practice accounts from synthetic/organizations.json.
-OPERATOR, ORG_ADMIN, RENTAL, ASSOCIATION, OTHER_FIRM = "U-TL1", "U-101", "U-102", "U-103", "U-202"
+OPERATOR, ORG_ADMIN, RENTAL, ASSOCIATION = "operator", "org1.admin", "org1.rentals", "org1.association"
+OTHER_ADMIN, OTHER_FIRM = "org2.admin", "org2.leasing"
 
 
-def server_checks(client):
-    """Each check returns a one-line summary or raises AssertionError with the problem."""
+def public_checks(client):
+    """Checks that need no account; safe against any running server."""
 
     def health():
         status, body = client.json("/api/health")
         _expect(status == 200 and body["status"] == "ok" and body["fictional"], f"health returned {status} {body}")
-        _expect(body["data"], "no fictional batch; run python3 -m throughline demo")
-        return "server healthy; fictional batch present"
+        return "server healthy"
 
     def page():
         status, body, head = client.call("/")
@@ -126,15 +126,30 @@ def server_checks(client):
 
     def signed_out():
         client.cookie = None
-        for path in ("/api/me", "/api/snapshot", "/api/review?scope=R01", "/api/admin/reports"):
+        for path in ("/api/me", "/api/snapshot", "/api/review?scope=R01", "/api/admin/reports", "/api/org/members"):
             status, _, _ = client.call(path)
             _expect(status == 401, f"{path} without sign-in returned {status}, expected 401")
-        status, _, _ = client.call("/api/session", method="POST", body={"user": ORG_ADMIN}, marker=False)
+        status, _, _ = client.call("/api/session", method="POST", body={"username": "x", "password": "y"}, marker=False)
         _expect(status == 403, f"sign-in without the X-ThroughLine header returned {status}, expected 403")
-        return "data and admin routes need sign-in; cross-site style requests refused"
+        status, _, _ = client.call("/api/health", headers={"Host": "attacker.example"})
+        _expect(status == 421, f"foreign Host header returned {status}, expected 421")
+        for path in ("/static/../throughline/config.py", "/static/server.py", "/api/nothing"):
+            status, _, _ = client.call(path)
+            _expect(status == 404, f"{path} returned {status}, expected 404")
+        return "data and admin routes need sign-in; cross-site requests, other hosts and stray paths refused"
+
+    return [("Server: health", health), ("Server: dashboard page", page), ("Server: signed-out requests", signed_out)]
+
+
+def account_checks(client, logins, restart=None):
+    """Role, password, two-step and isolation checks. Needs the private server's practice passwords."""
+    from . import accounts as acct  # local import keeps this module light for the CLI
+
+    def sign(name, expect=200):
+        return client.sign_in(name, logins[name], expect)
 
     def org_admin():
-        me = client.sign_in(ORG_ADMIN)
+        me = sign(ORG_ADMIN)
         _expect(me["scopes"] == ["R01", "R02", "A01", "C01", "M01-U", "M01-A"], f"org admin scopes {me['scopes']}")
         status, body = client.json("/api/review?scope=R01")
         _expect(status == 200 and body["rows"], f"review returned {status}")
@@ -148,7 +163,7 @@ def server_checks(client):
         return "org admin sees all 6 scopes; R01 final week 11 closed, 6 open, 1 canceled, median 37.93 h"
 
     def reconciles():
-        client.sign_in(ORG_ADMIN)
+        sign(ORG_ADMIN)
         status, body = client.json("/api/snapshot")
         _expect(status == 200, f"snapshot returned {status}")
         bad = [r["week"] + " " + r["scope"] for r in body["weekly"]
@@ -157,8 +172,71 @@ def server_checks(client):
         _expect(len(body["monthly"]) == 30, f"expected 30 property months, got {len(body['monthly'])}")
         return f"{len(body['weekly'])} weekly rows reconcile; 30 property months"
 
+    def passwords():
+        client.cookie = None
+        status, body = client.json("/api/session", method="POST", body={"username": ASSOCIATION, "password": "wrong-password-1"})
+        _expect(status == 401 and body["error"] == "incorrect username or password", f"wrong password returned {status}")
+        status, unknown = client.json("/api/session", method="POST", body={"username": "nobody.here", "password": "x" * 12})
+        _expect(status == 401 and unknown["error"] == body["error"], "unknown user and wrong password answer differently")
+        for _ in range(acct.MAX_FAILURES):
+            client.json("/api/session", method="POST", body={"username": OTHER_ADMIN, "password": "not-the-password"})
+        status, _ = client.json("/api/session", method="POST", body={"username": OTHER_ADMIN, "password": logins[OTHER_ADMIN]})
+        _expect(status == 429, f"after {acct.MAX_FAILURES} failures the right password returned {status}, expected 429 (locked)")
+        return f"wrong passwords refused alike; account locks after {acct.MAX_FAILURES} failures"
+
+    def new_employee():
+        sign(ORG_ADMIN)
+        status, made = client.json("/api/org/members", method="POST", body={"username": "org1.autotest", "name": "Auto-test hire"})
+        _expect(status == 200 and made["temporary_password"], f"adding an employee returned {status} {made}")
+        status, _ = client.json("/api/org/members", method="POST", body={"username": "org1.autotest", "name": "Again"})
+        _expect(status == 409, f"duplicate username returned {status}, expected 409")
+        status, _ = client.json("/api/org/members", method="PUT", body={"user": made["user"]["id"], "scopes": ["A01"]})
+        _expect(status == 200, f"assigning A01 returned {status}")
+        me = client.sign_in("org1.autotest", made["temporary_password"])
+        _expect(me["must_change"], "new employee was not asked to change the temporary password")
+        status, _ = client.json("/api/snapshot")
+        _expect(status == 403, f"before changing the temporary password, data returned {status}, expected 403")
+        status, body = client.json("/api/account/password", method="POST",
+                                   body={"current": made["temporary_password"], "new": "short"})
+        _expect(status == 400, f"a weak new password returned {status}, expected 400")
+        new = "Auto-test hire " + made["temporary_password"][:6]
+        status, me = client.json("/api/account/password", method="POST",
+                                 body={"current": made["temporary_password"], "new": new})
+        _expect(status == 200 and not me["must_change"] and me["scopes"] == ["A01"], f"password change returned {status} {me}")
+        logins["org1.autotest"] = new
+        sign(ORG_ADMIN)
+        status, _ = client.json("/api/org/members/disable", method="POST", body={"user": made["user"]["id"], "disabled": True})
+        _expect(status == 200, f"disabling returned {status}")
+        status, _ = client.json("/api/session", method="POST", body={"username": "org1.autotest", "password": new})
+        _expect(status == 403, f"a disabled employee signed in with status {status}")
+        return "admin adds an employee; temporary password must change first; weak password refused; disable blocks sign-in"
+
+    def two_step():
+        me = sign(RENTAL)
+        status, setup = client.json("/api/account/two-step/start", method="POST")
+        _expect(status == 200 and setup["secret"], f"two-step setup returned {status}")
+        step = acct.current_step()
+        status, _ = client.json("/api/account/two-step/confirm", method="POST", body={"code": "000000" if acct.totp(setup["secret"], step) != "000000" else "111111"})
+        _expect(status == 401, f"a wrong confirmation code returned {status}")
+        first = acct.totp(setup["secret"], step)
+        status, me = client.json("/api/account/two-step/confirm", method="POST", body={"code": first})
+        _expect(status == 200 and me["two_step"], f"confirming two-step returned {status}")
+        client.json("/api/session", method="DELETE")
+        status, pending = client.json("/api/session", method="POST", body={"username": RENTAL, "password": logins[RENTAL]})
+        _expect(status == 200 and pending.get("two_step") and "id" not in pending, f"password alone signed in: {pending}")
+        status, _ = client.json("/api/me")
+        _expect(status == 401, "a session exists before the code was entered")
+        status, _ = client.json("/api/session/code", method="POST", body={"challenge": pending["challenge"], "code": first})
+        _expect(status == 401, f"reusing a code returned {status}, expected 401")
+        status, me = client.json("/api/session/code", method="POST",
+                                 body={"challenge": pending["challenge"], "code": acct.totp(setup["secret"], step + 1)})
+        _expect(status == 200 and me["username"] == RENTAL, f"a fresh code returned {status} {me}")
+        status, me = client.json("/api/account/two-step/stop", method="POST", body={"password": logins[RENTAL]})
+        _expect(status == 200 and not me["two_step"], f"turning two-step off returned {status}")
+        return "two-step: wrong and reused codes refused; password alone does not sign in"
+
     def employee_scope():
-        me = client.sign_in(ASSOCIATION)
+        me = sign(ASSOCIATION)
         _expect(me["scopes"] == ["A01"], f"association employee scopes {me['scopes']}")
         status, _ = client.json("/api/review?scope=R01")
         _expect(status == 403, f"employee reading an unassigned property returned {status}, expected 403")
@@ -166,54 +244,60 @@ def server_checks(client):
         leaked = sorted({r["scope"] for name in ("weekly", "intervals", "monthly", "periods", "scopes")
                          for r in body[name]} - {"A01"})
         _expect(status == 200 and not leaked, f"snapshot leaked other scopes to an employee: {leaked}")
-        status, _ = client.json("/api/admin/reports")
-        _expect(status == 403, f"employee reading issue reports returned {status}, expected 403")
-        status, _ = client.json("/api/org/members")
-        _expect(status == 403, f"employee managing members returned {status}, expected 403")
+        for path in ("/api/admin/reports", "/api/org/members", "/api/admin/organizations"):
+            status, _ = client.json(path)
+            _expect(status == 403, f"employee opening {path} returned {status}, expected 403")
         return "employee sees only assigned A01; admin areas refused"
 
     def other_firm():
-        me = client.sign_in(OTHER_FIRM)
+        me = sign(OTHER_FIRM)
         _expect(me["scopes"] == [], f"another firm's employee sees {me['scopes']}")
         status, body = client.json("/api/snapshot")
         _expect(status == 200 and not body["weekly"] and not body["monthly"], "another firm received this firm's rows")
         status, _ = client.json("/api/review?scope=R01")
-        _expect(status == 403, f"another firm reading R01 returned {status}, expected 403")
-        return "another organization's user with the same scope code sees nothing"
-
-    def assignment():
-        client.sign_in(ORG_ADMIN)
+        _expect(status == 404, f"another firm reading R01 returned {status}, expected 404 (not in their organization)")
+        sign(ORG_ADMIN)
         status, body = client.json("/api/org/members")
-        _expect(status == 200 and len(body["members"]) == 4, f"members returned {status}")
-        before = next(m for m in body["members"] if m["id"] == RENTAL)["scopes"]
-        try:
-            status, body = client.json("/api/org/members", method="PUT", body={"user": RENTAL, "scopes": ["R01"]})
-            _expect(status == 200 and body["scopes"] == ["R01"], f"assigning R01 returned {status} {body}")
-            status, _ = client.json("/api/org/members", method="PUT", body={"user": OTHER_FIRM, "scopes": []})
-            _expect(status == 404, f"assigning another firm's user returned {status}, expected 404")
-            me = client.sign_in(RENTAL)
-            _expect(me["scopes"] == ["R01"], f"new assignment not applied: {me['scopes']}")
-            status, _ = client.json("/api/review?scope=R02")
-            _expect(status == 403, f"removed property still readable: {status}")
-        finally:
-            client.sign_in(ORG_ADMIN)
-            client.json("/api/org/members", method="PUT", body={"user": RENTAL, "scopes": before})
-        return "org admin reassigns an employee's properties; other firms' members untouchable"
+        ids = {m["username"] for m in body["members"]}
+        _expect(OTHER_FIRM not in ids and OTHER_ADMIN not in ids, "member list shows another organization's users")
+        return "another organization, its own database file and the same scope code: nothing shared"
+
+    def persistence():
+        sign(ORG_ADMIN)
+        status, body = client.json("/api/org/members")
+        rental = next(m for m in body["members"] if m["username"] == RENTAL)
+        status, _ = client.json("/api/org/members", method="PUT", body={"user": rental["id"], "scopes": ["R01"]})
+        _expect(status == 200, f"assignment returned {status}")
+        if restart:
+            restart()
+        me = sign(RENTAL)
+        _expect(me["scopes"] == ["R01"], f"assignment lost after restart: {me['scopes']}")
+        status, _ = client.json("/api/review?scope=R02")
+        _expect(status == 403, f"removed property still readable: {status}")
+        sign(ORG_ADMIN)
+        client.json("/api/org/members", method="PUT", body={"user": rental["id"], "scopes": rental["scopes"]})
+        return "assignments are saved and still enforced after a server restart" if restart else "assignments saved"
 
     def operator():
-        me = client.sign_in(OPERATOR)
+        me = sign(OPERATOR)
         _expect(me["can_run_autotests"] and me["scopes"] == [], f"operator profile {me}")
         status, body = client.json("/api/admin/reports")
         _expect(status == 200 and "reports" in body, f"operator reports returned {status}")
         status, body = client.json("/api/snapshot")
         _expect(not body["weekly"], "operator account received client property rows")
-        client.sign_in(ORG_ADMIN)
+        status, made = client.json("/api/admin/organizations", method="POST", body={
+            "id": "ORG-AUTO", "name": "Auto-test Firm", "firm": "AUTO-FIRM", "admin_username": "auto.admin",
+            "admin_name": "Auto admin"})
+        _expect(status == 200 and made["temporary_password"], f"creating an organization returned {status} {made}")
+        status, _ = client.json("/api/admin/audit")
+        _expect(status == 200, f"audit trail returned {status}")
+        sign(ORG_ADMIN)
         status, _ = client.json("/api/admin/reports")
         _expect(status == 403, f"client org admin reading platform reports returned {status}, expected 403")
-        return "only operator admins see issue reports; operators see no client rows"
+        return "operator creates organizations and reads reports and the audit trail; sees no client rows"
 
     def history():
-        client.sign_in(ORG_ADMIN)
+        sign(ORG_ADMIN)
         status, body = client.json("/api/cutoffs")
         _expect(status == 200, f"cutoffs returned {status}")
         if not body["history"]:
@@ -224,37 +308,81 @@ def server_checks(client):
         return f"{len(body['history'])} historical cutoffs; earliest review rebuilt"
 
     def rejects_bad_input():
-        client.sign_in(ORG_ADMIN)
-        for path, expected in (("/api/review?scope=ZZZ", 400), ("/api/review?scope=R01&as_of=1999-01-01", 400),
-                               ("/api/review?scope=C01", 400), ("/static/../throughline/config.py", 404),
-                               ("/api/nothing", 404), ("/static/server.py", 404)):
+        sign(ORG_ADMIN)
+        for path, expected in (("/api/review?scope=ZZZ", 404), ("/api/review?scope=R01&as_of=1999-01-01", 400),
+                               ("/api/review?scope=C01", 400)):
             status, _, _ = client.call(path)
             _expect(status == expected, f"{path} returned {status}, expected {expected}")
-        status, _, _ = client.call("/api/health", headers={"Host": "attacker.example"})
-        _expect(status == 421, f"foreign Host header returned {status}, expected 421")
-        status, _ = client.json("/api/session", method="POST", body={"user": "nobody"})
-        _expect(status == 400, f"unknown user sign-in returned {status}, expected 400")
-        return "bad scope, cutoff, path, host and user are refused"
+        return "unknown property, cutoff and wrong kind of property are refused"
 
     def sign_out():
-        client.sign_in(ASSOCIATION)
+        sign(ASSOCIATION)
         client.json("/api/session", method="DELETE")
         status, _ = client.json("/api/me")
         _expect(status == 401, f"after sign-out /api/me returned {status}")
         return "sign-out ends the session"
 
+    return [("Server: org admin and R01 known answer", org_admin), ("Server: weekly and monthly totals", reconciles),
+            ("Server: passwords and lockout", passwords), ("Server: new employee and password change", new_employee),
+            ("Server: two-step sign-in", two_step), ("Server: employee sees assigned properties only", employee_scope),
+            ("Server: organizations are isolated", other_firm), ("Server: saved assignments survive restart", persistence),
+            ("Server: operator tools", operator), ("Server: historical cutoffs", history),
+            ("Server: refuses bad requests", rejects_bad_input), ("Server: sign-out", sign_out)]
+
+
+def server_checks(client, logins=None, restart=None):
+    checks = public_checks(client)
+    if logins:
+        checks += account_checks(client, logins, restart)
+
     def speed():
         path, took = client.slowest
         _expect(took < SLOW_SECONDS, f"{path} took {took:.2f} s (limit {SLOW_SECONDS} s)")
         return f"slowest request {took:.2f} s"
+    return checks + [("Server: response time", speed)]
 
-    return [("Server: health", health), ("Server: dashboard page", page), ("Server: sign-in required", signed_out),
-            ("Server: org admin and R01 known answer", org_admin), ("Server: weekly and monthly totals", reconciles),
-            ("Server: employee sees assigned properties only", employee_scope),
-            ("Server: organizations are isolated", other_firm), ("Server: admin assigns properties", assignment),
-            ("Server: operator issue reports", operator), ("Server: historical cutoffs", history),
-            ("Server: refuses bad requests", rejects_bad_input), ("Server: sign-out", sign_out),
-            ("Server: response time", speed)]
+
+class PrivateServer:
+    """A throw-away server on a free port with its own practice accounts, so a run
+    never changes the accounts of the server people are using."""
+
+    def __init__(self, settings):
+        from dataclasses import replace
+        from tempfile import TemporaryDirectory
+        from . import accounts, server
+        self._temp = TemporaryDirectory(prefix="ThroughLine auto-test ")
+        self.settings = replace(settings, port=0, accounts=Path(self._temp.name) / "accounts.sqlite")
+        directory = json.loads(settings.directory.read_text(encoding="utf-8"))
+        store = accounts.Store(self.settings.accounts)
+        seeded = store.seed(directory, {"FICTIONAL": "."}, must_change=False)
+        self.logins = {username: password for _, username, _, password in seeded}
+        self._server = None
+        self.start()
+
+    def start(self):
+        from . import server
+        self._server, _ = server.background(self.settings)
+        if hasattr(self, "url"):
+            return
+        self.url = self._server.url
+
+    def restart(self):
+        """Stop and start on the same port and accounts file; memory (sessions) is lost, saved data is not."""
+        from dataclasses import replace
+        port = self._server.server_address[1]
+        self.stop()
+        self.settings = replace(self.settings, port=port)
+        self.start()
+
+    def stop(self):
+        if self._server:
+            self._server.shutdown()
+            self._server.server_close()
+            self._server = None
+
+    def close(self):
+        self.stop()
+        self._temp.cleanup()
 
 
 def _git():
@@ -282,8 +410,6 @@ def project_checks(settings):
 
 def run(settings, url=None, checks=None, live=True, out=None):
     """Run the checks, write the report and return it. Never raises for a failed check."""
-    from . import server  # local import: server imports this module
-
     started = datetime.now(timezone.utc)
     results = []
     for name, how, check in (project_checks(settings) if checks is None else checks):
@@ -298,13 +424,15 @@ def run(settings, url=None, checks=None, live=True, out=None):
                         "summary": summary, "detail": detail, "reproduce": how})
 
     if live:
-        own = None
+        private = None
         try:
-            if not url:
-                own, _ = server.background(server.ephemeral(settings))
-                url = own.url
-            client = Client(url)
-            for name, check in server_checks(client):
+            if url:
+                client, logins, restart = Client(url), None, None
+            else:
+                private = PrivateServer(settings)
+                client, logins, restart = Client(private.url), private.logins, private.restart
+                url = private.url
+            for name, check in server_checks(client, logins, restart):
                 t = time.perf_counter()
                 try:
                     summary = check()
@@ -315,14 +443,14 @@ def run(settings, url=None, checks=None, live=True, out=None):
                 except Exception as exc:  # noqa: BLE001
                     status, summary, detail = "fail", f"{type(exc).__name__}: {exc}", ""
                 results.append({"name": name, "status": status, "seconds": round(time.perf_counter() - t, 2),
-                                "summary": summary, "detail": detail, "reproduce": f"python3 -m throughline autotest --url {url}"})
-        except OSError as exc:
+                                "summary": summary, "detail": detail,
+                                "reproduce": "python3 -m throughline autotest" + (" --url " + url if not private else "")})
+        except (OSError, ValueError) as exc:
             results.append({"name": "Server: start", "status": "fail", "seconds": 0, "summary": str(exc),
                             "detail": "", "reproduce": "python3 -m throughline serve"})
         finally:
-            if own:
-                own.shutdown()
-                own.server_close()
+            if private:
+                private.close()
 
     finished = datetime.now(timezone.utc)
     issues = [r for r in results if r["status"] == "fail"]

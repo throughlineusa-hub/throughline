@@ -49,7 +49,7 @@ async function api(path, options = {}) {
   if (options.body) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(options.body); }
   const response = await fetch(path, init);
   const data = await response.json().catch(() => ({}));
-  if (response.status === 401 && path !== "/api/me") { state.me = null; showSignIn("Your session ended. Sign in again."); }
+  if (response.status === 401 && state.me && !path.startsWith("/api/session")) { state.me = null; showSignIn("Your session ended. Sign in again."); }
   if (!response.ok) throw Object.assign(new Error(data.error || `request failed (${response.status})`), { status: response.status });
   return data;
 }
@@ -67,35 +67,80 @@ function readHash() {
 }
 
 // ---- sign-in -----------------------------------------------------------------
-async function showSignIn(message) {
-  document.getElementById("who").hidden = true;
-  put(main, h("p", { class: "loading" }, "Loading organizations…"));
-  try {
-    const [health, directory] = await Promise.all([api("/api/health"), api("/api/directory")]);
-    const cards = directory.organizations.map(org => h("section", { class: `card org ${org.operator ? "operator" : "client"}` },
-      h("div", { class: "eyebrow" }, org.operator ? "ThroughLine team" : "Client organization"),
-      h("h2", {}, org.name),
-      org.members.map(m => h("button", { class: "member", type: "button", onclick: () => signIn(m.id) },
-        h("span", {}, m.name), h("span", { class: `badge ${m.role}${org.operator ? " operator" : ""}` }, m.role)))));
-    put(main, 
-      h("div", { class: "eyebrow" }, "Practice sign-in"),
-      h("h1", {}, "Choose a fictional user"),
-      h("p", { class: "muted" }, "Organizations have admins and employees. Employees see only the properties assigned to them; " +
-        "an organization's admin sees all of its properties and manages assignments. ThroughLine operator admins see the auto-test issue reports."),
-      message ? h("p", { class: "error" }, message) : null,
-      health.data ? null : h("p", { class: "error" }, "No fictional batch yet. Run python3 -m throughline demo, then reload."),
-      h("div", { class: "orgs" }, cards));
-  } catch (err) {
-    put(main, h("p", { class: "error" }, `Could not reach the local server: ${err.message}`));
-  }
+function field(label, attrs) {
+  return h("label", { class: "field" }, label, h("input", attrs));
 }
 
-async function signIn(userId) {
-  try {
-    state.me = await api("/api/session", { method: "POST", body: { user: userId } });
-    Object.assign(state, { tab: null, scope: null, mscope: null, asOf: "" });
-    await startApp();
-  } catch (err) { toast(err.message); }
+async function showSignIn(message) {
+  document.getElementById("who").hidden = true;
+  clearInterval(state.poll);
+  const health = await api("/api/health").catch(() => null);
+  if (!health) return put(main, h("p", { class: "error" }, "Could not reach the local server. Is python3 -m throughline serve running?"));
+  const error = h("p", { class: "error", role: "alert", hidden: !message }, message || "");
+  const form = h("form", { class: "card signin", onsubmit: async e => {
+      e.preventDefault();
+      const data = new FormData(form);
+      submit.disabled = true; error.hidden = true;
+      try {
+        const answer = await api("/api/session", { method: "POST", body: { username: data.get("username"), password: data.get("password") } });
+        if (answer.two_step) return showCodeStep(answer.challenge);
+        await signedIn(answer);
+      } catch (err) { error.textContent = err.message; error.hidden = false; submit.disabled = false; }
+    } },
+    h("h2", {}, "Sign in"),
+    field("Username", { name: "username", autocomplete: "username", required: true, autofocus: true }),
+    field("Password", { name: "password", type: "password", autocomplete: "current-password", required: true }),
+    error);
+  const submit = h("button", { class: "primary", type: "submit" }, "Sign in");
+  form.append(submit);
+  put(main,
+    h("div", { class: "eyebrow" }, "Fictional practice accounts"),
+    h("h1", {}, "ThroughLine workspace"),
+    h("p", { class: "muted" }, "Organizations have admins and employees. Employees see only the properties assigned to them; " +
+      "an organization's admin sees all of its properties and manages its team. ThroughLine operator admins manage organizations and see the auto-test reports."),
+    health.accounts_ready ? null : h("p", { class: "error" }, "No accounts yet. Run python3 -m throughline accounts seed, then reload."),
+    form,
+    h("p", { class: "note" }, "First time? The temporary passwords for the fictional accounts are in build/throughline/practice-logins.md on this computer. " +
+      "After 5 wrong passwords an account locks for 15 minutes."));
+}
+
+function showCodeStep(challenge) {
+  const error = h("p", { class: "error", role: "alert", hidden: true });
+  const form = h("form", { class: "card signin", onsubmit: async e => {
+      e.preventDefault();
+      try { await signedIn(await api("/api/session/code", { method: "POST", body: { challenge, code: new FormData(form).get("code") } })); }
+      catch (err) { error.textContent = err.message; error.hidden = false; }
+    } },
+    h("h2", {}, "Enter your two-step code"),
+    h("p", { class: "muted" }, "Open your authenticator app and type the six-digit code for ThroughLine."),
+    field("Code", { name: "code", inputmode: "numeric", autocomplete: "one-time-code", pattern: "[0-9]{6}", maxlength: 6, required: true, autofocus: true }),
+    error, h("button", { class: "primary", type: "submit" }, "Verify"),
+    h("button", { class: "secondary", type: "button", onclick: () => showSignIn() }, "Start again"));
+  put(main, form);
+}
+
+async function signedIn(me) {
+  state.me = me;
+  Object.assign(state, { tab: null, scope: null, mscope: null, asOf: "" });
+  await startApp();
+}
+
+function showPasswordChange() {
+  const error = h("p", { class: "error", role: "alert", hidden: true });
+  const form = h("form", { class: "card signin", onsubmit: async e => {
+      e.preventDefault();
+      const d = new FormData(form);
+      if (d.get("new") !== d.get("again")) { error.textContent = "The new passwords do not match."; error.hidden = false; return; }
+      try { await signedIn(await api("/api/account/password", { method: "POST", body: { current: d.get("current"), new: d.get("new") } })); toast("Password changed"); }
+      catch (err) { error.textContent = err.message; error.hidden = false; }
+    } },
+    h("h2", {}, "Choose your own password"),
+    h("p", { class: "muted" }, "Your password is temporary. Choose a new one of 12 or more characters that does not contain your username."),
+    field("Temporary password", { name: "current", type: "password", autocomplete: "current-password", required: true }),
+    field("New password", { name: "new", type: "password", autocomplete: "new-password", minlength: 12, required: true }),
+    field("New password again", { name: "again", type: "password", autocomplete: "new-password", minlength: 12, required: true }),
+    error, h("button", { class: "primary", type: "submit" }, "Save password"));
+  put(main, form);
 }
 
 async function signOut() {
@@ -110,17 +155,19 @@ function tabsFor(me) {
   if (state.scopes.some(s => s.maintenance)) tabs.push(["maintenance", "Maintenance"]);
   if (state.scopes.length) tabs.push(["property", "Property measures"]);
   if (me.can_manage_members) tabs.push(["team", "Team and access"]);
-  if (me.can_run_autotests) tabs.push(["issues", "Issues"]);
+  if (me.can_run_autotests) tabs.push(["orgs", "Organizations"], ["issues", "Issues"]);
+  tabs.push(["account", "My account"]);
   return tabs;
 }
 
 async function startApp() {
   const me = state.me;
   const role = me.organization.operator ? "operator" : me.role;
-  put(document.getElementById("who"), 
+  put(document.getElementById("who"),
     h("span", {}, `${me.name} · ${me.organization.name}`), h("span", { class: `badge ${role}` }, me.role),
     h("button", { type: "button", onclick: signOut }, "Sign out"));
   document.getElementById("who").hidden = false;
+  if (me.must_change) return showPasswordChange();
   const [scopes, cutoffs] = await Promise.all([api("/api/scopes"), api("/api/cutoffs")]);
   state.scopes = scopes.scopes;
   state.cutoffs = cutoffs.history;
@@ -149,7 +196,7 @@ function render() {
     h("p", { class: "muted" }, me.scopes.length
       ? `You can see ${me.scopes.length} fictional ${me.scopes.length === 1 ? "property" : "properties"}: ${me.scopes.join(", ")}.`
       : (me.organization.operator ? "Operator accounts see platform checks, not client properties." : "")),
-    state.tab === "issues" || state.tab === "team" ? null : h("div", { class: "toolbar" }, cutoff),
+    ["maintenance", "property"].includes(state.tab) ? h("div", { class: "toolbar" }, cutoff) : null,
     tabs.length ? tabBar : null, empty, h("div", { id: "panel" }));
   refreshTab();
 }
@@ -160,7 +207,8 @@ function refreshTab() {
   const panel = document.getElementById("panel");
   if (!panel) return;
   put(panel, h("p", { class: "loading" }, "Loading…"));
-  const views = { maintenance: maintenanceView, property: propertyView, team: teamView, issues: issuesView };
+  const views = { maintenance: maintenanceView, property: propertyView, team: teamView, issues: issuesView,
+                  orgs: orgsView, account: accountView };
   Promise.resolve()
     .then(() => (views[state.tab] || (() => put(panel, )))(panel))
     .then(saveHash)
@@ -359,29 +407,168 @@ function occupancyBars(rows) {
   return h("div", { class: "chart" }, root);
 }
 
+// ---- shared pieces for admin pages ---------------------------------------------
+function oneTimePassword(who, password) {
+  // Shown once to the admin, who passes it to the person. It is never shown again.
+  return h("div", { class: "secret", role: "status" },
+    h("b", {}, `Temporary password for ${who}`), h("code", {}, password),
+    h("small", {}, "Shown once. Give it to them privately; they must choose their own password at first sign-in."));
+}
+
+function showSecret(panel, who, password) {
+  const notice = panel.querySelector("#notice");
+  put(notice, oneTimePassword(who, password));
+  notice.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function auditTable(rows) {
+  const label = { signed_in: "Signed in", sign_in_failed: "Failed sign-in", code_failed: "Wrong two-step code",
+    password_changed: "Changed password", two_step_on: "Turned on two-step", two_step_off: "Turned off two-step",
+    user_created: "Added user", assignments_changed: "Changed properties", sign_in_reset: "Reset sign-in",
+    disabled: "Disabled", enabled: "Enabled", organization_created: "Created organization",
+    seeded_practice_accounts: "Loaded practice accounts" };
+  return table(["When (UTC)", "What", "By", "For", "Detail"], rows.map(r => [r.at.replace("T", " ").slice(0, 19),
+    label[r.action] || r.action, r.actor || "—", r.target || "—", r.detail || ""]));
+}
+
+function form(fields, submitLabel, onsubmit) {
+  const error = h("p", { class: "error", role: "alert", hidden: true });
+  const el = h("form", { class: "inline-form", onsubmit: async e => {
+    e.preventDefault(); error.hidden = true;
+    try { await onsubmit(Object.fromEntries(new FormData(el)), el); }
+    catch (err) { error.textContent = err.message; error.hidden = false; }
+  } }, fields, h("button", { class: "primary", type: "submit" }, submitLabel), error);
+  return el;
+}
+
 // ---- organization admin: team and access ---------------------------------------
 async function teamView(panel) {
   const data = await api("/api/org/members");
+  const notice = h("div");
   const rows = data.members.map(m => {
-    if (m.role === "admin") return h("tr", {}, h("td", {}, m.name), h("td", {}, h("span", { class: "badge" }, "admin")),
-      h("td", { class: "unknown", colspan: 2 }, "Sees every property of the organization"));
-    const boxes = data.properties.map(p => h("label", {}, h("input", { type: "checkbox", value: p, checked: m.scopes.includes(p) }), p));
-    const holder = h("div", { class: "checks" }, boxes);
+    const status = [m.disabled ? "disabled" : null, m.must_change ? "temporary password" : null, m.two_step ? "two-step on" : null]
+      .filter(Boolean).join(" · ");
+    const who = h("td", {}, h("b", {}, m.name), h("div", { class: "note" }, `${m.username}${status ? " · " + status : ""}`));
+    if (m.role === "admin") return h("tr", {}, who, h("td", {}, h("span", { class: "badge" }, "admin")),
+      h("td", { class: "unknown" }, "Sees every property of the organization"), h("td"));
+    const holder = h("div", { class: "checks" }, data.properties.map(p =>
+      h("label", {}, h("input", { type: "checkbox", value: p, checked: m.scopes.includes(p) }), p)));
     const save = h("button", { class: "secondary", type: "button", onclick: async () => {
       const scopes = [...holder.querySelectorAll("input:checked")].map(i => i.value);
-      save.disabled = true;
       try { const u = await api("/api/org/members", { method: "PUT", body: { user: m.id, scopes } });
             toast(`${u.name} now sees ${u.scopes.join(", ") || "no properties"}`); }
-      catch (err) { toast(err.message); } finally { save.disabled = false; }
+      catch (err) { toast(err.message); }
     } }, "Save");
-    return h("tr", {}, h("td", {}, m.name), h("td", {}, h("span", { class: "badge employee" }, "employee")), h("td", { style: null }, holder), h("td", {}, save));
+    const reset = h("button", { class: "secondary", type: "button", onclick: async () => {
+      if (!confirm(`Give ${m.name} a new temporary password? Their current password and two-step sign-in stop working.`)) return;
+      try { const r = await api("/api/org/members/reset", { method: "POST", body: { user: m.id } });
+            await teamView(panel); showSecret(panel, m.name, r.temporary_password); }
+      catch (err) { toast(err.message); }
+    } }, "Reset sign-in");
+    const disable = h("button", { class: "secondary", type: "button", onclick: async () => {
+      try { await api("/api/org/members/disable", { method: "POST", body: { user: m.id, disabled: !m.disabled } }); teamView(panel); }
+      catch (err) { toast(err.message); }
+    } }, m.disabled ? "Enable" : "Disable");
+    return h("tr", {}, who, h("td", {}, h("span", { class: "badge employee" }, "employee")), h("td", {}, holder),
+      h("td", { class: "actions" }, save, reset, disable));
   });
-  put(panel, h("section", { class: "card grid" },
-    h("h2", {}, `Who sees what · ${data.organization}`),
-    h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Member", "Role", "Properties", ""].map(t => h("th", { scope: "col" }, t)))),
-      h("tbody", {}, rows))),
-    h("p", { class: "note" }, `${data.note} The server enforces these assignments on every request. ` +
-      "This workspace measures process steps, never individual staff performance.")));
+  const add = form([
+    h("label", { class: "field" }, "Username", h("input", { name: "username", required: true, pattern: "[a-z0-9][a-z0-9._\\-]{2,39}", placeholder: "e.g. org1.leasing" })),
+    h("label", { class: "field" }, "Display name", h("input", { name: "name", required: true, maxlength: 80 }))],
+    "Add employee", async (values, el) => {
+      const made = await api("/api/org/members", { method: "POST", body: values });
+      el.reset(); await teamView(panel);
+      showSecret(panel, made.user.name, made.temporary_password);
+    });
+  notice.id = "notice";
+  put(panel,
+    notice,
+    h("section", { class: "card grid" },
+      h("h2", {}, `Who sees what · ${data.organization}`),
+      h("div", { class: "scroll" }, h("table", { class: "left" }, h("thead", {}, h("tr", {}, ["Member", "Role", "Properties", ""].map(t => h("th", { scope: "col" }, t)))),
+        h("tbody", {}, rows))),
+      h("p", { class: "note" }, "Saved on this computer and enforced by the server on every request. " +
+        "This workspace measures process steps, never individual staff performance.")),
+    h("section", { class: "card grid" }, h("h2", {}, "Add an employee"), add,
+      h("p", { class: "note" }, "New employees see nothing until you tick their properties above.")),
+    h("section", { class: "card grid" }, h("h2", {}, "Recent activity"), auditTable(data.audit)));
+}
+
+// ---- operator admin: organizations ---------------------------------------------
+async function orgsView(panel) {
+  const [data, log] = await Promise.all([api("/api/admin/organizations"), api("/api/admin/audit")]);
+  const notice = h("div", { id: "notice" });
+  const admins = data.admins.map(a => [a.name + " · " + a.username, a.org,
+    [a.disabled ? "disabled" : "", a.must_change ? "temporary password" : "", a.two_step ? "two-step on" : ""].filter(Boolean).join(", ") || "active",
+    h("button", { class: "secondary", type: "button", onclick: async () => {
+      if (!confirm(`Give ${a.username} a new temporary password?`)) return;
+      try { const r = await api("/api/admin/organizations/reset-admin", { method: "POST", body: { user: a.id } });
+            showSecret(panel, a.username, r.temporary_password); }
+      catch (err) { toast(err.message); }
+    } }, "Reset sign-in")]);
+  const add = form([
+    h("label", { class: "field" }, "Code", h("input", { name: "id", required: true, placeholder: "ORG-3", pattern: "[A-Za-z0-9][A-Za-z0-9\\-]{1,39}" })),
+    h("label", { class: "field" }, "Name", h("input", { name: "name", required: true })),
+    h("label", { class: "field" }, "Firm code", h("input", { name: "firm", required: true, placeholder: "FIRM-3" })),
+    h("label", { class: "field" }, "Admin username", h("input", { name: "admin_username", required: true, placeholder: "org3.admin" })),
+    h("label", { class: "field" }, "Admin display name", h("input", { name: "admin_name", required: true }))],
+    "Create organization", async (values, el) => {
+      const made = await api("/api/admin/organizations", { method: "POST", body: values });
+      el.reset(); await orgsView(panel);
+      showSecret(panel, made.admin.username, made.temporary_password);
+    });
+  put(panel, notice,
+    h("section", { class: "card grid" }, h("h2", {}, `Organizations · ${data.organizations.length}`),
+      table(["Code", "Name", "Type", "Firm", "Data loaded", "Admins", "Employees"], data.organizations.map(o =>
+        [o.id, o.name, o.operator ? "ThroughLine" : "client", o.firm || "—", o.operator ? "—" : (o.has_data ? "yes" : "not yet"), o.admins || 0, o.employees || 0])),
+      h("p", { class: "note" }, "Each client organization reads only its own database file. Loading a new organization's data is a separate, not-yet-approved step.")),
+    h("section", { class: "card grid" }, h("h2", {}, "Organization admins"), table(["Admin", "Organization", "Status", ""], admins)),
+    h("section", { class: "card grid" }, h("h2", {}, "Add an organization and its first admin"), add),
+    h("section", { class: "card grid" }, h("h2", {}, "Audit trail · all organizations"), auditTable(log.audit)));
+}
+
+// ---- everyone: my account ------------------------------------------------------
+async function accountView(panel) {
+  const me = state.me;
+  const box = h("div");
+  const password = form([
+    h("label", { class: "field" }, "Current password", h("input", { name: "current", type: "password", autocomplete: "current-password", required: true })),
+    h("label", { class: "field" }, "New password", h("input", { name: "new", type: "password", autocomplete: "new-password", minlength: 12, required: true }))],
+    "Change password", async (values, el) => {
+      state.me = await api("/api/account/password", { method: "POST", body: values });
+      el.reset(); toast("Password changed. Other signed-in copies were signed out.");
+    });
+  async function startTwoStep() {
+    const setup = await api("/api/account/two-step/start", { method: "POST" });
+    put(box,
+      h("p", {}, "1. In your authenticator app, add an account by entering this key:"),
+      h("code", { class: "secret-key" }, setup.secret.replace(/(.{4})/g, "$1 ").trim()),
+      h("p", { class: "note" }, "Or paste this setup link into an app that accepts one: ", h("code", {}, setup.uri)),
+      h("p", {}, "2. Type the six-digit code the app shows:"),
+      form([h("label", { class: "field" }, "Code", h("input", { name: "code", inputmode: "numeric", pattern: "[0-9]{6}", maxlength: 6, required: true }))],
+        "Turn on two-step", async values => {
+          state.me = await api("/api/account/two-step/confirm", { method: "POST", body: values });
+          toast("Two-step sign-in is on"); accountView(panel);
+        }));
+  }
+  if (me.two_step) {
+    put(box, h("p", {}, "Two-step sign-in is ", h("b", {}, "on"), ". You need a code from your app each time you sign in."),
+      form([h("label", { class: "field" }, "Password", h("input", { name: "password", type: "password", required: true }))],
+        "Turn off two-step", async values => {
+          state.me = await api("/api/account/two-step/stop", { method: "POST", body: values });
+          toast("Two-step sign-in is off"); accountView(panel);
+        }));
+  } else {
+    put(box, h("p", {}, "Two-step sign-in is ", h("b", {}, "off"), ". Turn it on to require a code from an authenticator app as well as your password."),
+      h("button", { class: "primary", type: "button", onclick: () => startTwoStep().catch(err => toast(err.message)) }, "Set up two-step sign-in"));
+  }
+  put(panel,
+    h("section", { class: "card grid" }, h("h2", {}, "Password"), password,
+      h("p", { class: "note" }, "12 to 128 characters, not a common password and not containing your username. Changing it signs out your other sessions.")),
+    h("section", { class: "card grid" }, h("h2", {}, "Two-step sign-in"), box),
+    h("section", { class: "card grid" }, h("h2", {}, "About this account"),
+      table(["Detail", "Value"], [["Username", me.username], ["Name", me.name], ["Organization", me.organization.name], ["Role", me.role],
+        ["Properties you can see", me.scopes.join(", ") || "none"]])));
 }
 
 // ---- operator admin: issues ----------------------------------------------------

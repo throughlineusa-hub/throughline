@@ -109,8 +109,56 @@ def review(db, scope):
     print("— = unknown or withheld. Open is weekly intake only. Reopened overlaps other statuses.")
 
 
+def seed_accounts(settings, quiet=False):
+    """Load the fictional organizations once and save their temporary passwords on this computer only."""
+    import json
+    from . import accounts
+    store = accounts.Store(settings.accounts)
+    if not store.empty():
+        if not quiet:
+            print("Accounts already exist; nothing seeded. Use: python3 -m throughline accounts reset USERNAME")
+        return None
+    logins = store.seed(json.loads(settings.directory.read_text(encoding="utf-8")), {"FICTIONAL": "."})
+    note = settings.accounts.with_name("practice-logins.md")
+    lines = ["# Fictional practice logins (this computer only; never commit or share)", "",
+             "Each password is temporary: you must choose a new one at first sign-in.", "",
+             "| Organization | Username | Role | Temporary password |", "|---|---|---|---|"]
+    lines += [f"| {org} | {user} | {role} | `{password}` |" for org, user, role, password in logins]
+    note.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    note.chmod(0o600)
+    print(f"Seeded {len(logins)} fictional practice accounts. Temporary passwords: {note}")
+    return note
+
+
+def manage_accounts(settings, args):
+    from . import accounts
+    if args.action == "seed":
+        seed_accounts(settings)
+        return
+    if not settings.accounts.is_file():
+        raise ValueError("no accounts yet; run python3 -m throughline accounts seed")
+    store = accounts.Store(settings.accounts)
+    if args.action == "list":
+        for org in store.organizations():
+            print(f"{org['id']} | {org['name']} | {'operator' if org['operator'] else 'client'} | "
+                  f"{org['admins'] or 0} admin(s), {org['employees'] or 0} employee(s)")
+            for user in store.members(org["id"]):
+                flags = [f for f, on in (("two-step", user["two_step"]), ("must change password", user["must_change"]),
+                                         ("disabled", user["disabled"])) if on]
+                print(f"    {user['username']} · {user['role']} · {', '.join(user['scopes']) or '-'}"
+                      f"{' · ' + ', '.join(flags) if flags else ''}")
+        return
+    match = next((u for o in store.organizations() for u in store.members(o["id"])
+                  if u["username"] == (args.username or "").lower()), None)
+    if not match:
+        raise ValueError("no such username; see python3 -m throughline accounts list")
+    made = store.reset_sign_in("command line", match["id"])
+    print(f"Temporary password for {match['username']} (shown once; two-step turned off): {made['temporary_password']}")
+
+
 def serve(settings):
     from . import server
+    seed_accounts(settings, quiet=True)
     if settings.verify_on_start:
         if not (settings.data / DB).is_file():
             raise ValueError("first run python3 -m throughline demo (or set THROUGHLINE_VERIFY_ON_START=0)")
@@ -145,6 +193,9 @@ def main():
     commands.add_parser("history", help="list accepted deliveries and rebuild their dated reports")
     commands.add_parser("check-history", help="audit history, incoming files and saved reports")
     commands.add_parser("serve", help="start the local interactive workspace (settings from THROUGHLINE_* variables)")
+    acc = commands.add_parser("accounts", help="seed, list or reset the local practice accounts")
+    acc.add_argument("action", choices=["seed", "list", "reset"])
+    acc.add_argument("username", nargs="?", help="for reset: the account to give a new temporary password")
     auto = commands.add_parser("autotest", help="run every check and write an issue report on this device")
     auto.add_argument("--url", help="check a server that is already running, such as http://127.0.0.1:8765")
     auto.add_argument("--no-server", action="store_true", help="skip the live server checks")
@@ -155,9 +206,12 @@ def main():
     if sqlite3.sqlite_version_info < (3, 28, 0):
         parser.error("use Python with SQLite 3.28 or newer for SQL window functions")
     try:
-        if args.command in ("serve", "autotest"):
+        if args.command in ("serve", "autotest", "accounts"):
             from . import autotest, config
             settings = config.load()
+            if args.command == "accounts":
+                manage_accounts(settings, args)
+                return
             if args.command == "serve":
                 serve(settings)
                 return
@@ -166,6 +220,8 @@ def main():
                 if not config.is_loopback(urlsplit(args.url).hostname or ""):
                     parser.error("--url must point to this computer (127.0.0.1 or localhost)")
             report = autotest.run(settings, url=args.url, live=not args.no_server)
+            if args.url:
+                print("Note: --url runs only the checks that need no account; role checks use a private copy.")
             for item in report["checks"]:
                 print(f"{item['status'].upper():4} {item['name']}: {item['summary']}")
             print(f"{report['status'].upper()}: {report['counts']['pass']} passed, {report['counts']['fail']} failed, "
