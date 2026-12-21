@@ -224,6 +224,25 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(len(dated), autotest.KEEP)
 
 
+class TableLayoutTests(unittest.TestCase):
+    """Regression: a flex table cell pushed the team table's buttons out of line with their rows."""
+
+    def test_current_page_passes(self):
+        web = Path(autotest.ROOT) / "throughline" / "web"
+        self.assertEqual(autotest.table_layout_problems((web / "app.css").read_text(), (web / "app.js").read_text()), [])
+
+    def test_broken_layouts_are_reported(self):
+        problems = autotest.table_layout_problems(
+            "td.actions { display: flex }\n.card tr.hi, p { display: block }",
+            'table(["Admin", "Status", ""], rows)')
+        self.assertEqual(len(problems), 3, problems)
+
+    def test_layout_inside_a_cell_is_allowed(self):
+        self.assertEqual(autotest.table_layout_problems(
+            "td.actions .buttons { display: flex }\n.checks label { display: inline-flex }",
+            'table(["Admin", "Actions"], rows)'), [])
+
+
 class ObservationTests(unittest.TestCase):
     def test_reading_matches_static_report(self):
         self.assertEqual(server.observation([1, 2, 3, 4, 5, 6, 7, 8])[0], "review")

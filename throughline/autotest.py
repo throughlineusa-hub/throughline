@@ -10,6 +10,7 @@ Nothing is emailed or posted; the founder chose device-only reports.
 
 import json
 import os
+import re
 import platform
 import subprocess
 import sys
@@ -108,6 +109,24 @@ OPERATOR, ORG_ADMIN, RENTAL, ASSOCIATION = "operator", "org1.admin", "org1.renta
 OTHER_ADMIN, OTHER_FIRM = "org2.admin", "org2.leasing"
 
 
+def table_layout_problems(css, script=""):
+    """Rules that break table rows: a cell given its own display, or a column with no header."""
+    problems = []
+    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", css, flags=re.S)):
+        if not re.search(r"(^|;)\s*display\s*:", body):
+            continue
+        for selector in selectors.split(","):
+            # The last part of the selector is the element the rule changes.
+            target = re.split(r"[\s>+~]+", selector.strip())[-1]
+            if re.match(r"(table|thead|tbody|tr|td|th)([.#:\[]|$)", target):
+                problems.append(f"CSS changes how a table part is laid out: {selector.strip()} {{{body.strip()}}}")
+    # Header lists: table([...], rows) or [...].map(t => h("th", ...)).
+    headers = re.findall(r'table\(\s*(\[[^\[\]]*\])|(\[[^\[\]]*\])\.map\(\w+\s*=>\s*h\("th"', script)
+    if any('""' in a + b for a, b in headers):
+        problems.append("a table has a column with an empty header")
+    return problems
+
+
 def public_checks(client):
     """Checks that need no account; safe against any running server."""
 
@@ -120,9 +139,13 @@ def public_checks(client):
         status, body, head = client.call("/")
         _expect(status == 200 and b"ThroughLine" in body, f"home page returned {status}")
         _expect("default-src 'self'" in head.get("Content-Security-Policy", ""), "missing content security policy")
-        status, _, head = client.call("/static/app.js")
+        status, script, head = client.call("/static/app.js")
         _expect(status == 200 and "javascript" in head.get("Content-Type", ""), f"app.js returned {status}")
-        return "dashboard page and script served with security headers"
+        status, css, _ = client.call("/static/app.css")
+        _expect(status == 200, f"app.css returned {status}")
+        problems = table_layout_problems(css.decode(), script.decode())
+        _expect(not problems, "; ".join(problems))
+        return "dashboard page, script and styles served with security headers; tables keep aligned rows and named columns"
 
     def signed_out():
         client.cookie = None
@@ -289,8 +312,10 @@ def account_checks(client, logins, restart=None):
             "id": "ORG-AUTO", "name": "Auto-test Firm", "firm": "AUTO-FIRM", "admin_username": "auto.admin",
             "admin_name": "Auto admin"})
         _expect(status == 200 and made["temporary_password"], f"creating an organization returned {status} {made}")
-        status, _ = client.json("/api/admin/audit")
+        status, log = client.json("/api/admin/audit")
         _expect(status == 200, f"audit trail returned {status}")
+        named = [e for e in log["audit"] if e["action"] == "signed_in"]
+        _expect(named and all(e["actor_name"] for e in named), "audit trail shows ids instead of usernames")
         sign(ORG_ADMIN)
         status, _ = client.json("/api/admin/reports")
         _expect(status == 403, f"client org admin reading platform reports returned {status}, expected 403")

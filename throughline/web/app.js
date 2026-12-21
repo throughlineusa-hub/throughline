@@ -328,11 +328,19 @@ function chart(weeks) {
 function cell(text) { return { text, cls: String(text).toLowerCase() === "withheld" ? "withheld" : "unknown" }; }
 function td(value) {
   if (value && typeof value === "object" && "text" in value) return h("td", { class: value.cls }, value.text);
-  return h("td", {}, typeof value === "number" ? value.toLocaleString() : value);
+  // Numbers line up on the right in every table, so counts are easy to compare.
+  return h("td", { class: typeof value === "number" ? "num" : null }, typeof value === "number" ? value.toLocaleString() : value);
 }
-function table(headings, rows) {
-  return h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, headings.map(t => h("th", { scope: "col" }, t)))),
-    h("tbody", {}, rows.map(r => h("tr", {}, r.map(td))))));
+function table(headings, rows, options = {}) {
+  // Number tables align right for easy comparison; text tables (options.left) read left to right.
+  const numeric = new Set(options.numeric || []);
+  return h("div", { class: "scroll" }, h("table", { class: options.left ? "left" : null }, h("thead", {}, h("tr", {},
+    headings.map((t, i) => h("th", { scope: "col", class: numeric.has(i) ? "num" : null }, t)))),
+    h("tbody", {}, rows.map(r => h("tr", {}, r.map((value, i) => {
+      const cell = td(value);
+      if (numeric.has(i)) cell.classList.add("num");  // keep "—" in line with the numbers above it
+      return cell;
+    }))))));
 }
 function sortable(headings, rows) {
   const tbody = h("tbody");
@@ -432,8 +440,16 @@ function auditTable(rows) {
     user_created: "Added user", assignments_changed: "Changed properties", sign_in_reset: "Reset sign-in",
     disabled: "Disabled", enabled: "Enabled", organization_created: "Created organization",
     seeded_practice_accounts: "Loaded practice accounts" };
+  const detail = text => {
+    if (!text) return "";
+    try {
+      return Object.entries(JSON.parse(text)).map(([k, v]) =>
+        `${k.replace(/_/g, " ")}: ${Array.isArray(v) ? v.join(", ") || "none" : v}`).join(" · ");
+    } catch { return text; }
+  };
   return table(["When (UTC)", "What", "By", "For", "Detail"], rows.map(r => [r.at.replace("T", " ").slice(0, 19),
-    label[r.action] || r.action, r.actor || "—", r.target || "—", r.detail || ""]));
+    label[r.action] || r.action, r.actor_name || r.actor || "—", r.target_name || r.target || "—", detail(r.detail)]),
+    { left: true });
 }
 
 function form(fields, submitLabel, onsubmit) {
@@ -455,7 +471,8 @@ async function teamView(panel) {
       .filter(Boolean).join(" · ");
     const who = h("td", {}, h("b", {}, m.name), h("div", { class: "note" }, `${m.username}${status ? " · " + status : ""}`));
     if (m.role === "admin") return h("tr", {}, who, h("td", {}, h("span", { class: "badge" }, "admin")),
-      h("td", { class: "unknown" }, "Sees every property of the organization"), h("td"));
+      h("td", { class: "unknown" }, "Sees every property of the organization"),
+      h("td", { class: "actions" }, h("span", { class: "note" }, "Reset by a ThroughLine operator")));
     const holder = h("div", { class: "checks" }, data.properties.map(p =>
       h("label", {}, h("input", { type: "checkbox", value: p, checked: m.scopes.includes(p) }), p)));
     const save = h("button", { class: "secondary", type: "button", onclick: async () => {
@@ -475,7 +492,7 @@ async function teamView(panel) {
       catch (err) { toast(err.message); }
     } }, m.disabled ? "Enable" : "Disable");
     return h("tr", {}, who, h("td", {}, h("span", { class: "badge employee" }, "employee")), h("td", {}, holder),
-      h("td", { class: "actions" }, save, reset, disable));
+      h("td", { class: "actions" }, h("div", { class: "buttons" }, save, reset, disable)));
   });
   const add = form([
     h("label", { class: "field" }, "Username", h("input", { name: "username", required: true, pattern: "[a-z0-9][a-z0-9._\\-]{2,39}", placeholder: "e.g. org1.leasing" })),
@@ -490,7 +507,7 @@ async function teamView(panel) {
     notice,
     h("section", { class: "card grid" },
       h("h2", {}, `Who sees what · ${data.organization}`),
-      h("div", { class: "scroll" }, h("table", { class: "left" }, h("thead", {}, h("tr", {}, ["Member", "Role", "Properties", ""].map(t => h("th", { scope: "col" }, t)))),
+      h("div", { class: "scroll" }, h("table", { class: "left" }, h("thead", {}, h("tr", {}, ["Member", "Role", "Properties", "Actions"].map(t => h("th", { scope: "col" }, t)))),
         h("tbody", {}, rows))),
       h("p", { class: "note" }, "Saved on this computer and enforced by the server on every request. " +
         "This workspace measures process steps, never individual staff performance.")),
@@ -525,9 +542,9 @@ async function orgsView(panel) {
   put(panel, notice,
     h("section", { class: "card grid" }, h("h2", {}, `Organizations · ${data.organizations.length}`),
       table(["Code", "Name", "Type", "Firm", "Data loaded", "Admins", "Employees"], data.organizations.map(o =>
-        [o.id, o.name, o.operator ? "ThroughLine" : "client", o.firm || "—", o.operator ? "—" : (o.has_data ? "yes" : "not yet"), o.admins || 0, o.employees || 0])),
+        [o.id, o.name, o.operator ? "ThroughLine" : "client", o.firm || "—", o.operator ? "—" : (o.has_data ? "yes" : "not yet"), o.admins || 0, o.employees || 0]), { left: true, numeric: [5, 6] }),
       h("p", { class: "note" }, "Each client organization reads only its own database file. Loading a new organization's data is a separate, not-yet-approved step.")),
-    h("section", { class: "card grid" }, h("h2", {}, "Organization admins"), table(["Admin", "Organization", "Status", ""], admins)),
+    h("section", { class: "card grid" }, h("h2", {}, "Organization admins"), table(["Admin", "Organization", "Status", "Actions"], admins, { left: true })),
     h("section", { class: "card grid" }, h("h2", {}, "Add an organization and its first admin"), add),
     h("section", { class: "card grid" }, h("h2", {}, "Audit trail · all organizations"), auditTable(log.audit)));
 }
@@ -573,7 +590,7 @@ async function accountView(panel) {
     h("section", { class: "card grid" }, h("h2", {}, "Two-step sign-in"), box),
     h("section", { class: "card grid" }, h("h2", {}, "About this account"),
       table(["Detail", "Value"], [["Username", me.username], ["Name", me.name], ["Organization", me.organization.name], ["Role", me.role],
-        ["Properties you can see", me.scopes.join(", ") || "none"]])));
+        ["Properties you can see", me.scopes.join(", ") || "none"]], { left: true })));
 }
 
 // ---- operator admin: issues ----------------------------------------------------
@@ -601,7 +618,7 @@ async function issuesView(panel) {
         h("span", { class: "muted" }, ` commit ${latest.environment.commit || "unknown"}${latest.environment.uncommitted_changes ? " with uncommitted changes" : ""}`)),
       latest.issues.map((i, n) => h("div", { class: "issue" }, h("b", {}, `${n + 1}. ${i.check}`), h("div", {}, i.summary),
         h("div", { class: "note" }, `Reproduce: ${i.reproduce}`), i.detail ? h("pre", {}, i.detail) : null)),
-      table(["Check", "Result", "Seconds", "Summary"], latest.checks.map(k => [k.name, h("span", { class: `pill ${k.status}` }, k.status), k.seconds, k.summary]))));
+      table(["Check", "Result", "Seconds", "Summary"], latest.checks.map(k => [k.name, h("span", { class: `pill ${k.status}` }, k.status), k.seconds, k.summary]), { left: true, numeric: [2] })));
   } else {
     parts.push(h("section", { class: "card grid" }, h("p", { class: "muted" }, "No report yet. Run the auto-tests to create the first one.")));
   }
@@ -609,7 +626,7 @@ async function issuesView(panel) {
     parts.push(h("section", { class: "card grid" }, h("h2", {}, "Earlier runs"),
       table(["Started (UTC)", "Result", "Passed", "Failed", "Skipped", "Failed checks"], list.reports.map(r => [
         (r.started_at || r.file).replace("T", " ").slice(0, 19), h("span", { class: `pill ${r.status}` }, r.status),
-        r.counts ? r.counts.pass : "—", r.counts ? r.counts.fail : "—", r.counts ? r.counts.skip : "—", (r.issues || []).join("; ") || "—"]))));
+        r.counts ? r.counts.pass : "—", r.counts ? r.counts.fail : "—", r.counts ? r.counts.skip : "—", (r.issues || []).join("; ") || "—"]), { left: true, numeric: [2, 3, 4] })));
   }
   try {
     const cfg = await api("/api/admin/config");
@@ -617,7 +634,7 @@ async function issuesView(panel) {
       table(["Setting", "Value"], [["Address", `${cfg.host}:${cfg.port}`], ["Data folder", cfg.data], ["Report folder", cfg.report_dir],
         ["Organizations file", cfg.directory], ["Session length", `${cfg.session_minutes} minutes`],
         ["Scheduled auto-tests", cfg.autotest_minutes ? `every ${cfg.autotest_minutes} minutes` : "off"],
-        ["Check data on start", cfg.verify_on_start ? "yes" : "no"]]),
+        ["Check data on start", cfg.verify_on_start ? "yes" : "no"]], { left: true }),
       h("p", { class: "note" }, "Change these with THROUGHLINE_* session variables or a local .env file, then restart the server.")));
   } catch (err) { /* settings are optional on this page */ }
   put(panel, ...parts);

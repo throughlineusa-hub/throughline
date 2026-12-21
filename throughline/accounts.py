@@ -218,11 +218,18 @@ class Store:
             """)]
 
     def audit_tail(self, org_id=None, limit=50):
+        # Show usernames (or the organization's name) beside the stored ids, so admins can read the trail.
+        query = """SELECT a.*, actor.username AS actor_name,
+                          COALESCE(target.username, org.name) AS target_name
+                   FROM audit_log a
+                   LEFT JOIN users actor ON actor.id = a.actor
+                   LEFT JOIN users target ON target.id = a.target
+                   LEFT JOIN organizations org ON org.id = a.target"""
         with self._db() as db:
             if org_id:
-                rows = db.execute("SELECT * FROM audit_log WHERE org_id = ? ORDER BY id DESC LIMIT ?", (org_id, limit))
+                rows = db.execute(query + " WHERE a.org_id = ? ORDER BY a.id DESC LIMIT ?", (org_id, limit))
             else:
-                rows = db.execute("SELECT * FROM audit_log ORDER BY id DESC LIMIT ?", (limit,))
+                rows = db.execute(query + " ORDER BY a.id DESC LIMIT ?", (limit,))
             return [dict(r) for r in rows]
 
     # ---- sign-in ---------------------------------------------------------------

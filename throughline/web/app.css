@@ -141,5 +141,12 @@ footer.note { margin-top: 24px }
 .secret code, .secret-key { font: 600 18px/1.3 ui-monospace, Menlo, monospace; letter-spacing: 1px; user-select: all }
 .secret small { color: var(--muted) }
 code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all }
-td.actions { display: flex; gap: 6px; justify-content: flex-end }
+/* Keep table cells as table cells: lay out the buttons inside a wrapper instead. */
+table.left td { vertical-align: middle }
+td.actions .buttons { display: flex; gap: 6px; flex-wrap: nowrap }
+td.actions .buttons button { flex: none; white-space: nowrap }
 table.left td, table.left th { text-align: left }
+table.left td.num, table.left th.num { text-align: right }
+/* Text tables wrap long summaries instead of pushing columns off screen. */
+table.left td { white-space: normal }
+table.left td:first-child, table.left td.num, td.actions { white-space: nowrap }
