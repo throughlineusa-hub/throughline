@@ -2,13 +2,24 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-21 — Phase 3 intake limits
+
+**Owner:** ThroughLine founder. **Basis:** The [Phase 3 build](#2026-12-21--phase-3-fictional-data-intake-validation-and-run-orchestration) needed four limits to decide which deliveries are accepted automatically and which are held. They were set as engineering defaults and put to the founder, who answered: "Yes keep all four."
+
+1. **Size:** each export may be at most 50 MB and 1,000,000 rows; a larger one is held.
+2. **Freshness:** a delivery is held as stale when its latest work-order activity is more than 7 days before its cutoff.
+3. **Order:** deliveries load in date order; a delivery whose earlier week has not been accepted is held.
+4. **Resubmissions:** a delivery that differs from one already accepted for the same cutoff, or that changes an earlier accepted week, is held for ThroughLine review and never replaces accepted history.
+
+**Limits and review:** These apply to the fictional intake exercise. Every held delivery still names the reason and what to fix. Revisit when a client's normal exports exceed the size limit, deliver on a different cadence than weekly, or need corrections to accepted weeks, and before real client exports are accepted.
+
 ## 2026-12-21 — Phase 3 fictional data intake, validation and run orchestration
 
 **Owner:** ThroughLine founder. **Basis:** The founder authorized Data Intake, Validation and Run Orchestration after [Phase 2.5](#2026-12-21--phase-25-buyer-trust-and-data-integrity). Can ThroughLine accept a small business's messy exports safely and turn them into verified reports and alerts through one controlled, recoverable pipeline?
 
 Give each fictional organization a local intake folder on this Mac; nothing is uploaded from elsewhere. Accept CSV and XLSX exports for work orders, occupancy, leasing and rent collection. Translate client columns, codes, date formats and units through per-client mapping files kept separate from business rules. Create at least three fictional messy exports with different layouts, separate from the pinned deliveries. Check required fields, types, units, date ranges, duplicates, unknown codes, conflicts with earlier deliveries and stale or incomplete files; quarantine a bad delivery whole, with plain-language reasons the organization admin can read and act on, and never substitute zero for a missing value. Run intake, validation, three backtests, reporting, monitoring and issue reporting from one command and one button, with a run record of inputs, versions, stage status, timings and outcome. Runs are idempotent and resumable, process a delivery once, allow one run per organization at a time and leave the last verified results intact on failure. Add a Runs tab: organization admins see their own runs, employees none, operators run health without business data. Add a local pre-release check (full tests, documentation checks and three backtests) that must pass before new code replaces the running workspace under the keep-alive; a failure blocks the release and writes a device-only issue report. Measure processing time separately from human review and correction time.
 
-**Limits and review:** Local and fictional only. No hosting, external notifications, scheduled business processing, paid services, client data or cloud AI. Keep Phase 1, 2 and 2.5 behavior, the [three-backtest rule](../automation-rule.md) and analyst review. Ask the founder before any new business policy. Revisit before real client exports, a second client mapping in live use, or any change to who may run intake. Engineering defaults set for the exercise, not yet founder policy: at most 50 MB and 1,000,000 rows per export, stale when the latest work-order activity is more than 7 days before the cutoff, deliveries in date order, and a resubmission that differs from an accepted delivery held for ThroughLine review rather than replacing history.
+**Limits and review:** Local and fictional only. No hosting, external notifications, scheduled business processing, paid services, client data or cloud AI. Keep Phase 1, 2 and 2.5 behavior, the [three-backtest rule](../automation-rule.md) and analyst review. Ask the founder before any new business policy. Revisit before real client exports, a second client mapping in live use, or any change to who may run intake. The four intake limits (size, freshness, order and resubmissions) were first set as engineering defaults and then approved by the founder as the [Phase 3 intake limits](#2026-12-21--phase-3-intake-limits).
 
 ## 2026-12-21 — On-demand verified backup
 

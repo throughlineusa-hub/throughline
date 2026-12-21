@@ -110,7 +110,7 @@ Measured December 21, 2026 on one ARM64 Mac (macOS 26.2, Python 3.12.7), on a fr
 - Scheduled intake.
 - Recovery of a release folder deleted by hand. Fix: run `release` again.
 
-**Engineering defaults for the founder to confirm.** These limits were set to make the exercise work. They are not business policy:
+**Intake limits (founder-approved).** The founder approved these four limits on December 21, 2026 ([decision](../../business/decision-log.md#2026-12-21--phase-3-intake-limits)):
 - A maximum of 50 MB and 1,000,000 rows per export.
 - A delivery counts as stale when its latest work-order activity is more than 7 days before the cutoff.
 - Deliveries must arrive in date order.

@@ -33,7 +33,7 @@ from . import automation, database, delivery, history, results, sample, xlsx
 MAPPINGS = database.ROOT / "synthetic" / "mappings"
 FOLDER = "intake"
 DB = "intake.sqlite"
-# Engineering limits for the fictional exercise. A client pilot would confirm them first.
+# Founder-approved Phase 3 intake limits (business/decision-log.md, "Phase 3 intake limits").
 LIMITS = {"max_file_bytes": 50 * 1024 * 1024, "max_rows": 1_000_000, "stale_days": 7, "listed": 5}
 KINDS = ("work_orders", "occupancy_leasing", "rent")
 BUSINESS_KEYS = {"threshold", "margin", "target", "minimum_group", "rules", "baseline_months", "trend_moves", "min_gap"}
