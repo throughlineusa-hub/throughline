@@ -1,0 +1,190 @@
+"""Phase 3.5: cross-phase integration. Whole workflows from intake to verification, with broken dependencies.
+
+One fictional firm is built the way a client's would be: messy exports in the intake folder, one orchestrated
+run, then reporting, monitoring, verification, backup and the capability gateway read what it produced.
+"""
+
+import json
+import sqlite3
+import tempfile
+import unittest
+from contextlib import closing
+from dataclasses import replace
+from pathlib import Path
+from urllib.parse import urlencode
+
+from throughline import (alerts, autotest, backup, capabilities, config, database, delivery, history, intake,
+                         messy, orchestrator, pipeline, verification)
+from throughline.server import Workspace
+
+from tests.test_intake import drop, edit_csv
+from tests.test_orchestrator import state
+
+FIRM = "FICTIONAL"
+
+
+class CrossPhase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name)
+        cls.folder = cls.root / "firm"
+        pipeline.demo(cls.folder)
+        messy.prepare(cls.folder / "intake" / "incoming")
+        cls.first = orchestrator.run(cls.folder, FIRM, "cross-phase", report_dir=cls.root / "issues")
+        cls.before = state(cls.folder)
+        settings = replace(config.load(), data=cls.folder, report_dir=cls.root / "issues",
+                           verify_on_start=False, autotest_minutes=0)
+        cls.server = autotest.PrivateServer(settings)
+        cls.addClassCleanup(cls.server.close)
+
+    def client(self, name):
+        c = autotest.Client(self.server.url)
+        c.sign_in(name, self.server.logins[name])
+        return c
+
+    def gateway(self, name):
+        return capabilities.Gateway(self.client(name).json)
+
+    # ---- Phase 3 → Phase 1 -------------------------------------------------------------------
+    def test_phase3_to_1_accepted_deliveries_produce_the_reviewed_reports(self):
+        self.assertEqual(self.first["status"], "success", self.first)
+        cutoffs = list(delivery.cutoffs())
+        self.assertEqual(self.first["cutoffs"], cutoffs)
+        query = (database.SQL / "review.sql").read_text(encoding="utf-8")
+        ws = Workspace(self.folder)
+        with history.archive(self.folder) as db:
+            for day in cutoffs:
+                data, _ = ws.verified(day)
+                with history.as_of(db, day) as dated:
+                    for scope in ("R01", "R02", "A01"):
+                        expected = [dict(r) for r in dated.execute(query, {"scope": scope})]
+                        self.assertEqual(verification.review(data, scope)["rows"], expected, (day, scope))
+
+    # ---- Phase 1 → Phase 2 -------------------------------------------------------------------
+    def test_phase1_to_2_monitoring_reads_exactly_the_verified_cutoffs(self):
+        found = alerts.overview(self.folder, ["R01", "R02", "A01"])
+        self.assertEqual(found["cutoffs"], list(delivery.cutoffs()))
+        self.assertEqual(len(found["alerts"]), 6)
+        self.assertIsNone(alerts.known_answers(alerts._inputs(self.folder)))
+
+    # ---- Phase 2 → Phase 2.5 -----------------------------------------------------------------
+    def test_phase2_to_25_every_alert_check_is_independently_verifiable(self):
+        admin = self.client("org1.admin")
+        checks = [r for h in admin.json("/api/alerts")[1]["history"] for r in h["findings"]]
+        self.assertEqual(len(checks), 108)
+        for r in checks:
+            status, record = admin.json("/api/verify?" + urlencode(dict(view="check", as_of=r["cutoff"], scope=r["scope"],
+                                                                         settings=r["settings"], key=r["key"])))
+            self.assertEqual(status, 200, (r["key"], record))
+
+    # ---- Phase 3 → Phase 2.5 -----------------------------------------------------------------
+    def test_phase3_to_25_intake_evidence_is_traceable_and_recoverable(self):
+        accepted = [d for d in intake.deliveries(self.folder) if d["status"] == "accepted"]
+        self.assertEqual(sorted(d["cutoff"] for d in accepted), list(delivery.cutoffs()))
+        self.assertEqual(len({d["fingerprint"] for d in accepted}), 3)
+        shelf = self.root / "shelf"
+        shelf.mkdir(exist_ok=True)
+        made = backup.create(self.folder, shelf)
+        backup.verify(made)
+        restored = self.root / "restored"
+        backup.restore(made, restored)
+        self.assertEqual(state(restored)["reports"], self.before["reports"])
+        self.assertEqual(sorted(d["fingerprint"] for d in intake.deliveries(restored) if d["status"] == "accepted"),
+                         sorted(d["fingerprint"] for d in accepted))
+
+    # ---- Phase 1 → Phase 2.5 and Phase 3.5 → earlier phases ----------------------------------
+    def test_phase1_to_25_a_repeat_run_reproduces_history_exactly(self):
+        messy.prepare(self.folder / "intake" / "incoming", replace=True)
+        again = orchestrator.run(self.folder, FIRM, "cross-phase repeat", report_dir=self.root / "issues")
+        self.assertEqual(again["status"], "success", again)
+        self.assertEqual(again["new_alerts"], 0)
+        self.assertEqual(state(self.folder), self.before)
+
+    def test_phase35_gateway_reads_through_existing_routes_and_changes_nothing(self):
+        g = self.gateway("org1.admin")
+        tools = {
+            "list_capabilities": {}, "get_run_status": {}, "get_reporting_history": {},
+            "get_verified_kpi": {"scope": "R01", "as_of": "2026-10-05"}, "list_alerts": {"scope": "R01"},
+            "get_data_quality_summary": {}, "get_processing_metrics": {},
+        }
+        for tool, params in tools.items():
+            result = g.call(capabilities.request(tool, params, correlation_id="cross-phase"))
+            self.assertEqual(result["status"], "successful", (tool, result["errors"]))
+        r01 = g.call(capabilities.request("list_alerts", {"scope": "R01"}))["output"]
+        check = next(r for h in r01["history"] for r in h["findings"])
+        verified = g.call(capabilities.request("verify_finding", dict(view="check", as_of=check["cutoff"], scope=check["scope"],
+                                                                     settings=check["settings"], key=check["key"])))
+        self.assertEqual(verified["status"], "successful", verified["errors"])
+        self.assertEqual(state(self.folder), self.before)
+
+    # ---- permissions through the gateway -----------------------------------------------------
+    def test_unauthorized_requests_are_refused_by_the_server(self):
+        self.assertEqual(self.gateway("org1.rentals").call(capabilities.request("get_run_status"))["status"], "unauthorized")
+        self.assertEqual(self.gateway("org1.rentals").call(capabilities.request("list_alerts", {"scope": "A01"}))["status"],
+                         "unauthorized")
+        other = self.gateway("org2.admin").call(capabilities.request("get_verified_kpi", {"scope": "R01"}))
+        self.assertNotEqual(other["status"], "successful")
+        self.assertEqual(self.gateway("operator").call(capabilities.request("list_alerts"))["status"], "unauthorized")
+
+    # ---- Phases 1 to 3.5 → proposed Phases 4 and 5 -------------------------------------------
+    def test_proposed_consulting_contracts_rest_on_verified_history(self):
+        data = capabilities.load()
+        caps = capabilities.by_id(data)
+
+        def upstream(cid, seen=None):
+            seen = seen if seen is not None else set()
+            for dep in caps[cid]["depends_on"]:
+                if dep not in seen:
+                    seen.add(dep)
+                    upstream(dep, seen)
+            return seen
+
+        for c in data["capabilities"]:
+            if c["category"] == "consulting":
+                self.assertEqual(c["status"], "proposed")
+                self.assertIn("TL-DATA-005", upstream(c["id"]), c["id"])  # the original baseline is kept in history
+        self.assertIn("TL-ANL-004", upstream("TL-CON-001"))  # management reports consume verified findings
+        self.assertIn("TL-ANL-003", upstream("TL-CON-004"))  # outcomes keep the alert that found the problem
+
+
+class BrokenDependencies(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.folder = self.root / "firm"
+        pipeline.demo(self.folder)
+
+    def test_a_held_delivery_stops_everything_downstream(self):
+        drop(self.folder / "intake" / "incoming", "2026-09-21",
+             change=lambda f: edit_csv(f, "fixdesk", lambda t: t.replace(",Priority,", ",Urgency,")))
+        result = orchestrator.run(self.folder, FIRM, "broken", report_dir=self.root / "issues")
+        self.assertEqual(result["status"], "held")
+        self.assertEqual([s["status"] for s in result["stages"][2:5]], ["skipped"] * 3)
+        self.assertFalse((self.folder / history.DB).exists())
+        self.assertFalse((self.folder / alerts.ALERTS).exists())
+
+    def test_a_broken_report_stops_monitoring_and_keeps_history(self):
+        messy.prepare(self.folder / "intake" / "incoming")
+        self.assertEqual(orchestrator.run(self.folder, FIRM, "first", report_dir=self.root / "issues")["status"], "success")
+        before = state(self.folder)
+        metrics = self.folder / "history" / "2026-10-05" / "metrics.json"
+        good = metrics.read_bytes()
+        data = json.loads(good)
+        data["monthly"][0]["occupied"] = (data["monthly"][0].get("occupied") or 0) + 1
+        metrics.write_text(json.dumps(data))
+        watch = alerts.run(self.folder)
+        self.assertNotEqual(watch["status"], "success")
+        metrics.write_bytes(good)
+        self.assertEqual(state(self.folder), before)
+        with closing(sqlite3.connect(self.folder / alerts.ALERTS)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM alerts").fetchone()[0], 6)
+
+    def test_documentation_matches_the_implementation(self):
+        self.assertEqual(capabilities.check(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -25,6 +25,8 @@ The [Phase 1 reporting decision](business/decision-log.md#2026-12-20--phase-1-fi
 
 Organizations never see one another's data, even when two organizations use the same property code. Each organization's figures sit in its own database file, and the server enforces every limit; hiding something in the browser is not a permission check. People sign in with a username and password, can add a two-step code, and admins reset or disable sign-ins in their own organization. Measure process steps, never individual employee performance ([working rules, section 1](AGENTS.md#1-start-with-the-business-decision)).
 
+Every feature built under this rule is also a registered capability with its own specification under the [agent rule](agent-rule.md), so no part of the platform is isolated.
+
 ## How issue reports reach the admin team
 
 Reports stay **on the device only**. Each run writes a dated JSON file and a readable Markdown file, plus `latest.json` and `latest.md`, to the local report folder (default `build/throughline/issues/`). Operator admins also see the latest result and earlier runs in the workspace's **Issues** panel. Nothing is emailed, posted to chat or sent to any outside service. Adding another channel needs a new founder decision first.

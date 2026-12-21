@@ -242,6 +242,19 @@ def check_system_integrity(docs, files, errors):
         "run orchestration tests": "tests/test_orchestrator.py",
         "release tests": "tests/test_release.py",
         "Phase 3 testing checklist": "docs/phase-3/README.md",
+        "agent and continuous engineering rule": "agent-rule.md",
+        "capability registry (authoritative)": "agents/registry.json",
+        "capability registry table": "agents/agent-registry.md",
+        "agent standard": "agents/agent-standard.md",
+        "agent communication contract": "agents/agent-communication.md",
+        "capability lifecycle": "agents/agent-lifecycle.md",
+        "MCP readiness": "agents/mcp-readiness.md",
+        "capability registry and gateway": "throughline/capabilities.py",
+        "capability tests": "tests/test_capabilities.py",
+        "cross-phase integration tests": "tests/test_cross_phase.py",
+        "Phase 1 backlog": "docs/phase-1/backlog.md",
+        "Phase 2 backlog": "docs/phase-2/backlog.md",
+        "Phase 3.5 checklist": "docs/phase-3.5/README.md",
     }
     for label, path in system_components.items():
         if path not in files:
@@ -362,6 +375,20 @@ def check_system_integrity(docs, files, errors):
         for token in ("python3 -m throughline run", "python3 -m throughline release", "intake prepare"):
             if token not in docs.get(name, "").lower():
                 errors.append(f"{name}: missing Phase 3 control {token!r}")
+    if "phase 3.5 continuous engineering and agent-ready architecture" not in decision:
+        errors.append("Decision log: record the Phase 3.5 continuous engineering decision")
+    if config_path.is_file() and '"agent-rule.md"' not in config_path.read_text(encoding="utf-8"):
+        errors.append("opencode.jsonc: load agent-rule.md as a standing project instruction")
+    if config_path.is_file() and '"agents/' in config_path.read_text(encoding="utf-8"):
+        errors.append("opencode.jsonc: load capability specifications only when relevant, never all of them")
+    for name in (VERIFY, "AGENTS.md", "README.md", "docs/local-workspace.md", "docs/phase-3.5/README.md"):
+        for token in ("agent-rule.md", "python3 -m throughline capabilities check"):
+            if token not in docs.get(name, "").lower():
+                errors.append(f"{name}: missing Phase 3.5 control {token!r}")
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from throughline import capabilities
+    errors.extend("Capability registry: " + p for p in capabilities.check())
     if "phase 2.5 buyer trust and data integrity" not in decision:
         errors.append("Decision log: record the Phase 2.5 buyer trust and data integrity decision")
     for name in (VERIFY, "docs/local-workspace.md", "README.md", "docs/phase-2.5/README.md"):

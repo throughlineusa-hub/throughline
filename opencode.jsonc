@@ -6,6 +6,7 @@
     "business/pricing.md",
     "verify.md",
     "platform-rule.md",
-    "automation-rule.md"
+    "automation-rule.md",
+    "agent-rule.md"
   ]
 }

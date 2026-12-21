@@ -149,6 +149,7 @@ def run(settings, checks=None, root=RELEASES):
     checks = checks if checks is not None else [
         lambda: _command("Unit and acceptance tests", ["-m", "unittest", "discover", "-s", "tests"], 1800),
         lambda: _command("Documentation links and shared facts", ["scripts/check_docs.py"], 300),
+        lambda: _command("Capability registry matches the code", ["-m", "throughline", "capabilities", "check"], 120),
         lambda: _backtests(settings),
     ]
     results = []

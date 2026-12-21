@@ -1,6 +1,6 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.13 · **Revision date:** December 21, 2026 · **Status:** Proposed design
+**Version:** 0.14 · **Revision date:** December 21, 2026 · **Status:** Proposed design
 
 ThroughLine helps small businesses across industries use existing records to decide where work slows down, what to change and whether it helped. Property-management work can cover residential, commercial, mixed-use and association portfolios.
 
@@ -249,6 +249,8 @@ flowchart LR
 ##### What travels with a change
 
 **Versioned inputs.** Record code, field mappings, rules, fictional data, permitted cloud request fields and model and instruction versions. Keep client settings separate. Repeat the same tests on both computers. Numbers must match even if draft wording differs.
+
+**Registered capabilities.** Each capability, such as intake, monitoring or verification, has a permanent identifier and its own specification in one registry. A change is tested against every capability that depends on it, and a future coordinator could find approved capabilities there without reading the code.
 
 **Release candidate.** Package the proposed change and its test evidence together. Assign a version so the quality reviewer can test the exact package that would reach the client. A new edit requires a new build.
 

@@ -434,6 +434,21 @@ def account_checks(client, logins, restart=None):
                     opened += status == 200
         return f"{opened} offered property views open; properties without data are not offered"
 
+    def gateway():
+        # Phase 3.5: the read-only capability gateway acts only as the signed-in person; a request cannot
+        # claim another identity (deliberately broken case), and an employee cannot read Runs through it.
+        from . import capabilities as cap
+        sign(ORG_ADMIN)
+        g = cap.Gateway(client.json)
+        found = g.call(cap.request("get_reporting_history"))
+        _expect(found["status"] == "successful", f"gateway history returned {found['status']}: {found['errors']}")
+        forged = g.call(dict(cap.request("list_alerts"), role="operator_admin"))
+        _expect(forged["status"] == "unauthorized", f"a request claiming a role returned {forged['status']}")
+        sign(RENTAL)
+        runs = cap.Gateway(client.json).call(cap.request("get_run_status"))
+        _expect(runs["status"] == "unauthorized", f"an employee reading Runs through the gateway got {runs['status']}")
+        return "gateway reads as the signed-in person; a claimed role and an employee's Runs request are refused"
+
     def sign_out():
         sign(ASSOCIATION)
         client.json("/api/session", method="DELETE")
@@ -449,7 +464,8 @@ def account_checks(client, logins, restart=None):
             ("Server: organizations are isolated", other_firm), ("Server: saved assignments survive restart", persistence),
             ("Server: operator tools", operator), ("Server: historical cutoffs", history),
             ("Server: refuses bad requests", rejects_bad_input),
-            ("Server: every offered property opens", offered_properties_open), ("Server: sign-out", sign_out)]
+            ("Server: every offered property opens", offered_properties_open),
+            ("Server: capability gateway acts as the signed-in person", gateway), ("Server: sign-out", sign_out)]
 
 
 def server_checks(client, logins=None, restart=None):
@@ -819,6 +835,7 @@ def project_checks(settings):
         command_check("Recovery: reject damage, verify restore and retry", ["-m", "throughline.recovery"]),
         command_check("Backup: verified copy, damaged backup refused, restore", ["-m", "throughline.backup"]),
         command_check("Documentation links and shared facts", ["scripts/check_docs.py"]),
+        command_check("Capability registry matches the code", ["-m", "throughline", "capabilities", "check"]),
         backtest_gate_check(),
         monitoring_check(settings),
         intake_run_check(settings),

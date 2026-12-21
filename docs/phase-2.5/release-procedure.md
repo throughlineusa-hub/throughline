@@ -45,7 +45,7 @@ All must pass. Never weaken or skip a test to obtain a pass; there is no switch 
 
 1. Inspect the full diff and the issue report.
 2. Commit locally with the record from step 1. Push only when the founder asks.
-3. Run `python3 -m throughline release`. It repeats the full tests, the documentation checks and three backtests on a disposable copy of the workspace, then installs the code in `build/release/` and the keep-alive restarts the server it started. If any check fails, the old workspace keeps running and a report is written on this Mac ([Phase 3 decision](../../business/decision-log.md#2026-12-21--phase-3-fictional-data-intake-validation-and-run-orchestration)). `python3 -m throughline keepalive status` must then show no out-of-date warning.
+3. Run `python3 -m throughline release`. It repeats the full tests, the documentation checks, the capability registry check and three backtests on a disposable copy of the workspace, then installs the code in `build/release/` and the keep-alive restarts the server it started. If any check fails, the old workspace keeps running and a report is written on this Mac ([Phase 3 decision](../../business/decision-log.md#2026-12-21--phase-3-fictional-data-intake-validation-and-run-orchestration)). `python3 -m throughline keepalive status` must then show no out-of-date warning.
 4. Run monitoring once and confirm a repeat adds no alerts or evidence.
 
 ## 5. Roll back

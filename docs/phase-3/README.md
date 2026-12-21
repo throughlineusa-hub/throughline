@@ -76,7 +76,7 @@ python3 -m unittest discover -s tests
 python3 -m throughline autotest
 ```
 
-- [ ] Expect 117 tests ending in `OK` (about 5 minutes) and an auto-test of **33 passed, 0 failed, 0 skipped**. The new checks are **Intake and runs: messy exports, held delivery, repeat, one run at a time** and **Release: failed checks block the release; the old workspace keeps running**.
+- [ ] Expect 117 tests ending in `OK` (about 5 minutes) and an auto-test of **33 passed, 0 failed, 0 skipped** (35 since [Phase 3.5](../phase-3.5/README.md) added the registry and gateway checks). The new checks are **Intake and runs: messy exports, held delivery, repeat, one run at a time** and **Release: failed checks block the release; the old workspace keeps running**.
 
 ## What was measured
 

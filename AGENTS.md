@@ -3,6 +3,7 @@
 The [business documents](business/brief.md) define what ThroughLine does and why. This file translates those decisions into working instructions. The [founder's decision on working rules](business/decision-log.md#2026-12-18--business-basis-for-working-rules) applies to every section.
 
 - **Before any task**, check the relevant facts across every Markdown file under `business/` (`business/**/*.md`), including new files and subfolders. Identify the business decision, requirement or open question the work serves and how to verify the result.
+- **For every feature**, follow the [agent rule](agent-rule.md): register it, give it its own specification under `agents/` and keep it in a permanent lifecycle (section 12).
 - **For every shared update**, follow [verify.md](verify.md), the project's central Information Systems Manager (ISM) control standard. Apply the change across all project Markdown and affected systems, including new and nested files, as required by the [founder's verification decision](business/decision-log.md#2026-12-20--verify-every-markdown-file).
 - **Every rule must have a business basis.** The links under each heading apply to all instructions in that section. Add a more specific business link wherever a rule needs one. Code, settings, guides and learning materials explain how to carry out the work; they cannot establish business policy.
 - **Keep the link valid in both directions.** When adding, changing or retiring a rule, check its business source. Record a new founder decision there first, then update this file in the same change. When a business document changes, review the rules it supports. If no source supports a proposed rule, flag the gap and ask the founder before treating it as approved.
@@ -144,3 +145,15 @@ Ask the founder about missing facts that would materially change the document.
 - Keep the local server running with the [keep-alive](docs/local-workspace.md#keep-the-workspace-running). It restarts only a server it started, never stops another program and records outages on the device only.
 - Keep issue reports on the device: dated JSON and Markdown files plus the operator's Issues panel. Add no email, chat or other outbound channel without a new founder decision.
 - Run `python3 -m throughline autotest` before handoff and report its result. When a feature changes, add a live check for it and confirm a deliberately broken case is reported. Use the [workspace guide](docs/local-workspace.md) for commands and expected answers.
+
+## 12. Keep every capability connected and maintained
+
+**Business basis:** [Phase 3.5 continuous engineering and agent-ready architecture](business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture), [feature documentation and portability](business/decision-log.md#2026-12-19--feature-documentation-and-portability) and the [hybrid model](business/decision-log.md#2026-12-20--hybrid-model).
+
+- Follow the standing [agent rule](agent-rule.md). Finishing a phase delivers its first capabilities; responsibility for Phases 1, 2, 2.5, 3 and every later phase continues. Keep each phase's backlog current ([Phase 1](docs/phase-1/backlog.md), [Phase 2](docs/phase-2/backlog.md), [Phases 2.5 to 3.5](docs/phase-3.5/README.md#permanent-backlogs)).
+- Build no isolated feature. Answer the Definition of Ready questions in the agent rule before building. A feature is done only when it is registered in [`agents/registry.json`](agents/registry.json), has its own specification following the [agent standard](agents/agent-standard.md), passes its unit and [cross-phase tests](tests/test_cross_phase.py) and a deliberately broken case, and `python3 -m throughline capabilities check` passes. After editing the registry, run `python3 -m throughline capabilities render`.
+- Specifications describe; code does the work; the server decides access. Never treat a Markdown file as permission, and load a specification only when the work touches that capability.
+- Keep business logic, capability interfaces, specifications and future adapters separate. Add no separate service, database, AI model or process per capability without a verified need. Extend the Phase 3 orchestrator instead of building another.
+- Exchange the [communication contract](agents/agent-communication.md) between capabilities: identity comes from the signed-in session, never the request.
+- Prepare for MCP only as [documented](agents/mcp-readiness.md). Install, configure or start no MCP server and expose no tool without a new founder decision. Never connect the hosted coding assistant to client-analysis capabilities.
+- Assess every change against earlier phases and the registered dependents; preserve historical evidence and its version.

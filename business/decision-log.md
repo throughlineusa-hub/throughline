@@ -2,6 +2,18 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-21 — Phase 3.5 continuous engineering and agent-ready architecture
+
+**Owner:** ThroughLine founder. **Basis:** The founder's Phase 3.5 directive (sections 14 to 27) and the review of it in this project's thread; the founder answered "Yes complete everything in the prompt please that makes sense." It builds on the [standing working rules](#2026-12-18--business-basis-for-working-rules), [feature documentation and portability](#2026-12-19--feature-documentation-and-portability) and the [hybrid model](#2026-12-20--hybrid-model).
+
+1. **Phases are lifecycles, not projects.** Finishing a phase delivers its first approved capabilities; engineering responsibility for it never ends. This applies back to Phases 1, 2, 2.5 and 3 and forward to every later phase. Each phase keeps a permanent backlog.
+2. **No isolated features.** A feature is complete only with a business purpose, its own capability specification under [`agents/`](../agents/README.md), a permanent identifier in the registry, a defined interface, dependencies, permissions, tests including cross-phase tests, failure and recovery handling, historical compatibility, and a maintenance and retirement path. The [agent rule](../agent-rule.md) holds the Definition of Ready and Done.
+3. **Specifications, not running agents.** An "agent" here is a Markdown specification of a bounded capability. Deterministic code does the work. Markdown never grants permission; the server checks access on every request. No separate service, database or AI model per agent without a verified engineering need.
+4. **One registry.** [`agents/registry.json`](../agents/registry.json) is authoritative; the [Markdown table](../agents/agent-registry.md) is generated from it. An automated check refuses duplicates, missing specs, broken references, cycles, unregistered routes, modules or commands, and proposed features marked as built. It runs in the documentation check, the auto-test and the release.
+5. **MCP readiness only.** A local, read-only capability gateway and fictional tests show how a future Model Context Protocol (MCP) adapter would call existing server routes as the signed-in person. No MCP server is installed or started, nothing is exposed and no AI executes. Exposing anything needs a separate founder decision.
+
+**Limits and review:** Local and fictional only. The registry, gateway and specifications change no business rule, threshold or permission. Consulting capabilities for Phases 4 and 5 are proposed specifications only. Revisit when MCP or local AI execution is proposed, or when a capability is added, replaced or retired.
+
 ## 2026-12-21 — One better month in a slow slide
 
 **Owner:** ThroughLine founder. **Basis:** After the [four rule changes](#2026-12-21--four-fictional-monitoring-rule-changes), one [independent scenario](../docs/phase-2.5/integrity-assessment.md#4-independent-validation) remained a rule limitation: occupancy of 96.4%, 96.0%, 95.6%, 95.8%, 95.2% and 94.8% fell 1.6 points over five months but raised no alert, because the longer trend required a fall in every month. Offered three options (keep it, allow one better month, or use the total drop only), the founder chose: "Allow one better month."

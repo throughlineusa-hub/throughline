@@ -6,6 +6,8 @@
 
 **Every automation must pass three backtests in a row before it executes.** An automation is any job that changes data, history or reports without a person doing each step. Today there are two: the [Phase 1 reporting workflow](business/decision-log.md#2026-12-20--phase-1-fictional-reporting-automation) in the Automation Center and `python3 -m throughline automate`, and [Phase 2 KPI monitoring](business/decision-log.md#2026-12-21--phase-2-fictional-kpi-monitoring-and-alert-management) in the Alert Center and `python3 -m throughline monitor`.
 
+Each automation is a registered capability under the [agent rule](agent-rule.md); its specification names its three backtests, and the registry check confirms every automation has tests.
+
 A **backtest** replays the automation on the same inputs in a disposable copy and checks the result against known answers, without touching the real files. The three backtests are:
 
 | Backtest | Starts from | Must show |

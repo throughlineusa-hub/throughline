@@ -58,13 +58,16 @@ def _inventory(root):
 
 
 OPTIONAL = ("accounts.sqlite",)  # absent when THROUGHLINE_ACCOUNTS keeps practice accounts elsewhere
+# Phase 3 records, kept when present: which deliveries were accepted or held and every run's stages.
+# Found missing by the Phase 3.5 cross-phase test (a restored workspace had lost its intake evidence).
+INTAKE = ("intake.sqlite", "orchestrator.sqlite")
 
 
 def _databases(folder):
     missing = [n for n in recovery.DATABASES if n not in OPTIONAL and not (folder / n).is_file()]
     if missing:
         raise ValueError("the workspace is incomplete; run the reporting workflow first (missing " + ", ".join(missing) + ")")
-    return [n for n in recovery.DATABASES if (folder / n).is_file()]
+    return [n for n in recovery.DATABASES + INTAKE if (folder / n).is_file()]
 
 
 def _state(folder):
@@ -75,6 +78,8 @@ def _state(folder):
 def _copy(folder, target):
     for name in recovery.FOLDERS:
         shutil.copytree(folder / name, target / name, ignore=shutil.ignore_patterns("*.sqlite*", "*.lock", "tmp*"))
+    if (folder / "intake").is_dir():
+        shutil.copytree(folder / "intake", target / "intake", ignore=shutil.ignore_patterns("*.sqlite*", "*.lock", "tmp*"))
     for name in REPORTS:
         shutil.copy2(folder / name, target / name)
     for name in _databases(folder):

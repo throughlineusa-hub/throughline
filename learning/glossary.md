@@ -135,3 +135,7 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Database schema | A description of the records in a database and how they relate. One work order can have several event records. |
 | Acceptance testing | The client checks a proposed report against a real decision using fictional records before authorizing live use. |
 | Leading question | A question that suggests the answer you want. “Would a dashboard save you time?” steers the conversation toward a dashboard. “How did you get that answer last time?” leaves the solution open. |
+| Capability | One bounded piece of ThroughLine's work, such as intake or monitoring, with a permanent identifier like TL-DATA-001 in the [registry](../agents/agent-registry.md). |
+| Agent specification | The Markdown file that says what a capability may and may not do. It is not an AI and grants no permission; the server checks access. |
+| Model Context Protocol (MCP) | A standard way for an AI application to discover and call tools. ThroughLine is prepared for it but runs no MCP server. |
+| Cross-phase test | A test that runs a whole workflow across phases, such as intake through verification, including a deliberately broken step. |

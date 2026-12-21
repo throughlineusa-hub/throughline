@@ -224,3 +224,14 @@ The founder [allowed one better month](../business/decision-log.md#2026-12-21--o
 
 1. **Richard:** Run `python3 -m throughline.validation` and read "A swing back is not a small bump". Would you call that property's occupancy a slide?
 2. **Lloyd:** In **Alerts → Rules**, set `long_better` to 0 for occupancy and say which scenario would stop being detected. Then reset it.
+
+## 2026-12-21 — Phase 3.5: one list of capabilities, and a test that found a gap
+
+The founder [made every phase a permanent lifecycle](../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture) and asked for no isolated features.
+
+- **A registry that checks itself.** `agents/registry.json` lists 26 capabilities. The check compares it with the code: every server route, Python module and command must belong to a capability. Adding a route without registering it now blocks a release.
+- **Cross-phase tests find gaps unit tests miss.** The new test backed up a workspace after a Phase 3 run and restored it. The restored copy had forgotten which deliveries were accepted, because the Phase 2.5 backup predated Phase 3. Each piece worked alone; together they did not.
+- **Documentation is not permission.** The specifications describe; the server decides. The gateway refuses a request that claims a role.
+
+1. **Richard:** Open the [registry](../agents/agent-registry.md) and find what depends on Reporting history (TL-DATA-005). What would you check before changing it?
+2. **Lloyd:** Follow the "break it on purpose" step in the [Phase 3.5 checklist](../docs/phase-3.5/README.md) and read the error.

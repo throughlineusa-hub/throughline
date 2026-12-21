@@ -292,6 +292,8 @@ def main():
                       help="for prepare: only this weekly cutoff (repeat for more); default all three")
     commands.add_parser("run", help="Phase 3: intake, validation, 3 backtests, reporting, monitoring and issue report")
     commands.add_parser("release", help="Phase 3: pre-release check; only passing code replaces the running workspace")
+    caps = commands.add_parser("capabilities", help="Phase 3.5: check the capability registry, or regenerate its table")
+    caps.add_argument("action", choices=["check", "render"])
     read = commands.add_parser("review", help="read eight routine intake weeks using sql/review.sql")
     read.add_argument("scope", choices=["R01", "R02", "A01"])
     read.add_argument("--as-of", choices=delivery.cutoffs(), help="use an accepted historical cutoff")
@@ -307,6 +309,9 @@ def main():
             return monitor(folder, args.status)
         if args.command in ("intake", "run"):
             return pipeline_run(settings, args)
+        if args.command == "capabilities":
+            from . import capabilities
+            return capabilities.main(args.action)
         if args.command == "release":
             from . import release
             return release.main([])

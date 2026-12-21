@@ -1,0 +1,78 @@
+# ThroughLine | Capability registry
+
+**Registry version:** 2026-12-21.1 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
+
+Documentation only. This file never grants runtime permission; the server enforces access on every request.
+
+| Agent ID | Capability | Category | Phase | Status | Depends on | Operations | Spec |
+|---|---|---|---|---|---|---|---|
+| TL-DATA-001 | Intake | data | 3 | operational | TL-DATA-002, TL-DATA-003 | 2 (read_only, state_changing) | [intake-agent.md](data/intake-agent.md) |
+| TL-DATA-002 | Client mapping | data | 3 | operational | none (entry point) | 1 (read_only) | [mapping-agent.md](data/mapping-agent.md) |
+| TL-DATA-003 | Validation and quarantine | data | 3 | operational | TL-DATA-002 | 1 (read_only) | [validation-agent.md](data/validation-agent.md) |
+| TL-DATA-004 | Delivery loading | data | 1 | operational | none (entry point) | 3 (read_only, state_changing) | [ingestion-agent.md](data/ingestion-agent.md) |
+| TL-DATA-005 | Reporting history | data | 1 | operational | TL-DATA-004 | 4 (read_only, state_changing) | [history-agent.md](data/history-agent.md) |
+| TL-ANL-001 | Reporting | analytics | 1 | operational | TL-DATA-005 | 1 (read_only) | [reporting-agent.md](analytics/reporting-agent.md) |
+| TL-ANL-002 | KPI monitoring | analytics | 2 | operational | TL-ANL-001, TL-DATA-005 | 6 (administrative, read_only, state_changing) | [monitoring-agent.md](analytics/monitoring-agent.md) |
+| TL-ANL-003 | Alert management | analytics | 2 | operational | TL-ANL-002 | 5 (read_only, state_changing) | [alert-agent.md](analytics/alert-agent.md) |
+| TL-ANL-004 | Finding verification | analytics | 2.5 | operational | TL-DATA-005, TL-ANL-001, TL-ANL-003 | 1 (read_only) | [verification-agent.md](analytics/verification-agent.md) |
+| TL-ANL-005 | Independent validation | analytics | 2.5 | operational | TL-ANL-002 | 1 (read_only) | [validation-scenarios-agent.md](analytics/validation-scenarios-agent.md) |
+| TL-ANL-006 | Property dashboard | analytics | 1 | operational | TL-ANL-001, TL-DATA-005, TL-GOV-001 | 5 (read_only) | [dashboard-agent.md](analytics/dashboard-agent.md) |
+| TL-ORC-001 | Run orchestration | orchestration | 3 | operational | TL-DATA-001, TL-DATA-003, TL-ORC-002, TL-ANL-002, TL-OPS-002 | 5 (read_only, state_changing) | [workflow-orchestrator.md](orchestration/workflow-orchestrator.md) |
+| TL-ORC-002 | Reporting automation | orchestration | 1 | operational | TL-DATA-005, TL-ANL-001 | 3 (read_only, state_changing) | [reporting-automation-agent.md](orchestration/reporting-automation-agent.md) |
+| TL-OPS-001 | Backup and restore | operations | 2.5 | operational | TL-DATA-005, TL-ANL-003 | 1 (administrative) | [backup-agent.md](operations/backup-agent.md) |
+| TL-OPS-002 | Auto-test and issue reporting | operations | 0 | operational | none (entry point) | 4 (administrative, read_only) | [testing-agent.md](operations/testing-agent.md) |
+| TL-OPS-003 | Release | operations | 3 | operational | TL-OPS-002, TL-GOV-003, TL-ORC-002 | 1 (administrative) | [release-agent.md](operations/release-agent.md) |
+| TL-OPS-004 | Availability keep-alive | operations | 0 | operational | TL-OPS-003, TL-OPS-005 | 2 (administrative, read_only) | [availability-agent.md](operations/availability-agent.md) |
+| TL-OPS-005 | Local hosting | operations | 0 | operational | TL-GOV-001 | 3 (administrative, read_only) | [hosting-agent.md](operations/hosting-agent.md) |
+| TL-GOV-001 | Accounts and access control | governance | 0 | operational | none (entry point) | 18 (administrative, read_only, state_changing) | [access-control-agent.md](governance/access-control-agent.md) |
+| TL-GOV-002 | Capability registry and gateway | governance | 3.5 | operational | TL-GOV-001 | 2 (read_only) | [registry-agent.md](governance/registry-agent.md) |
+| TL-GOV-003 | Documentation consistency | governance | 0 | operational | TL-GOV-002 | 1 (read_only) | [documentation-agent.md](governance/documentation-agent.md) |
+| TL-CON-001 | Management reporting | consulting | 4 | proposed | TL-ANL-004, TL-ANL-003, TL-ANL-001 | 1 (human_approval) | [management-report-agent.md](consulting/management-report-agent.md) |
+| TL-CON-002 | Investigation questions | consulting | 4 | proposed | TL-CON-001 | 1 (human_approval) | [recommendation-agent.md](consulting/recommendation-agent.md) |
+| TL-CON-003 | Decision tracking | consulting | 5 | proposed | TL-CON-001 | 1 (human_approval) | [decision-agent.md](consulting/decision-agent.md) |
+| TL-CON-004 | Outcome measurement | consulting | 5 | proposed | TL-CON-003, TL-DATA-005 | 1 (human_approval) | [outcome-agent.md](consulting/outcome-agent.md) |
+| TL-CON-005 | Value and cost tracking | consulting | 5 | proposed | TL-CON-004 | 1 (human_approval) | [roi-agent.md](consulting/roi-agent.md) |
+
+## Used by
+
+Downstream capabilities, so a change can be checked against everything that relies on it.
+
+- **TL-DATA-001 Intake:** TL-ORC-001
+- **TL-DATA-002 Client mapping:** TL-DATA-001, TL-DATA-003
+- **TL-DATA-003 Validation and quarantine:** TL-DATA-001, TL-ORC-001
+- **TL-DATA-004 Delivery loading:** TL-DATA-005
+- **TL-DATA-005 Reporting history:** TL-ANL-001, TL-ANL-002, TL-ANL-004, TL-ANL-006, TL-ORC-002, TL-OPS-001, TL-CON-004
+- **TL-ANL-001 Reporting:** TL-ANL-002, TL-ANL-004, TL-ANL-006, TL-ORC-002, TL-CON-001
+- **TL-ANL-002 KPI monitoring:** TL-ANL-003, TL-ANL-005, TL-ORC-001
+- **TL-ANL-003 Alert management:** TL-ANL-004, TL-OPS-001, TL-CON-001
+- **TL-ANL-004 Finding verification:** TL-CON-001
+- **TL-ANL-005 Independent validation:** no registered consumer (end of a workflow)
+- **TL-ANL-006 Property dashboard:** no registered consumer (end of a workflow)
+- **TL-ORC-001 Run orchestration:** no registered consumer (end of a workflow)
+- **TL-ORC-002 Reporting automation:** TL-ORC-001, TL-OPS-003
+- **TL-OPS-001 Backup and restore:** no registered consumer (end of a workflow)
+- **TL-OPS-002 Auto-test and issue reporting:** TL-ORC-001, TL-OPS-003
+- **TL-OPS-003 Release:** TL-OPS-004
+- **TL-OPS-004 Availability keep-alive:** no registered consumer (end of a workflow)
+- **TL-OPS-005 Local hosting:** TL-OPS-004
+- **TL-GOV-001 Accounts and access control:** TL-ANL-006, TL-OPS-005, TL-GOV-002
+- **TL-GOV-002 Capability registry and gateway:** TL-GOV-003
+- **TL-GOV-003 Documentation consistency:** TL-OPS-003
+- **TL-CON-001 Management reporting:** TL-CON-002, TL-CON-003
+- **TL-CON-002 Investigation questions:** no registered consumer (end of a workflow)
+- **TL-CON-003 Decision tracking:** TL-CON-004
+- **TL-CON-004 Outcome measurement:** TL-CON-005
+- **TL-CON-005 Value and cost tracking:** no registered consumer (end of a workflow)
+
+## Gateway tools (documented, not exposed)
+
+| Tool | Capability | Route | Parameters |
+|---|---|---|---|
+| `list_capabilities` | TL-GOV-002 Capability registry and gateway | registry | none |
+| `get_run_status` | TL-ORC-001 Run orchestration | GET /api/runs | none |
+| `get_verified_kpi` | TL-ANL-006 Property dashboard | GET /api/monthly | as_of, scope |
+| `get_reporting_history` | TL-DATA-005 Reporting history | GET /api/cutoffs | none |
+| `list_alerts` | TL-ANL-003 Alert management | GET /api/alerts | from, kind, kpi, priority, q, scope, sort, status, to |
+| `verify_finding` | TL-ANL-004 Finding verification | GET /api/verify | as_of, key, period, scope, settings, stage, urgency, view, week |
+| `get_data_quality_summary` | TL-ORC-001 Run orchestration | GET /api/runs | none |
+| `get_processing_metrics` | TL-ORC-001 Run orchestration | GET /api/runs | none |
