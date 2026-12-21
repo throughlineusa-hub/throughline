@@ -175,6 +175,10 @@ def check_system_integrity(docs, files, errors):
         "source validation": "throughline/database.py",
         "fictional delivery mapper": "throughline/delivery.py",
         "historical archive operations": "throughline/history.py",
+        "shared report builder": "throughline/pipeline.py",
+        "fictional reporting automation": "throughline/automation.py",
+        "run history": "throughline/sql/automation.sql",
+        "reporting automation tests": "tests/test_automation.py",
         "exercise schema": "throughline/sql/schema.sql",
         "property measures": "throughline/sql/metrics.sql",
         "history receipt view": "throughline/sql/history.sql",
@@ -275,6 +279,12 @@ def check_system_integrity(docs, files, errors):
             errors.append(f"History controls: missing operator or verification command {token!r}")
     if "local interactive workspace, organization roles and auto-tests" not in decision or "only to the device" not in decision:
         errors.append("Decision log: record the local workspace, organization roles and device-only issue reports")
+    if "phase 1 fictional reporting automation" not in decision:
+        errors.append("Decision log: record the on-demand fictional workflow and its limits")
+    for name in (VERIFY, "business/mvp-skeleton.md", "docs/local-workspace.md", "README.md"):
+        for token in ("automation center", "python3 -m throughline automate --status"):
+            if token not in docs.get(name, "").lower():
+                errors.append(f"{name}: missing reporting workflow control {token!r}")
     for token in ("python3 -m throughline serve", "python3 -m throughline autotest"):
         if token not in feature or token not in verify:
             errors.append(f"Workspace controls: missing operator or verification command {token!r}")

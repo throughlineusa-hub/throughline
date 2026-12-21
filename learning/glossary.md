@@ -24,6 +24,9 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Database-level isolation | Keeping each organization's records in its own database file, so a query for one organization cannot reach another's file. |
 | Role-based access | Permissions given by role rather than by person. In the workspace, an organization admin sees all of its properties and an employee only assigned ones; the server enforces both. |
 | Auto-test | A script that runs checks without a person and records the result. `python3 -m throughline autotest` writes an issue report for the admin team on this device. |
+| Reporting run | One attempt to check, load and report the prepared fictional deliveries. `python3 -m throughline automate` records a new attempt even if every delivery was already accepted. |
+| Lock | A way for programs to take turns. While one reporting run owns the lock, another cannot start in the same folder. The file can remain after the lock is released. |
+| Staging | Building an output in a temporary location so it can be checked before anyone follows a link to it. The automation stages all three dated reports before updating the timeline. |
 | Standard library | The collection of features installed with a programming language, such as Python's CSV reader. |
 | Push | Sending local Git commits to a remote repository. A local commit saves the work on this computer; pushing shares the commits with the remote. |
 | Renderer | A program that turns source material into a finished document. Our PDF renderers lay out the text, tables and diagrams from Markdown. |

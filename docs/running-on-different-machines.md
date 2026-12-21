@@ -2,7 +2,7 @@
 
 Use this guide to move a **specific version of the project** between computers. An environment is the hardware, operating system, installed tools and settings that run the code. Portability means a colleague can reproduce a result in another environment. The test is whether the same fictional records give the same answers.
 
-Start with the [feature guide](../business/mvp-skeleton.md). The repository contains an [offline reporting backend](property-backend.md), a one-week maintenance example, tests, documents, a documentation checker and a PDF builder. The proposed service uses each client's approved channels, such as existing portals for property owners and boards. There is no live dashboard, client database, data API connector, cloud integration, AI integration or subscriber application to install.
+Start with the [feature guide](../business/mvp-skeleton.md). The repository contains an [offline reporting backend](property-backend.md), a [local practice workspace and Automation Center](local-workspace.md#automation-center), a one-week maintenance example, tests, documents, a documentation checker and a PDF builder. The proposed service uses each client's approved channels, such as existing portals for property owners and boards. There is no live client service, data API connector, cloud integration, AI integration or subscriber application to install.
 
 ## Working together on two Macs
 
@@ -21,13 +21,16 @@ Richard and Lloyd both code and consult. Each Mac can run the fictional calculat
 |---|---|---|---|
 | Read reports or edit sources | PDF reader, UTF-8 text editor | Same | Same |
 | Run the maintenance example and documentation checks | Python 3.9+ | Python 3.9+ | Python 3.9+ |
-| Run the fictional backend, ingest exercise and tests | Python 3.9+ with SQLite 3.28+, writable project folder and browser | Same | Same |
+| Run the fictional backend and reporting commands | Python 3.9+ with SQLite 3.28+, writable project folder and browser for previews | Same | Same |
+| Sign in to the workspace or run the full test suite | Same, plus `hashlib.scrypt` in that Python build | Same | Same |
 | Copy a saved version | Git or extract a ZIP | Same | Same |
 | Rebuild or compare the published PDFs | Mac with Apple command-line tools and fonts | Use the checked-in PDFs; send source changes to a Mac | Same as Windows |
 
 The Python scripts use only the standard library, the modules included with Python. The backend uses Python's `sqlite3` module to create a local database file. It needs no separate database server, package installation, API key or internet access. Choose a Python installer matching the destination processor (x86-64 or ARM64) and OS. Do not transfer a compiled program or an installed Python environment from the other machine.
 
-**Verification record:** On December 20, 2026, one ARM64 Mac running macOS 26.2 passed all 15 backend and history tests with Python 3.9.6 (SQLite 3.51.0), 3.12.7 and 3.13.1 (both SQLite 3.45.3). Project checks used Python 3.12.7 and Apple Swift 5.8.1. The local browser preview was checked across the six fictional scopes and the historical cutoffs. Windows, Linux and the second Mac have not been verified directly. These results cover the bundled exercise, not a model or a live connection.
+**Check sign-in support:** Run `python3 -c "import hashlib; print(hasattr(hashlib, 'scrypt'))"` (Windows: substitute `py -3`). Expect `True`. Some system Python builds omit this password function. If you see `False`, use a current Python distribution that includes it and run the same check again before starting the workspace.
+
+**Verification record:** At the history milestone on December 20, 2026, one ARM64 Mac running macOS 26.2 passed all 15 backend and history tests with Python 3.9.6 (SQLite 3.51.0), 3.12.7 and 3.13.1 (both SQLite 3.45.3). Phase 1 browser checks used Python 3.12.7 on that Mac: all seven practice accounts, a changed export, a preserved timeline and a successful retry. The system Python 3.9.6 ran `prepare`, `automate` and `automate --status` but lacks `scrypt` for sign-in. PDF checks used Apple Swift 5.8.1. Windows, Linux and the second Mac have not been verified directly. These results cover the bundled exercise, not a model or a live connection.
 
 ## 1. Get the same version
 
@@ -81,6 +84,8 @@ python3 -m throughline ingest
 python3 -m throughline history
 python3 -m throughline review R01 --as-of 2026-09-28
 python3 -m throughline check-history
+python3 -m throughline automate
+python3 -m throughline automate --status
 python3 -m unittest discover -s tests -v
 python3 scripts/pilot_example.py
 python3 scripts/check_docs.py
@@ -103,6 +108,8 @@ py -3 -m throughline ingest
 py -3 -m throughline history
 py -3 -m throughline review R01 --as-of 2026-09-28
 py -3 -m throughline check-history
+py -3 -m throughline automate
+py -3 -m throughline automate --status
 py -3 -m unittest discover -s tests -v
 py -3 scripts\pilot_example.py
 py -3 scripts\check_docs.py
@@ -120,7 +127,8 @@ Run the commands separately. Stop on an error. The `demo` output, generated fict
 3. [The one-week example](../scripts/pilot_example.py) reads only the bundled [fictional event log](../synthetic/work-orders.csv) and [expected results](../synthetic/expected-results.md). Expect five rental requests and three condominium requests. Median completion times are **10 hours** and **19 hours**, respectively. The last line is `OK: both portfolios match the hand calculations.` Compare both groups, not a combined average.
 4. [The documentation check](../scripts/check_docs.py) prints `OK:` followed by Markdown and local link counts. It checks local links, headings, navigation, working rules, selected scope wording, status and contact details. It checks the single Executive Summary against the pilot terms and the [return on investment formula](../business/kpi-register.md#evaluating-the-return-on-a-change), and checks the four publication paths and configured page counts. Use the Mac checks below for the actual PDF pages. External websites and the meaning of each claim still need separate review.
 
-5. **Interactive workspace and auto-tests:** `autotest` ends with `PASS: 22 passed, 0 failed, 0 skipped` and names its report under `build/throughline/issues/`. To use the workspace, run `python3 -m throughline serve` (Windows: `py -3 -m throughline serve`) and open `http://127.0.0.1:8765`. The first `serve` creates practice accounts and writes their temporary passwords to `build/throughline/practice-logins.md`; the accounts database is created separately on each computer and is never copied between them. Settings come from `THROUGHLINE_*` session variables; in PowerShell set one with `$env:THROUGHLINE_PORT = "8800"`. The [workspace guide](local-workspace.md) covers roles and limits. If the port is busy, choose another.
+5. **Reporting automation:** After the manual history steps, `automate` verifies all three reports and adds **zero** deliveries. `automate --status` shows the latest attempt. Each computer creates its own `automation.sqlite` and lock file under `THROUGHLINE_DATA` (default `build/throughline/`). Compare results, not run numbers or elapsed seconds. Try the [recovery drill](property-backend.md#practice-a-failure-and-retry).
+6. **Interactive workspace and auto-tests:** `autotest` ends with `PASS: 23 passed, 0 failed, 0 skipped` and names its report under `build/throughline/issues/`. To use the workspace, run `python3 -m throughline serve` (Windows: `py -3 -m throughline serve`) and open `http://127.0.0.1:8765`. The first `serve` creates practice accounts and writes their temporary passwords to `build/throughline/practice-logins.md`; the accounts database is created separately on each computer and is never copied between them. Settings come from `THROUGHLINE_*` session variables; in PowerShell set one with `$env:THROUGHLINE_PORT = "8800"`. The [workspace guide](local-workspace.md) covers roles and limits. If the port is busy, choose another.
 
 If these checks pass on both computers, record the commit ID, operating system, processor, Python and SQLite versions and results together. They cannot establish that production access controls or client delivery work.
 

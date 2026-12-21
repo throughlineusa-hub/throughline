@@ -2,6 +2,16 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-20 — Phase 1 fictional reporting automation
+
+**Owner:** ThroughLine founder. **Basis:** The founder requested Phase 1 of the automation plan after reviewing how admins would monitor it. The decision is whether a new maintenance review is ready to inspect or a failed step needs attention. Combine the existing [fictional ingestion and reporting history](#2026-12-20--fictional-ingestion-and-reporting-history) into one on-demand run with visible progress, history and recovery instructions.
+
+Use only the three prepared fictional deliveries. Check the inputs, load in order, rebuild the dated previews and verify them before refreshing the timeline. Keep the last verified reports available on failure. Prevent overlapping runs and duplicate records on retry. Distinguish success, failure and incomplete work, including interrupted runs. Record the initiating practice account or Terminal, times, step and result locally, without source rows or secrets.
+
+Follow the [workspace roles](#2026-12-20--local-interactive-workspace-organization-roles-and-auto-tests) and [database boundaries](#2026-12-20--password-sign-in-saved-accounts-and-per-organization-databases). The fictional firm's admin can run and inspect its workflow in the [Automation Center](../docs/local-workspace.md#automation-center); employees keep their assigned dashboards and operators monitor software tests in Issues. The separate importer does the loading. Test failures, recovery, isolation and repeat runs.
+
+**Limits and review:** This is a local exercise. A successful run prepares evidence for review; it does not approve a finding or send a report. Review before scheduled business imports, additional workflows, new permissions, external alerts, live data or deployment. Compare preparation and correction time before expanding. The [proposed pilot and fees](pricing.md#property-management-pilot) are unaffected.
+
 ## 2026-12-20 — Password sign-in, saved accounts and per-organization databases
 
 **Owner:** ThroughLine founder. **Basis:** Of the proposed steps toward serving about 20 organizations, the founder chose to build steps 1 to 3 only: real sign-in with passwords and optional two-step codes, a lasting store for organizations, users and assignments, and database-level separation between organizations. Cloud hosting, client data intake, backups and monitoring, and legal documents were not approved in this step.

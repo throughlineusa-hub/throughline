@@ -1,7 +1,7 @@
 """A local web server for the fictional analyst workspace.
 
-Start it with `python3 -m throughline serve`. It reads the files that
-`demo` and `ingest` already built and verified; it never changes them.
+Start it with `python3 -m throughline serve`. Dashboard queries are read-only.
+The fictional firm's admin can separately start the fixed reporting workflow.
 Everything it serves is fictional. Access follows organizations and roles
 (see access.py) and is checked here on the server for every request.
 """
@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import access, accounts, autotest, database, history, report, results
+from . import access, accounts, automation, autotest, database, history, report, results
 
 
 WEB = Path(__file__).with_name("web")
@@ -240,6 +240,7 @@ class App:
                 "organization": {"id": org["id"], "name": org["name"], "operator": org["operator"]},
                 "scopes": scopes, "must_change": user["must_change"], "two_step": user["two_step"],
                 "can_manage_members": user["role"] == "admin" and not org["operator"],
+                "can_run_automation": bool(scopes) and self._automation_admin(user),
                 "can_run_autotests": user["role"] == "admin" and org["operator"]}
 
     # ---- sign-in and the user's own account --------------------------------
@@ -375,6 +376,33 @@ class App:
         return result
 
     # ---- organization admin routes ----------------------------------------
+    @staticmethod
+    def _automation_admin(user):
+        # Only this firm's three pinned deliveries have controls and known answers.
+        org = user["organization"]
+        return user["role"] == "admin" and not org["operator"] and org["firm"] == "FICTIONAL"
+
+    def _automation_folder(self, ctx):
+        admin = self._ready(ctx)
+        if not self._automation_admin(admin):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only the fictional property firm's admin can access this workflow")
+        if ctx.query or ctx.body:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this workflow takes no parameters")
+        _, workspace = self._org_data(admin)
+        if workspace is None:
+            raise RequestError(HTTPStatus.CONFLICT, "no fictional workspace loaded")
+        return workspace.folder
+
+    def automation_status(self, ctx):
+        return automation.summary(self._automation_folder(ctx))
+
+    def run_automation(self, ctx):
+        folder = self._automation_folder(ctx)
+        try:
+            return automation.run(folder, ctx.user["username"], background=True)
+        except automation.Busy as exc:
+            raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
+
     def _org_scopes(self, admin):
         data, _ = self._org_data(admin)
         return [s["scope"] for s in data["scopes"]]
@@ -507,6 +535,8 @@ class App:
         ("GET", "/api/maintenance"): "maintenance",
         ("GET", "/api/monthly"): "monthly",
         ("GET", "/api/review"): "review",
+        ("GET", "/api/org/automation"): "automation_status",
+        ("POST", "/api/org/automation"): "run_automation",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",
         ("POST", "/api/org/members"): "add_member",

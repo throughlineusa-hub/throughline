@@ -79,6 +79,18 @@ An event can update a request created in an earlier intake week. At each weekly 
 
 The code is intentionally pinned to invented input values. This is a learning example, not acceptance of a real property system export or proof of a tamper-proof archive.
 
+### Fictional automation checks
+
+Compare the latest R01 routine week in each staged `metrics.json` with the source events. Count closed requests with a known first assignment and first visit before the following Monday. Sort elapsed minutes, then divide the middle value (or average of the middle pair) by 60. Round only at the end.
+
+| Exclusive cutoff | Intake week | Known / closed | Middle minute values | Median hours |
+|---|---|---:|---|---:|
+| September 21 | September 14 | 8 / 8 | (2,654 + 2,659) / 2 | 44.28 |
+| September 28 | September 21 | 10 / 10 | (2,480 + 2,505) / 2 | 41.54 |
+| October 5 | September 28 | 11 / 11 | 2,276 | 37.93 |
+
+On an empty archive expect three new deliveries. On a second run expect zero and the same 5,796 events. A missing file before loading is **incomplete**; an altered accepted layout is **failed** even if it maps to the same figures. The [automation tests](../tests/test_automation.py) also stop a consistently wrong calculation, a damaged draft and a failed timeline replacement. Confirm the previous links still open and that a retry creates a new attempt without duplicating records.
+
 ## Future client import and local AI checks
 
 These remain **future client-facing acceptance cases**, not features of the [current Python example](../scripts/pilot_example.py) or historical exercise. Both read pinned fictional inputs only. A future external data API would be a separate way to retrieve authorized events. The local AI model would see only permitted group summaries, never the event log. A cloud API for an approved external task would receive only cleared material.

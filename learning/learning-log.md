@@ -130,3 +130,25 @@ The [password and isolation decision](../business/decision-log.md#2026-12-20--pa
 3. **Together:** Turn on two-step sign-in for one account with an authenticator app. Try the same code twice and explain why the second attempt fails.
 
 The auto-test found a real bug while this was built: the lockout counter was rolled back with the refused sign-in, so accounts never locked. A check that fails on purpose is how we know a control works.
+
+## 2026-12-20 — One reporting run, three deliveries
+
+**Fictional exercise.** Both founders should be able to answer: Did the newest reports pass, and if they failed what can I still review? Try the [isolated recovery drill](../docs/property-backend.md#practice-a-failure-and-retry), then swap roles.
+
+1. **Richard, trace Python.** In [`automation.py`](../throughline/automation.py), follow `if history.ingest(folder, day)`. Python enters that block only if the importer added a delivery. How can a retry verify three reports while adding zero? Why is `prepare` separate?
+2. **Lloyd, trace SQL.** After running `automate`, type `python3` in Terminal. Paste the block below. `GROUP BY` makes one result row per status. `count(*)` counts attempts, `sum(added)` counts newly accepted deliveries and `avg` skips unknown durations. Compare with **Automation Center → Run history**. The query reads all local attempts; the screen shows the latest 50.
+
+```python
+from contextlib import closing
+from throughline import config, results
+
+with closing(results.reader(config.load().data / "automation.sqlite")) as db:
+    for row in db.execute("""
+        SELECT status, count(*), sum(added), round(avg(duration_ms) / 1000, 2)
+        FROM automation_runs GROUP BY status ORDER BY status
+    """):
+        print(tuple(row))
+
+```
+
+3. **Together, verify value.** Start with identical prepared inputs and matching archive states. Compare `ingest`, `history`, `check-history` and the [worked checks](../synthetic/expected-results.md#fictional-automation-checks) with `automate`. In both trials include the same analyst review and any corrections or retries. Record active minutes and unattended waiting separately. Subtract automated-path active minutes from manual-path active minutes; keep initial setup separate. A two-second run alone tells us nothing about staff time saved or client benefit.

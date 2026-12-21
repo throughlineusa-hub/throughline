@@ -149,7 +149,8 @@ def public_checks(client):
 
     def signed_out():
         client.cookie = None
-        for path in ("/api/me", "/api/snapshot", "/api/review?scope=R01", "/api/admin/reports", "/api/org/members"):
+        for path in ("/api/me", "/api/snapshot", "/api/review?scope=R01", "/api/admin/reports", "/api/org/members",
+                     "/api/org/automation"):
             status, _, _ = client.call(path)
             _expect(status == 401, f"{path} without sign-in returned {status}, expected 401")
         status, _, _ = client.call("/api/session", method="POST", body={"username": "x", "password": "y"}, marker=False)
@@ -194,6 +195,23 @@ def account_checks(client, logins, restart=None):
         _expect(not bad, f"weekly rows where new is not closed + open + canceled: {bad[:5]}")
         _expect(len(body["monthly"]) == 30, f"expected 30 property months, got {len(body['monthly'])}")
         return f"{len(body['weekly'])} weekly rows reconcile; 30 property months"
+
+    def automation_access():
+        # These live probes share the real report folder. Never start a job here.
+        path = "/api/org/automation"
+        me = sign(ORG_ADMIN)
+        status, data = client.json(path)
+        _expect(me.get("can_run_automation") and status == 200 and
+                [s["key"] for s in data["steps"]] == ["inputs", "load", "build", "verify", "save"],
+                "fictional firm's admin cannot inspect the reporting workflow")
+        _expect(all(r["status"] in ("running", "success", "failed", "incomplete") for r in data["runs"]),
+                "unexpected reporting run status")
+        for name in (RENTAL, OTHER_ADMIN, OTHER_FIRM, OPERATOR):
+            me = sign(name)
+            status, data = client.json(path)
+            _expect(not me.get("can_run_automation") and status == 403 and "runs" not in data,
+                    f"{name} should not have reporting workflow access")
+        return "reporting progress and history are restricted to the fictional firm's admin"
 
     def passwords():
         client.cookie = None
@@ -365,6 +383,7 @@ def account_checks(client, logins, restart=None):
         return "sign-out ends the session"
 
     return [("Server: org admin and R01 known answer", org_admin), ("Server: weekly and monthly totals", reconciles),
+            ("Server: automation access", automation_access),
             ("Server: passwords and lockout", passwords), ("Server: new employee and password change", new_employee),
             ("Server: two-step sign-in", two_step), ("Server: employee sees assigned properties only", employee_scope),
             ("Server: organizations are isolated", other_firm), ("Server: saved assignments survive restart", persistence),

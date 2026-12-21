@@ -6,96 +6,9 @@ import sqlite3
 import sys
 import threading
 from contextlib import closing
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
-from . import database, delivery, history, report, results, sample
-
-
-OUTPUT = database.ROOT / "build" / "throughline"
-DB = "fictional.sqlite"
-
-
-def write_report(data, folder, historical=False):
-    folder.mkdir(parents=True, exist_ok=True)
-    results.export(data, folder)
-    (folder / "index.html").write_bytes(report.render(data, historical).encode("utf-8"))
-
-
-def build(folder):
-    sample.generate(folder / "source")
-    database.build_database(folder / "source", folder / DB)
-    data = results.snapshot(folder / DB)
-    write_report(data, folder)
-    return data
-
-
-def publish(folder, target):
-    """Promote only finished files, with the landing page last."""
-    for source in sorted(folder.rglob("*"), key=lambda p: p == folder / "index.html"):
-        if source.is_file():
-            dest = target / source.relative_to(folder)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            source.replace(dest)
-
-
-def demo(target=OUTPUT):
-    """Stage the entire batch before replacing generated files. Publish HTML last."""
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=target.parent) as temp:
-        folder = Path(temp)
-        data = build(folder)
-        publish(folder, target)
-    return data
-
-
-def compare_files(fresh, target, command):
-    for path in fresh.rglob("*"):
-        if path.is_file() and path.name != DB:
-            saved = target / path.relative_to(fresh)
-            if not saved.is_file() or path.read_bytes() != saved.read_bytes():
-                raise ValueError(f"missing or changed {path.relative_to(fresh)}; run {command} again")
-
-
-def check(target=OUTPUT):
-    """Compare saved fictional sources, DB contents and reports with a clean run."""
-    with TemporaryDirectory() as temp:
-        fresh = Path(temp)
-        build(fresh)
-        compare_files(fresh, target, "demo")
-        with closing(results.reader(target / DB)) as saved, closing(results.reader(fresh / DB)) as reference:
-            if saved.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                raise ValueError("database integrity check failed")
-            # Compare logical records and SQL rather than version-specific file bytes.
-            if sorted(saved.iterdump()) != sorted(reference.iterdump()):
-                raise ValueError("database differs from the fictional batch; run demo again")
-
-
-def historical_reports(target, verify=False):
-    """Render from history alone; verification also checks the original file receipts."""
-    destination = target / "history"
-    with history.archive(target) as db, TemporaryDirectory(dir=target) as temp:
-        stage = Path(temp)
-        receipts = [dict(r) for r in db.execute("SELECT * FROM import_history ORDER BY stop_exclusive")]
-        if verify:
-            history.check_sources(db, target)
-        for receipt in receipts:
-            day = receipt["stop_exclusive"][:10]
-            with history.as_of(db, day) as dated:
-                data = results.snapshot(dated)
-                write_report(data, stage / day, historical=True)
-        (stage / "index.html").write_bytes(report.timeline(receipts).encode("utf-8"))
-        if verify:
-            if data != results.snapshot(db):
-                raise ValueError("latest database measures differ from restored snapshot")
-            compare_files(stage, destination, "history")
-            expected = {p.relative_to(stage) for p in stage.rglob("*") if p.is_file()}
-            saved = {p.relative_to(destination) for p in destination.rglob("*") if p.is_file()}
-            if expected != saved:
-                raise ValueError("saved history report files differ; run python3 -m throughline history")
-        else:
-            publish(stage, destination)
-        return receipts
+from . import automation, config, database, delivery, history, results
+from .pipeline import DB, check, demo, historical_reports
 
 
 def review(db, scope):
@@ -180,6 +93,28 @@ def serve(settings):
         httpd.server_close()
 
 
+def automate(folder, status_only):
+    if status_only:
+        runs = automation.summary(folder)["runs"]
+        if not runs:
+            print("No reporting runs yet. Prepare the fictional deliveries, then run python3 -m throughline automate.")
+    else:
+        runs = [automation.run(folder)]
+    for run in runs:
+        elapsed = "—" if run["duration_ms"] is None else f"{run['duration_ms'] / 1000:.2f} s"
+        cutoff = f" · cutoff {run['cutoff']}" if run["cutoff"] else ""
+        print(f"#{run['id']} {run['started_at']} · {run['actor']} · {run['status'].upper()} · "
+              f"{automation.STEPS[run['step']]}{cutoff} · {elapsed} · {run['added']} new deliveries")
+        if run["message"]:
+            print(run["message"])
+        if run["recovery"]:
+            print("Next:", run["recovery"])
+    if not status_only:
+        if runs[0]["status"] != "success":
+            sys.exit(1)
+        print("Open", (folder / "history" / "index.html").as_uri())
+
+
 def main():
     parser = argparse.ArgumentParser(description="ThroughLine · offline fictional property exercise")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -192,6 +127,8 @@ def main():
     ingest.add_argument("cutoff", nargs="?", choices=delivery.cutoffs())
     commands.add_parser("history", help="list accepted deliveries and rebuild their dated reports")
     commands.add_parser("check-history", help="audit history, incoming files and saved reports")
+    workflow = commands.add_parser("automate", help="load and verify all prepared fictional reports in one run")
+    workflow.add_argument("--status", action="store_true", help="show recent runs without starting a new one")
     commands.add_parser("serve", help="start the local interactive workspace (settings from THROUGHLINE_* variables)")
     acc = commands.add_parser("accounts", help="seed, list or reset the local practice accounts")
     acc.add_argument("action", choices=["seed", "list", "reset"])
@@ -206,9 +143,12 @@ def main():
     if sqlite3.sqlite_version_info < (3, 28, 0):
         parser.error("use Python with SQLite 3.28 or newer for SQL window functions")
     try:
+        settings = config.load()
+        folder = settings.data
+        if args.command == "automate":
+            return automate(folder, args.status)
         if args.command in ("serve", "autotest", "accounts"):
-            from . import autotest, config
-            settings = config.load()
+            from . import autotest
             if args.command == "accounts":
                 manage_accounts(settings, args)
                 return
@@ -228,21 +168,24 @@ def main():
                   f"{report['counts']['skip']} skipped. Report: {settings.report_dir / 'latest.md'}")
             sys.exit(0 if report["status"] == "pass" else 1)
         if args.command == "demo":
-            data = demo()
-            with closing(results.reader(OUTPUT / DB)) as db:
+            data = demo(folder)
+            with closing(results.reader(folder / DB)) as db:
                 for row in db.execute("SELECT * FROM sources ORDER BY filename"):
                     print(f"Fictional {row['filename']}: {row['source_rows']:,} rows → {row['loaded_rows']:,} loaded")
-            print(f"OK: {len(data['monthly'])} property months. Open {(OUTPUT / 'index.html').as_uri()}")
+            print(f"OK: {len(data['monthly'])} property months. Open {(folder / 'index.html').as_uri()}")
         elif args.command == "prepare":
-            delivery.prepare(OUTPUT / "inbox", args.layout, args.replace)
-            print("Fictional inbox:", OUTPUT / "inbox")
+            with closing(automation.claim(folder)):
+                delivery.prepare(folder / "inbox", args.layout, args.replace)
+            print("Fictional inbox:", folder / "inbox")
         elif args.command == "ingest":
-            for day in [args.cutoff] if args.cutoff else delivery.cutoffs():
-                added = history.ingest(OUTPUT, day)
-                print(f"Fictional {day}: {'accepted' if added else 'already loaded; no rows added'}")
+            with closing(automation.claim(folder)):
+                for day in [args.cutoff] if args.cutoff else delivery.cutoffs():
+                    added = history.ingest(folder, day)
+                    print(f"Fictional {day}: {'accepted' if added else 'already loaded; no rows added'}")
         elif args.command in ("history", "check-history"):
             verify = args.command == "check-history"
-            receipts = historical_reports(OUTPUT, verify)
+            with closing(automation.claim(folder)):
+                receipts = historical_reports(folder, verify)
             print("Fictional cutoff | layout | requests (+new) | events (+new) | property months")
             for r in receipts:
                 print(f"{r['stop_exclusive'][:10]} | {r['layout']} | {r['requests']} (+{r['new_requests']}) "
@@ -250,18 +193,18 @@ def main():
             if verify:
                 print(f"OK: {len(receipts)} accepted deliveries match the source receipts and dated reports.")
             else:
-                print("Open", (OUTPUT / "history" / "index.html").as_uri())
+                print("Open", (folder / "history" / "index.html").as_uri())
         elif args.command == "review" and args.as_of:
-            with history.archive(OUTPUT) as db, history.as_of(db, args.as_of) as dated:
+            with history.archive(folder) as db, history.as_of(db, args.as_of) as dated:
                 review(dated, args.scope)
-        elif not (OUTPUT / DB).is_file():
+        elif not (folder / DB).is_file():
             parser.error("first run python3 -m throughline demo")
         elif args.command == "check":
-            check()
+            check(folder)
             print("OK: fictional exports, SQLite records and reports match a fresh run.")
         else:
-            check()
-            with closing(results.reader(OUTPUT / DB)) as db:
+            check(folder)
+            with closing(results.reader(folder / DB)) as db:
                 review(db, args.scope)
     except (OSError, ValueError, csv.Error, sqlite3.Error) as exc:
         parser.exit(1, f"ThroughLine: {exc}\n")

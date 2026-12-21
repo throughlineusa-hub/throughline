@@ -115,6 +115,8 @@ def check_password(password, stored):
         return False
 
 
+if not hasattr(hashlib, "scrypt"):
+    raise ValueError("the workspace needs Python with hashlib.scrypt; see docs/running-on-different-machines.md")
 DUMMY_HASH = hash_password(secrets.token_urlsafe(16))
 
 

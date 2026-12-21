@@ -61,6 +61,7 @@ The [generator](../throughline/sample.py) uses fixed starting values for its ran
 | `inbox/<cutoff>/*.csv` and `manifest.json` | Simulated cumulative source deliveries. `prepare --replace` recreates these pinned inputs. |
 | `history/index.html` and `history/<cutoff>/` | Open the delivery timeline and each screened, dated report with its CSV and JSON extracts. The browser selector does not restrict access. |
 | `history.sqlite` | Inspect the normalized fictional history, one receipt per source file and the `import_history` summary view. Original input files remain separately in `inbox/`. |
+| `automation.sqlite`, `automation.lock` | One local audit row per reporting attempt and a separate file for coordinating writers. The lock file can exist when idle. |
 
 ## Practice file ingestion and history
 
@@ -76,6 +77,10 @@ This teaches **ETL** (extract, transform, load):
 6. **Verify** repeats those steps, checks database relationships and original delivery hashes, and compares each generated historical report with the saved copy.
 
 ### Run the three fictional deliveries
+
+**Normal operation:** Run `python3 -m throughline prepare` once, then `python3 -m throughline automate` whenever you need to process the inbox. The [Automation Center](local-workspace.md#automation-center) starts the same workflow. `automate` never generates or repairs a source file. Success prints the report address. A failed or incomplete attempt returns a nonzero exit code so a calling program can detect the stop.
+
+**To learn each step separately:**
 
 ```sh
 python3 -m throughline prepare
@@ -126,7 +131,9 @@ In the September 28 row, `5,578 - 19 = 5,559` unique event rows, then `5,559 - 5
 | [`schema.sql`](../throughline/sql/schema.sql) | Defines the business tables, keys, constraints, source receipts and a view of the latest accepted cutoff. A request, event, property-month summary and duration-frequency row are distinct grains. |
 | [`history.sql`](../throughline/sql/history.sql) | Defines a receipt summary: cumulative totals, duplicate copies, prior rows and newly inserted rows. |
 | [`history.py`](../throughline/history.py) | Opens one transaction per delivery, rejects skipped cutoffs, checks earlier snapshots, exposes a read-only archive and rebuilds an `as-of` view. |
-| [`__main__.py`](../throughline/__main__.py) | Provides the commands and publishes reports only after a complete build. |
+| [`__main__.py`](../throughline/__main__.py) and [`pipeline.py`](../throughline/pipeline.py) | Handle commands and share the same report build and verification steps between manual and automated runs. |
+| [`automation.py`](../throughline/automation.py) and [`automation.sql`](../throughline/sql/automation.sql) | Reserve one run, record its progress and result, check all three reports before refreshing the timeline. |
+| [`test_automation.py`](../tests/test_automation.py) | Exercise the command and live admin routes, including interruptions, failures, retries, isolation and report preservation. |
 | [`test_history.py`](../tests/test_history.py) | Checks layout mapping, cutoffs, idempotent retry, rollback, preserved earlier reports, read-only review and source verification. |
 
 `ingest` uses a SQLite transaction: the database either accepts the entire checked delivery or none of it. Its supported write path only appends rows. A repeated event in a cumulative export is recognized and not inserted twice. A changed or missing earlier row causes the new cutoff to be rejected rather than silently rewriting history. This does **not** make the local file tamper-proof: a person who edits the database outside the program can alter it. The SHA-256 file fingerprints help detect changes to the saved exercise files; they are not signatures or a security control.
@@ -141,7 +148,39 @@ python3 -m throughline review R01 --as-of 2026-10-05
 
 The September 28 as-of report includes the week of September 21, whose routine first-visit median is **41.54 hours**. The October 5 report adds the September 28 intake week and its **37.93-hour** median. The earlier saved cutoff stays the same. The change in fictional medians is not a real customer result or proof of a cause.
 
-`check-history` is separate from the original `check`: it audits the history database, re-reads the exact source files against their stored receipts, reconstructs all dated reports, and checks for missing, changed or unexpected saved report files. If you edit an accepted source, restore it with `python3 -m throughline prepare --replace`; if a check fails, stop and inspect before continuing. Do not edit the fictional controls or data to force a pass.
+`check-history` is separate from the original `check`: it audits the history database, re-reads the exact source files against their stored receipts, reconstructs all dated reports, and checks for missing, changed or unexpected saved report files. If a check fails, stop and inspect before continuing. Restore the original accepted layout; `python3 -m throughline prepare --replace` recreates the default alternating layouts. Do not edit the fictional controls or data to force a pass.
+
+### What a reporting run guarantees
+
+1. A **lock** gives one process the right to work on this inbox and history. The manual history commands use the same lock. If a worker stops, the operating system releases the lock. The next status check or run marks the abandoned attempt incomplete; its finish time and duration are unknown.
+2. Python checks all three deliveries first, then calls `history.ingest` in date order. Each accepted delivery commits separately. If a later step fails, accepted rows stay in the archive. A retry checks their receipts and skips inserting them again. The dashboard's date selector lists accepted data; the Automation Center separately identifies the last successful reporting run.
+3. **Staging** means building the reports in a temporary folder. Verification checks receipts, recreates the output and compares the three R01 first-visit medians and known counts with [worked answers](../synthetic/expected-results.md#fictional-import-and-history-checks). It adds complete dated folders and replaces the timeline last. A stopped refresh can leave a new unlinked folder for the next run to check and reuse. An existing dated report that differs stops the refresh for inspection.
+4. `python3 -m throughline automate --status` lists the latest 50 attempts. The full local log records the initiating practice username or Terminal, UTC times, step, cutoff when known, number of deliveries added and a short result. The application blocks edits and deletions of finished attempts. Keep this generated database with the local exercise; discard it with the exercise when it is no longer needed. It is not a tamper-proof log.
+
+### Practice a failure and retry
+
+**Fictional drill for each Mac.** In a new Terminal window, from the project folder, set a temporary data root for this exercise. Run one line at a time. Check that `echo` prints a new temporary folder before continuing.
+
+```sh
+export THROUGHLINE_DATA="$(mktemp -d)"
+echo "$THROUGHLINE_DATA"
+python3 -m throughline prepare
+python3 -m throughline automate
+python3 -m throughline prepare --layout office --replace
+python3 -m throughline automate
+python3 -m throughline automate --status
+```
+
+Expect **#1 SUCCESS** with three new deliveries, then **#2 FAILED** at **Update history**. The office layout is valid, but the accepted September 21 file was originally in the standard layout. The receipt identifies that change. Run `open "$THROUGHLINE_DATA/history/index.html"` on a Mac and check that the earlier timeline still works. Restore the original layouts:
+
+```sh
+python3 -m throughline prepare --replace
+python3 -m throughline automate
+python3 -m throughline check-history
+python3 -m throughline automate --status
+```
+
+Expect **#3 SUCCESS**, zero new deliveries and still 5,796 distinct events. Close this Terminal window to return to the usual settings. For a portable version including the browser API, run `python3 -m unittest discover -s tests -p 'test_automation.py' -v` (Windows: use `py -3` and double quotes). The tests create and clean up their own folders.
 
 ### Try a SQL query
 

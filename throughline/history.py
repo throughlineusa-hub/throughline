@@ -10,6 +10,14 @@ from . import database, delivery, results, sample
 DB = "history.sqlite"
 
 
+class ChangedReceipt(ValueError):
+    """An accepted cutoff was supplied again with different file evidence."""
+
+    def __init__(self, day):
+        self.day = day
+        super().__init__(f"{day}: original file receipt differs; restore the accepted layout and files")
+
+
 def _tables_at(db, spec):
     # Filter *events* by their own timestamps. A later visit can belong to
     # a request already present in an earlier delivery.
@@ -116,7 +124,7 @@ def check_sources(db, folder):
         layout, _, sources = delivery.read(folder / "inbox" / day, delivery.cutoffs()[day])
         receipts = db.execute("SELECT filename, source_rows, sha256 FROM sources WHERE stop_exclusive = ?", (cutoff,))
         if layout != recorded_layout or sources != {f[:-4]: (n, h) for f, n, h in receipts}:
-            raise ValueError(f"{day}: original file receipt differs; restore the accepted layout and files")
+            raise ChangedReceipt(day)
 
 
 @contextmanager

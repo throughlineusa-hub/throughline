@@ -154,6 +154,7 @@ function tabsFor(me) {
   const tabs = [];
   if (state.scopes.some(s => s.maintenance)) tabs.push(["maintenance", "Maintenance"]);
   if (state.scopes.some(s => s.monthly)) tabs.push(["property", "Property measures"]);
+  if (me.can_run_automation) tabs.push(["automation", "Automation Center"]);
   if (me.can_manage_members) tabs.push(["team", "Team and access"]);
   if (me.can_run_autotests) tabs.push(["orgs", "Organizations"], ["issues", "Issues"]);
   tabs.push(["account", "My account"]);
@@ -168,7 +169,12 @@ async function startApp() {
     h("button", { type: "button", onclick: signOut }, "Sign out"));
   document.getElementById("who").hidden = false;
   if (me.must_change) return showPasswordChange();
-  const [scopes, cutoffs] = await Promise.all([api("/api/scopes"), api("/api/cutoffs")]);
+  const [scopes, cutoffs] = await Promise.all([api("/api/scopes"), api("/api/cutoffs").catch(err => {
+    // Keep recovery tools accessible when the archive itself fails its audit.
+    if (err.status !== 409 || !me.can_run_automation) throw err;
+    toast("Reporting history unavailable. Check the Automation Center.");
+    return { history: [] };
+  })]);
   state.scopes = scopes.scopes;
   state.cutoffs = cutoffs.history;
   if (state.asOf && !state.cutoffs.includes(state.asOf)) state.asOf = "";
@@ -207,7 +213,8 @@ function refreshTab() {
   const panel = document.getElementById("panel");
   if (!panel) return;
   put(panel, h("p", { class: "loading" }, "Loading…"));
-  const views = { maintenance: maintenanceView, property: propertyView, team: teamView, issues: issuesView,
+  const views = { maintenance: maintenanceView, property: propertyView, automation: automationView,
+                  team: teamView, issues: issuesView,
                   orgs: orgsView, account: accountView };
   Promise.resolve()
     .then(() => (views[state.tab] || (() => put(panel, )))(panel))
@@ -460,6 +467,131 @@ function form(fields, submitLabel, onsubmit) {
     catch (err) { error.textContent = err.message; error.hidden = false; }
   } }, fields, h("button", { class: "primary", type: "submit" }, submitLabel), error);
   return el;
+}
+
+// ---- organization admin: local reporting automation ---------------------------
+async function automationView(panel) {
+  const path = "/api/org/automation";
+  const labels = { running: "Running", success: "Successful", incomplete: "Incomplete", failed: "Failed" };
+  const tone = { running: "running", success: "pass", incomplete: "skip", failed: "fail" };
+  const pill = status => h("span", { class: `pill ${tone[status] || "idle"}` }, labels[status] || "Not run yet");
+  const when = iso => new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric",
+    hour: "numeric", minute: "2-digit", second: "2-digit" });
+  const active = () => panel.isConnected && state.tab === "automation";
+  const workflow = h("section", { class: "card workflow" });
+  const history = h("div");
+  const error = h("p", { class: "error", role: "alert", hidden: true });
+  const filter = h("select", { "aria-label": "Filter runs by result", onchange: renderHistory },
+    h("option", { value: "" }, "All results"),
+    Object.entries(labels).map(([value, text]) => h("option", { value }, text)));
+  let data, pending = false, currentRun;
+
+  function renderHistory() {
+    const runs = data.runs.filter(r => !filter.value || r.status === filter.value);
+    if (!runs.length) return put(history, h("p", { class: "muted" }, data.runs.length
+      ? "No runs match this result." : "Your first run will appear here."));
+    const rows = runs.map(r => {
+      const step = data.steps.find(s => s.key === r.step).label;
+      const details = h("button", { type: "button", class: "secondary", "aria-expanded": "false",
+        "aria-label": `Details for run ${r.id}`, onclick: () => {
+          const row = details.closest("tr");
+          const open = details.getAttribute("aria-expanded") === "true";
+          details.setAttribute("aria-expanded", String(!open));
+          details.textContent = open ? "Details" : "Close";
+          if (open) return row.nextElementSibling.remove();
+          row.after(h("tr", { class: "run-detail" }, h("td", { colspan: 7 },
+            h("b", {}, `${step}${r.cutoff ? ` · Cutoff ${r.cutoff}` : ""}`),
+            h("p", {}, r.message || "In progress…"),
+            r.recovery ? h("p", {}, h("b", {}, "Next step: "), r.recovery) : null,
+            r.finished_at ? h("small", {}, `Finished ${when(r.finished_at)}`) : null)));
+        } }, "Details");
+      return [`#${r.id}`, when(r.started_at), r.actor, pill(r.status),
+        r.duration_ms === null ? "—" : `${(r.duration_ms / 1000).toFixed(2)} s`, r.added, details];
+    });
+    put(history, table(["Run", "Started", "Started by", "Result", "Duration", "New deliveries", "Inspect"],
+      rows, { left: true, numeric: [4, 5] }));
+  }
+
+  function renderWorkflow() {
+    const run = data.runs[0], last = data.last_success;
+    const running = run?.status === "running";
+    const stopped = run?.status === "incomplete" || run?.status === "failed";
+    const current = data.steps.findIndex(s => s.key === run?.step);
+    const steps = data.steps.map((s, i) => {
+      const done = i < current || run?.status === "success";
+      const status = done ? "pass" : i === current ? tone[run.status] : "waiting";
+      return h("li", { class: status, "aria-current": !done && i === current ? "step" : null },
+        h("span", { "aria-hidden": true }, done ? "✓" : i === current && stopped ? "!" : i + 1), s.label);
+    });
+    const start = h("button", { class: "primary", type: "button", disabled: running, onclick: () => update(true) },
+      svg("svg", { width: 14, height: 14, viewBox: "0 0 16 16", "aria-hidden": "true" },
+        svg("path", { d: "M3 1.5 14 8 3 14.5Z", fill: "currentColor" })),
+      running ? "Running…" : stopped ? "Retry workflow" : "Run now");
+    const review = last ? h("button", { type: "button", class: "secondary", onclick: async () => {
+      try {
+        const dates = await api("/api/cutoffs");
+        if (!active()) return;
+        if (!dates.history.includes(last.cutoff)) return toast("Verified cutoff unavailable. Check history.");
+        Object.assign(state, { tab: "maintenance", asOf: last.cutoff, cutoffs: dates.history,
+          urgency: "routine", stage: "first_visit" });
+        render();
+      } catch (err) { toast(err.message); }
+    } }, "Review maintenance →") : null;
+    put(workflow,
+      h("div", { class: "run-heading" },
+        h("div", {}, h("div", { class: "eyebrow" }, "On demand · Fictional exports"),
+          h("h2", {}, "Reporting workflow ", pill(run?.status))), start),
+      h("ol", { class: "run-steps", "aria-label": "Reporting steps" }, steps),
+      h("div", { class: `run-message ${tone[run?.status] || ""}`, role: "status" },
+        run ? h("b", {}, `Run #${run.id} · `) : null,
+        !run ? "Check the three prepared deliveries and rebuild the dated reports." :
+          running ? `${data.steps[current].label}${run.cutoff ? ` · ${run.cutoff}` : ""}…` : run.message,
+        run?.recovery ? h("p", {}, h("b", {}, "Next step: "), run.recovery) : null),
+      h("div", { class: "run-heading verified" },
+        last ? h("div", {}, h("b", {}, `Last verified cutoff: ${last.cutoff}`),
+          h("p", { class: "muted" }, `Run #${last.id} · Verified ${when(last.finished_at)}`)) :
+          h("p", { class: "muted" }, "No verified automation run yet."), review));
+  }
+
+  async function update(start = false) {
+    if (!active() || pending) return;
+    pending = true;
+    try {
+      if (start) {
+        workflow.querySelector(".primary").disabled = true;
+        await api(path, { method: "POST" });
+      }
+      const fresh = await api(path);
+      if (!active()) return;
+      const signature = JSON.stringify(fresh.runs[0]);
+      if (start || !error.hidden || !data || currentRun !== signature) {
+        if (fresh.last_success && !state.cutoffs.includes(fresh.last_success.cutoff)) {
+          const dates = await api("/api/cutoffs").catch(() => null);
+          if (!active()) return;
+          if (dates) state.cutoffs = dates.history;
+        }
+        data = fresh;
+        currentRun = signature;
+        renderWorkflow();
+        renderHistory();
+      }
+      error.hidden = true;
+    } catch (err) {
+      error.textContent = `${err.message} Refresh to check the latest status.`;
+      error.hidden = false;
+    } finally {
+      pending = false;
+      if (active()) {
+        clearTimeout(state.poll);
+        state.poll = setTimeout(update, data?.runs[0]?.status === "running" ? 450 : 5000);
+      }
+    }
+  }
+
+  put(panel, error, workflow, h("section", { class: "card run-history" },
+    h("div", { class: "run-heading" }, h("h2", {}, "Run history"), filter), history,
+    h("p", { class: "note" }, "Latest 50 attempts on this computer · Local times · A retry counts only new deliveries.")));
+  await update();
 }
 
 // ---- organization admin: team and access ---------------------------------------

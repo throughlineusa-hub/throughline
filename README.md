@@ -26,24 +26,26 @@ This second exercise simulates a business sending the same cumulative records in
 
 ```sh
 python3 -m throughline prepare
-python3 -m throughline ingest
-python3 -m throughline history
+python3 -m throughline automate
+python3 -m throughline automate --status
 python3 -m throughline review R01 --as-of 2026-09-28
-python3 -m throughline check-history
 ```
 
-Open `build/throughline/history/index.html`. The separate [walkthrough](docs/property-backend.md#practice-file-ingestion-and-history) explains how the Python mapper and SQLite history work, what the counts mean and how to verify an earlier report after a later delivery.
+`prepare` sets up the fictional inbox once. **`automate`** checks the inputs, loads the three deliveries, rebuilds and verifies the reports, then refreshes `build/throughline/history/index.html`. Run it again: expect zero new deliveries. `--status` lists attempts without starting a run. The [walkthrough](docs/property-backend.md#practice-file-ingestion-and-history) also shows how to run `ingest`, `history` and `check-history` separately.
 
 ## Explore the interactive workspace
 
-The [platform development rule](platform-rule.md) asks for an interactive front end and back end, a server configured by session variables and automated tests that report issues to the admin team. After the two exercises above, run:
+After the exercises above, start the server. Sign-in and the full tests need a [Python build with `hashlib.scrypt`](docs/running-on-different-machines.md#choose-the-task), the function used to protect practice passwords. Use a second Terminal window for the software checks.
 
 ```sh
 python3 -m throughline serve
 python3 -m throughline autotest
 ```
 
-Open `http://127.0.0.1:8765` and sign in with a fictional practice account. The first `serve` creates the accounts and writes their temporary passwords to `build/throughline/practice-logins.md` on this computer only; each person chooses a new password at first sign-in and can turn on two-step codes. Each role sees only what the server allows, and each organization reads only its own database file. `autotest` writes an issue report to `build/throughline/issues/latest.md` on this computer only. The [workspace guide](docs/local-workspace.md) lists the settings, roles, checks and limits.
+Open `http://127.0.0.1:8765` and sign in with a fictional practice account. The first `serve` creates the accounts and writes their temporary passwords to `build/throughline/practice-logins.md` on this computer only; each person chooses a new password at first sign-in and can turn on two-step codes. Each role sees only what the server allows, and each organization reads only its own database file.
+
+- **`org1.admin` → [Automation Center](docs/local-workspace.md#automation-center):** Run the reporting workflow, inspect failures, retry and review maintenance at the last verified cutoff. Try the [isolated recovery exercise](docs/property-backend.md#practice-a-failure-and-retry).
+- **`operator` → Issues:** Inspect software checks. `autotest` writes `build/throughline/issues/latest.md` on this computer only. The [workspace guide](docs/local-workspace.md) lists settings and roles.
 
 ## How the proposed service works
 
@@ -69,7 +71,7 @@ The Executive Summary combines a standalone property-management introduction wit
 
 ## Run the local checks
 
-From the folder containing this README, with Python 3.9 or newer:
+From the folder containing this README, with the same Python as the workspace:
 
 ```sh
 python3 -m unittest discover -s tests -v

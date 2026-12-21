@@ -21,6 +21,8 @@ ThroughLine's users are **organizations**. Each organization has:
 
 ThroughLine's own team works as an **operator** organization. Its admins see the automated test reports and can start a test run. They do not see client records.
 
+The [Phase 1 reporting decision](business/decision-log.md#2026-12-20--phase-1-fictional-reporting-automation) gives the fictional property firm's admin the [Automation Center](docs/local-workspace.md#automation-center). It runs the three prepared deliveries on demand, records each attempt and keeps the last verified reports available. Only the separate importer loads history; dashboards read the organization's figures read-only. The software test timer does not schedule reports.
+
 Organizations never see one another's data, even when two organizations use the same property code. Each organization's figures sit in its own database file, and the server enforces every limit; hiding something in the browser is not a permission check. People sign in with a username and password, can add a two-step code, and admins reset or disable sign-ins in their own organization. Measure process steps, never individual employee performance ([working rules, section 1](AGENTS.md#1-start-with-the-business-decision)).
 
 ## How issue reports reach the admin team
