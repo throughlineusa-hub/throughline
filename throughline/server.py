@@ -319,7 +319,10 @@ class App:
     def scopes(self, ctx):
         data = self._visible(ctx, self._as_of(ctx))
         maintenance = {r["scope"] for r in data["weekly"]}
-        return {"scopes": [dict(s, title=report.TITLES.get(s["scope"], s["scope"]), maintenance=s["scope"] in maintenance)
+        monthly = {r["scope"] for r in data["monthly"]}
+        # The page offers a property on a tab only when that tab has data for it.
+        return {"scopes": [dict(s, title=report.TITLES.get(s["scope"], s["scope"]),
+                                maintenance=s["scope"] in maintenance, monthly=s["scope"] in monthly)
                            for s in data["scopes"]]}
 
     def _scope(self, ctx, data, kind):
@@ -331,7 +334,12 @@ class App:
             raise RequestError(HTTPStatus.NOT_FOUND, f"no property {scope} in your organization")
         if scope not in {s["scope"] for s in data["scopes"]}:
             raise RequestError(HTTPStatus.FORBIDDEN, f"{scope} is not assigned to you")
-        return _choice(ctx.query, "scope", sorted({r["scope"] for r in data[kind]}))
+        offered = sorted({r["scope"] for r in data[kind]})
+        if scope not in offered:
+            what = "weekly maintenance" if kind == "weekly" else "monthly property totals"
+            raise RequestError(HTTPStatus.BAD_REQUEST,
+                               f"{scope} has no {what}; choose one of: {', '.join(offered) or 'none'}")
+        return scope
 
     def maintenance(self, ctx):
         data = self._visible(ctx, self._as_of(ctx))

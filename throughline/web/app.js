@@ -153,7 +153,7 @@ async function signOut() {
 function tabsFor(me) {
   const tabs = [];
   if (state.scopes.some(s => s.maintenance)) tabs.push(["maintenance", "Maintenance"]);
-  if (state.scopes.length) tabs.push(["property", "Property measures"]);
+  if (state.scopes.some(s => s.monthly)) tabs.push(["property", "Property measures"]);
   if (me.can_manage_members) tabs.push(["team", "Team and access"]);
   if (me.can_run_autotests) tabs.push(["orgs", "Organizations"], ["issues", "Issues"]);
   tabs.push(["account", "My account"]);
@@ -359,16 +359,21 @@ function sortable(headings, rows) {
 
 // ---- property measures ---------------------------------------------------------
 async function propertyView(panel) {
-  if (!state.scopes.some(s => s.scope === state.mscope)) state.mscope = state.scopes[0].scope;
+  // Offer only properties with monthly totals; a stale or hand-edited link falls back to the first one.
+  const list = state.scopes.filter(s => s.monthly);
+  if (!list.some(s => s.scope === state.mscope)) state.mscope = list[0].scope;
   const data = await api("/api/monthly" + q({ scope: state.mscope, as_of: state.asOf }));
   const rows = data.rows;
-  const picker = chips(state.scopes, state.mscope, s => { state.mscope = s; refreshTab(); },
+  const missing = state.scopes.filter(s => !s.monthly).map(s => s.scope);
+  const picker = chips(list, state.mscope, s => { state.mscope = s; refreshTab(); },
     s => `${s.scope} · ${s.stock === null ? "common areas" : s.stock.toLocaleString() + " " + s.basis.replace("_", " ")}`);
-  if (!rows.length) return put(panel, picker, h("div", { class: "card grid" }, h("p", { class: "muted" }, "No monthly totals for this cutoff yet.")));
+  const gap = missing.length ? h("p", { class: "note" }, `${missing.join(", ")}: no monthly property totals in this fictional batch ` +
+    "(condominium common areas have no unit counts). See the Maintenance tab.") : null;
+  if (!rows.length) return put(panel, picker, gap, h("div", { class: "card grid" }, h("p", { class: "muted" }, "No monthly totals for this cutoff yet.")));
   const area = rows[0].basis === "sq_ft";
   const unit = area ? "sq ft" : rows[0].basis === "homes" ? "homes" : rows[0].basis;
   const pct = v => v === null ? cell("Unknown") : `${v}%`;
-  const parts = [picker,
+  const parts = [picker, gap,
     h("section", { class: "card grid" },
       h("div", { class: "eyebrow" }, `Month-end occupancy · ${unit}`),
       h("h2", {}, `${rows[0].month} to ${rows[rows.length - 1].month}`),

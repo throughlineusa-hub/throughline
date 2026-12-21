@@ -310,10 +310,27 @@ def account_checks(client, logins, restart=None):
     def rejects_bad_input():
         sign(ORG_ADMIN)
         for path, expected in (("/api/review?scope=ZZZ", 404), ("/api/review?scope=R01&as_of=1999-01-01", 400),
-                               ("/api/review?scope=C01", 400)):
+                               ("/api/review?scope=C01", 400), ("/api/monthly?scope=A01", 400)):
             status, _, _ = client.call(path)
             _expect(status == expected, f"{path} returned {status}, expected {expected}")
         return "unknown property, cutoff and wrong kind of property are refused"
+
+    def offered_properties_open():
+        # Every property the page offers on a tab must open on that tab, for every role.
+        # Regression: A01 was offered on Property measures but has no monthly totals.
+        opened = 0
+        for name in (ORG_ADMIN, RENTAL, ASSOCIATION, "org1.commercial"):
+            sign(name)
+            status, body = client.json("/api/scopes")
+            _expect(status == 200, f"scopes for {name} returned {status}")
+            for s in body["scopes"]:
+                for flag, path in (("maintenance", "/api/maintenance?scope="), ("monthly", "/api/monthly?scope=")):
+                    status, answer = client.json(path + s["scope"])
+                    expected = 200 if s[flag] else 400
+                    _expect(status == expected, f"{name}: {path}{s['scope']} returned {status}, expected {expected} "
+                                                f"({flag} offered: {s[flag]}): {answer}")
+                    opened += status == 200
+        return f"{opened} offered property views open; properties without data are not offered"
 
     def sign_out():
         sign(ASSOCIATION)
@@ -327,7 +344,8 @@ def account_checks(client, logins, restart=None):
             ("Server: two-step sign-in", two_step), ("Server: employee sees assigned properties only", employee_scope),
             ("Server: organizations are isolated", other_firm), ("Server: saved assignments survive restart", persistence),
             ("Server: operator tools", operator), ("Server: historical cutoffs", history),
-            ("Server: refuses bad requests", rejects_bad_input), ("Server: sign-out", sign_out)]
+            ("Server: refuses bad requests", rejects_bad_input),
+            ("Server: every offered property opens", offered_properties_open), ("Server: sign-out", sign_out)]
 
 
 def server_checks(client, logins=None, restart=None):
