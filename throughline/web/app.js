@@ -219,6 +219,7 @@ function tabsFor(me) {
   if (state.scopes.some(s => s.maintenance)) tabs.push(["maintenance", "Maintenance"]);
   if (state.scopes.some(s => s.monthly)) tabs.push(["property", "Property measures"]);
   if (me.can_view_alerts) tabs.push(["alerts", "Alerts"]);
+  if (me.can_view_runs) tabs.push(["runs", "Runs"]);
   if (me.can_run_automation) tabs.push(["automation", "Automation Center"]);
   if (me.can_manage_members) tabs.push(["team", "Team and access"]);
   if (me.can_run_autotests) tabs.push(["orgs", "Organizations"], ["issues", "Issues"]);
@@ -287,7 +288,7 @@ function refreshTab() {
   const panel = h("div", { id: "panel", role: "tabpanel", "aria-labelledby": `tab-${state.tab}` });
   previous.replaceWith(panel);
   put(panel, h("p", { class: "loading" }, "Loading…"));
-  const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, automation: automationView,
+  const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, runs: runsView, automation: automationView,
                   team: teamView, issues: issuesView,
                   orgs: orgsView, account: accountView };
   Promise.resolve()
@@ -695,6 +696,145 @@ async function automationView(panel) {
   await update();
 }
 
+// ---- Runs (Phase 3): intake, validation and the whole pipeline, for the organization's admin ----------
+const STAGE_TONE = { pass: "pass", fail: "fail", held: "skip", skipped: "waiting" };
+const RUN_TONE = { running: "running", success: "pass", held: "skip", failed: "fail", interrupted: "fail" };
+const RUN_LABEL = { running: "Running", success: "Successful", held: "Delivery held", failed: "Failed", interrupted: "Interrupted" };
+const DELIVERY_TONE = { accepted: "pass", duplicate: "idle", repeat: "idle", quarantined: "fail" };
+const DELIVERY_LABEL = { accepted: "Accepted", duplicate: "Already accepted", repeat: "Same files again", quarantined: "Held" };
+const seconds = ms => ms === null || ms === undefined ? "—" : `${(ms / 1000).toFixed(2)}\u00a0s`;
+
+async function runsView(panel) {
+  const active = () => panel.isConnected && state.tab === "runs";
+  const top = h("section", { class: "card workflow" }), runsBox = h("div"), held = h("div"), list = h("div");
+  let data, pending = false, signature;
+
+  const stagesOf = run => h("ol", { class: "run-steps", "aria-label": `Stages of run ${run.id}` }, data.stages.map((s, i) => {
+    const done = run.stages.find(x => x.stage === s.key);
+    const status = done ? STAGE_TONE[done.status] : run.status === "running" && run.stage === s.key ? "running" : "waiting";
+    return h("li", { class: status, title: done ? `${done.detail} (${seconds(done.duration_ms)})` : "" },
+      h("span", { "aria-hidden": true }, done?.status === "pass" ? "✓" : done?.status === "fail" ? "!" :
+        done?.status === "held" ? "‖" : done?.status === "skipped" ? "–" : i + 1),
+      `${s.label}${done ? ` · ${done.status === "skipped" ? "skipped" : done.status === "held" ? "held" : done.status === "fail" ? "failed" : "passed"}` : ""}`);
+  }));
+
+  function openReport(cutoff) {
+    Object.assign(state, { tab: "maintenance", asOf: cutoff, urgency: "routine", stage: "first_visit" });
+    api("/api/cutoffs").then(d => { state.cutoffs = d.history; render(); }).catch(err => toast(err.message));
+  }
+
+  function renderTop() {
+    const run = data.runs[0], running = run?.status === "running";
+    const start = h("button", { class: "primary", type: "button", disabled: running || !data.can_run, onclick: () => update(true) },
+      running ? "Running…" : "Run the pipeline");
+    put(top,
+      h("div", { class: "run-heading" },
+        h("div", {}, h("div", { class: "eyebrow" }, "On demand · Local intake folder · Fictional exports · 3 backtests before reporting"),
+          h("h2", {}, "Intake and reporting run ", run ? h("span", { class: `pill ${RUN_TONE[run.status]}` }, RUN_LABEL[run.status]) : null)), start),
+      run ? stagesOf(run) : h("ol", { class: "run-steps" }, data.stages.map((s, i) => h("li", { class: "waiting" }, h("span", {}, i + 1), s.label))),
+      h("div", { class: `run-message ${RUN_TONE[run?.status] || ""}`, role: "status" },
+        run ? h("b", {}, `Run #${run.id} · `) : null,
+        !data.can_run ? "This organization has no approved client mapping yet, so nothing can be taken in." :
+        !run ? "Place each delivery's exports in their own folder inside the intake folder, then run the pipeline." :
+        running ? `${data.stages.find(s => s.key === run.stage).label}…` : run.message,
+        run?.recovery ? h("p", {}, h("b", {}, "Next step: "), run.recovery) : null),
+      h("p", { class: "note" }, data.intake_folder ? `Intake folder on this computer: data folder › ${data.intake_folder}. ` : "",
+        data.incoming.length ? `${data.incoming.length} waiting: ${data.incoming.join(", ")}.` : "Nothing waiting."),
+      h("p", { class: "note" }, `Processing time so far: ${seconds(data.time.processing_ms)} for intake checks. `,
+        `Human time recorded: ${data.time.review_minutes} min review, ${data.time.correction_minutes} min correction. `,
+        "Times are kept per delivery and step, never per person."));
+  }
+
+  function renderRuns() {
+    if (!data.runs.length) return put(runsBox, h("p", { class: "muted" }, "Your first run will appear here."));
+    put(runsBox, table(["Run", "Started", "Result", "Duration", "Deliveries", "Produced", "Inspect"], data.runs.map(r => {
+      const details = h("button", { type: "button", class: "secondary", "aria-expanded": "false", "aria-label": `Details for run ${r.id}`,
+        onclick: () => {
+          const row = details.closest("tr"), open = details.getAttribute("aria-expanded") === "true";
+          details.setAttribute("aria-expanded", String(!open)); details.textContent = open ? "Details" : "Close";
+          if (open) return row.nextElementSibling.remove();
+          row.after(h("tr", { class: "run-detail" }, h("td", { colspan: 7 },
+            stagesOf(r),
+            table(["Stage", "Result", "Time", "What happened"], r.stages.map(s =>
+              [data.stages.find(x => x.key === s.stage).label, h("span", { class: `pill ${STAGE_TONE[s.status] === "waiting" ? "idle" : STAGE_TONE[s.status]}` }, s.status),
+               seconds(s.duration_ms), s.detail]), { left: true, numeric: [2] }),
+            h("p", {}, h("b", {}, "Result: "), r.message || "In progress…"),
+            r.recovery ? h("p", {}, h("b", {}, "Next step: "), r.recovery) : null,
+            h("p", { class: "note" }, `Versions · code ${r.versions.code?.slice(0, 12)} · mapping ${r.versions.mapping} · rules ${r.versions.rules} · engine ${r.versions.engine}`
+              + (r.resumed_from ? ` · resumed after run #${r.resumed_from}` : "")))));
+        } }, "Details");
+      const produced = h("div", { class: "buttons-row" },
+        r.links.reports.map(c => h("button", { type: "button", class: "secondary", onclick: () => openReport(c) }, `Report ${c} →`)),
+        r.links.alerts && state.me.can_view_alerts ? h("button", { type: "button", class: "secondary",
+          onclick: () => { Object.assign(state, { tab: "alerts", aview: "list" }); render(); } }, `Alerts${r.new_alerts ? ` (${r.new_alerts} new)` : ""} →`) : null);
+      return [`#${r.id}`, when(r.started_at), h("span", { class: `pill ${RUN_TONE[r.status]}` }, RUN_LABEL[r.status]),
+        seconds(r.duration_ms), r.inputs.length, r.links.reports.length || r.links.alerts ? produced : "—", details];
+    }), { left: true, numeric: [3, 4] }));
+  }
+
+  function timeForm(d) {
+    const activity = h("select", { "aria-label": `Activity for delivery ${d.id}` }, h("option", { value: "review" }, "Review"), h("option", { value: "correction" }, "Correction"));
+    const minutes = h("input", { type: "number", min: 1, max: 480, step: 1, value: 10, "aria-label": `Minutes for delivery ${d.id}`, style: "width:5em" });
+    return h("form", { class: "inline", onsubmit: async e => {
+      e.preventDefault();
+      try {
+        await api("/api/runs/review-time", { method: "POST", body: JSON.stringify({ delivery: d.id, activity: activity.value, minutes: Number(minutes.value) }) });
+        toast("Time recorded for this delivery."); signature = null; update();
+      } catch (err) { toast(err.message); }
+    } }, activity, minutes, h("button", { type: "submit", class: "secondary" }, "Record minutes"));
+  }
+
+  function renderDeliveries() {
+    const quarantined = data.deliveries.filter(d => d.status === "quarantined");
+    put(held, quarantined.length ? quarantined.map(d => h("article", { class: "issue" },
+      h("b", {}, `Delivery #${d.id} · ${d.name}`), " ", h("span", { class: "pill fail" }, "Held, nothing loaded"),
+      h("p", { class: "muted" }, `Checked ${when(d.received_at)}${d.cutoff ? ` · for the ${d.cutoff} cutoff` : ""} · mapping ${d.mapping_version}`),
+      h("ul", {}, d.problems.map(p => h("li", {}, h("b", {}, p.message), h("br"), h("span", {}, `What to fix: ${p.fix}`)))),
+      h("p", { class: "note" }, "The files are kept in the quarantine folder with a WHY-HELD note. Send corrected files as a new delivery."))) :
+      h("p", { class: "muted" }, "No held deliveries."));
+    put(list, data.deliveries.length ? table(["Delivery", "Received", "Cutoff", "Decision", "Processing", "Human time", "Record time"],
+      data.deliveries.map(d => [`#${d.id} ${d.name}`, when(d.received_at), d.cutoff || "—",
+        h("span", { class: `pill ${DELIVERY_TONE[d.status]}` }, DELIVERY_LABEL[d.status] + (d.repeat_of ? ` (#${d.repeat_of})` : "")),
+        seconds(d.processing_ms),
+        Object.entries(d.human_minutes).map(([k, v]) => `${v} min ${k}`).join(", ") || "—", timeForm(d)]),
+      { left: true }) : h("p", { class: "muted" }, "No deliveries checked yet."));
+  }
+
+  async function update(start = false) {
+    if (!active() || pending) return;
+    pending = true;
+    try {
+      if (start) { top.querySelector(".primary").disabled = true; await api("/api/runs", { method: "POST" }); }
+      const fresh = await api("/api/runs");
+      if (!active()) return;
+      const now = JSON.stringify([fresh.runs[0], fresh.deliveries.length, fresh.time, fresh.incoming]);
+      if (start || now !== signature) { data = fresh; signature = now; renderTop(); renderRuns(); renderDeliveries(); }
+    } catch (err) { toast(err.message); }
+    finally {
+      pending = false;
+      if (active()) { clearTimeout(state.poll); state.poll = setTimeout(update, data?.runs[0]?.status === "running" ? 500 : 5000); }
+    }
+  }
+
+  put(panel, top,
+    h("section", { class: "card run-history" }, h("h2", {}, "Held deliveries"), held),
+    h("section", { class: "card run-history" }, h("h2", {}, "Run history"), runsBox,
+      h("p", { class: "note" }, "Only your organization's runs · Local times · A repeated delivery is recognized and never loaded twice.")),
+    h("section", { class: "card run-history" }, h("h2", {}, "Deliveries"), list));
+  await update();
+}
+
+function runsHealthCard(health) {
+  return h("section", { class: "card grid" }, h("h2", {}, "Run health by organization"),
+    h("p", { class: "note" }, "Stage results and timings only. Delivery names, reasons and business figures stay with each organization's admin."),
+    table(["Organization", "Latest run", "Result", "Stages", "Duration", "Deliveries checked"], health.organizations.map(o => {
+      const r = o.runs[0];
+      return [o.name, r ? when(r.started_at) : "No runs", r ? h("span", { class: `pill ${RUN_TONE[r.status]}` }, RUN_LABEL[r.status]) : "—",
+        r ? r.stages.map(s => `${s.stage} ${s.status}`).join(" · ") : "—", r ? seconds(r.duration_ms) : "—",
+        Object.entries(o.deliveries).map(([k, v]) => `${v} ${k}`).join(", ") || "—"];
+    }), { left: true }));
+}
+
 // ---- organization admin: team and access ---------------------------------------
 async function teamView(panel) {
   const data = await api("/api/org/members");
@@ -871,6 +1011,8 @@ async function issuesView(panel) {
     h("p", { class: "note" }, "Reports are saved only on this device, in the report folder shown below. Nothing is emailed or posted."))];
   if (up) parts.push(uptimeCard(up));
   if (monitor) parts.push(monitoringHealthCard(monitor));
+  const runHealth = await api("/api/admin/runs").catch(() => null);
+  if (runHealth) parts.push(runsHealthCard(runHealth));
   if (latest) {
     const c = latest.counts;
     parts.push(h("section", { class: "card grid" },

@@ -143,6 +143,45 @@ def keep_up(settings, action):
         print(f"  {event['at']} {event['event']}{': ' + event['detail'] if event['detail'] else ''}")
 
 
+def pipeline_run(settings, args):
+    """Phase 3 for the fictional property firm's own folder."""
+    from . import intake, messy, orchestrator
+    folder = settings.data
+    if args.command == "intake" and args.action == "prepare":
+        made = messy.prepare(folder / intake.FOLDER / "incoming", args.cutoff)
+        print(f"Placed {len(made)} practice deliveries from three fictional source systems in "
+              f"{folder / intake.FOLDER / 'incoming'}. Run python3 -m throughline run to take them in.")
+        return
+    if args.command == "intake":
+        rows = intake.deliveries(folder)
+        if not rows:
+            print("No deliveries checked yet.")
+        for d in rows:
+            print(f"#{d['id']} {d['name']} · {d['cutoff'] or 'no cutoff'} · {d['status'].upper()} · {d['processing_ms']} ms")
+            for p in d["problems"]:
+                print(f"    {p['message']}\n      What to fix: {p['fix']}")
+        return
+    try:
+        result = orchestrator.run(folder, "FICTIONAL", "Terminal", report_dir=settings.report_dir)
+    except orchestrator.Busy as exc:
+        print(exc)
+        sys.exit(1)
+    labels = dict(orchestrator.STAGES)
+    print(f"Run #{result['id']}: {result['status'].upper()} in {result['duration_ms'] / 1000:.1f} s")
+    for s in result["stages"]:
+        print(f"  {s['status'].upper():7} {labels[s['stage']]} ({s['duration_ms']} ms) {s['detail']}")
+    for d in intake.deliveries(folder, limit=len(result["inputs"]) or 1):
+        if d["run_id"] == result["id"] and d["problems"]:
+            print(f"Held: {d['name']}")
+            for p in d["problems"]:
+                print(f"    {p['message']}\n      What to fix: {p['fix']}")
+    print(result["message"])
+    if result["recovery"]:
+        print("Next:", result["recovery"])
+    if result["status"] not in ("success", "held"):
+        sys.exit(1)
+
+
 def automate(folder, status_only):
     if status_only:
         runs = automation.summary(folder)["runs"]
@@ -247,6 +286,12 @@ def main():
     keep_copy.add_argument("path", nargs="?", help="for verify and restore: the backup folder")
     keep_copy.add_argument("--to", help="for create: an existing folder outside the project, ideally on an encrypted drive")
     keep_copy.add_argument("--into", help="for restore: a new or empty folder; the workspace is never overwritten")
+    take = commands.add_parser("intake", help="Phase 3: prepare practice exports in the intake folder, or show deliveries")
+    take.add_argument("action", choices=["prepare", "status"])
+    take.add_argument("--cutoff", action="append", choices=delivery.cutoffs(),
+                      help="for prepare: only this weekly cutoff (repeat for more); default all three")
+    commands.add_parser("run", help="Phase 3: intake, validation, 3 backtests, reporting, monitoring and issue report")
+    commands.add_parser("release", help="Phase 3: pre-release check; only passing code replaces the running workspace")
     read = commands.add_parser("review", help="read eight routine intake weeks using sql/review.sql")
     read.add_argument("scope", choices=["R01", "R02", "A01"])
     read.add_argument("--as-of", choices=delivery.cutoffs(), help="use an accepted historical cutoff")
@@ -260,6 +305,11 @@ def main():
             return automate(folder, args.status)
         if args.command == "monitor":
             return monitor(folder, args.status)
+        if args.command in ("intake", "run"):
+            return pipeline_run(settings, args)
+        if args.command == "release":
+            from . import release
+            return release.main([])
         if args.command == "keepalive":
             return keep_up(settings, args.action)
         if args.command == "backup":

@@ -180,7 +180,7 @@ def _events(folder):
         return db.execute("SELECT count(*) FROM events").fetchone()[0]
 
 
-def _replay(sandbox, actor):
+def _replay(sandbox, actor, partial=False):
     """The workflow without the gate. Only ever called on a disposable copy."""
     lock = claim(sandbox)
     try:
@@ -188,15 +188,24 @@ def _replay(sandbox, actor):
     except BaseException:
         lock.close()
         raise
-    return _execute(sandbox, run_id, lock, gate=False)
+    return _execute(sandbox, run_id, lock, gate=False, partial=partial)
 
 
-def _backtest(folder, record):
+def available(folder):
+    """Phase 3: the cutoffs present in the inbox, which must be the earliest ones, in order."""
+    specs = delivery.cutoffs()
+    inbox = folder / "inbox"
+    present = [day for day in specs if (inbox / day).is_dir()]
+    return {day: specs[day] for day in present} if present == list(specs)[:len(present)] else None
+
+
+def _backtest(folder, record, partial=False):
     """Replay the workflow three times. Return the reports to expect, or the reason to stop.
 
     `record(attempt, key, label, result, problem, ms)` saves each outcome as it finishes.
     """
     saved_reports = _files(folder / "history")
+    wanted = (available(folder) or {}) if partial else delivery.cutoffs()
     expected = None
     with TemporaryDirectory(prefix="throughline-backtest-") as temp:
         scratch, copy = Path(temp) / "scratch", Path(temp) / "saved"
@@ -206,15 +215,15 @@ def _backtest(folder, record):
             sandbox = scratch if key == "scratch" else copy
             before, events_before = _files(sandbox / "history"), _events(sandbox)
             start = time.monotonic()
-            result = _replay(sandbox, f"Backtest {attempt}")
+            result = _replay(sandbox, f"Backtest {attempt}", partial)
             after = _files(sandbox / "history")
             problem = None
             if result["status"] != "success":
                 cutoff = result["cutoff"] or ""
                 where = STEPS[result["step"]] + (f" · {cutoff}" if cutoff and not result["message"].startswith(cutoff) else "")
                 problem = f"stopped at {where}: {result['message']}"
-            elif key == "scratch" and result["added"] != len(delivery.cutoffs()):
-                problem = f"loaded {result['added']} of {len(delivery.cutoffs())} deliveries into an empty archive."
+            elif key == "scratch" and result["added"] != len(wanted):
+                problem = f"loaded {result['added']} of {len(wanted)} deliveries into an empty archive."
             elif key == "saved" and any(after.get(name) != digest for name, digest in saved_reports.items()
                                         if name != "index.html"):
                 problem = "an earlier verified report would change."
@@ -267,7 +276,7 @@ def _refresh(stage, destination, receipts):
         (stage / "index.html").replace(index)
 
 
-def _execute(folder, run_id, lock, gate=True):
+def _execute(folder, run_id, lock, gate=True, partial=False):
     start = time.monotonic()
     with closing(lock), closing(sqlite3.connect(folder / DB, isolation_level=None)) as db:
         db.row_factory = sqlite3.Row
@@ -296,7 +305,8 @@ def _execute(folder, run_id, lock, gate=True):
                 # The standing rule: three passing backtests, or the live workflow does not run.
                 progress(step)
                 live = _live_state(folder)
-                outcome = _backtest(folder, record)
+                # Phase 1 calls keep their original form; only Phase 3 intake runs pass partial.
+                outcome = _backtest(folder, record, partial) if partial else _backtest(folder, record)
                 if "problem" in outcome:
                     stopped = outcome["result"]
                     progress(step, stopped["cutoff"])
@@ -310,8 +320,14 @@ def _execute(folder, run_id, lock, gate=True):
                 expected = outcome["expected"]
             step, day = "inputs", None
             specs = delivery.cutoffs()
+            if partial:
+                # Phase 3 intake stages one delivery at a time: load the cutoffs that have arrived, in order.
+                specs = available(folder)
+                if not specs:
+                    return finish("incomplete", "No complete run of deliveries is in the inbox yet.",
+                                  "Deliveries load in date order. Send the earliest missing cutoff through intake.")
             inbox = _local(folder, "inbox")
-            if inbox.is_dir() and any(p.name not in specs and p.name != ".DS_Store" for p in inbox.iterdir()):
+            if inbox.is_dir() and any(p.name not in delivery.cutoffs() and p.name != ".DS_Store" for p in inbox.iterdir()):
                 return finish("failed", "Unexpected entry in the fictional inbox.", RECOVERY[step])
             required = ["manifest.json", *(name + ".csv" for name in sample.FIELDS)]
             # Preflight the entire batch before admitting even the first cutoff.
@@ -380,10 +396,10 @@ def _open_run(folder, actor, step):
                              VALUES (?, ?, 'running', ?)""", (_now(), actor, step)).lastrowid
 
 
-def _execute_then_monitor(folder, run_id, lock, actor):
+def _execute_then_monitor(folder, run_id, lock, actor, partial=False):
     """Phase 2: a successful live run hands the verified history to KPI monitoring,
     which takes the workflow lock again and passes its own three backtests first."""
-    result = _execute(folder, run_id, lock)
+    result = _execute(folder, run_id, lock, partial=partial) if partial else _execute(folder, run_id, lock)
     if result["status"] == "success":
         from . import alerts  # imported here: alerts builds on this module
         try:
@@ -393,7 +409,7 @@ def _execute_then_monitor(folder, run_id, lock, actor):
     return result
 
 
-def run(folder, actor="Terminal", *, background=False, monitor=False):
+def run(folder, actor="Terminal", *, background=False, monitor=False, partial=False):
     """Reserve and record the run before returning control to the browser.
 
     Every run is gated by three backtests; there is deliberately no way to skip them.
@@ -403,10 +419,13 @@ def run(folder, actor="Terminal", *, background=False, monitor=False):
     try:
         run_id = _open_run(folder, actor, "backtest")
         if background:
-            target, args = (_execute_then_monitor, (folder, run_id, lock, actor)) if monitor else (_execute, (folder, run_id, lock))
+            target, args = ((_execute_then_monitor, (folder, run_id, lock, actor, partial)) if monitor
+                            else (_execute, (folder, run_id, lock, True, partial) if partial else (folder, run_id, lock)))
             threading.Thread(target=target, args=args, name="throughline-reporting", daemon=False).start()
             return {"id": run_id}
     except BaseException:
         lock.close()
         raise
-    return _execute_then_monitor(folder, run_id, lock, actor) if monitor else _execute(folder, run_id, lock)
+    if monitor:
+        return _execute_then_monitor(folder, run_id, lock, actor, partial)
+    return _execute(folder, run_id, lock, partial=partial) if partial else _execute(folder, run_id, lock)

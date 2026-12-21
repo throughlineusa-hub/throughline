@@ -20,11 +20,11 @@ from datetime import datetime, timezone
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlsplit
 
 from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline
-from . import report, results, sample, verification
+from . import intake, orchestrator, report, results, sample, verification
 
 
 WEB = Path(__file__).with_name("web")
@@ -266,6 +266,7 @@ class App:
                 "can_view_alerts": bool(scopes) and not org["operator"],
                 "can_manage_alerts": bool(scopes) and user["role"] == "admin" and not org["operator"],
                 "can_run_monitoring": bool(scopes) and self._automation_admin(user),
+                "can_view_runs": user["role"] == "admin" and not org["operator"],
                 "can_run_autotests": user["role"] == "admin" and org["operator"]}
 
     # ---- sign-in and the user's own account --------------------------------
@@ -672,6 +673,73 @@ class App:
                           "has_data": bool(ws is not None and ws.ready()["history"]), "runs": runs})
         return {"organizations": found}
 
+    # ---- Phase 3 runs: intake, validation and orchestration ---------------------------------
+    def _runs_admin(self, ctx):
+        user = self._ready(ctx)
+        if user["role"] != "admin" or user["organization"]["operator"]:
+            raise RequestError(HTTPStatus.FORBIDDEN, "only your organization's admin can see runs")
+        return user, self.workspace(user["organization"])
+
+    @staticmethod
+    def _has_mapping(org):
+        try:
+            intake.load_mapping(org["firm"])
+            return True
+        except (ValueError, OSError):
+            return False
+
+    def runs(self, ctx):
+        user, ws = self._runs_admin(ctx)
+        if ctx.query:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
+        data = orchestrator.summary(ws.folder) if ws is not None and ws.folder.is_dir() else {
+            "stages": [{"key": k, "label": v} for k, v in orchestrator.STAGES], "runs": [], "deliveries": [],
+            "incoming": [], "time": {"processing_ms": 0, "review_minutes": 0, "correction_minutes": 0}}
+        data["can_run"] = ws is not None and self._has_mapping(user["organization"])
+        data["intake_folder"] = str(PurePosixPath(user["organization"]["data_folder"]) / intake.FOLDER / "incoming") if ws else None
+        return data
+
+    def start_run(self, ctx):
+        user, ws = self._runs_admin(ctx)
+        if ctx.body:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "a run takes no parameters")
+        if ws is None or not self._has_mapping(user["organization"]):
+            raise RequestError(HTTPStatus.CONFLICT, "this organization has no approved client mapping yet")
+        try:
+            return orchestrator.run(ws.folder, user["organization"]["firm"], user["username"],
+                                    report_dir=self.settings.report_dir, background=True)
+        except orchestrator.Busy as exc:
+            raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
+
+    def review_time(self, ctx):
+        """Human review and correction minutes, per delivery and step. Never per person."""
+        _, ws = self._runs_admin(ctx)
+        body = ctx.body or {}
+        if ws is None or set(body) != {"delivery", "activity", "minutes"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send delivery, activity and minutes")
+        activity, minutes, number = body["activity"], body["minutes"], body["delivery"]
+        if activity not in ("review", "correction") or type(minutes) is not int or not 1 <= minutes <= 480 \
+                or type(number) is not int:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "minutes must be 1 to 480 for review or correction")
+        try:
+            intake.record_time(ws.folder, number, activity, minutes)
+        except LookupError:
+            raise RequestError(HTTPStatus.NOT_FOUND, "no such delivery in your organization") from None
+        return {"recorded": True}
+
+    def runs_health(self, ctx):
+        """Operators see whether runs succeed and how long stages take, never what was delivered."""
+        self._operator(ctx)
+        found = []
+        for org in self.store.organizations():
+            if org["operator"]:
+                continue
+            full = next((u["organization"] for u in self.store.members(org["id"])), None)
+            ws = self.workspace(full) if full else None
+            health = orchestrator.health(ws.folder) if ws is not None and ws.folder.is_dir() else {"runs": [], "deliveries": {}}
+            found.append({"organization": org["id"], "name": org["name"], **health})
+        return {"organizations": found}
+
     def _org_scopes(self, admin):
         data, _ = self._org_data(admin)
         return [s["scope"] for s in data["scopes"]]
@@ -829,6 +897,10 @@ class App:
         ("GET", "/api/alerts/runs"): "monitoring_runs",
         ("POST", "/api/alerts/runs"): "run_monitoring",
         ("GET", "/api/admin/monitoring"): "monitoring_health",
+        ("GET", "/api/runs"): "runs",
+        ("POST", "/api/runs"): "start_run",
+        ("POST", "/api/runs/review-time"): "review_time",
+        ("GET", "/api/admin/runs"): "runs_health",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",
         ("POST", "/api/org/members"): "add_member",

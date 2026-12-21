@@ -39,6 +39,8 @@ python3 -m throughline review R01 --as-of 2026-09-28
 
 **[Phase 2.5 testing checklist, integrity assessment and screenshots](docs/phase-2.5/README.md)** — verify a finding yourself with **Verify this finding**, check the independent answers (`python3 -m throughline.validation`), run the recovery exercise (`python3 -m throughline.recovery`) and read the risk register, readiness assessment and release procedure.
 
+**[Phase 3 testing checklist and screenshots](docs/phase-3/README.md)** — take three fictional messy exports (CSV and XLSX) through one pipeline with `python3 -m throughline intake prepare` and `python3 -m throughline run`, watch a bad delivery held with plain-language reasons in the **Runs** tab, and release new code only after `python3 -m throughline release` passes.
+
 **[Phase 2 testing checklist and screenshots](docs/phase-2/README.md)** — check KPI monitoring in the Alert Center: the worked alerts, held comparisons, review and audit trail, access limits, a failed backtest and recovery.
 
 After the exercises above, start the server. Sign-in and the full tests need a [Python build with `hashlib.scrypt`](docs/running-on-different-machines.md#choose-the-task), the function used to protect practice passwords. Use a second Terminal window for the software checks.
@@ -52,6 +54,7 @@ Open `http://127.0.0.1:8765` and sign in with a fictional practice account. The 
 
 - **`org1.admin` → [Automation Center](docs/local-workspace.md#automation-center):** Run the reporting workflow, inspect failures, retry and review maintenance at the last verified cutoff. Try the [isolated recovery exercise](docs/property-backend.md#practice-a-failure-and-retry).
 - **`org1.admin` → [Alert Center](docs/local-workspace.md#alert-center):** See which measures need attention, which are held for missing or withheld data and which need no action; open the evidence; acknowledge, review and resolve alerts; adjust the fictional rule settings. `python3 -m throughline monitor` runs the same monitoring from Terminal after three backtests, and `monitor --status` lists runs and alerts. Employees see alerts for their own properties only.
+- **`org1.admin` → [Runs](docs/local-workspace.md#runs-intake-validation-and-the-whole-pipeline):** Run intake, validation, three backtests, reporting, monitoring and the issue report in one go; see each stage, held deliveries with what to fix, and links to the reports and alerts each run produced. Employees have no Runs tab; operators see run health only.
 - **Keep it running:** `python3 -m throughline keepalive install` (Mac) restarts the server after a crash and at every login; `keepalive status` shows outages and restarts. See the [workspace guide](docs/local-workspace.md#keep-the-workspace-running).
 - **`operator` → Issues:** Inspect software checks and whether the workspace is up. `autotest` writes `build/throughline/issues/latest.md` on this computer only. The [workspace guide](docs/local-workspace.md) lists settings and roles.
 

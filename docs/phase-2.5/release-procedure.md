@@ -1,6 +1,6 @@
 # ThroughLine | Release and change procedure
 
-**Version:** 1.0 · **Revision date:** December 21, 2026 · **Status:** Standing procedure for the fictional workspace · **Authority:** [Phase 2.5 decision](../../business/decision-log.md#2026-12-21--phase-25-buyer-trust-and-data-integrity); applies with [verify.md](../../verify.md) and the [automation rule](../../automation-rule.md)
+**Version:** 1.1 · **Revision date:** December 21, 2026 · **Status:** Standing procedure for the fictional workspace · **Authority:** [Phase 2.5 decision](../../business/decision-log.md#2026-12-21--phase-25-buyer-trust-and-data-integrity); applies with [verify.md](../../verify.md) and the [automation rule](../../automation-rule.md)
 
 **Why:** A change to a calculation, rule or permission can quietly alter what a buyer already relied on. This procedure makes every important change say what it does, prove it and show how to undo it.
 
@@ -45,11 +45,11 @@ All must pass. Never weaken or skip a test to obtain a pass; there is no switch 
 
 1. Inspect the full diff and the issue report.
 2. Commit locally with the record from step 1. Push only when the founder asks.
-3. Restart the workspace through the keep-alive so it serves the new code; `python3 -m throughline keepalive status` must show no out-of-date warning.
+3. Run `python3 -m throughline release`. It repeats the full tests, the documentation checks and three backtests on a disposable copy of the workspace, then installs the code in `build/release/` and the keep-alive restarts the server it started. If any check fails, the old workspace keeps running and a report is written on this Mac ([Phase 3 decision](../../business/decision-log.md#2026-12-21--phase-3-fictional-data-intake-validation-and-run-orchestration)). `python3 -m throughline keepalive status` must then show no out-of-date warning.
 4. Run monitoring once and confirm a repeat adds no alerts or evidence.
 
 ## 5. Roll back
 
 1. `git revert` the commit (never rewrite shared history).
-2. Restart through the keep-alive and run the auto-test.
+2. Run `python3 -m throughline release` so the reverted code passes the same checks before it replaces the running workspace, then run the auto-test.
 3. Evidence recorded by the reverted code stays under its own engine version; if the reverted code changed findings, raise the engine version again in the revert.

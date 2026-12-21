@@ -1,0 +1,71 @@
+{
+  "note": "Fictional client mapping for the Fictional Property Group's three export systems. Translation only: file names, columns, codes, date formats, time zone and units. Business rules (KPI definitions, monitoring thresholds, small-group limits) live in the KPI register and monitoring-rules.json, never here.",
+  "client": "FICTIONAL",
+  "version": "2026-12-21-v1",
+  "timezone": "America/New_York",
+  "properties": {
+    "Harbor View Apartments": "R01",
+    "Elm Street Flats": "R02",
+    "Maple Court Condominium": "A01",
+    "Commerce Plaza": "C01",
+    "Riverside Homes": "M01-U",
+    "Riverside Retail": "M01-A"
+  },
+  "sources": {
+    "work_orders": {
+      "label": "Work orders (FixDesk CSV)",
+      "file": "fixdesk*.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "encoding": "utf-8-sig",
+      "exported_line": {"prefix": "Exported:", "format": "%m/%d/%Y %I:%M %p"},
+      "footer": {"prefix": "Rows:"},
+      "columns": {
+        "request": ["WO Number", "Work Order"],
+        "property": ["Property"],
+        "category": ["Category"],
+        "priority": ["Priority"],
+        "sequence": ["Step #", "Step"],
+        "activity": ["Activity"],
+        "occurred_at": ["When", "Date/Time"]
+      },
+      "request_id": {"pattern": "^FD-([0-9]{1,4})$", "prefix": "W", "width": 4},
+      "datetime_format": "%m/%d/%Y %I:%M %p",
+      "codes": {
+        "category": {"Repair": "repair", "Common Area": "common_repair"},
+        "priority": {"Routine": "routine", "Emergency": "urgent"},
+        "activity": {"Opened": "created", "Acknowledged": "acknowledged", "Dispatched": "assigned", "On Site": "visited",
+                     "Closed": "completed", "Reopened": "reopened", "Cancelled": "canceled"}
+      }
+    },
+    "occupancy_leasing": {
+      "label": "Occupancy and leasing (leasing office workbook, XLSX)",
+      "file": "leasing*.xlsx",
+      "format": "xlsx",
+      "data_through": {"sheet": "About", "label": "Data through"},
+      "sheets": {
+        "properties": {"sheet": "Properties", "columns": {"property": ["Property"], "portfolio": ["Type"], "basis": ["Measured by"], "stock": ["Units or sq ft"]}},
+        "occupancy": {"sheet": "Occupancy", "columns": {"month": ["Month"], "property": ["Property"], "occupied": ["Occupied"], "vacant": ["Vacant"], "unknown": ["Status unknown"]}},
+        "leasing": {"sheet": "Leasing", "columns": {"month": ["Month"], "property": ["Property"], "expiring": ["Leases expiring"], "renewed": ["Renewed"], "move_outs": ["Move-outs"], "signed": ["New leases"], "unleased": ["Unleased"], "made_ready": ["Units made ready"], "invitations": ["Surveys sent"], "responses": ["Survey replies"], "score_sum": ["Score total"]}},
+        "cycles": {"sheet": "Cycles", "columns": {"property": ["Property"], "month": ["Month"], "measure": ["Cycle"], "days": ["Days"]}}
+      },
+      "month": "excel_serial",
+      "codes": {
+        "portfolio": {"Apartments": "rental", "Condominium association": "condo", "Office": "commercial", "Mixed use - homes": "mixed_residential", "Mixed use - retail": "mixed_commercial"},
+        "basis": {"Units": "homes", "Square feet": "sq_ft", "Common area": "common_area"},
+        "measure": {"Lease-up": "to_lease", "Make-ready": "make_ready"}
+      }
+    },
+    "rent": {
+      "label": "Rent collection (accounting CSV)",
+      "file": "rent*.csv",
+      "format": "csv",
+      "delimiter": ";",
+      "encoding": "utf-8-sig",
+      "columns": {"property": ["Property"], "month": ["Period"], "rent_due": ["Rent charged"], "rent_collected": ["Rent received"]},
+      "month_format": "%b %Y",
+      "money": {"unit": "dollars", "symbol": "$", "thousands": ",", "decimals": 2},
+      "missing": ["", "n/a"]
+    }
+  }
+}

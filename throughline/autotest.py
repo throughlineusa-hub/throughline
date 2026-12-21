@@ -633,6 +633,117 @@ def monitoring_check(settings):
             "python3 -m unittest discover -s tests -p 'test_monitoring.py'", run)
 
 
+def intake_run_check(settings):
+    """Phase 3, live: messy exports through the whole pipeline give the worked answers, a repeat adds
+    nothing, a missing column is held with nothing loaded, a second run is refused and the Runs tab
+    is limited to the organization's admin. Disposable folder and private server only."""
+    from contextlib import closing
+    from dataclasses import replace
+    from tempfile import TemporaryDirectory
+    from . import alerts, history, messy, orchestrator, pipeline
+
+    def snapshot(folder):
+        return {"reports": {p.relative_to(folder): p.read_bytes() for p in (folder / "history").rglob("*") if p.is_file()},
+                "archive": (folder / history.DB).read_bytes(), "alerts": (folder / alerts.ALERTS).read_bytes()}
+
+    def run():
+        with TemporaryDirectory(prefix="throughline-autotest-runs-") as temp:
+            folder, issues = Path(temp) / "org", Path(temp) / "issues"
+            pipeline.demo(folder)
+            messy.prepare(folder / "intake" / "incoming")
+            first = orchestrator.run(folder, "FICTIONAL", "Auto-test", report_dir=issues)
+            if first["status"] != "success" or first["new_alerts"] != 6:
+                return "fail", "three messy deliveries did not give the worked answers", first["message"]
+            before = snapshot(folder)
+            messy.prepare(folder / "intake" / "incoming", replace=True)
+            again = orchestrator.run(folder, "FICTIONAL", "Auto-test", report_dir=issues)
+            if again["status"] != "success" or again["new_alerts"] or snapshot(folder) != before:
+                return "fail", "re-running the same deliveries changed reports or alerts", again["message"]
+            # Deliberately broken: a required column renamed in a new export.
+            broken = folder / "intake" / "incoming" / "renamed column"
+            broken.mkdir()
+            for name, data in messy.files("2026-09-21").items():
+                if name.startswith("fixdesk"):
+                    data = data.replace(b",Priority,", b",Urgency,")
+                (broken / name).write_bytes(data)
+            held = orchestrator.run(folder, "FICTIONAL", "Auto-test", report_dir=issues)
+            reasons = [p["code"] for d in orchestrator.summary(folder)["deliveries"] for p in d["problems"]]
+            if held["status"] != "held" or "missing_column" not in reasons or snapshot(folder) != before:
+                return "fail", "a missing required column was not held with nothing loaded", held["message"]
+            with closing(orchestrator.claim(folder)):
+                try:
+                    orchestrator.run(folder, "FICTIONAL", "Auto-test")
+                    return "fail", "a second run for the same organization was not refused", ""
+                except orchestrator.Busy:
+                    pass
+            server = PrivateServer(replace(settings, data=folder, report_dir=issues, verify_on_start=False, autotest_minutes=0))
+            try:
+                admin, worker, operator = Client(server.url), Client(server.url), Client(server.url)
+                admin.sign_in(ORG_ADMIN, server.logins[ORG_ADMIN])
+                status, runs = admin.json("/api/runs")
+                if status != 200 or len(runs["runs"]) != 3 or not runs["runs"][2]["links"]["reports"]:
+                    return "fail", f"the admin's Runs tab did not list the runs and their reports ({status})", ""
+                worker.sign_in(RENTAL, server.logins[RENTAL])
+                if [worker.json("/api/runs")[0], worker.json("/api/runs", method="POST")[0]] != [403, 403]:
+                    return "fail", "an employee reached the Runs tab", ""
+                worker.sign_in("org2.admin", server.logins["org2.admin"])
+                status, other = worker.json("/api/runs")
+                if status != 200 or other["runs"] or other["can_run"]:
+                    return "fail", "another organization's admin saw this organization's runs", ""
+                operator.sign_in(OPERATOR, server.logins[OPERATOR])
+                status, health = operator.json("/api/admin/runs")
+                text = json.dumps(health)
+                if status != 200 or "renamed column" in text or "Priority" in text or "2026-09-21" in text \
+                        or operator.json("/api/runs")[0] != 403:
+                    return "fail", "the operator's run health showed delivery details", ""
+            finally:
+                server.close()
+            return "pass", (f"3 messy deliveries gave the worked answers ({first['new_alerts']} alerts, "
+                            f"{first['duration_ms'] / 1000:.1f} s); a repeat added nothing; a renamed column was held with "
+                            "nothing loaded; a second run was refused; only the firm's admin saw its runs"), ""
+    return ("Intake and runs: messy exports, held delivery, repeat, one run at a time",
+            "python3 -m unittest tests.test_intake tests.test_orchestrator", run)
+
+
+def release_check(settings):
+    """Phase 3E, live: a deliberately failing pre-release check leaves the running server alone; a passing
+    one restarts only the server the keep-alive started, now from the new release. Disposable folders only."""
+    from dataclasses import replace
+    from tempfile import TemporaryDirectory
+    from . import keepalive, release
+
+    def run():
+        with TemporaryDirectory(prefix="throughline-autotest-release-") as temp:
+            root = Path(temp)
+            (root / "data").mkdir()
+            local = replace(settings, host="127.0.0.1", port=free_port(), data=root / "data",
+                            accounts=root / "accounts.sqlite", report_dir=root / "issues",
+                            verify_on_start=False, autotest_minutes=0)
+            ok = lambda: {"check": "stand-in", "status": "pass", "seconds": 0, "detail": ""}  # noqa: E731
+            bad = lambda: {"check": "deliberately broken", "status": "fail", "seconds": 0, "detail": "1 failed"}  # noqa: E731
+            release.run(local, checks=[ok], root=root / "releases")
+            keeper = keepalive.Keeper(local, interval=0.2, backoff=(0, 0.2), start_seconds=60, probe_seconds=2,
+                                      releases=root / "releases")
+            try:
+                if not keeper.check():
+                    return "fail", "the keep-alive could not start the released server", keeper._log_tail()
+                first = keeper.child.pid
+                blocked = release.run(local, checks=[bad], root=root / "releases")
+                keeper.check()
+                if blocked["status"] != "fail" or keeper.child.pid != first or keeper.state != "up" \
+                        or not Path(blocked["report"]).is_file():
+                    return "fail", "a failed release check changed the running workspace or wrote no report", ""
+                newer = release.run(local, checks=[ok], root=root / "releases")["release"]
+                if not keeper.check() or keeper.child.pid == first or keeper.cwd.name != newer:
+                    return "fail", "a passing release did not restart the keep-alive's own server", keeper._log_tail()
+            finally:
+                keeper.release()
+            return "pass", ("a failed release check left the running server untouched and wrote a device-only report; "
+                            "a passing one restarted the keep-alive's own server from the new release"), ""
+    return ("Release: failed checks block the release; the old workspace keeps running",
+            "python3 -m unittest tests.test_release", run)
+
+
 def free_port():
     import socket
     with socket.socket() as sock:
@@ -657,7 +768,8 @@ def keepalive_check(settings):
             local = replace(settings, host="127.0.0.1", port=free_port(), data=root / "data",
                             accounts=root / "accounts.sqlite", report_dir=root / "issues",
                             verify_on_start=False, autotest_minutes=0)
-            keeper = keepalive.Keeper(local, interval=0.2, backoff=(0, 0.2), start_seconds=60, probe_seconds=2)
+            keeper = keepalive.Keeper(local, interval=0.2, backoff=(0, 0.2), start_seconds=60, probe_seconds=2,
+                                      releases=root / "releases")
             hung = None
             try:
                 if not keeper.check() or not keeper.child:
@@ -676,7 +788,7 @@ def keepalive_check(settings):
                 hung = socket.socket()
                 hung.bind(("127.0.0.1", 0))
                 hung.listen(8)
-                watcher = keepalive.Keeper(replace(local, port=hung.getsockname()[1]), interval=0.2,
+                watcher = keepalive.Keeper(replace(local, port=hung.getsockname()[1]), interval=0.2, releases=root / "releases",
                                            probe_seconds=0.3)
                 states = []
                 for _ in range(watcher.failures):
@@ -709,6 +821,8 @@ def project_checks(settings):
         command_check("Documentation links and shared facts", ["scripts/check_docs.py"]),
         backtest_gate_check(),
         monitoring_check(settings),
+        intake_run_check(settings),
+        release_check(settings),
         keepalive_check(settings),
     ]
 

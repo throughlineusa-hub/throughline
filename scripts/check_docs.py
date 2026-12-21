@@ -232,6 +232,16 @@ def check_system_integrity(docs, files, errors):
         "release procedure": "docs/phase-2.5/release-procedure.md",
         "on-demand verified backup": "throughline/backup.py",
         "backup tests": "tests/test_backup.py",
+        "intake and validation": "throughline/intake.py",
+        "fictional client mapping": "synthetic/mappings/FICTIONAL.json",
+        "fictional messy exports": "throughline/messy.py",
+        "workbook reader": "throughline/xlsx.py",
+        "run orchestrator": "throughline/orchestrator.py",
+        "pre-release check": "throughline/release.py",
+        "intake tests": "tests/test_intake.py",
+        "run orchestration tests": "tests/test_orchestrator.py",
+        "release tests": "tests/test_release.py",
+        "Phase 3 testing checklist": "docs/phase-3/README.md",
     }
     for label, path in system_components.items():
         if path not in files:
@@ -346,6 +356,12 @@ def check_system_integrity(docs, files, errors):
         errors.append("Decision log: record the backup and rule-change decisions")
     if "python3 -m throughline backup create" not in docs.get("docs/local-workspace.md", ""):
         errors.append("docs/local-workspace.md: explain the on-demand backup command")
+    if "phase 3 fictional data intake, validation and run orchestration" not in decision:
+        errors.append("Decision log: record the Phase 3 intake and run orchestration decision")
+    for name in (VERIFY, "docs/local-workspace.md", "README.md", "docs/phase-3/README.md"):
+        for token in ("python3 -m throughline run", "python3 -m throughline release", "intake prepare"):
+            if token not in docs.get(name, "").lower():
+                errors.append(f"{name}: missing Phase 3 control {token!r}")
     if "phase 2.5 buyer trust and data integrity" not in decision:
         errors.append("Decision log: record the Phase 2.5 buyer trust and data integrity decision")
     for name in (VERIFY, "docs/local-workspace.md", "README.md", "docs/phase-2.5/README.md"):

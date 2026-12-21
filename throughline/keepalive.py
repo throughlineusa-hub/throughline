@@ -48,13 +48,19 @@ LOG_BYTES = 5_000_000
 PACKAGE = Path(__file__).resolve().parent
 
 
-def code_version():
+def code_version(package=PACKAGE):
     """A short fingerprint of the server code on disk, to spot a server running older code."""
     digest = hashlib.sha256()
-    for path in sorted(PACKAGE.rglob("*")):
+    for path in sorted(package.rglob("*")):
         if path.is_file() and path.suffix in {".py", ".sql", ".css", ".js", ".html"}:
-            digest.update(path.relative_to(PACKAGE).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+            digest.update(path.relative_to(package).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
     return digest.hexdigest()[:12]
+
+
+def run_folder(releases=None):
+    """Phase 3E: the server runs from the release that passed the pre-release check, if there is one."""
+    from . import release
+    return release.current(releases or release.RELEASES) or ROOT
 
 
 def _now():
@@ -81,8 +87,10 @@ class Keeper:
     """One health check at a time; `check()` is the whole decision and is easy to test."""
 
     def __init__(self, settings, interval=CHECK_SECONDS, failures=FAILURES, backoff=BACKOFF,
-                 start_seconds=START_SECONDS, stable_seconds=STABLE_SECONDS, command=None, probe_seconds=5):
+                 start_seconds=START_SECONDS, stable_seconds=STABLE_SECONDS, command=None, probe_seconds=5,
+                 releases=None):
         self.settings = settings
+        self.releases = releases  # None: the project's build/release folder
         self.probe_seconds = probe_seconds
         self.interval, self.failures, self.backoff = interval, failures, backoff
         self.start_seconds, self.stable_seconds = start_seconds, stable_seconds
@@ -178,13 +186,16 @@ class Keeper:
         env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1")
         env.update(settings_env(self.settings))  # the server it starts uses exactly the settings it watches
         with log.open("ab") as out:
-            self.child = subprocess.Popen(self.command, cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT,
+            self.cwd = run_folder(self.releases)
+            self.child = subprocess.Popen(self.command, cwd=self.cwd, env=env, stdout=out, stderr=subprocess.STDOUT,
                                           stdin=subprocess.DEVNULL)
         if self.started_servers:
             self.restarts.append(time.time())
         self.attempts.append(time.time())
         self.started_servers += 1
-        self.log("server_started", f"process {self.child.pid}; waiting for it to answer")
+        self.log("server_started", f"process {self.child.pid} from "
+                                   f"{'release ' + self.cwd.name if self.cwd != ROOT else 'the project folder'}; "
+                                   "waiting for it to answer")
         deadline = time.monotonic() + self.start_seconds
         while time.monotonic() < deadline:
             if self.child.poll() is not None:
@@ -236,7 +247,7 @@ class Keeper:
         self.notes.discard("port_busy")
         self.notes.discard("outage")
         self.served_code = code
-        if code and code != code_version():
+        if code and code != code_version(run_folder(self.releases) / "throughline"):
             self._note_once("out_of_date", "out_of_date", "the server is running older code than the files on "
                                                           "disk; restart it to use the latest version")
         else:
@@ -260,8 +271,35 @@ class Keeper:
         self.next_start = 0.0
         return self._start_server()
 
+    def _release_request(self):
+        """A release that passed the pre-release check asks for a restart. Only this keeper's own server restarts."""
+        from . import release
+        root = self.releases or release.RELEASES
+        request = root / release.REQUEST
+        if request.is_symlink() or not request.is_file():
+            return False
+        try:
+            name = json.loads(request.read_text(encoding="utf-8")).get("release", "")
+        except (OSError, ValueError):
+            name = ""
+        request.unlink()
+        if not self._child_alive():
+            self.log("release_waiting", f"release {name} is installed; the server here was not started by this "
+                                        "keep-alive, so restart it yourself to use the new release")
+            return False
+        self.log("release", f"release {name} passed the pre-release check; restarting the server this keep-alive started")
+        self._stop_child()
+        self.attempts = []
+        return True
+
     # ---- one health check --------------------------------------------------------------
     def check(self):
+        if self._release_request():
+            self.state = "down"
+            self.down_since = _now()
+            started = self._start_server()
+            self.write_status()
+            return started
         if self.child is not None and self.child.poll() is not None:
             code = self.child.returncode
             self.child = None

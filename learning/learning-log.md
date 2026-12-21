@@ -201,3 +201,16 @@ The founder approved [four rule changes](../business/decision-log.md#2026-12-21-
 
 1. **Richard:** Run `python3 -m throughline.validation` and find "A slide interrupted by one better month". Should one better month still count as a slide?
 2. **Lloyd:** Run `python3 -m throughline.backup`, then read `backup-manifest.json` in a real backup. Which files are left out, and why?
+
+## 2026-12-21 — Messy exports in, verified reports out
+
+The [Phase 3 decision](../business/decision-log.md#2026-12-21--phase-3-fictional-data-intake-validation-and-run-orchestration) asked whether ThroughLine could take a small business's own exports safely. The [Phase 3 checklist](../docs/phase-3/README.md) walks through it.
+
+- **Translate, then compare with an answer you already trust.** The three messy exports were built from the same fictional records as the pinned deliveries. After translation they must match the approved controls exactly. A wrong mapping, such as "On Site" and "Closed" swapped, still produces neat-looking reports; only the comparison with the approved records catches it.
+- **All or nothing.** A delivery that fails one check is held whole. Loading the good weeks and skipping the bad ones would leave a report that looks complete but is not.
+- **Repeat safely.** A fingerprint of the files decides whether a delivery was seen before, so dropping the same files twice does nothing. A run killed with the power-cut equivalent (`kill -9`) is marked interrupted, and the next run finishes it.
+- **While building it,** the new orchestrator first broke two Phase 1 tests that stand in for internal functions. The fix kept the original Phase 1 calls unchanged rather than editing the tests.
+
+1. **Richard:** Open a held delivery in **Runs**. Is the reason clear enough to forward to the client's office manager as written? What would you add?
+2. **Lloyd:** Open [`FICTIONAL.json`](../synthetic/mappings/FICTIONAL.json) and add the alias `"Urgency"` for `priority`. Which test now fails, and why is that a business decision rather than a code fix?
+3. **Together:** Review one delivery and record your minutes in the Deliveries table. Compare them with the 0.1 seconds intake needed. Which part of your review could a better reason message remove?

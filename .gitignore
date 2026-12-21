@@ -10,3 +10,4 @@
 /discovery/raw/
 __pycache__/
 /build/throughline/
+/build/release/

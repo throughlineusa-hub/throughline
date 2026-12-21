@@ -47,7 +47,8 @@ class KeepAliveTests(unittest.TestCase):
                                 verify_on_start=False)
 
     def keeper(self, settings=None, **options):
-        options = dict(dict(interval=0.2, backoff=(0, 0.3, 0.6), start_seconds=60, probe_seconds=0.5), **options)
+        options = dict(dict(interval=0.2, backoff=(0, 0.3, 0.6), start_seconds=60, probe_seconds=0.5,
+                            releases=self.root / "releases"), **options)
         keeper = keepalive.Keeper(settings or self.settings, **options)
         self.addCleanup(keeper.release)
         return keeper
