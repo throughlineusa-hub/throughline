@@ -56,6 +56,8 @@ python3 -m throughline accounts reset operator
 
 ## Automation Center
 
+Use the [Phase 1 testing checklist](phase-1/README.md) to compare your run with the saved failure and recovery screenshots.
+
 **Question for the firm's admin:** Is the latest report ready to review, or does a step need attention? Sign in as `org1.admin`. Under the [Phase 1 decision](../business/decision-log.md#2026-12-20--phase-1-fictional-reporting-automation), this is the only fictional firm with prepared deliveries. The server checks both the role and the firm for every request.
 
 1. Open **Automation Center → Run now**. Watch **Check exports → Update history → Build reports → Verify reports → Refresh timeline**. The server finishes the job even if you leave the tab. A second start is refused while it runs.

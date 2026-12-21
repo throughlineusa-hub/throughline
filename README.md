@@ -35,6 +35,8 @@ python3 -m throughline review R01 --as-of 2026-09-28
 
 ## Explore the interactive workspace
 
+**[Phase 1 testing checklist and screenshots](docs/phase-1/README.md)** — run the workflow, check the fictional figures and permissions, and reproduce a failure and successful retry.
+
 After the exercises above, start the server. Sign-in and the full tests need a [Python build with `hashlib.scrypt`](docs/running-on-different-machines.md#choose-the-task), the function used to protect practice passwords. Use a second Terminal window for the software checks.
 
 ```sh
