@@ -1,5 +1,5 @@
 {
-  "registry_version": "2026-12-21.4",
+  "registry_version": "2026-12-21.5",
   "interface_versions": [
     "1"
   ],
@@ -2298,6 +2298,114 @@
         "Demonstration only; outcome measurement stays in Phase 5 (TL-CON-004)."
       ],
       "version": "1.1.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "documented, not exposed"
+      },
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-CON-013",
+      "name": "Engagement scope",
+      "category": "consulting",
+      "phase": "4.5",
+      "status": "operational",
+      "spec": "agents/consulting/engagement-scope-agent.md",
+      "description": "Keeps one engagement's signed kickoff page, tracks what is delivered, left and extra, and shows the client's current state, goal and gap.",
+      "implementation": [
+        "throughline/scope.py"
+      ],
+      "operations": [
+        {
+          "name": "read_scope",
+          "kind": "read_only",
+          "entry": "GET /api/engagements/scope",
+          "roles": [
+            "org_admin",
+            "org_analyst",
+            "org_consultant"
+          ]
+        },
+        {
+          "name": "save_kickoff_page",
+          "kind": "state_changing",
+          "entry": "POST /api/engagements/scope/page",
+          "roles": [
+            "org_admin",
+            "org_consultant"
+          ]
+        },
+        {
+          "name": "sign_kickoff_page",
+          "kind": "state_changing",
+          "entry": "POST /api/engagements/scope/sign",
+          "roles": [
+            "org_admin",
+            "org_consultant"
+          ]
+        },
+        {
+          "name": "record_delivery",
+          "kind": "state_changing",
+          "entry": "POST /api/engagements/scope/deliver",
+          "roles": [
+            "org_admin",
+            "org_consultant"
+          ]
+        },
+        {
+          "name": "record_request",
+          "kind": "state_changing",
+          "entry": "POST /api/engagements/scope/request",
+          "roles": [
+            "org_admin",
+            "org_consultant"
+          ]
+        },
+        {
+          "name": "sort_request",
+          "kind": "state_changing",
+          "entry": "POST /api/engagements/scope/sort",
+          "roles": [
+            "org_admin",
+            "org_consultant"
+          ]
+        },
+        {
+          "name": "record_answer",
+          "kind": "state_changing",
+          "entry": "POST /api/engagements/scope/answer",
+          "roles": [
+            "org_admin",
+            "org_consultant"
+          ]
+        }
+      ],
+      "inputs": [
+        "kickoff page fields, sign-offs, deliveries, requests and answers entered by a person",
+        "verified figures (TL-DATA-006)",
+        "client-stated targets (TL-CON-009)"
+      ],
+      "outputs": [
+        "scope.sqlite: append-only scope records",
+        "the Scope and goals screen"
+      ],
+      "depends_on": [
+        "TL-DATA-006",
+        "TL-CON-009",
+        "TL-GOV-004"
+      ],
+      "backtests": "Not an automation: every record is made by a person, and the goal view only reads verified figures.",
+      "tests": [
+        "tests/test_scope.py"
+      ],
+      "limitations": [
+        "Fictional demonstration based on one interview.",
+        "Holds no price, invoice or hours by person, and sends nothing.",
+        "A recorded sign-off is a person's note; the client does not sign in."
+      ],
+      "version": "1.0.0",
       "interface_version": "1",
       "mcp": {
         "status": "documented, not exposed"

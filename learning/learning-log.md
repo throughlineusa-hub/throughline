@@ -259,3 +259,15 @@ The founder [authorized reusable engagement analysis](../business/decision-log.m
 
 1. **Richard:** Run the [demo walkthrough](../docs/phase-4.5/demo-walkthrough.md) once on your own and time it. Which sentence would the operating lead challenge first?
 2. **Lloyd:** In [the engagement tests](../tests/test_engagements.py), find the case that refuses a method containing an amount. What other client detail could slip into a method?
+
+## 2026-12-21 — Engagement scope: who decides what is extra?
+
+The founder [approved a fictional kickoff page, tracker and goal view](../business/decision-log.md#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view).
+
+- **A state should say what is missing.** "Extra: not agreed yet" tells the partner what to do next. "Open" would not.
+- **The last signed page wins.** A draft does not change what is tracked until both sides have signed it. This is the same idea as an approved report version.
+- **A gap needs two known numbers.** 40% minus 39.66% is 0.34 points. The second client stated no target, so its gap is not established. It is not zero.
+- **Send the wrong type on purpose.** A test sent a list where a deliverable number belongs, and the server failed instead of refusing. The fix is one line, and the test stays.
+
+1. **Richard:** Open ENG-201 and decide what you would write back about the website request. Which line on the kickoff page supports you?
+2. **Lloyd:** In [the scope tests](../tests/test_scope.py), find the test that proves the software never sorts a request.

@@ -374,3 +374,10 @@ input.reason { width: min(100%, 420px); margin-bottom: 10px }
   .briefing :is(.note, .callout, .legend, .panel-title) { font-size: 10px; margin-top: 5px }
   .briefing .headline { font-size: 15px } .briefing .decision { font-size: 13px }
 }
+/* Engagement scope: kickoff page, tracker and goal view */
+.tracker td .pill, .rec .pill { white-space: nowrap } .tracker .stats { margin-bottom: 14px } .tracker :is(td, th) { white-space: normal } .tracker td:last-child { min-width: 200px } .tracker h3 { margin-top: 18px }
+.stats.goal p { margin-top: 4px }
+.kickoff-lists { display: grid; gap: 6px 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) }
+.kickoff ul { padding-left: 20px } .kickoff h3 { margin-top: 12px }
+.goal-row :is(input, select) { flex: 1 1 180px } .goal-rows { display: grid; gap: 8px }
+@media print { .briefing.kickoff { font-size: 13px } .briefing.kickoff .note { font-size: 11px } .kickoff-lists { grid-template-columns: 1fr 1fr } }

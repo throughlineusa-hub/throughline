@@ -2,6 +2,17 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-21 — Engagement scope: kickoff page, tracker and goal view
+
+**Owner:** ThroughLine founder. **Basis:** The founder proposed five features and answered three questions about them: "First bullet point is good", "COO gets word documents, pdfs, excel sheets" and "Yes we have to receive more interview information in order to complete third bullet point so hold 5". The need rests on [one provisional interview](brief.md#current-discovery-interviews).
+
+1. **Build three features as one, with fictional data only,** inside the two fictional consulting engagements. The **kickoff page** sets goals, deliverables, exclusions and sign-off. The **package tracker** shows what the client bought, what is delivered, what is left and which requests are extra. The **goal view** shows where the client is, where they want to be and the gap.
+2. **A person decides.** A person says whether a request is included, a correction or extra. An extra stays "not agreed yet" until someone records the client's written answer. The feature holds no price or invoice and sends nothing to a client.
+3. **File intake: plan only.** The COO receives Word documents, PDFs and Excel sheets. Nothing new is built until the founder approves a [plan](../docs/phase-4.5/README.md#file-intake-plan).
+4. **Workload view: on hold** until there is more interview information.
+
+**Limits and review:** This replaces one limit in the [entry below](#2026-12-21--blind-spot-review-and-commercial-focus), "not … a scope-management application", for this fictional demonstration only. Its other limits stay: no hosting, client data, AI, live connection or distribution. It is something to show the COO, not evidence that other firms need it. Revisit after the COO has seen it and after a second firm has been interviewed.
+
 ## 2026-12-21 — Blind Spot Review and commercial focus
 
 **Owner:** ThroughLine founder. **Basis:** Founder positioning interview and approval of all eight closing recommendations. One provisional [discovery account](brief.md#current-discovery-interviews) suggests mismatched expectations and time diverted from core work. Demand, hours saved, interest in a case study and willingness to pay are unknown.

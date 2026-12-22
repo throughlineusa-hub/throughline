@@ -789,8 +789,22 @@ def engagement_check(settings):
                 kept = one.json("/api/engagements/outcomes?engagement=ENG-101")[1]["checks"][0]["suggestions"]
                 if said != [400, 200] or kept != "Start with one job (fictional).":
                     return "fail", f"'accepted with suggestions' did not keep the client's words ({said})", str(kept)
+                scoped, asked = "/api/engagements/scope", {"engagement": "ENG-201", "text": "Auto-test: one more chart (fictional).",
+                                                          "asked_by": "Studio owner (fictional)", "asked_on": "2026-07-14"}
+                status, found = two.json(scoped + "/request", method="POST", body=asked)
+                new = found["tracker"]["requests"][-1] if status == 200 else {"status": status}
+                if new["status"] != "Not sorted yet":
+                    return "fail", "a new client request was not left for a person to sort", json.dumps(new)
+                status, found = two.json(scoped + "/sort", method="POST", body={
+                    "engagement": "ENG-201", "request": new["id"], "kind": "extra", "reason": "Not on the kickoff page."})
+                if status != 200 or found["tracker"]["requests"][-1]["status"] != "Extra: not agreed yet":
+                    return "fail", f"an extra request did not stay 'not agreed yet' ({status})", ""
+                goal = one.json(scoped + "?engagement=ENG-101")[1]["goals"][0]["records"]
+                if (goal["now"]["value"], goal["target"]["value"], goal["gap"], goal["status"]) != (39.66, 40, 0.34, "Not met"):
+                    return "fail", "the goal view differs from the worked answer", json.dumps(goal)
                 blocked = [c.json(p)[0] for c in (two, people["org1.admin"]) for p in
-                           ("/api/engagements/detail?engagement=ENG-101", page, "/api/engagements/outcomes?engagement=ENG-101")]
+                           ("/api/engagements/detail?engagement=ENG-101", page, "/api/engagements/outcomes?engagement=ENG-101",
+                            scoped + "?engagement=ENG-101")]
                 if set(blocked) - {403, 404}:
                     return "fail", f"someone without access reached an engagement ({blocked})", ""
                 status, _ = people["advisory.partner"].json("/api/engagements/access", method="POST", body={
@@ -811,7 +825,8 @@ def engagement_check(settings):
             if held["status"] != "held" or services.cutoffs(broken):
                 return "fail", "an export that disagrees with the P&L was not held whole", held["message"]
             return "pass", ("two services clients matched the hand-worked answers; briefing and outcome check opened; the "
-                            "approved margin applied and the client's suggestions were kept; another "
+                            "approved margin applied and the client's suggestions were kept; an extra request stayed "
+                            "not agreed and the goal view showed the 0.34-point gap; another "
                             "consultant and another organization were refused; revoking ended the session; a mismatched "
                             "invoice was held with nothing loaded"), ""
     return ("Engagements: worked answers, isolation, revocation and a mismatched export",

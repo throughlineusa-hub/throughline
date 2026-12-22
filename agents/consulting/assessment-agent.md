@@ -51,7 +51,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 ## Dependencies
 
 - **Upstream:** [TL-ANL-001 Reporting](../analytics/reporting-agent.md)
-- **Downstream (used by):** [TL-CON-008 Decision briefing](briefing-agent.md), [TL-CON-011 Engagement reporting](engagement-report-agent.md), [TL-CON-012 Outcome check demonstration](outcome-check-agent.md)
+- **Downstream (used by):** [TL-CON-008 Decision briefing](briefing-agent.md), [TL-CON-011 Engagement reporting](engagement-report-agent.md), [TL-CON-012 Outcome check demonstration](outcome-check-agent.md), [TL-CON-013 Engagement scope](engagement-scope-agent.md)
 
 ## Authorized Tools
 

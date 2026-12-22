@@ -15,7 +15,8 @@
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | **Overview** | "This fictional firm sold a review, and the buyer expects a pricing model. Today we’ll check one question: does the work still pay after outside help? We won’t forecast new prices. What would you expect the client to receive?" |
-| 0:30 | The **Definitions differ** note and **Datasets and findings** | "Two exports came in: the P&L and the job list. They must agree for every month or we use neither. We also caught that this client leaves subcontractors out of its gross margin." |
+| 0:20 | **Scope and goals** | "This is the page both sides signed: four deliverables, and pricing is not one of them. Halfway through, someone asked what to charge next quarter. It was marked extra, and the client chose to keep the review as agreed." |
+| 0:50 | Back to **Overview**: the **Definitions differ** note and **Datasets and findings** | "Two exports came in: the P&L and the job list. They must agree for every month or we use neither. We also caught that this client leaves subcontractors out of its gross margin." |
 | 1:15 | **Reports and briefing** → in **Report history**, the row with cutoff 2026-07-01, press **v1** → **One-page briefing** | "This is what the client reads. The decision is at the top. Revenue rose from $60,000 to $93,000 a month while gross margin fell from 45.42% to 33.39%. By the client's own definition, margin looked like it was rising." |
 | 2:15 | The two service-line charts | "Project work grew from a quarter to almost half of revenue. Its margin went from 30% to 15%. Were extras included in the fee? We would need agreed scope and change records to check. This chart alone can’t answer that." |
 | 2:45 | The recommendation in the briefing | "One recommendation, reviewed by a second person. It names who decides at the client, what we expect, when we will check and what we are unsure about. Writing it down is meant to keep expectations the same on both sides." |
@@ -43,7 +44,8 @@ Keep answers in approved storage outside this project, without names or client d
 | How much time will it save? | We do not know. We have measured the computer's time, not yours. A trial would measure both. |
 | Can my consultants see each other's clients? | Only engagements they are assigned. Access ends when the engagement does. |
 | What if a report is wrong? | The old version stays, a new one replaces it with the reason, and the report shows the client has not been informed until a person records it. |
-| Does it track package scope? | Not yet. It records what was agreed for each recommendation. Tell us how you would want scope tracked. |
+| Does it track package scope? | In this fictional demo, yes: what was bought, delivered, left and extra. A person decides what is extra. It sets no price and sends nothing. What would you change? |
+| Can it read our Word files and PDFs? | Not today. It reads Excel and CSV files whose layout has been set up. We have a plan for the others and want to know which ones hold your figures. |
 | Can we use it with real client data? | Not yet. This is a fictional prototype on one computer. |
 
 ## If something goes wrong

@@ -37,7 +37,7 @@ For the demo, show only the [filled fictional card](../discovery/scope-card.md).
 
 ## Working session: what would make the review useful?
 
-Choose one recent engagement. Use descriptions only in discovery. After authorization, compare the signed package with recorded requests and actual work. Use one row per request, linked to its engagement and package version. Count each affected engagement once, even with several requests.
+Choose one recent engagement. The fictional [Scope and goals screen](../docs/phase-4.5/README.md#9-scope-and-goals) shows the same steps; use this card for real conversations. Use descriptions only in discovery. After authorization, compare the signed package with recorded requests and actual work. Use one row per request, linked to its engagement and package version. Count each affected engagement once, even with several requests.
 
 | Question | Record together | What to do with the answer |
 |---|---|---|

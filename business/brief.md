@@ -50,6 +50,7 @@ Use the [interview guide](../discovery/interview-guide.md) with firms matching t
 **What we have heard so far.** One interview, with the operating lead of a small consulting firm. The notes were partly unclear, so treat this as provisional and customer-reported, not as evidence about other firms:
 
 - Clients choose a smaller package and expect the results of a larger one. This was the strongest frustration.
+- Client information arrives as Word documents, PDFs and Excel sheets. Which of them hold figures and which hold agreements is not known yet.
 - Time goes to work outside the firm's core service, and the firm would rather spend it winning business.
 - Confirm whether shared folders feed an informal comparison of current and desired states, and what client values constrain the options.
 - Verify whether repeat work is the only measure of impact. Frequency, cost and willingness to pay are unknown.

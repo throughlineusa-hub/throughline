@@ -24,7 +24,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlsplit
 
 from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline
-from . import assessments, briefing, corrections, engagements, methods, outcomes, recommendations, services
+from . import assessments, briefing, corrections, engagements, methods, outcomes, recommendations, scope, services
 from . import intake, orchestrator, report, reports, results, sample, verification
 
 
@@ -1095,6 +1095,62 @@ class App:
         except services.LedgerError as exc:
             raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
 
+    # ---- engagement scope: kickoff page, package tracker and goal view ------------
+    def _scope_view(self, user, eng, found):
+        can = engagements.can_prepare(user, eng) and eng["status"] == "active"
+        return {**found, "engagement": eng["id"], "client_name": eng["client_name"], "title": eng["title"], "status": eng["status"],
+                "can": {"edit": can, "sign_firm": can and user["role"] == "admin"},
+                "measures": [{"key": k, "label": label} for k, label, _ in engagement_measures()]}
+
+    def engagement_scope(self, ctx):
+        user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
+        if set(ctx.query) != {"engagement"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose one engagement")
+        self.store.record_view(user["id"], user["org"], "scope_viewed", eng["id"])
+        return self._scope_call(user, eng, scope.view, folder)
+
+    def _scope_call(self, user, eng, call, *args):
+        try:
+            return self._scope_view(user, eng, call(*args))
+        except scope.ScopeError as exc:
+            raise RequestError(exc.status, str(exc)) from None
+        except services.LedgerError as exc:
+            raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
+
+    def _scope_write(self, ctx, keys, call):
+        body = ctx.body or {}
+        user, eng, folder = self._engagement(ctx, body.get("engagement"))
+        if set(body) != {"engagement", *keys}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send engagement, " + ", ".join(keys))
+        if not engagements.can_prepare(user, eng) or eng["status"] != "active":
+            raise RequestError(HTTPStatus.FORBIDDEN, "only the partner or an assigned consultant records scope, while the engagement is active")
+        found = self._scope_call(user, eng, call, folder, body, user)
+        self.store.record_view(user["id"], user["org"], "scope_recorded", eng["id"])
+        return found
+
+    def scope_page(self, ctx):
+        return self._scope_write(ctx, ("fields",), lambda f, b, u: scope.save_page(f, b["fields"], u["username"]))
+
+    def scope_sign(self, ctx):
+        return self._scope_write(ctx, ("version", "party", "name", "words"), lambda f, b, u: scope.sign(
+            f, b["version"], b["party"], b["name"], b["words"], u["username"], u["role"]))
+
+    def scope_deliver(self, ctx):
+        return self._scope_write(ctx, ("deliverable", "event", "note"), lambda f, b, u: scope.deliver(
+            f, b["deliverable"], b["event"], b["note"], u["username"]))
+
+    def scope_request(self, ctx):
+        return self._scope_write(ctx, ("text", "asked_by", "asked_on"), lambda f, b, u: scope.request(
+            f, b["text"], b["asked_by"], b["asked_on"], u["username"]))
+
+    def scope_sort(self, ctx):
+        return self._scope_write(ctx, ("request", "kind", "reason"), lambda f, b, u: scope.sort(
+            f, b["request"], b["kind"], b["reason"], u["username"]))
+
+    def scope_answer(self, ctx):
+        return self._scope_write(ctx, ("request", "answer", "note", "deliverable", "minutes"), lambda f, b, u: scope.answer(
+            f, b["request"], b["answer"], b["note"], u["username"], b["deliverable"] or None, b["minutes"]))
+
     def method_library(self, ctx):
         """Methodology templates hold no client data, so every signed-in reporting role may read them."""
         user = self._ready(ctx)
@@ -1353,6 +1409,13 @@ class App:
         ("POST", "/api/engagements/finish"): "engagement_finish",
         ("GET", "/api/engagements/outcomes"): "engagement_outcomes",
         ("GET", "/api/engagements/verify"): "engagement_verify",
+        ("GET", "/api/engagements/scope"): "engagement_scope",
+        ("POST", "/api/engagements/scope/page"): "scope_page",
+        ("POST", "/api/engagements/scope/sign"): "scope_sign",
+        ("POST", "/api/engagements/scope/deliver"): "scope_deliver",
+        ("POST", "/api/engagements/scope/request"): "scope_request",
+        ("POST", "/api/engagements/scope/sort"): "scope_sort",
+        ("POST", "/api/engagements/scope/answer"): "scope_answer",
         ("GET", "/api/methods"): "method_library",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",

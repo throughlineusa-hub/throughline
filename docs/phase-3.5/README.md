@@ -22,7 +22,7 @@
 
 ## Check it yourself
 
-- [ ] `python3 -m throughline capabilities check` prints `OK`. At the end of Phase 3.5 it listed 26 capabilities (21 operational, 5 proposed); since [Phase 4](../phase-4/README.md) it listed 27 (24 operational, 3 proposed), and since [Phase 4.5](../phase-4.5/README.md) it lists 36 (33 operational, 3 proposed).
+- [ ] `python3 -m throughline capabilities check` prints `OK`. At the end of Phase 3.5 it listed 26 capabilities (21 operational, 5 proposed); since [Phase 4](../phase-4/README.md) it listed 27 (24 operational, 3 proposed), and since [Phase 4.5](../phase-4.5/README.md) it lists 37 (34 operational, 3 proposed).
 - [ ] Open [agent-registry.md](../../agents/agent-registry.md) and pick one capability. Its specification names real files, routes and tests.
 - [ ] `python3 -m unittest tests.test_capabilities tests.test_cross_phase` ends in `OK`.
 - [ ] Break it on purpose: add `"TL-DATA-001"` to the `depends_on` of TL-DATA-002 in `agents/registry.json`, run the check and read "circular dependency". Undo the change.

@@ -128,7 +128,7 @@ async function engagementsView(panel) {
     h("div", { class: "chips" }, data.engagements.map(e => h("button", { type: "button", class: "chip", "aria-pressed": String(e.id === state.engagement),
       onclick: () => { state.engagement = e.id; state.report = null; refreshTab(); } },
       e.client_name, h("small", {}, `${e.id} · ${e.title} · ${e.status}`)))), body);
-  const views = [["overview", "Overview"], ["reports", "Reports and briefing"], ["outcomes", "Outcome check"]];
+  const views = [["overview", "Overview"], ["scope", "Scope and goals"], ["reports", "Reports and briefing"], ["outcomes", "Outcome check"]];
   if (!views.some(([v]) => v === state.engagementView)) state.engagementView = "overview";
   const inner = h("div");
   put(body, h("div", { class: "segmented" }, views.map(([id, label]) => h("button", { type: "button",
@@ -136,6 +136,7 @@ async function engagementsView(panel) {
   put(inner, h("p", { class: "loading" }, "Loading…"));
   if (state.engagementView === "reports") return reportsView(inner, state.engagement);
   if (state.engagementView === "outcomes") return outcomeView(inner);
+  if (state.engagementView === "scope") return scopeView(inner);
   return engagementOverview(inner);
 }
 
@@ -195,6 +196,129 @@ function accessCard(d, send) {
     d.can.manage ? h("button", { type: "button", class: "secondary", onclick: e => {
       if (reason.value.trim().length < 3) return toast("Give a reason first.");
       send("/api/engagements/finish", { engagement: d.id, reason: reason.value }, "Engagement finished. Consultant access has ended.")(e); } }, "Finish engagement") : null);
+}
+
+// ---- scope and goals: the kickoff page, the package tracker and the goal view ------------------------------
+const REQUEST_TONE = { "Included in the package": "pass", "Correction of our own work": "running", "Not sorted yet": "waiting", "Extra: not agreed yet": "fail" };
+const ANSWER_LABEL = { agreed_separately: "Agreed separately, in writing", swapped: "Swapped for a deliverable", declined: "Not going ahead", absorbed: "Done at no charge" };
+
+async function scopeView(panel, found) {
+  const d = found || await api("/api/engagements/scope" + q({ engagement: state.engagement }));
+  const send = (path, body, done) => async e => {
+    if (e && e.preventDefault) e.preventDefault();
+    try { const r = await api("/api/engagements/scope/" + path, { method: "POST", body: { engagement: d.engagement, ...body(e && e.target) } }); toast(done); await scopeView(panel, r); }
+    catch (err) { toast(err.message); }
+  };
+  const latest = d.pages[d.pages.length - 1];
+  put(panel,
+    d.tracker ? scopeTracker(d, send) : h("section", { class: "card" }, h("h2", {}, "Package tracker"),
+      h("p", { class: "muted" }, latest ? "Tracking starts when both sides have signed the kickoff page." : "Start with the kickoff page. Tracking begins when both sides have signed it.")),
+    d.goals.length ? goalView(d) : null,
+    latest ? kickoffPage(d, latest, send) : null,
+    d.can.edit ? h("details", { class: "card no-print", open: !latest }, h("summary", {}, latest ? "Change the kickoff page (adds a version, needs both sign-offs again)" : "Write the kickoff page"),
+      kickoffForm(d, latest, send)) : null,
+    d.pages.length > 1 ? h("details", { class: "card no-print" }, h("summary", {}, `Earlier versions (${d.pages.length - 1})`),
+      table(["Version", "Package", "Written", "Signed by both"], d.pages.slice(0, -1).reverse().map(p => [p.version, p.body.package, `${p.actor}, ${when(p.at)}`, p.agreed ? "Yes" : "No"]), { left: true })) : null,
+    h("p", { class: "note no-print" }, d.limits));
+}
+
+function scopeTracker(d, send) {
+  const t = d.tracker, c = t.counts, stat = (label, value, small) => h("div", {}, h("span", {}, label), h("strong", {}, value), h("small", {}, small));
+  const deliver = (x, event) => { const label = { delivered: "Record delivered", accepted: "Record client accepted", returned: "Record returned" }[event];
+    return h("form", { class: "inline", onsubmit: send("deliver", f => ({ deliverable: x.id, event, note: f.note.value }), "Recorded.") },
+      h("input", { name: "note", required: true, maxlength: 500, placeholder: event === "delivered" ? "What, to whom and when" : "Who answered and when", "aria-label": `${label}: note for ${x.id}` }),
+      h("button", { type: "submit", class: "secondary" }, label)); };
+  const next = x => x.left ? ["delivered"] : x.event === "delivered" ? ["accepted", "returned"] : ["returned"];
+  const open = t.deliverables.filter(x => x.left);
+  return h("section", { class: "card no-print tracker" }, h("div", { class: "eyebrow" }, `${t.package} · agreed kickoff page, version ${t.version}`), h("h2", {}, "Package tracker"),
+    d.waiting ? h("div", { class: "callout review" }, d.waiting) : null,
+    h("div", { class: "stats" }, stat("Bought", c.bought, c.bought === 1 ? "deliverable" : "deliverables"), stat("Delivered", c.delivered, `${c.accepted} accepted by the client`), stat("Left", c.left, "still to deliver"),
+      stat("Extra requests", c.extra, `of ${c.requests} request${c.requests === 1 ? "" : "s"}${c.unsorted ? `, ${c.unsorted} not sorted` : ""}`),
+      stat("Not agreed yet", c.not_agreed, "wait for a written answer")),
+    table(["Deliverable", "Status", "Latest note"], t.deliverables.map(x => [`${x.id} · ${x.text}`, h("span", { class: `pill ${x.event === "accepted" ? "pass" : x.event === "delivered" ? "running" : x.event ? "fail" : "idle"}` }, x.status),
+      x.history.length ? `${x.history[x.history.length - 1].note} Recorded by ${x.history[x.history.length - 1].actor}.` : "—"]), { left: true }),
+    d.can.edit ? h("details", {}, h("summary", {}, "Record a delivery or the client's answer"), t.deliverables.map(x => h("div", { class: "rec" }, h("b", {}, `${x.id} · ${x.text}`), next(x).map(e => deliver(x, e))))) : null,
+    h("h3", {}, `Client requests (${c.requests})`),
+    c.absorbed ? h("p", { class: "note" }, `${c.absorbed} extra request${c.absorbed === 1 ? " was" : "s were"} done at no charge${c.absorbed_minutes ? `: ${c.absorbed_minutes} minutes recorded` : ""}${c.absorbed_unknown ? `, time unknown for ${c.absorbed_unknown}` : ""}. Time belongs to the request, not to a person.`) : null,
+    t.requests.length ? t.requests.map(r => requestCard(d, r, open, send)) : h("p", { class: "muted" }, "No requests recorded."),
+    d.can.edit ? h("details", {}, h("summary", {}, "Record a request from the client"), h("form", { class: "record-form", onsubmit: send("request", f => ({ text: f.text.value, asked_by: f.who.value, asked_on: f.day.value }), "Request recorded. Now sort it.") },
+      h("label", {}, "What did they ask for? ", h("textarea", { name: "text", rows: 2, required: true, maxlength: 500 })),
+      h("label", {}, "Who asked? ", h("input", { name: "who", required: true, maxlength: 120 })), h("label", {}, "When? ", h("input", { name: "day", type: "date", required: true })),
+      h("button", { type: "submit", class: "secondary" }, "Record request"))) : null);
+}
+
+function requestCard(d, r, open, send) {
+  const last = r.sorts[r.sorts.length - 1], a = r.answer;
+  return h("div", { class: "rec" }, h("div", { class: "run-heading" }, h("b", {}, `${r.id} · ${r.text}`), h("span", { class: `pill ${REQUEST_TONE[r.status] || "idle"}` }, r.status)),
+    h("p", { class: "muted" }, `Asked by ${r.asked_by} on ${r.asked_on}.`),
+    last ? h("p", {}, h("b", {}, "Why: "), last.reason) : null,
+    a ? h("p", {}, h("b", {}, "Answer: "), a.note, a.deliverable ? ` It replaces ${a.deliverable}.` : "", a.minutes ? ` ${a.minutes} minutes.` : "") : null,
+    r.page_outdated ? h("div", { class: "callout review" }, "The kickoff page does not show this change yet. Add a version and have both sides sign it.") : null,
+    d.can.edit && !a ? h("form", { class: "inline", onsubmit: send("sort", f => ({ request: r.id, kind: f.kind.value, reason: f.reason.value }), "Sorted.") },
+      h("select", { name: "kind", "aria-label": `Sort ${r.id}` }, [["included", "Included"], ["correction", "Correction of our work"], ["extra", "Extra"]].map(([k, l]) => h("option", { value: k, selected: k === r.kind }, l))),
+      h("input", { name: "reason", required: true, maxlength: 500, placeholder: "What on the page decides it?", "aria-label": `Reason for ${r.id}` }),
+      h("button", { type: "submit", class: "secondary" }, r.kind ? "Sort again" : "Sort")) : null,
+    d.can.edit && !a && r.kind === "extra" ? h("form", { class: "record-form", onsubmit: send("answer", f => ({ request: r.id, answer: f.answer.value, note: f.note.value,
+      deliverable: f.answer.value === "swapped" ? f.swap.value : null, minutes: f.minutes.value ? Number(f.minutes.value) : null }), "Answer recorded.") },
+      h("label", {}, "What was agreed? ", h("select", { name: "answer" }, Object.entries(ANSWER_LABEL).filter(([k]) => k !== "swapped" || open.length).map(([k, l]) => h("option", { value: k }, l)))),
+      open.length ? h("label", {}, "Only for a swap: which deliverable does it replace? ", h("select", { name: "swap" }, open.map(x => h("option", { value: x.id }, `${x.id} · ${x.text}`)))) : null,
+      h("label", {}, "Who agreed, when, and where is the written answer? ", h("input", { name: "note", required: true, maxlength: 500 })),
+      h("label", {}, "Minutes of extra work, if known ", h("input", { name: "minutes", type: "number", min: 1, max: 4800, class: "minutes" })),
+      h("button", { type: "submit", class: "secondary" }, "Record the answer")) : null);
+}
+
+function goalView(d) {
+  const at = (x, unit) => x ? measured(x.value, unit) : "Unknown";
+  return h("section", { class: "card no-print" }, h("h2", {}, "Where the client is, and where they want to be"),
+    d.goals.map(g => { const r = g.records; return h("div", { class: "rec" }, h("h3", {}, g.area),
+      h("div", { class: "stats goal" }, h("div", {}, h("span", {}, "Where they are, in their words"), h("p", {}, g.now)), h("div", {}, h("span", {}, "Where they want to be"), h("p", {}, g.goal))),
+      r ? h("div", { class: "stats" },
+        h("div", {}, h("span", {}, `${r.label}, first month`), h("strong", {}, at(r.start, r.unit)), h("small", {}, r.start ? r.start.period : "no records")),
+        h("div", {}, h("span", {}, "Latest"), h("strong", {}, at(r.now, r.unit)), h("small", {}, r.now ? r.now.period : "no records")),
+        h("div", {}, h("span", {}, "Client's target"), h("strong", {}, r.target ? measured(r.target.value, r.unit) : "None stated"), h("small", {}, r.target ? `${r.target.comparison === "at_least" ? "at least" : "at most"} · ${r.target.source}` : "ask the client")),
+        h("div", {}, h("span", {}, "Gap"), h("strong", {}, r.gap === null ? "—" : r.gap === 0 ? "None" : r.unit === "%" ? `${r.gap} points` : measured(r.gap, r.unit)), h("small", {}, h("span", { class: `pill ${TARGET_TONE[r.status]}` }, r.status))))
+        : h("p", { class: "note" }, "Not measured. No figure from the records was chosen for this goal.")); }),
+    h("p", { class: "note" }, "The words come from the client. The figures come from verified records. A smaller gap does not show what caused the change."));
+}
+
+function kickoffPage(d, p, send) {
+  const b = p.body, signed = party => p.signoffs[party];
+  const row = (label, value) => value ? h("p", {}, h("b", {}, `${label}: `), value) : null, list = xs => h("ul", {}, xs.map(x => h("li", {}, x)));
+  const form = (party, label) => h("form", { class: "record-form no-print", onsubmit: send("sign", f => ({ version: p.version, party, name: f.who.value, words: f.words ? f.words.value : null }), "Sign-off recorded.") },
+    h("label", {}, party === "firm" ? "Partner signing for the firm " : "Who signed at the client? ", h("input", { name: "who", required: true, maxlength: 120 })),
+    party === "client" ? h("label", {}, "In the client's own words, what will they receive? ", h("textarea", { name: "words", rows: 2, required: true, minlength: 15, maxlength: 600 })) : null,
+    h("button", { type: "submit", class: "secondary" }, label));
+  return h("article", { class: "card briefing kickoff", "aria-labelledby": "kickoff-title" },
+    h("div", { class: "run-heading" }, h("div", {}, h("div", { class: "eyebrow" }, `Fictional · ${d.client_name} · version ${p.version}`), h("h2", { id: "kickoff-title" }, `Kickoff page: ${b.package}`)),
+      h("span", { class: `pill ${p.agreed ? "pass" : "waiting"}` }, p.agreed ? "Signed by both" : "Waiting for sign-off")),
+    h("div", { class: "decision" }, h("b", {}, "Decision: "), b.decision, ` Decision owner: ${b.decision_owner}.`),
+    h("h3", {}, "Goals"), list(b.goals.map(g => `${g.area}: from “${g.now}” to “${g.goal}”`)), row("Limits the client set", b.constraints),
+    h("div", { class: "kickoff-lists" }, h("div", {}, h("h3", {}, "You will receive"), list(b.deliverables.map(x => `${x.id} · ${x.text}`))), h("div", {}, h("h3", {}, "Not included"), list(b.exclusions))),
+    row("Complete when", b.acceptance), row("Follow-up", b.follow_up),
+    h("p", { class: "note" }, "Correcting our own mistake is part of the package. Anything else outside the list needs a written answer before work starts."),
+    h("div", { class: "kickoff-lists" }, ["firm", "client"].map(party => { const s = signed(party), label = party === "firm" ? "For the consulting firm" : "For the client";
+      return h("div", {}, h("h3", {}, label), s ? [h("p", {}, `${s.name}, ${when(s.at)}`), s.words ? h("p", {}, `“${s.words}”`) : null, h("p", { class: "note" }, `Recorded by ${s.actor}.`)]
+        : [h("p", { class: "muted" }, "Not signed yet."), (party === "firm" ? d.can.sign_firm : d.can.edit) ? form(party, party === "firm" ? "Sign for the firm" : "Record the client's sign-off") : null]); })),
+    h("button", { type: "button", class: "secondary no-print", onclick: () => window.print() }, "Print one page"));
+}
+
+function kickoffForm(d, latest, send) {
+  const b = latest ? latest.body : { goals: [], deliverables: [], exclusions: [] }, lines = v => v.split("\n").map(x => x.trim()).filter(Boolean);
+  const text = (name, label, value, required = true) => h("label", {}, `${label} `, h("input", { name, required, maxlength: 300, value: value || "" }));
+  const goalRow = (g = {}) => h("fieldset", { class: "goal-row" }, h("input", { name: "area", placeholder: "Goal area", "aria-label": "Goal area", maxlength: 80, value: g.area || "" }),
+    h("input", { name: "now", placeholder: "Where they are now", "aria-label": "Where they are now", maxlength: 300, value: g.now || "" }),
+    h("input", { name: "goal", placeholder: "Where they want to be", "aria-label": "Where they want to be", maxlength: 300, value: g.goal || "" }),
+    h("select", { name: "measure", "aria-label": "Figure from the records" }, h("option", { value: "" }, "No figure"), d.measures.map(m => h("option", { value: m.key, selected: m.key === g.measure }, m.label))));
+  const rows = h("div", { class: "goal-rows" }, [...b.goals, {}].slice(0, 4).map(goalRow));
+  return h("form", { class: "record-form", onsubmit: send("page", f => ({ fields: { decision: f.decision.value, decision_owner: f.owner.value, package: f.package.value, constraints: f.constraints.value || null,
+      acceptance: f.acceptance.value, follow_up: f.follow.value, deliverables: lines(f.deliverables.value), exclusions: lines(f.exclusions.value),
+      goals: [...rows.children].map(x => Object.fromEntries(["area", "now", "goal", "measure"].map(k => [k, x.querySelector(`[name=${k}]`).value || null]))).filter(g => g.area || g.now || g.goal) } }), "Saved. It now needs both sign-offs.") },
+    text("package", "Package", b.package), text("decision", "What decision will this help with?", b.decision), text("owner", "Who decides at the client?", b.decision_owner),
+    h("div", {}, h("b", {}, "Goals (up to four)"), rows), h("button", { type: "button", class: "secondary", onclick: () => { if (rows.children.length < 4) rows.append(goalRow()); } }, "Add a goal"),
+    h("label", {}, "Deliverables, one per line ", h("textarea", { name: "deliverables", rows: 4, required: true }, b.deliverables.map(x => x.text).join("\n"))),
+    h("label", {}, "Not included, one per line ", h("textarea", { name: "exclusions", rows: 3, required: true }, b.exclusions.join("\n"))),
+    text("constraints", "Limits the client set, if any", b.constraints, false), text("acceptance", "It is complete when", b.acceptance), text("follow", "Follow-up", b.follow_up),
+    h("button", { type: "submit", class: "primary" }, latest ? "Save as a new version" : "Save the kickoff page"));
 }
 
 async function outcomeView(panel) {

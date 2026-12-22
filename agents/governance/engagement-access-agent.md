@@ -51,7 +51,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 ## Dependencies
 
 - **Upstream:** [TL-GOV-001 Accounts and access control](access-control-agent.md)
-- **Downstream (used by):** None registered; results go to people through the workspace.
+- **Downstream (used by):** [TL-CON-013 Engagement scope](../consulting/engagement-scope-agent.md)
 
 ## Authorized Tools
 

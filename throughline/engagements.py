@@ -133,6 +133,7 @@ def demo(store, data_root, org_id="ORG-3", report_dir=None, log=print):
     people = {m["username"]: m for m in store.members(org_id)}
     author, reviewer = f"advisory.consultant1 {DEMO}", f"advisory.reviewer {DEMO}"
     for eng, where in prepare(store, data_root, org_id, log):
+        demo_scope(where, eng["id"], log)
         if eng["status"] == "active":
             run = orchestrator.run(where, eng["mapping"], f"advisory.partner {DEMO}", report_dir=report_dir)
             log(f"{eng['id']}: {run['status']}. {run['message']}")
@@ -171,3 +172,65 @@ def demo(store, data_root, org_id="ORG-3", report_dir=None, log=print):
     store.finish(people["advisory.partner"]["id"], org_id, "ENG-101", f"Fictional engagement complete {DEMO}")
     log("ENG-101: finished. Consultant access has ended; the firm keeps the approved results.")
     return where
+
+
+def demo_scope(where, engagement, log=print):
+    """Fictional kickoff page, deliveries and requests, added once. An existing page is never changed."""
+    from . import scope
+    if (Path(where) / scope.DB).is_file():
+        return
+    author, partner = f"advisory.consultant1 {DEMO}", f"advisory.partner {DEMO}"
+    if engagement == "ENG-101":
+        scope.save_page(where, {
+            "decision": "Decide whether to investigate the cost of outside help on project work.",
+            "decision_owner": "Operations director at the client (fictional)", "package": "Margin review",
+            "constraints": "Keep the current project team and do not raise prices for existing clients this year.",
+            "goals": [{"area": "Project margin", "now": "Revenue is growing, but the partners are not sure which work pays for itself.",
+                       "goal": "Keep at least 40% gross margin while project work grows.", "measure": "gross_margin_pct"},
+                      {"area": "Counting delivery cost", "now": "Subcontractors are treated as overhead, so margin looks higher.",
+                       "goal": "One margin definition that everyone uses.", "measure": None}],
+            "deliverables": ["One-page briefing for the partner", "Supporting calculations with and without subcontractors",
+                             "One walkthrough with an analyst", "One round of clarifying questions"],
+            "exclusions": ["Setting prices", "A forecast for next quarter", "Finding unpaid revisions from the margin figures"],
+            "acceptance": "The partner can trace both margins and name what is still unknown.",
+            "follow_up": "Compare margin on the same basis at the September review."}, author)
+        scope.sign(where, 1, "firm", "Managing partner (fictional)", None, partner, "admin")
+        scope.sign(where, 1, "client", "Operations director at the client (fictional)",
+                   "We get one page that shows both margins and someone to walk us through it. We still set our own prices.", author, "consultant")
+        for d, note in (("D1", "Briefing handed to the operations director, July 8 (fictional)."),
+                        ("D2", "Calculations sent with the briefing, July 8 (fictional)."),
+                        ("D3", "Walkthrough held with the operations director, July 10 (fictional)."),
+                        ("D4", "Clarifying questions answered, July 14 (fictional).")):
+            scope.deliver(where, d, "delivered", note, author)
+            scope.deliver(where, d, "accepted", "Operations director confirmed at the July 15 meeting (fictional).", author)
+        asks = (("Explain why the two margin figures differ.", "2026-07-10", "included",
+                 "Covered by D4, the round of clarifying questions.", None),
+                ("The June label on the second chart is wrong.", "2026-07-10", "correction", "Our own labeling mistake on D1 (fictional).", None),
+                ("What should we charge next quarter?", "2026-07-14", "extra", "The page excludes setting prices and a forecast.",
+                 ("declined", "Operations director chose to keep the review as agreed; email of July 15 in the client folder (fictional).", None)))
+    elif engagement == "ENG-201":
+        scope.save_page(where, {
+            "decision": "Decide which service line to offer new clients first.",
+            "decision_owner": "Studio owner at the client (fictional)", "package": "Margin review", "constraints": None,
+            "goals": [{"area": "Service mix", "now": "The studio sells every service to every client.",
+                       "goal": "Know which work leaves the most after delivery costs.", "measure": "gross_margin_pct"}],
+            "deliverables": ["One-page briefing for the owner", "Margin by service line, with the calculation", "One walkthrough with an analyst"],
+            "exclusions": ["A new price list", "Website or marketing work"],
+            "acceptance": "The owner can explain which service leaves the most and what the records cannot show.",
+            "follow_up": "Agree on a review date at the walkthrough."}, author)
+        scope.sign(where, 1, "firm", "Managing partner (fictional)", None, partner, "admin")
+        scope.sign(where, 1, "client", "Studio owner at the client (fictional)",
+                   "One page on which service earns the most, and a call to go through it.", author, "consultant")
+        scope.deliver(where, "D2", "delivered", "Margin table shared with the studio owner, July 9 (fictional).", author)
+        asks = (("Add last year's figures for comparison.", "2026-07-09", "extra", "The page covers this year's records only.",
+                 ("absorbed", "The partner agreed to do it once at no charge; note of July 9 in the client folder (fictional).", 90)),
+                ("Can you also refresh our website pages?", "2026-07-13", "extra", "The page excludes website and marketing work.", None))
+    else:
+        return
+    for text, day, kind, reason, reply in asks:
+        who = "Operations director at the client (fictional)" if engagement == "ENG-101" else "Studio owner at the client (fictional)"
+        rid = scope.request(where, text, who, day, author)["tracker"]["requests"][-1]["id"]
+        scope.sort(where, rid, kind, reason, author)
+        if reply:
+            scope.answer(where, rid, reply[0], reply[1], author, None, reply[2])
+    log(f"{engagement}: fictional kickoff page, tracker and goal view added.")

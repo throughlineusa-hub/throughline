@@ -15,12 +15,12 @@ One interview with the chief operating officer (COO) of a small consulting firm 
 | No formal analytical framework | [Reusable methods](../../methods/services-margin-diagnostic.json): the question, definitions, checks and steps are saved without client data and used again for the next client | Choose the question for the consultant |
 | Client data arrives through shared OneDrive folders | Exports are taken as they arrive, translated through one mapping per client and held whole, with reasons, when they disagree | Connect to OneDrive. A person places files in a local folder |
 | Impact is measured informally, by whether clients come back | An [outcome check](#8-outcome-check): the value before, the result expected and the actual result, kept apart from the client's own target | Prove that the advice caused the change |
-| Clients expect more than the package they bought | Each recommendation names the client's decision owner, the expected benefit as a hypothesis, how it will be checked and its limits; the target is the one the client stated | Track package scope, hours or change requests |
+| Clients expect more than the package they bought | Each recommendation names the client's decision owner, the expected benefit as a hypothesis, how it will be checked and its limits; the target is the one the client stated. [Scope and goals](#9-scope-and-goals) adds a signed kickoff page and tracks what is delivered, left and extra | Set a price, sort a request by itself or prove that expectations improved |
 | Time goes to work that does not win business | Loading, checking, charting and assembling the report run as one repeatable process | Claim hours saved. None has been measured |
 
-**Scope and expectations stay an open need.** It was the frustration the COO described most strongly, and this phase only touches it. A package-scope feature needs its own founder decision and more than one interview.
+**Scope and expectations were the strongest frustration.** The founder [approved a fictional demonstration](../../business/decision-log.md#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view) of one answer to it on December 21, 2026. It still rests on one interview. Show it, then ask what is wrong with it.
 
-## The eight parts
+## The nine parts
 
 ### 1. A second fictional configuration
 
@@ -75,6 +75,35 @@ For the finished fictional engagement ENG-101:
 
 A before-and-after comparison cannot show that the recommendation caused the change. The screen says so.
 
+### 9. Scope and goals
+
+Open **Engagements → Scope and goals**. It has three parts, added after the first eight by a [separate decision](../../business/decision-log.md#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view).
+
+- **Kickoff page.** One printable page: the decision, goals, deliverables, exclusions, when it is complete and the follow-up. The partner signs for the firm. A person records the client's sign-off in the client's own words. A change adds a version that needs both sign-offs again; until then the tracker follows the last agreed version.
+- **Package tracker.** What the client bought, what is delivered and what is left. A person sorts each request as **included**, a **correction of our own work** or **extra**, and gives the reason. An extra reads **not agreed yet** until someone records the answer: agreed separately, swapped for a deliverable, not going ahead or done at no charge. After an agreed change or swap, the tracker asks for a new kickoff page.
+- **Goal view.** Where the client is and wants to be, in their words. If a figure was chosen, the verified first and latest months, the client's stated target and the gap appear beside it.
+
+| Fictional example | ENG-101 | ENG-201 |
+|---|---|---|
+| Bought, delivered, left | 4, 4, 0 | 3, 1, 2 |
+| Requests | 1 included, 1 correction, 1 extra that did not go ahead | 1 extra done at no charge (90 minutes), 1 extra not agreed yet |
+| Gross margin, first and latest month | 45.42%, 39.66% | 52.86%, 52.78% |
+| Client's target and gap | at least 40%, 0.34 points short | none stated, so the gap is not established |
+
+Minutes belong to a request, never to a person, and unknown minutes are not counted as zero. Records are append-only. Only the partner and assigned consultants can record; the reviewer reads; a finished engagement is read-only. It holds no price or invoice and sends nothing.
+
+## File intake plan
+
+The COO reports receiving Word documents, PDFs and Excel sheets. **This is a plan. Only the first row exists today.**
+
+| Format | Likely content (to confirm) | Proposed handling |
+|---|---|---|
+| Excel | Figures | Already read when the layout matches a client mapping. Next: a check that lists what does not match (title rows, merged cells, several sheets, totals mixed with data) before anyone edits the file |
+| Word | Agreements, proposals, notes | Show the text beside an empty kickoff page. A person copies what was agreed. The software fills in nothing |
+| PDF | Agreements or printed reports | Keep the file as a reference beside the kickoff page. Type figures in by hand with a second-person check, or ask the client for the spreadsheet. Reading PDF text needs an added component, so it needs its own decision |
+
+Suggested order: Excel check, Word, then PDF. Fictional files first. Before building, ask the COO which format holds the figures, which holds the agreement and what one messy example looks like, described without sending it.
+
 ## Set it up
 
 ```sh
@@ -98,6 +127,9 @@ python3 -m throughline engagements status
 - [ ] `python3 -m throughline.validation` agrees with the hand-worked answers for both services clients and the property firm.
 - [ ] As `advisory.consultant2`, open `http://127.0.0.1:8765/api/engagements/detail?engagement=ENG-101`: refused, exactly as for `ENG-999`.
 - [ ] As `advisory.partner`, open **Engagements → Fictional Services Co. → Outcome check** and compare it with the table above.
+- [ ] `python3 -m unittest tests.test_scope` passes.
+- [ ] As `advisory.partner`, open **Scope and goals** for each client and compare it with the [table above](#9-scope-and-goals). Print the kickoff page. It should fit one page.
+- [ ] As `advisory.consultant2`, record a request on ENG-201. It must read **Not sorted yet** until you sort it.
 - [ ] Open the July report's **One-page briefing** and print it. It should fit one page.
 - [ ] As `org1.admin`, open a property report: it now has a briefing, direction and target status, and its approved versions are unchanged.
 
@@ -121,12 +153,14 @@ Fictional records on one computer. No live connection, AI, hosting, notification
 | # | Item | Type | Next step |
 |---:|---|---|---|
 | 1 | Four founder questions | Policy | Done December 21, 2026; see [Founder answers](#founder-answers) |
-| 2 | Package scope against client expectations | Customer-reported need | Test the [manual scope card](../../business/engagement-kit.md) and count mismatches, unplanned effort and corrections separately before considering software. |
+| 2 | Package scope against client expectations | Customer-reported need | Fictional [Scope and goals](#9-scope-and-goals) built December 21, 2026. Show the COO, and use the [manual scope card](../../business/engagement-kit.md) for real conversations |
 | 3 | Operators cannot see engagement runs in run health; a failed run still writes a device issue report | Known limitation | Add stage results without client names |
 | 4 | Files are placed in the intake folder by hand | By design | A shared-folder connection needs a founder decision |
 | 5 | Two services clients share one industry profile | Known limitation | Add a mapping per client and a method per repeated question |
 | 6 | Preparation time saved is unknown | Measurement | Record minutes per report version during practice |
+| 7 | Word, PDF and messier Excel files | Customer-reported need | Founder approves the [plan](#file-intake-plan) or changes it |
+| 8 | Workload view per consultant | On hold | Needs more interview information. It would also need a decision, because ThroughLine does not rank or measure individual staff |
 
 ## Tested environment
 
-macOS 26.2 on arm64 (Apple silicon), Python 3.12.7, SQLite 3.45.3, the built-in browser of the Claude desktop app. Both briefings printed to a one-page Letter PDF in Google Chrome; neither was printed on paper. No other environment was tested.
+macOS 26.2 on arm64 (Apple silicon), Python 3.12.7, SQLite 3.45.3, the built-in browser of the Claude desktop app. Both briefings and the ENG-101 kickoff page printed to a one-page Letter PDF in Google Chrome; none was printed on paper. No other environment was tested.
