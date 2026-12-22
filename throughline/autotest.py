@@ -939,7 +939,7 @@ def project_checks(settings):
     no_history = lambda: None if (settings.data / "history.sqlite").is_file() else (  # noqa: E731
         "no history loaded; run python3 -m throughline prepare, then ingest")
     return [
-        command_check("Unit and acceptance tests", ["-m", "unittest", "discover", "-s", "tests"]),
+        command_check("Unit and acceptance tests", ["-m", "unittest", "discover", "-s", "tests"], timeout=1800),  # as in release.py: a laptop in Low Power Mode needs over 10 minutes
         command_check("Fictional batch matches a fresh run", ["-m", "throughline", "check"]),
         command_check("History and dated reports", ["-m", "throughline", "check-history"], skip=no_history),
         command_check("December hand-calculated example", ["scripts/pilot_example.py"]),
