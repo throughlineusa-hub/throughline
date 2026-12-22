@@ -40,14 +40,14 @@ The decision needed comes first, then up to three findings, three charts, review
 
 ### 5. Direction and target status, kept apart
 
-- **Direction** compares the latest month with the month directly before it: Favorable change, Adverse movement, No qualifying change, Unknown or Not assessed. Approved margins: occupancy 2 points, rent collection 1 point. If the month before is held or missing, the answer is Unknown.
+- **Direction** compares the latest month with the month directly before it: Favorable change, Adverse movement, No qualifying change, Unknown or Not assessed. Approved margins: occupancy 2 points, rent collection 1 point, gross margin 5 points. If the month before is held or missing, the answer is Unknown.
 - **Target status** compares the latest value with a target the client stated: Met, Not met, Not established or Unknown.
 
-A measure can improve and still miss its target. Gross margin shows **Not assessed** for direction because its margin [awaits the founder](#open-founder-questions).
+A measure can improve and still miss its target. A one-month fall of 2 to 5 points in gross margin shows No qualifying change here, while the separate three-month check can still raise it as a problem.
 
 ### 6. Recommendation records
 
-Each has a permanent number (REC-0001), every version, a decision owner at the client, an expected benefit labeled a hypothesis, how it will be checked and its limits. Someone other than the author must review it before it reaches the briefing. When evidence is insufficient, the record can be an information request instead.
+Each has a permanent number (REC-0001), every version, a decision owner at the client, an expected benefit labeled a hypothesis, how it will be checked and its limits. Someone other than the author must review it before it reaches the briefing. When evidence is insufficient, the record can be an information request instead. The client's response is Accepted, Accepted with suggestions, Declined or Pending.
 
 ### 7. Corrections and disclosure incidents
 
@@ -57,7 +57,7 @@ An approved report never changes; a correction is a new version.
 |---|---|---|
 | Presentation, Narrative | The person decides and says why | New version; the old one is marked outdated once the new one is approved |
 | Calculation, Source information, Scope | Always | As above, and the report shows **client not yet informed** until a person records who was told, how and when |
-| Access | Always | Opens a disclosure incident listing who opened the report. Close the access, inform the client, then close the incident, in that order |
+| Access | Always | Opens a disclosure incident listing who opened the report. Close the access, tell the client the same day, then close the incident, in that order |
 
 An outdated version cannot be the basis of a client's response to a recommendation. ThroughLine sends nothing by itself.
 
@@ -101,14 +101,16 @@ python3 -m throughline engagements status
 - [ ] Open the July report's **One-page briefing** and print it. It should fit one page.
 - [ ] As `org1.admin`, open a property report: it now has a briefing, direction and target status, and its approved versions are unchanged.
 
-## Open founder questions
+## Founder answers
 
-Each is built on the recommended answer and labeled in the workspace until the founder decides.
+The four questions this phase left open were [answered on December 21, 2026](../../business/decision-log.md#2026-12-21--phase-45-policy-answers).
 
-1. Must the client be told of an access error the same day? Recommended: yes.
-2. Which favorable margin applies to gross margin? Recommended: 2 points. Until then, Not assessed.
-3. What size of slide in gross margin counts as a problem? Recommended: 2 points in total over three months of decline. Shown as proposed.
-4. Should a recommendation record the client's response as Accepted, Declined or Pending? Recommended: yes.
+1. **Access errors:** a person tells the client the same day. The Incidents tab shows the date and marks a late notice.
+2. **Gross margin, favorable change:** at least 5 points against the month before.
+3. **Gross margin, problem:** a fall of 2 points in total over three months of decline.
+4. **Client's response:** Accepted, **Accepted with suggestions**, Declined or Pending. Suggestions are kept in the client's words and shown in the outcome check.
+
+Checks and approved reports made before these answers keep the settings they were made with. Where one used the proposed setting, the briefing says it has since been approved.
 
 ## Limits
 
@@ -118,7 +120,7 @@ Fictional records on one computer. No live connection, AI, hosting, notification
 
 | # | Item | Type | Next step |
 |---:|---|---|---|
-| 1 | Four open founder questions | Policy | Apply each answer, then remove the matching label |
+| 1 | Four founder questions | Policy | Done December 21, 2026; see [Founder answers](#founder-answers) |
 | 2 | Package scope against client expectations | Customer-reported need | Ask about it in further interviews before proposing a feature |
 | 3 | Operators cannot see engagement runs in run health; a failed run still writes a device issue report | Known limitation | Add stage results without client names |
 | 4 | Files are placed in the intake folder by hand | By design | A shared-folder connection needs a founder decision |

@@ -1,6 +1,6 @@
 {
-  "note": "Fictional rule settings for the Phase 4.5 services configuration. The method is the existing monthly range-and-trend test from the property monitoring engine, applied to gross margin. Its size setting is proposed, not approved: the founder was asked on December 21, 2026 whether a gross-margin fall of 2 percentage points in total over three months of decline should count as a problem. Until then every finding it produces says the setting is proposed. A client would set its own after reviewing its history.",
-  "version": "2026-12-21-s1",
+  "note": "Fictional rule settings for the Phase 4.5 services configuration. The method is the existing monthly range-and-trend test from the property monitoring engine, applied to gross margin. The founder approved the 2-point size on December 21, 2026. It is an exercise setting, not a target; a client would set its own after reviewing its history. When any setting or text here changes, raise the version and keep the earlier file in rules-history/: a recorded check is always rebuilt with the version it was made under.",
+  "version": "2026-12-21-s2",
   "rules": [
     {
       "id": "services.gross_margin",
@@ -9,11 +9,11 @@
       "method": "monthly_range",
       "adverse": "down",
       "unit": "%",
-      "status": "proposed",
+      "status": "approved",
       "params": {"baseline_months": 3, "margin": 2, "trend_moves": 3, "long_moves": 5, "long_better": 1, "extreme_margins": 3},
       "text": {
         "calculation": "(Revenue − staff time on client work − subcontractors) ÷ revenue × 100, for each month in the accounting P&L (throughline/sql/services_monthly.sql). Revenue, staff time and subcontractors are reconciled with the job list before any month is used.",
-        "why": "The latest month is lower than every month of the previous {baseline_months} by more than {margin} percentage points, or gross margin fell in each of the last {trend_moves} months by {margin} points or more in total, or it slid by {margin} points or more over {long_moves} months with at most {long_better} small better month. Setting status: proposed, awaiting founder approval.",
+        "why": "The latest month is lower than every month of the previous {baseline_months} by more than {margin} percentage points, or gross margin fell in each of the last {trend_moves} months by {margin} points or more in total, or it slid by {margin} points or more over {long_moves} months with at most {long_better} small better month.",
         "review_next": "Gross margin by service line and the share of revenue from each line at the next delivery."
       }
     }

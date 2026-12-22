@@ -4,7 +4,7 @@
 
 - Agent ID: TL-DATA-006
 - Capability ID: TL-DATA-006
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Originating phase: 4.5
 - Responsible role: Engineer on duty for engagement records
 - Status: Operational
@@ -106,7 +106,7 @@ Exchanges structured requests and results with its dependencies only, as defined
 
 ## Human Oversight
 
-The gross-margin setting is proposed until the founder approves it, and every finding says so.
+The founder approved the gross-margin setting on December 21, 2026. A recorded check is rebuilt with the rule version it was made under.
 
 ## Security and Privacy
 
@@ -130,7 +130,7 @@ Documented, not exposed. Gateway tools that reach this capability are listed in 
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.1.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
 
 ## Continuous Improvement
 
@@ -143,5 +143,5 @@ Before removal: list dependents above, preserve historical evidence and its vers
 ## Known Limitations
 
 - Two pinned fictional clients only.
-- The gross-margin setting is proposed until the founder approves it.
+- A change to the gross-margin setting needs a founder decision and a new rule version.
 - Overhead is not allocated to service lines.

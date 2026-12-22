@@ -1,5 +1,5 @@
 {
-  "registry_version": "2026-12-21.3",
+  "registry_version": "2026-12-21.4",
   "interface_versions": [
     "1"
   ],
@@ -1802,10 +1802,10 @@
       ],
       "limitations": [
         "Two pinned fictional clients only.",
-        "The gross-margin setting is proposed until the founder approves it.",
+        "A change to the gross-margin setting needs a founder decision and a new rule version.",
         "Overhead is not allocated to service lines."
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "interface_version": "1",
       "mcp": {
         "status": "documented, not exposed"
@@ -1965,9 +1965,9 @@
       ],
       "limitations": [
         "Nothing is sent: a person informs the client and records it.",
-        "Same-day notice after an access error is recommended and awaits founder confirmation."
+        "The same day is this computer's date when the incident is opened; an error noticed but not recorded is not counted."
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "interface_version": "1",
       "mcp": {
         "status": "documented, not exposed"
@@ -2067,7 +2067,7 @@
         "Printing uses the browser.",
         "A page that breaks a limit is held, not shortened."
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "interface_version": "1",
       "mcp": {
         "status": "documented, not exposed"
@@ -2117,7 +2117,7 @@
         "Approved margins exist only for occupancy and rent collection.",
         "Compares with the previous month only."
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "interface_version": "1",
       "mcp": {
         "status": "documented, not exposed"
@@ -2194,7 +2194,7 @@
         "Records the client's response only; full decision tracking stays in Phase 5 (TL-CON-003).",
         "Free text is not checked for causal wording in the record itself."
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "interface_version": "1",
       "mcp": {
         "status": "documented, not exposed"
@@ -2297,7 +2297,7 @@
         "A before-and-after comparison cannot show cause.",
         "Demonstration only; outcome measurement stays in Phase 5 (TL-CON-004)."
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "interface_version": "1",
       "mcp": {
         "status": "documented, not exposed"

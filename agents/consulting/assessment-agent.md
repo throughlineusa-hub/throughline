@@ -4,7 +4,7 @@
 
 - Agent ID: TL-CON-009
 - Capability ID: TL-CON-009
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Originating phase: 4.5
 - Responsible role: Engineer on duty for change and target checks
 - Status: Operational
@@ -130,7 +130,7 @@ Documented, not exposed. Gateway tools that reach this capability are listed in 
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.1.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
 
 ## Continuous Improvement
 

@@ -764,8 +764,14 @@ class Store:
         done = {e["event"] for e in events}
         status = ("closed" if "closed" in done else "client informed" if "client_informed" in done
                   else "contained, client not yet informed" if "contained" in done else "open, client not yet informed")
+        # Founder rule (December 21, 2026): the client is told the same day the incident is opened, by this computer's date.
+        def day(stamp):
+            return datetime.fromisoformat(stamp).astimezone().date()
+        told = next((day(e["at"]) for e in events if e["event"] == "client_informed"), None)
+        inform_by = day(row["opened_at"])
         return {**dict(row), "exposure": json.loads(row["exposure"]), "events": events, "status": status,
-                "client_informed": "client_informed" in done}
+                "client_informed": told is not None, "inform_by": inform_by.isoformat(),
+                "late": (told or self._now().astimezone().date()) > inform_by}
 
     def incidents(self, org_id):
         with self._db() as db:

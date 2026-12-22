@@ -882,8 +882,8 @@ class App:
             if s.role != "admin":
                 raise reports.ReportError(403, "the admin or an assigned consultant records the client's response")
             return recommendations.decide(s.folder, b["recommendation"], b["record_version"], b["decision"], b["note"],
-                                          s.user["username"])
-        return self._record(ctx, {"id", "version", "recommendation", "record_version", "decision", "note"}, decide)
+                                          s.user["username"], b["suggestions"])
+        return self._record(ctx, {"id", "version", "recommendation", "record_version", "decision", "note", "suggestions"}, decide)
 
     # ---- Phase 4.5 corrections, targets and disclosure incidents -----------------
     def _exposure(self, space, rid, version=None):
@@ -958,8 +958,8 @@ class App:
         if ctx.query:
             raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
         return {"incidents": self.store.incidents(user["org"]), "can_record": user["role"] == "admin",
-                "policy": "An access error: contain it, tell the client's admin the same day (recommended, awaiting founder "
-                          "confirmation) and record both. Nothing is sent automatically."}
+                "policy": "An access error: contain it, tell the client's admin the same day and record both. Nothing is sent "
+                          "automatically: a person tells the client."}
 
     def incident_event(self, ctx):
         admin = self._org_admin(ctx)

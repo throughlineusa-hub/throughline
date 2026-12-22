@@ -2,6 +2,17 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-21 — Phase 4.5 policy answers
+
+**Owner:** ThroughLine founder. **Basis:** The founder answered the four questions left open by [Phase 4.5](#2026-12-21--phase-45-reusable-engagement-analysis): "1) yes 2) 5 3) Yes 4) Accepted with suggestions".
+
+1. **Access errors: tell the client the same day.** The day is counted from when the incident is opened. The workspace shows the date the client must be told by and marks a notice late when it is not recorded that day. A person tells the client; nothing is sent automatically.
+2. **Gross margin: 5 points is a favorable change.** The founder chose 5 percentage points against the previous consecutive month, not the 2 points recommended. As with occupancy and rent collection, the same size the other way is an adverse movement.
+3. **A falling gross margin is a problem at 2 points in total over three months of decline.** The question named the three-month slide. The same 2-point setting also drives the existing range test (the latest month more than 2 points below every one of the three months before it), as it does for the property measures.
+4. **Client's response: add "Accepted with suggestions".** Read as a fourth response beside Accepted, Declined and Pending. It needs the client's suggestions in writing. It counts as accepted in the outcome check, which shows the suggestions because what was tried may differ from what was recommended.
+
+**Limits and review:** Fictional settings, not client targets. A gross-margin fall of 2 to 5 points in one month shows No qualifying change for direction, while the separate three-month check can still raise it as a problem. Checks and approved reports recorded before these answers keep the settings and labels they were made with. Revisit with a client's own history.
+
 ## 2026-12-21 — Phase 4.5 reusable engagement analysis
 
 **Owner:** ThroughLine founder. **Basis:** The founder authorized Phase 4.5, Reusable Engagement Analysis: "prove ThroughLine can take an unfamiliar client's exports, establish trustworthy measures, find a meaningful problem, produce a defensible report and save the method for reuse, for a consulting firm's engagement as well as for property management." It builds on [Phase 4](#2026-12-21--phase-4-management-reporting-and-analyst-review), the [three-backtest rule](../automation-rule.md), the [agent rule](../agent-rule.md) and the founder's own design questions on favorable change (Q14 to Q18), recommendations (Q35) and corrections (Q36). Context, treated as provisional because the interview notes were partly unclear: a boutique consulting firm's COO said they have no formal analytical framework, receive client data through shared OneDrive folders, measure impact informally, struggle to align clients' expectations with package scope, and would rather spend time winning business than on non-core work. These are customer-reported problems from one discovery interview, not measured results.
@@ -19,7 +30,7 @@ The founder listed eight must-haves and asked that nothing else be built:
 
 **Out of scope:** live integrations, AI or MCP activation, hosting, self-service dashboards, scenario modeling and branding.
 
-**Open founder questions (asked December 21, 2026):** whether the client must be told of an access error the same day; the favorable-change margin for gross margin (recommended: 2 points); the size of a gross-margin slide that counts as a problem (recommended: 2 points in total over three months of decline, labeled proposed until approved); and whether a recommendation records the client's response as Accepted, Declined or Pending. Each is built on the recommended answer and labeled as awaiting the founder.
+**Founder questions, [answered the same day](#2026-12-21--phase-45-policy-answers):** whether the client must be told of an access error the same day; the favorable-change margin for gross margin (recommended: 2 points); the size of a gross-margin slide that counts as a problem (recommended: 2 points in total over three months of decline, labeled proposed until approved); and whether a recommendation records the client's response as Accepted, Declined or Pending. Each was first built on the recommended answer and labeled as awaiting the founder.
 
 **Limits and review:** Local and fictional only. No real client data, cloud AI, external notifications, hosting, scheduled processing or live MCP server. Phase 5 decision tracking stays a written plan; the outcome check here is a single demonstration for one finished fictional engagement. Revisit before a consulting firm's real engagement data, any new KPI or threshold, or any client-facing release.
 

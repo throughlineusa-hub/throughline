@@ -37,7 +37,7 @@ Project work grew from a quarter to almost half of revenue while its own margin 
 
 ### Expected check result at each delivery
 
-The setting is **proposed** (founder question, December 21, 2026): a fall beyond the previous three months by more than 2 points, or three falls in a row totalling 2 points or more.
+The setting was [approved by the founder](../../business/decision-log.md#2026-12-21--phase-45-policy-answers) on December 21, 2026: a fall beyond the previous three months by more than 2 points, or three falls in a row totalling 2 points or more.
 
 | Cutoff | Months | Result | Why |
 |---|---:|---|---|

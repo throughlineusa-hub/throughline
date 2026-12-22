@@ -11,9 +11,9 @@ Founder policy (Q36, December 21, 2026):
 - Categories: Presentation, Narrative, Calculation, Source information, Scope, Access. An Access correction is
   a disclosure incident: someone saw a report they should not have. The report's content is unchanged, so no new
   version is made; the correction completes when the incident closes. The server opens the incident in the
-  accounts database with who viewed the report, from the audit log. Telling the client the same day is the
-  recommended practice awaiting founder confirmation; the incident shows "client not yet informed" until a
-  person records it.
+  accounts database with who viewed the report, from the audit log. The client is told the same
+  day (founder decision, December 21, 2026); the incident shows "client not yet informed" until a person records
+  it, and is marked late after that day.
 
     open (on an approved version) → new version generated → new version approved → [client informed] → complete
 """

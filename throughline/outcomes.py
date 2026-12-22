@@ -42,7 +42,7 @@ def check(folder):
     for report in listing["reports"]:
         for rec in recommendations.for_report(folder, report["id"]):
             current = rec["current"]
-            if current["measure"] is None or current["decision"] != "accepted":
+            if current["measure"] is None or current["decision"] not in recommendations.TAKEN_UP:
                 continue
             base_report = reports.detail(folder, report["id"], current["report_version"])
             baseline = next((r for r in base_report["body"]["performance"] if r["measure"] == current["measure"]), None)
@@ -51,7 +51,8 @@ def check(folder):
             words = f"{assessments.COMPARISONS[current['comparison']]} {current['expected_value']:g}{'%' if (unit or (baseline or {}).get('unit')) == '%' else ''}"
             out.append({
                 "recommendation": rec["id"], "version": current["version"], "action": current["action"],
-                "decision_owner": current["decision_owner"], "measure": current["measure"],
+                "decision_owner": current["decision_owner"], "response": recommendations.DECISIONS[current["decision"]],
+                "suggestions": current["suggestions"], "measure": current["measure"],
                 "label": label or (baseline or {}).get("label") or current["measure"], "unit": unit or (baseline or {}).get("unit"),
                 "baseline": {"period": (baseline or {}).get("period"), "value": (baseline or {}).get("current"),
                              "report": report["id"], "version": current["report_version"], "cutoff": report["cutoff"]},

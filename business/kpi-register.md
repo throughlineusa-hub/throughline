@@ -86,7 +86,7 @@ The [Phase 2 decision](decision-log.md#2026-12-21--phase-2-fictional-kpi-monitor
 
 Under the [Phase 4.5 decision](decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis), a report shows two separate answers beside a measure.
 
-- **Direction:** the latest month against the month directly before it. A favorable change or adverse movement needs at least the approved margin: 2 percentage points for occupancy and 1 point for rent collection. If the earlier month is missing or held, direction is Unknown. Every other measure shows Not assessed until the founder approves a margin.
+- **Direction:** the latest month against the month directly before it. A favorable change or adverse movement needs at least the approved margin: 2 percentage points for occupancy, 1 point for rent collection and [5 points for gross margin](decision-log.md#2026-12-21--phase-45-policy-answers). If the earlier month is missing or held, direction is Unknown. Every other measure shows Not assessed until the founder approves a margin.
 - **Target status:** Met, Not met, Not established or Unknown against a target the client stated. ThroughLine never sets the target.
 
 ### Services measures for the fictional engagements
@@ -98,7 +98,7 @@ Under the [Phase 4.5 decision](decision-log.md#2026-12-21--phase-45-reusable-eng
 | Gross margin | (Revenue − direct cost) ÷ revenue × 100 | The client's own definition is shown beside it when it differs |
 | Service-line margin and share | The same formula per service line; line revenue ÷ total revenue × 100 | Locates a change; does not explain it. Never reported per person |
 
-A fall in gross margin counts as a problem when the latest month is more than 2 points below every one of the three months before it, or falls three months running by 2 points or more in total. This setting is **proposed** and awaits the founder. The [worked answers](../synthetic/services/expected-results.md) show each case.
+A fall in gross margin counts as a problem when the latest month is more than 2 points below every one of the three months before it, or falls three months running by 2 points or more in total. The founder [approved this size](decision-log.md#2026-12-21--phase-45-policy-answers) on December 21, 2026. It is separate from direction: a fall of 2 to 5 points in one month is No qualifying change for direction, yet the three-month check can still raise a problem. The [worked answers](../synthetic/services/expected-results.md) show each case.
 
 ## HappyCo property KPI catalog (provisional)
 

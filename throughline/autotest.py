@@ -778,6 +778,17 @@ def engagement_check(settings):
                 checked = one.json("/api/engagements/outcomes?engagement=ENG-101")[1]["checks"][0]
                 if (checked["actual"]["value"], checked["result"], checked["target"]["status"]) != (39.66, "Met", "Not met"):
                     return "fail", "the outcome check differs from the worked answer", json.dumps(checked["actual"])
+                margin = next(a for a in one.json("/api/reports/detail?" + urllib.parse.urlencode(
+                    {"engagement": "ENG-101", "id": report["id"], "version": 1}))[1]["assessments"] if a["measure"] == "gross_margin_pct")
+                if (margin["direction"]["status"], margin["direction"]["margin"]) != ("No qualifying change", 5):
+                    return "fail", "a 2.82-point fall in gross margin was not judged against the approved 5 points", json.dumps(margin)
+                answer = {"engagement": "ENG-101", "id": report["id"], "version": 1, "recommendation": checked["recommendation"],
+                          "record_version": 1, "decision": "accepted_with_suggestions", "note": "Auto-test (fictional)"}
+                said = [people["advisory.partner"].json("/api/recommendations/decision", method="POST", body={**answer, "suggestions": s})[0]
+                        for s in ("", "Start with one job (fictional).")]
+                kept = one.json("/api/engagements/outcomes?engagement=ENG-101")[1]["checks"][0]["suggestions"]
+                if said != [400, 200] or kept != "Start with one job (fictional).":
+                    return "fail", f"'accepted with suggestions' did not keep the client's words ({said})", str(kept)
                 blocked = [c.json(p)[0] for c in (two, people["org1.admin"]) for p in
                            ("/api/engagements/detail?engagement=ENG-101", page, "/api/engagements/outcomes?engagement=ENG-101")]
                 if set(blocked) - {403, 404}:
@@ -799,7 +810,8 @@ def engagement_check(settings):
             held = orchestrator.run(broken, "SVC-SOUTH", "Auto-test", report_dir=issues)
             if held["status"] != "held" or services.cutoffs(broken):
                 return "fail", "an export that disagrees with the P&L was not held whole", held["message"]
-            return "pass", ("two services clients matched the hand-worked answers; briefing and outcome check opened; another "
+            return "pass", ("two services clients matched the hand-worked answers; briefing and outcome check opened; the "
+                            "approved margin applied and the client's suggestions were kept; another "
                             "consultant and another organization were refused; revoking ended the session; a mismatched "
                             "invoice was held with nothing loaded"), ""
     return ("Engagements: worked answers, isolation, revocation and a mismatched export",

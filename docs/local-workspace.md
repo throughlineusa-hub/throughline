@@ -158,7 +158,7 @@ python3 -m throughline engagements status
 
 `demo` builds two fictional services clients in their own folders, `build/throughline/engagements/ENG-101` and `ENG-201`, and takes the first from exports to an outcome check. `engagements prepare` only places the exports, so you can press **Load and check exports** yourself. Running either again changes nothing already accepted.
 
-As `advisory.partner`, open **Engagements**. **Overview** shows the datasets, findings, client targets and consultant access. **Reports and briefing** works like the Reports tab above, for one engagement. **Outcome check** compares what was expected with what happened. **Methods** lists the reusable definitions and steps. **Incidents** lists access errors and what is still to be done. The [Phase 4.5 guide](phase-4.5/README.md) explains each part, and the [walkthrough](phase-4.5/demo-walkthrough.md) shows it in five minutes.
+As `advisory.partner`, open **Engagements**. **Overview** shows the datasets, findings, client targets and consultant access. **Reports and briefing** works like the Reports tab above, for one engagement. **Outcome check** compares what was expected with what happened. **Methods** lists the reusable definitions and steps. **Incidents** lists access errors, what is still to be done and whether the client was told the same day. The [Phase 4.5 guide](phase-4.5/README.md) explains each part, and the [walkthrough](phase-4.5/demo-walkthrough.md) shows it in five minutes.
 
 ## Capabilities and the registry
 

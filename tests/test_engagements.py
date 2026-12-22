@@ -8,7 +8,9 @@ import tempfile
 import unittest
 from contextlib import closing
 from dataclasses import replace
+from datetime import timedelta
 from pathlib import Path
+from unittest import mock
 from urllib.parse import urlencode
 
 from throughline import (accounts, assessments, autotest, backup, briefing, config, corrections, engagements, methods,
@@ -266,12 +268,20 @@ class Assessments(unittest.TestCase):
         self.assertEqual(self.direction(88, 90), assessments.ADVERSE)
         self.assertEqual(self.direction(97, 96, "collection_pct"), assessments.FAVORABLE)
 
+    def test_gross_margin_needs_five_points_either_way(self):
+        # Founder decision, December 21, 2026: 5 points, not the 2 points first recommended.
+        for now, expected in ((40, assessments.FAVORABLE), (39.99, assessments.NO_CHANGE), (37, assessments.NO_CHANGE),
+                              (30.01, assessments.NO_CHANGE), (30, assessments.ADVERSE)):
+            self.assertEqual(self.direction(now, 35, "gross_margin_pct"), expected, now)
+
     def test_broken_history_is_unknown_and_unapproved_is_not_assessed(self):
         self.assertEqual(self.direction(None, 90), assessments.UNKNOWN)
         self.assertEqual(self.direction(92, None), assessments.UNKNOWN)
         self.assertEqual(self.direction(92, 90, prior="2026-07"), assessments.UNKNOWN)  # a held month is never skipped over
         self.assertEqual(self.direction(92, 90, period="2027-01", prior="2026-12"), assessments.FAVORABLE)
-        self.assertEqual(self.direction(40, 30, "gross_margin_pct"), assessments.NOT_ASSESSED)  # proposed, not approved
+        proposed = assessments.margins()
+        proposed["measures"]["gross_margin_pct"]["status"] = "proposed"
+        self.assertEqual(assessments.direction("gross_margin_pct", 40, 30, "2026-08", "2026-07", proposed)["status"], assessments.NOT_ASSESSED)
         self.assertEqual(self.direction(40, 30, "invented"), assessments.NOT_ASSESSED)
 
     def test_target_status_uses_only_a_stated_target(self):
@@ -317,6 +327,39 @@ class Recommendations(unittest.TestCase):
     def test_information_request_when_evidence_is_insufficient(self):
         rec = self.create({k: FIELDS[k] for k in ("action", "decision_owner", "limitations")}, "information_request")
         self.assertEqual((rec["kind_label"], rec["current"]["expected_benefit"]), ("Information request", None))
+
+    def answered(self, decision, suggestions=None):
+        rec = self.create()
+        recommendations.review(self.north, rec["id"], 1, "services", "analyst", "advisory.reviewer", "reviewed", "")
+        return recommendations.decide(self.north, rec["id"], 1, decision, "Email from the director (fictional)", "advisory.partner", suggestions)
+
+    def test_accepted_with_suggestions_keeps_the_clients_words(self):
+        rec = self.answered("accepted_with_suggestions", "Start with the two largest jobs only.")
+        self.assertEqual((rec["status"], rec["current"]["suggestions"]), ("accepted with suggestions", "Start with the two largest jobs only."))
+        check = next(c for c in outcomes.check(self.north)["checks"] if c["recommendation"] == rec["id"])
+        self.assertEqual((check["response"], check["result"], check["suggestions"]),
+                         ("Accepted with suggestions", "Met", "Start with the two largest jobs only."))
+        page = briefing.build(self.north, RID[JUL], 1)
+        self.assertIn("Accepted with suggestions", [r["response"] for r in page["recommendations"]])
+
+    def test_broken_suggestions_are_refused(self):
+        refused(self, 400, self.answered, "accepted_with_suggestions")  # nothing written down
+        refused(self, 400, self.answered, "declined", "But try something else.")
+        refused(self, 400, self.answered, "accepted_with_suggestions", ["not text"])
+        refused(self, 400, self.answered, "maybe")
+
+    def test_a_report_database_from_before_suggestions_is_upgraded_once(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with closing(reports._db(temp)) as db:
+                current = db.execute("SELECT sql FROM sqlite_master WHERE name='rec_decisions'").fetchone()[0]
+            old = Path(temp) / "old"
+            old.mkdir()
+            with closing(sqlite3.connect(old / "reports.sqlite")) as db:
+                db.executescript(reports.SCHEMA)
+                self.assertNotIn("suggestions", db.execute("SELECT sql FROM sqlite_master WHERE name='rec_decisions'").fetchone()[0])
+            for _ in range(2):
+                with closing(reports._db(old)) as db:
+                    self.assertEqual(db.execute("SELECT sql FROM sqlite_master WHERE name='rec_decisions'").fetchone()[0], current)
 
     def test_broken_records_are_refused(self):
         refused(self, 400, self.create, {**FIELDS, "decision_owner": ""})
@@ -381,6 +424,68 @@ class Corrections(unittest.TestCase):
         store.incident_event("U-301", "ORG-3", inc["id"], "client_informed", "Called the client.")
         self.assertEqual(store.incident_event("U-301", "ORG-3", inc["id"], "closed", "Done.")["status"], "closed")
         refused(self, 404, store.incident_event, "U-101", "ORG-1", inc["id"], "contained", "another firm")
+
+
+    def test_the_client_is_told_the_same_day_or_it_shows_as_late(self):
+        store = accounts.Store(self.root / "accounts.sqlite")
+        inc = store.open_incident("U-301", "ORG-3", "The wrong person saw a report (fictional).", [], "ENG-101", RID[JUL], 1)
+        self.assertFalse(inc["late"])
+        opened = store._now()
+        store._now = lambda: opened + timedelta(days=1)  # deliberately broken: nobody told the client that day
+        self.assertTrue(store.incident("ORG-3", inc["id"])["late"])
+        late = store.incident_event("U-301", "ORG-3", inc["id"], "client_informed", "Called the client a day later.")
+        self.assertTrue(late["late"] and late["client_informed"])
+        store._now = lambda: opened
+        on_time = store.open_incident("U-301", "ORG-3", "Another report was seen (fictional).", [], "ENG-101", RID[JUL], 1)
+        store.incident_event("U-301", "ORG-3", on_time["id"], "client_informed", "Called the client at once.")
+        store._now = lambda: opened + timedelta(days=9)
+        self.assertFalse(store.incident("ORG-3", on_time["id"])["late"])
+
+
+class RuleVersions(unittest.TestCase):
+    """A founder decision changes later checks only; an earlier check keeps the version it was made under."""
+
+    def earlier(self):
+        """ENG-201 as it stood before the decision: its check recorded under the proposed version."""
+        root, _, _ = Shared.copy(self)
+        store = accounts.Store(root / "accounts.sqlite")
+        (root / "before").mkdir()
+        folder = engagements.folder(root / "before", store.user("U-301")["organization"], store.engagement("ORG-3", "ENG-201"), create=True)
+        services_sample.prepare(folder / "intake" / "incoming", "SVC-SOUTH")
+        old = services.load_rules("2026-12-21-s1")
+        with mock.patch.object(services, "load_rules", lambda version=None: old):
+            orchestrator.run(folder, "SVC-SOUTH", "before", report_dir=root / "issues")
+        return folder
+
+    def test_an_earlier_check_is_kept_and_still_proves(self):
+        folder = self.earlier()
+        cutoff = services.cutoffs(folder)[0]
+        before = services.checks(folder, cutoff)
+        self.assertEqual(before[0]["rules_version"], "2026-12-21-s1")
+        self.assertEqual(services.run(folder)["status"], "success")
+        self.assertEqual(services.checks(folder, cutoff), before)
+        self.assertTrue(services.proof(folder, cutoff, before[0]["key"])["matches"])
+        self.assertTrue(services.approved_since("services.gross_margin", "2026-12-21-s1"))
+
+    def test_new_checks_use_the_approved_setting(self):
+        _, north, _ = Shared.copy(self)
+        check = services.checks(north, JUL)[0]
+        self.assertEqual((check["rules_version"], check["body"]["rule"]["status"]), ("2026-12-21-s2", "approved"))
+        self.assertNotIn("proposed", json.dumps(check["body"]))
+        self.assertFalse(briefing.build(north, RID[JUL], 1)["findings"][0]["proposed_setting"])
+
+    def test_broken_a_missing_or_changed_rule_version_stops_the_run(self):
+        folder = self.earlier()
+        cutoff = services.cutoffs(folder)[0]
+        real = services.load_rules
+        with self.assertRaises(services.ChangedEvidence):
+            real("2026-01-01-s0")
+        changed = real("2026-12-21-s1")
+        changed["rules"][0]["params"]["margin"] = 1  # an edited history file must not pass as the original
+        with mock.patch.object(services, "load_rules", lambda version=None: changed if version == "2026-12-21-s1" else real(version)):
+            self.assertEqual(services.run(folder)["status"], "failed")
+            with self.assertRaises(services.ChangedEvidence):
+                services.proof(folder, cutoff, services.checks(folder, cutoff)[0]["key"])
 
 
 class Outcomes(unittest.TestCase):
@@ -477,6 +582,17 @@ class Server(unittest.TestCase):
         first = next(i for i in self.get(partner, "/api/incidents")[1]["incidents"] if i["id"] == made["incident"]["id"])
         self.assertEqual(allowed(first), {True})
 
+    def test_the_client_response_route_keeps_suggestions(self):
+        partner = self.client("advisory.partner")
+        body = {"engagement": "ENG-101", "id": RID[JUL], "version": 1, "recommendation": "REC-0001", "record_version": 1,
+                "decision": "accepted_with_suggestions", "note": "Email from the director (fictional)"}
+        self.assertEqual(self.post(partner, "/api/recommendations/decision", **body, suggestions="")[0], 400)
+        status, page = self.post(partner, "/api/recommendations/decision", **body, suggestions="Try it on one job first.")
+        self.assertEqual(status, 200, page)
+        _, found = self.get(partner, "/api/engagements/outcomes", engagement="ENG-101")
+        self.assertEqual((found["checks"][0]["response"], found["checks"][0]["suggestions"]), ("Accepted with suggestions", "Try it on one job first."))
+        self.assertEqual(self.post(self.client("advisory.reviewer"), "/api/recommendations/decision", **body, suggestions="Not theirs to record.")[0], 403)
+
     def test_verify_methods_and_reviewer_limits(self):
         reviewer = self.client("advisory.reviewer")
         _, found = self.get(reviewer, "/api/reports/detail", engagement="ENG-101", id=RID[JUL], version=1)
@@ -488,6 +604,20 @@ class Server(unittest.TestCase):
         self.assertEqual(self.post(reviewer, "/api/engagements/run", engagement="ENG-201")[0], 403)
         self.assertEqual(self.get(reviewer, "/api/methods")[0], 200)
         self.assertEqual(self.get(self.client("org1.rentals"), "/api/methods")[0], 403)
+
+
+class LiveCheck(unittest.TestCase):
+    def test_the_auto_test_passes_and_reports_a_broken_margin_or_lost_suggestions(self):
+        def outcome():
+            return autotest.engagement_check(config.load())[2]()
+        self.assertEqual(outcome()[0], "pass")
+        unapproved = assessments.margins()
+        unapproved["measures"]["gross_margin_pct"]["margin"] = 2
+        with mock.patch.object(assessments, "margins", lambda *a: unapproved):
+            self.assertEqual(outcome()[:2], ("fail", "a 2.82-point fall in gross margin was not judged against the approved 5 points"))
+        real = recommendations.decide
+        with mock.patch.object(recommendations, "decide", lambda *a: real(*a[:3], "accepted", *a[4:6])):
+            self.assertIn("did not keep the client's words", outcome()[1])
 
 
 class Backup(unittest.TestCase):

@@ -50,7 +50,9 @@ def build(folder, rid, version):
     chosen = (attention + unknown)[:MAX_FINDINGS] or body["findings"][:1]
     findings = [{"id": f["id"], "scope": f["scope"], "title": f["title"], "classification": f["classification_label"],
                  "now": f["current"], "before": f["comparison"], "change": f["change"],
-                 "proposed_setting": f.get("rule_status") == "proposed"} for f in chosen]
+                 "proposed_setting": f.get("rule_status") == "proposed",
+                 "approved_since": f.get("rule_status") == "proposed" and services.approved_since(f["rule"], f["evidence"]["rules_version"])}
+                for f in chosen]
     units = {r["measure"]: "%" if r["unit"] == "%" else f" {r['unit']}" for r in body["performance"]}
     recs = []
     for r in recommendations.reviewed(folder, rid):
@@ -68,7 +70,9 @@ def build(folder, rid, version):
     assessed = body.get("assessments") or assessments.assess(
         [r for r in body["performance"] if not r["measure"].startswith("weekly.")], folder)
     signals = [{"scope": a["scope"], "label": a["label"], "direction": a["direction"]["status"], "target": a["target"]["status"],
-                "text": a["direction"]["text"] if a["direction"]["status"] != assessments.NOT_ASSESSED else a["target"]["text"]}
+                "text": " ".join(part["text"] for part, silent in (
+                    (a["direction"], (assessments.NO_CHANGE, assessments.NOT_ASSESSED)),
+                    (a["target"], (assessments.NOT_ESTABLISHED,))) if part["status"] not in silent)}
                for a in assessed
                if a["direction"]["status"] in (assessments.FAVORABLE, assessments.ADVERSE)
                or a["target"]["status"] not in (assessments.NOT_ESTABLISHED,)][:3]

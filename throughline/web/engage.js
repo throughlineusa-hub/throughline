@@ -203,7 +203,8 @@ async function outcomeView(panel) {
   put(panel, d.checks.map(c => h("section", { class: "card outcome" },
     h("div", { class: "eyebrow" }, `${c.recommendation} version ${c.version} · ${c.label}`),
     h("h2", {}, "Did we get the result we expected?"),
-    h("p", {}, h("b", {}, "Recommendation: "), c.action), h("p", { class: "muted" }, `Decision owner: ${c.decision_owner}. The client accepted it.`),
+    h("p", {}, h("b", {}, "Recommendation: "), c.action), h("p", { class: "muted" }, `Decision owner: ${c.decision_owner}. Client response: ${c.response}.`),
+    c.suggestions ? h("div", { class: "callout review" }, h("b", {}, "The client's suggestions. "), c.suggestions, " What was tried may differ from the recommendation.") : null,
     h("div", { class: "stats" },
       h("div", {}, h("span", {}, "Before"), h("strong", {}, measured(c.baseline.value, c.unit)), h("small", {}, c.baseline.period)),
       h("div", {}, h("span", {}, "Expected (hypothesis)"), h("strong", {}, measured(c.expected.value, c.unit)), h("small", {}, `${c.expected.text} by ${c.expected.period}`)),
@@ -243,7 +244,7 @@ async function showBriefing(side, d, back) {
       h("p", { class: "headline" }, b.headline),
       h("ul", { class: "brief-findings" }, b.findings.map(f => h("li", {}, h("b", {}, f.title), f.scope && !d.engagement ? ` (${f.scope})` : "",
         ". ", f.now && f.before ? `Now ${f.now}, compared with ${f.before}. ${f.change || ""}` : f.now ? `Now ${f.now}; there is no reliable comparison.` : "There is no reliable comparison.",
-        f.proposed_setting ? h("span", { class: "muted" }, " Uses a proposed setting awaiting approval.") : null))),
+        f.proposed_setting ? h("span", { class: "muted" }, f.approved_since ? " Its setting was proposed when this was recorded and has since been approved." : " Uses a proposed setting awaiting approval.") : null))),
       b.definition_note ? h("div", { class: "callout review" }, h("b", {}, "Definitions differ. "), b.definition_note) : null,
       h("div", { class: `brief-charts n${b.charts.length}` }, b.charts.map(specChart)),
       b.signals.length ? h("p", { class: "note" }, b.signals.map(s => `${s.label}${d.engagement ? "" : ` at ${s.scope}`}: ${s.text}`).join(" ")) : null,
@@ -305,24 +306,27 @@ function recordsSection(d, repaint) {
       h("button", { type: "submit", class: "secondary" }, label));
   };
   const card = r => {
-    const c = r.current, note = h("input", { "aria-label": `Note for ${r.id}`, placeholder: "Note", maxlength: 500 });
+    const c = r.current;
     const me = d.can.username, canReview = d.can.review && c.author !== me && !(c.review && c.review.outcome === "reviewed");
     const canDecide = d.can.correct && c.review && c.review.outcome === "reviewed" && ["approved", "archived"].includes(d.state) && !d.superseded_by;
+    const note = h("input", { "aria-label": `Note for ${r.id}`, placeholder: canDecide ? "Who answered and how" : "Note", maxlength: 500 });
+    const suggestions = h("input", { "aria-label": `Client's suggestions for ${r.id}`, placeholder: "Client's suggestions", maxlength: 1000 });
     return h("div", { class: "rec" },
-      h("div", { class: "run-heading" }, h("b", {}, `${r.id} · version ${c.version} · ${r.kind_label}`), h("span", { class: `pill ${c.decision === "accepted" ? "pass" : c.review && c.review.outcome === "reviewed" ? "running" : "waiting"}` }, r.status)),
+      h("div", { class: "run-heading" }, h("b", {}, `${r.id} · version ${c.version} · ${r.kind_label}`), h("span", { class: `pill ${(c.decision || "").startsWith("accepted") ? "pass" : c.review && c.review.outcome === "reviewed" ? "running" : "waiting"}` }, r.status)),
       h("p", {}, c.action), h("p", { class: "muted" }, `Decision owner at the client: ${c.decision_owner}`),
       c.expected_benefit ? h("p", {}, h("b", {}, `${r.benefit_label}: `), c.expected_benefit) : null,
       c.measure ? h("p", { class: "note" }, `Checked by ${(unique.find(([k]) => k === c.measure) || ["", c.measure])[1]}: ${c.comparison === "at_least" ? "at least" : "at most"} ${c.expected_value} in ${c.by_period}.`) : null,
       h("p", { class: "note" }, `Limits: ${c.limitations} Written by ${c.author}, ${when(c.at)}.${c.review ? ` ${c.review.outcome === "reviewed" ? "Reviewed" : "Changes requested"} by ${c.review.reviewer}${c.review.note ? `: ${c.review.note}` : "."}` : ""}`),
-      canReview || canDecide ? h("div", { class: "inline" }, note,
+      c.suggestions ? h("p", {}, h("b", {}, "The client's suggestions: "), c.suggestions) : null,
+      canReview || canDecide ? h("div", { class: "inline" }, note, canDecide ? suggestions : null,
         canReview ? ["reviewed", "changes_requested"].map(o => h("button", { type: "button", class: "secondary", onclick: act("/api/recommendations/review",
           () => ({ recommendation: r.id, record_version: c.version, outcome: o, note: note.value }), "Review recorded.") }, o === "reviewed" ? "Mark reviewed" : "Request changes")) : null,
-        canDecide ? ["accepted", "declined", "pending"].map(o => h("button", { type: "button", class: "secondary", onclick: act("/api/recommendations/decision",
-          () => ({ recommendation: r.id, record_version: c.version, decision: o, note: note.value }), "Client response recorded.") }, `Client: ${o}`)) : null) : null,
+        canDecide ? [["accepted", "accepted"], ["accepted_with_suggestions", "accepted with suggestions"], ["declined", "declined"], ["pending", "pending"]].map(([o, name]) => h("button", { type: "button", class: "secondary", onclick: act("/api/recommendations/decision",
+          () => ({ recommendation: r.id, record_version: c.version, decision: o, note: note.value, suggestions: suggestions.value }), "Client response recorded.") }, `Client: ${name}`)) : null) : null,
       d.can.author ? h("details", {}, h("summary", {}, "Revise (adds a version, needs a new review)"),
         editor(r, "Save as a new version", act("/api/recommendations/revise", e => ({ recommendation: r.id, fields: fields(e.target) }), "New version saved."))) : null,
       r.versions.length > 1 ? h("details", {}, h("summary", {}, `Version history (${r.versions.length})`), table(["Version", "Report version", "Action", "Written", "Response"],
-        r.versions.map(v => [v.version, v.report_version, v.action, `${v.author}, ${when(v.at)}`, v.decision || "—"]), { left: true })) : null);
+        r.versions.map(v => [v.version, v.report_version, v.action, `${v.author}, ${when(v.at)}`, v.decision ? v.decision.replaceAll("_", " ") : "—"]), { left: true })) : null);
   };
   return h("section", {}, h("h3", {}, `Recommendations (${d.records.length})`),
     h("p", { class: "note" }, "Each has a permanent ID and needs a review by someone other than its author before it reaches the briefing. The client decides."),
@@ -377,8 +381,8 @@ async function incidentsView(panel) {
         try { await api("/api/incidents/event", { method: "POST", body: { incident: i.id, event, note: note.value } }); toast("Recorded."); refreshTab(); }
         catch (err) { toast(err.message); } } }, label);
       return h("section", { class: "card" }, h("div", { class: "run-heading" }, h("h3", {}, `${i.id} · ${i.report_id || "report"}${i.engagement_id ? ` · ${i.engagement_id}` : ""}`),
-          h("span", { class: `pill ${i.client_informed ? "pass" : "fail"}` }, i.client_informed ? i.status : "client not yet informed")),
-        h("p", {}, i.summary), h("p", { class: "note" }, `Opened ${when(i.opened_at)}. ${i.status}.`),
+          h("span", { class: `pill ${i.client_informed ? "pass" : "fail"}` }, i.client_informed ? (i.late ? `${i.status}, late` : i.status) : i.late ? "overdue: client not yet informed" : "client not yet informed")),
+        h("p", {}, i.summary), h("p", { class: "note" }, `Opened ${when(i.opened_at)}. ${i.status}. Tell the client by the end of ${i.inform_by}.${i.late ? (i.client_informed ? " The client was told after that day." : " That day has passed.") : ""}`),
         table(["Who opened the report", "Role", "When", "Allowed when the incident opened"], i.exposure.map(x => [x.username || x.user || "unknown", x.role || "—", when(x.at), x.authorized_now ? "Yes" : "No"]), { left: true }),
         i.events.length ? h("ul", {}, i.events.map(e => h("li", {}, `${e.event.replace("_", " ")}: ${e.note} (${e.by}, ${when(e.at)})`))) : null,
         done.has("closed") || !d.can_record ? null : h("div", { class: "inline" }, note, step("contained", "Record contained"), step("client_informed", "Record client informed"), step("closed", "Close")));

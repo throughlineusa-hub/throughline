@@ -101,8 +101,23 @@ def _digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def load_rules(path=RULES):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def load_rules(version=None):
+    """The current rules, or the exact version an earlier check was recorded under."""
+    current = json.loads(RULES.read_text(encoding="utf-8"))
+    if version in (None, current["version"]):
+        return current
+    for path in sorted((RULES.parent / "rules-history").glob("*.json")):
+        earlier = json.loads(path.read_text(encoding="utf-8"))
+        if earlier["version"] == version:
+            return earlier
+    raise ChangedEvidence(f"rule version {version}, used by a recorded check, is no longer available")
+
+
+def approved_since(rule_id, version):
+    """True when a check used a setting that was proposed then and the same setting is approved now."""
+    then = next((r for r in load_rules(version)["rules"] if r["id"] == rule_id), None)
+    now = next((r for r in load_rules()["rules"] if r["id"] == rule_id), None)
+    return bool(then and now and then.get("status") == "proposed" and now.get("status") == "approved" and then["params"] == now["params"])
 
 
 def is_engagement(folder):
@@ -662,12 +677,26 @@ def _evaluate(folder, cutoff, engagement, template, rules):
     return found
 
 
-def _record_checks(folder, engagement, template):
-    rules = load_rules()
-    new = 0
+def _recorded_versions(folder):
+    """Which rule version each recorded check was made under: {(cutoff, rule): version}."""
+    if not (Path(folder) / LEDGER).is_file():
+        return {}
+    with closing(_reader(folder)) as db:
+        return {(r["cutoff"], r["rule"]): r["rules_version"] for r in db.execute("SELECT cutoff, rule, rules_version FROM checks")}
+
+
+def _record_checks(folder, engagement, template, recorded):
+    """Record a check for every cutoff. One already recorded is rebuilt with the rule version it was made under, so
+    a later founder decision applies to new checks and never rewrites an earlier one."""
+    current, new = load_rules(), 0
     with closing(_connect(folder)) as db:
         for (cutoff,) in db.execute("SELECT cutoff FROM batches ORDER BY cutoff").fetchall():
-            for key, rule, kind, title, body in _evaluate(folder, cutoff, engagement, template, rules):
+            found = []
+            for r in current["rules"]:
+                rules = load_rules(recorded.get((cutoff, r["id"])))
+                only = {**rules, "rules": [x for x in rules["rules"] if x["id"] == r["id"]]}
+                found += [(rules, *check) for check in _evaluate(folder, cutoff, engagement, template, only)]
+            for rules, key, rule, kind, title, body in found:
                 digest = _digest(body)
                 row = db.execute("SELECT digest FROM checks WHERE cutoff=? AND key=?", (cutoff, key)).fetchone()
                 if row:
@@ -700,7 +729,8 @@ def proof(folder, cutoff, key):
     if found is None:
         raise LookupError("no such recorded check")
     info = marker(folder)
-    rebuilt = {k: b for k, _, _, _, b in _evaluate(folder, cutoff, info["id"], methods.load(info["method"]), load_rules())}
+    rebuilt = {k: b for k, _, _, _, b in _evaluate(folder, cutoff, info["id"], methods.load(info["method"]),
+                                                        load_rules(found["rules_version"]))}
     if key not in rebuilt or _digest(rebuilt[key]) != found["digest"]:
         raise ChangedEvidence("the recorded check does not match a rebuild from the verified records")
     return {"matches": True, "digest": found["digest"], "body": found["body"], "engine": found["engine"]}
@@ -730,9 +760,9 @@ def _copy(folder, target, with_ledger):
             src.backup(dst)
 
 
-def _apply(folder, client, engagement, template):
+def _apply(folder, client, engagement, template, recorded):
     added = _load(folder, client)
-    new = _record_checks(folder, engagement, template)
+    new = _record_checks(folder, engagement, template, recorded)
     return added, new
 
 
@@ -790,6 +820,7 @@ def run(folder, actor="Terminal"):
             return summary_run(folder, run_id)
 
         before = _content(folder)
+        recorded = _recorded_versions(folder)  # an empty scratch ledger must reach the same checks, versions included
         expected = None
         with TemporaryDirectory(prefix="ThroughLine engagement backtest ") as temp:
             scratch, saved = Path(temp) / "scratch", Path(temp) / "saved"
@@ -801,7 +832,7 @@ def run(folder, actor="Terminal"):
                 problem = None
                 prior = _content(sandbox)
                 try:
-                    added, _ = _apply(sandbox, client, engagement, template)
+                    added, _ = _apply(sandbox, client, engagement, template, recorded)
                     after = _content(sandbox)
                     if key == "scratch":
                         problem = "; ".join(hand_check(sandbox, client)) or None
@@ -826,7 +857,7 @@ def run(folder, actor="Terminal"):
         if now["digest"] != before["digest"] or now.get("raw") != before.get("raw"):
             return finish("failed", "The ledger changed while the backtests ran; nothing was written.", "Run again.")
         try:
-            added, new = _apply(folder, client, engagement, template)
+            added, new = _apply(folder, client, engagement, template, recorded)
         except (LedgerError, ValueError, KeyError, sqlite3.Error, OSError) as exc:
             return finish("failed", f"The live step stopped: {exc}. Earlier records are unchanged.", "Run again.")
         if _content(folder)["digest"] != expected:

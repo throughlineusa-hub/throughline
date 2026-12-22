@@ -255,6 +255,7 @@ The founder [authorized reusable engagement analysis](../business/decision-log.m
 - **Improved is not the same as good enough.** September's 39.66% beat the expected 38% and still missed the client's 40% target.
 - **A dip is not a fall.** An early version titled a chart "gross margin fell" for the second client, whose margin moved 0.08 points. The title now follows the verified check.
 - **Test an upgrade on a copy of the real file.** The accounts upgrade passed on a new database and failed on a copy of the live one, because an earlier phase had stored a table name in quotation marks. It rolled back cleanly and now has a test for both histories.
+- **A new rule does not rewrite an old answer.** When the founder approved the gross-margin settings, checks already recorded kept the version they were made under. Later checks use the new one.
 
 1. **Richard:** Run the [demo walkthrough](../docs/phase-4.5/demo-walkthrough.md) once on your own and time it. Which sentence would the operating lead challenge first?
 2. **Lloyd:** In [the engagement tests](../tests/test_engagements.py), find the case that refuses a method containing an amount. What other client detail could slip into a method?

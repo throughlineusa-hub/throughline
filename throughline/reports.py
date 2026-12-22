@@ -132,6 +132,14 @@ def _db(folder):
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
     db.executescript(SCHEMA)
+    # Added December 21, 2026: the client's words for "accepted with suggestions". Earlier rows stay as recorded.
+    if "suggestions" not in [r["name"] for r in db.execute("PRAGMA table_info(rec_decisions)")]:
+        try:
+            db.execute("ALTER TABLE rec_decisions ADD COLUMN suggestions TEXT CHECK (suggestions IS NULL OR "
+                       "(decision = 'accepted' AND length(suggestions) BETWEEN 5 AND 1000))")
+        except sqlite3.OperationalError as exc:
+            if "duplicate column" not in str(exc):  # another request added it first
+                raise
     return db
 
 

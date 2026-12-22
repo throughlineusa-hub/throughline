@@ -4,7 +4,7 @@
 
 - Agent ID: TL-GOV-005
 - Capability ID: TL-GOV-005
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Originating phase: 4.5
 - Responsible role: Engineer on duty for corrections
 - Status: Operational
@@ -110,7 +110,7 @@ Exchanges structured requests and results with its dependencies only, as defined
 
 ## Human Oversight
 
-A person informs the client. Same-day notice after an access error is the recommended rule and awaits the founder.
+A person informs the client. After an access error the client is told the same day (founder decision, December 21, 2026); a late notice is marked.
 
 ## Security and Privacy
 
@@ -134,7 +134,7 @@ Documented, not exposed. Gateway tools that reach this capability are listed in 
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.1.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
 
 ## Continuous Improvement
 
@@ -147,4 +147,4 @@ Before removal: list dependents above, preserve historical evidence and its vers
 ## Known Limitations
 
 - Nothing is sent: a person informs the client and records it.
-- Same-day notice after an access error is recommended and awaits founder confirmation.
+- The same day is this computer's date when the incident is opened; an error noticed but not recorded is not counted.

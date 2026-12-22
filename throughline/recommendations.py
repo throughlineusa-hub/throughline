@@ -9,9 +9,10 @@ Founder policy (Q35, December 21, 2026):
 - A recommendation, including one added after the report was approved, needs its own independent review: the
   reviewer is a different person from the author. Only a reviewed version reaches the briefing or the client.
 - When the evidence is insufficient, only an information request is allowed: it asks for data, not for action.
-- A client response (Accepted / Declined / Pending) can only be recorded against a reviewed version, and never
-  against an outdated report version (correction policy 36C). These three answers are proposed to the founder;
-  decision tracking itself stays in Phase 5.
+- A client response (Accepted / Accepted with suggestions / Declined / Pending) can only be recorded against a
+  reviewed version, and never against an outdated report version (correction policy 36C). "Accepted with
+  suggestions" keeps the client's suggestions in writing (founder decision, December 21, 2026). Decision tracking
+  itself stays in Phase 5.
 
 Records live in reports.sqlite beside the report. They never change a report's content or its fingerprint.
 """
@@ -22,7 +23,8 @@ from contextlib import closing
 from . import corrections, reports
 
 KINDS = {"recommendation": "Recommendation", "information_request": "Information request"}
-DECISIONS = {"accepted": "Accepted", "declined": "Declined", "pending": "Pending"}
+DECISIONS = {"accepted": "Accepted", "accepted_with_suggestions": "Accepted with suggestions", "declined": "Declined", "pending": "Pending"}
+TAKEN_UP = ("accepted", "accepted_with_suggestions")  # both count as accepted in the outcome check
 HYPOTHESIS = "Expected benefit (hypothesis, not a promised or measured result)"
 # Who writes and who reviews, by configuration. The reviewer must also be a different person from the author.
 AUTHORS = {"property": ("analyst",), "services": ("admin", "consultant")}
@@ -166,13 +168,20 @@ def review(folder, rec, version, profile, role, actor, outcome, note):
     return get(folder, rec)
 
 
-def decide(folder, rec, version, decision, note, actor):
+def decide(folder, rec, version, decision, note, actor, suggestions=None):
     """Record the client's response. A person records it; ThroughLine never decides and never contacts anyone."""
     if decision not in DECISIONS:
-        _error(400, "the client's response is accepted, declined or pending")
+        _error(400, "the client's response is accepted, accepted with suggestions, declined or pending")
     note = str(note or "").strip()
     if not 3 <= len(note) <= 500:
         _error(400, "say who at the client answered, how and when (3 to 500 characters)")
+    if suggestions is not None and not isinstance(suggestions, str):
+        _error(400, "write the client's suggestions as text")
+    suggestions = (suggestions or "").strip()
+    if decision == "accepted_with_suggestions" and not 5 <= len(suggestions) <= 1000:
+        _error(400, "write down what the client suggested (5 to 1,000 characters)")
+    if decision != "accepted_with_suggestions" and suggestions:
+        _error(400, "suggestions belong to the response 'accepted with suggestions'")
     found = get(folder, rec)
     item = next((v for v in found["versions"] if v["version"] == version), None)
     if item is None:
@@ -188,8 +197,8 @@ def decide(folder, rec, version, decision, note, actor):
     if report["state"] not in ("approved", "archived"):
         _error(409, "the client decides on an approved report; this version is not approved yet")
     with closing(reports._db(folder)) as db, db:
-        db.execute("INSERT INTO rec_decisions (rec_id, version, decision, recorded_by, note, at) VALUES (?,?,?,?,?,?)",
-                   (rec, version, decision, actor, note, reports._now()))
+        db.execute("INSERT INTO rec_decisions (rec_id, version, decision, recorded_by, note, at, suggestions) VALUES (?,?,?,?,?,?,?)",
+                   (rec, version, "accepted" if suggestions else decision, actor, note, reports._now(), suggestions or None))
     return get(folder, rec)
 
 
@@ -203,9 +212,12 @@ def get(folder, rec):
             reviews = [dict(r) for r in db.execute("SELECT outcome, reviewer, reviewer_role, note, at FROM rec_reviews "
                                                   "WHERE rec_id=? AND version=? ORDER BY id", (rec, v["version"]))]
             v["reviews"], v["review"] = reviews, reviews[-1] if reviews else None
-            v["decisions"] = [dict(r) for r in db.execute("SELECT decision, recorded_by, note, at FROM rec_decisions "
+            v["decisions"] = [dict(r) for r in db.execute("SELECT decision, recorded_by, note, at, suggestions FROM rec_decisions "
                                                           "WHERE rec_id=? AND version=? ORDER BY id", (rec, v["version"]))]
+            for d in v["decisions"]:
+                d["decision"] = "accepted_with_suggestions" if d["suggestions"] else d["decision"]
             v["decision"] = v["decisions"][-1]["decision"] if v["decisions"] else None
+            v["suggestions"] = v["decisions"][-1]["suggestions"] if v["decisions"] else None
             v["report_outdated"] = corrections.superseded(db, row["report_id"], v["report_version"]) is not None
     last = versions[-1]
     if last["review"] is None:
