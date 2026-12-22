@@ -34,7 +34,7 @@ Show the [fictional scope card](../../discovery/scope-card.md) separately from t
 3. Which part of this would you not trust, and what would you check?
 4. What would have to be true for you to try it on one engagement?
 
-Keep answers in approved storage outside this project, without names or client details. Bring back only coded themes ([interview guide](../../discovery/interview-guide.md)).
+Keep answers in approved storage outside this project, without names or client details. Bring back only coded themes.
 
 ## If they ask
 

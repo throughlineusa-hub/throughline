@@ -10,7 +10,7 @@
 - Status: Operational
 - Implementation reference: [`throughline/methods.py`](../../throughline/methods.py), [`methods/services-margin-diagnostic.json`](../../methods/services-margin-diagnostic.json), [`methods/property-operations-review.json`](../../methods/property-operations-review.json)
 - Last verified: 2026-12-21 by the unit tests, auto-test and release check
-- Business authority: [2026-12-21--phase-45-reusable-engagement-analysis](../../business/decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis), [where-the-approach-applies](../../business/product-overview.md#where-the-approach-applies)
+- Business authority: [2026-12-21--phase-45-reusable-engagement-analysis](../../business/decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis), [your-analyst-or-an-extension-of-your-analytical-team](../../business/product-overview.md#your-analyst-or-an-extension-of-your-analytical-team)
 
 This is a ThroughLine capability specification under the [agent rule](../../agent-rule.md) and [agent standard](../agent-standard.md). It is not an AI subagent and grants no permission.
 
@@ -68,7 +68,7 @@ The roles listed with each operation above, enforced on the server for every req
 ## Business Rules
 
 - [2026-12-21--phase-45-reusable-engagement-analysis](../../business/decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis)
-- [where-the-approach-applies](../../business/product-overview.md#where-the-approach-applies)
+- [your-analyst-or-an-extension-of-your-analytical-team](../../business/product-overview.md#your-analyst-or-an-extension-of-your-analytical-team)
 
 ## Execution Procedure
 

@@ -1,6 +1,6 @@
 # ThroughLine | Blind Spot Review
 
-**Version:** 1.1 · **Revision date:** December 21, 2026 · **Status:** Fictional demonstration
+**Version:** 1.2 · **Revision date:** December 22, 2026 · **Status:** Fictional demonstration
 
 ## Revenue rose 55%. What did that hide?
 

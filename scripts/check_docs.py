@@ -10,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDES = [
+    ("summary", "business/executive-summary.md", "business/ThroughLine-Executive-Summary.pdf", "1"),
     ("product", "business/product-overview.md", "business/ThroughLine-Company-Overview.pdf", "2"),
     ("review", "business/blind-spot-review.md", "business/ThroughLine-Blind-Spot-Review.pdf", "1"),
     ("consulting", "business/consulting-firms.md", "business/ThroughLine-Consulting-Firms.pdf", "1"),
@@ -87,8 +88,14 @@ def check_commercial(docs, errors):
     rules = docs["AGENTS.md"]
     if "business/executive-summary-property-management.md" in docs:
         errors.append("Retired property proposal must not be published")
+    if "discovery/interview-guide.md" in docs:
+        errors.append("The interview guide was removed; the founder uses their own")
+    sample = docs.get("business/kickoff-page-sample.md", "")
+    if "Fictional sample" not in sample or "$" in sample:
+        errors.append("business/kickoff-page-sample.md: label it fictional and keep prices out")
     # Only the hand-checked fictional case contains dollar amounts.
-    amounts = {"review": ["$60,000", "$93,000"],
+    monthly = ["$60,000", "$65,000", "$73,000", "$78,000", "$86,000", "$93,000"]
+    amounts = {"review": ["$60,000", "$93,000"], "product": monthly, "consulting": monthly,
                "analyst": ["$93,000", "$41,700", "$51,300", "$20,250", "$31,050"]}
     for key, name, _, _ in GUIDES:
         text = docs[name]
@@ -98,6 +105,10 @@ def check_commercial(docs, errors):
             errors.append(f"{name}: check version and single discovery invitation")
         if key == "security" and "IT draft — hosting undecided" not in text:
             errors.append(f"{name}: mark unresolved hosting")
+        if key == "summary" and not all(value in text for value in ("Fictional", "| 55% | 2.24 points | 12.03 points |")):
+            errors.append(f"{name}: check fictional figures against the services hand answers")
+        if key in ("product", "consulting") and not ("Fictional" in text and "| 45.42% | 43.31% | 41.15% | 38.01% | 36.21% | 33.39% |" in text):
+            errors.append(f"{name}: check the fictional chart against the services hand answers")
         if key == "review" and not all(value in text for value in
                 ("Fictional", "52.92% | 55.16%", "45.42% | 33.39%", "12.03 percentage points")):
             errors.append(f"{name}: check fictional margins against the services hand answers")
@@ -275,9 +286,9 @@ def check_system_integrity(docs, files, errors):
         if path not in files:
             errors.append(f"System inventory: missing {label} at {path}")
 
-    publications = GUIDES + [
+    # The sample kickoff page sits after the consulting page in the PDF registry.
+    publications = GUIDES[:4] + [("kickoff", "business/kickoff-page-sample.md", "business/ThroughLine-Kickoff-Page-Sample.pdf", "1")] + GUIDES[4:] + [
         ("technical", "business/technical-background.md", "business/ThroughLine-Technical-Background.pdf", "12"),
-        ("interview", "discovery/interview-guide.md", "discovery/ThroughLine-Interview-Guide.pdf", "2"),
     ]
     pdf_main_path = ROOT / system_components["PDF template registry"]
     if pdf_main_path.is_file():
@@ -289,7 +300,7 @@ def check_system_integrity(docs, files, errors):
     expected_pdf_paths = {pdf for _, _, pdf, _ in publications}
     actual_pdf_paths = {path for path in files if path.endswith(".pdf")}
     if actual_pdf_paths != expected_pdf_paths:
-        errors.append("Publication inventory: expected five audience guides and two internal PDFs")
+        errors.append("Publication inventory: expected six audience guides, one sample and one IT document")
 
     rules = docs[VERIFY].lower()
     if "information systems manager" not in rules or "source-of-truth register" not in rules:

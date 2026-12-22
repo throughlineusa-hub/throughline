@@ -2,6 +2,19 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-22 — PDF update: stronger value, clearer audiences
+
+**Owner:** ThroughLine founder. **Basis:** The founder asked how to make the PDFs better, then answered the recommendations: "Yes please amplify the value proposition as well", "Executive summary: Please only have relevant information", "Product Overview: Do recommendations", "KickOff Page: DO recommendation", "Interview Guide: Dont worry about an interview guide I already have one so delete it" and "Tech Background: this document is specifially for IT, no regular people".
+
+1. **Client-facing PDFs.** The Executive Summary, Company Overview and consulting version open with “Better decisions. Fewer blind spots.”, show one fictional finding as a chart or figures, keep the caveats in one short section and end with the one invitation. Every client-facing PDF, including the Blind Spot Review and Analyst Guide, prints the month, not a revision number or status. The Markdown keeps version, date and status, and internal or draft documents still print them.
+2. **Executive Summary.** A new one-page [Executive Summary](executive-summary.md) for a firm's owner or partner covers the current offer only. The retired $1,000 property pilot stays retired; this is not that document.
+3. **Product Overview.** The two-page [Company Overview](product-overview.md) is updated, and the one-page [consulting version](consulting-firms.md) is rewritten.
+4. **Kickoff page.** A polished one-page [fictional sample](kickoff-page-sample.md) shows the package, dates and what happens with extra requests. The workspace's printed page gains the same parts.
+5. **Interview guide removed.** The founder uses their own. Interview notes stay in approved storage outside this project, and only coded themes and counts come back.
+6. **Technical Background is for IT readers only.** It assumes technical knowledge and says what runs today, what is proposed and what is undecided. Do not send it to a business reader.
+
+**Limits and review:** Every example is fictional. No price, growth, return or time saving is promised. The review fee, the first-call range and a fee credit are still open. The Technical Background is a design, not proof of a hosted or certified service, and the [IT security draft](it-security.md) still waits for a hosting decision. Revisit after the consulting firm's COO reacts to the one-page version and the sample.
+
 ## 2026-12-22 — Packages side by side, coverage and hours on extra requests
 
 **Owner:** ThroughLine founder. **Basis:** The founder asked for four additions to [engagement scope](#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view), built "with the idea that interview data will get added onto this so build a good foundation". The need still rests on [one provisional interview](brief.md#current-discovery-interviews).
@@ -10,7 +23,7 @@ Record approved decisions about ThroughLine here. For each entry, give the date,
 2. **Choose.** The client's choice fills in the kickoff page, and the client signs off on what is excluded.
 3. **Cover.** When a request falls outside the client's package, show which package would have covered it.
 4. **Count hours.** Record hours on extra requests so the firm can see what scope creep costs it. Hours belong to a request, never to a person.
-5. **Built to change.** Packages are data in one file. Each line says whether it is our assumption, customer-reported or a founder decision. Only coded themes and interview counts go in; [interview notes stay in approved storage](../discovery/interview-guide.md#capture-one-decision-per-interview). A signed page keeps the packages it was signed against.
+5. **Built to change.** Packages are data in one file. Each line says whether it is our assumption, customer-reported or a founder decision. Only coded themes and interview counts go in; interview notes stay in approved storage outside this project. A signed page keeps the packages it was signed against.
 6. **AI agent: not decided.** The founder thinks one might be useful, has not asked an interviewee about it and will ask in the next interview. Nothing is built or activated.
 
 **Limits and review:** Fictional data only. The three example packages and their contents are ThroughLine's assumption, not an offer and not something a firm confirmed. The screen shows hours, not money, because no hourly rate has been approved. Revisit the package contents after each interview, and the AI question after the next one.
@@ -317,7 +330,7 @@ Keep the [feature guide](mvp-skeleton.md) clear about what runs, what requires a
 
 **Owner:** ThroughLine founder. **Basis:** Founder direction on whom to interview.
 
-**Historical scope, superseded December 19.** Retain the interview method: start with the firm, then follow one recurring problem to a decision. The [guide](../discovery/interview-guide.md) asks how people do the work before proposing a solution.
+**Historical scope, superseded December 19.** Retain the interview method: start with the firm, then follow one recurring problem to a decision. The interview guide ([removed December 22, 2026](#2026-12-22--pdf-update-stronger-value-clearer-audiences)) asked how people did the work before proposing a solution.
 
 **Limits and review:** There were no interview findings in this entry. Review the [current scope](brief.md#current-discovery-interviews) when the firm identifies who can change the workflow.
 
@@ -333,7 +346,7 @@ Measure process steps, not individual staff performance. A ThroughLine analyst v
 
 **Owner:** ThroughLine founder. **Basis:** Founder approval of the stakeholder formats, contact details and publishing process.
 
-Use a two-page [Product Overview](product-overview.md) and a 12-page [Technical Background](technical-background.md). Label fictional examples, protect identities, and include version, revision date, status and the shared contact line: Richard Casimir and Lloyd Walter · throughlineusa@gmail.com. Keep client records and raw interviews out of the project, including documents loaded as AI instructions.
+**Printed revision labels on client-facing PDFs superseded [December 22, 2026](#2026-12-22--pdf-update-stronger-value-clearer-audiences).** Use a two-page [Product Overview](product-overview.md) and a 12-page [Technical Background](technical-background.md). Label fictional examples, protect identities, and include version, revision date, status and the shared contact line: Richard Casimir and Lloyd Walter · throughlineusa@gmail.com. Keep client records and raw interviews out of the project, including documents loaded as AI instructions.
 
 Keep the [PDF generation tools](../scripts/pdf/README.md) with the editable text so a later revision can be reproduced and checked. Commit verified changes locally and push only on explicit request.
 

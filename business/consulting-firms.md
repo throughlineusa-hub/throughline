@@ -1,26 +1,32 @@
 # ThroughLine | For consulting firms
 
-**Version:** 1.0 · **Revision date:** December 21, 2026 · **Status:** Service introduction
+**Version:** 2.0 · **Revision date:** December 22, 2026 · **Status:** Service introduction
 
-## Where does the package end?
+## Better decisions. Fewer blind spots.
 
-Your client wants a recommendation. Your team agreed to a diagnostic. By the second revision, nobody is sure whether a new forecast was part of the deal.
+> An analyst behind your team, one client question at a time.
 
-### Start with the decision
+We check the numbers, find what they leave out and hand you a page you can defend. Your consultants stay with the client.
 
-We help your team write down the decision, the evidence needed, the deliverable and the limits in language your client can repeat back. If expectations differ, resolve that before spending time on analysis.
+### What your client’s report might not say
 
-### Put extra hands on a defined task
+**Fictional example.** A client’s report showed margin improving. It left out subcontractors.
 
-You keep the client relationship. We can check an approved export, compare definitions and look for a pattern your team may have missed. A human analyst explains the evidence and the unanswered questions.
+| 2026 | Jan | Feb | Mar | Apr | May | Jun |
+|---|---:|---:|---:|---:|---:|---:|
+| Monthly revenue | $60,000 | $65,000 | $73,000 | $78,000 | $86,000 | $93,000 |
+| Margin after all delivery costs | 45.42% | 43.31% | 41.15% | 38.01% | 36.21% | 33.39% |
 
-### Keep the work inside the agreement
+### What your firm gets
 
-**Fictional example.** A margin review shows that outside delivery costs rose. Your client asks for a pricing forecast. You can show what the review established and agree separately whether a forecast is worth doing.
+- **An answer you can defend.** A one-page briefing with the source and calculation behind every finding.
+- **A clear edge to the package.** One page, agreed up front: what’s included, what isn’t and what happens when the client asks for more.
+- **Your client stays yours.** You keep the relationship and present the work.
+- **A method you keep.** We write down how to repeat the check, without any client’s records in it.
 
-### Leave a method your team can use
+### How it starts
 
-Agree upfront what your team will receive: a one-page briefing, the supporting checks and a walkthrough. We can document how to repeat the check without carrying a client's records into another engagement.
+A free discovery call and a short, free readiness check. Then a paid Blind Spot Review of one decision. We agree on scope, price, data access and security in writing first. Records can show what changed, not always why. If they can’t support an answer, we tell you.
 
 **Schedule a discovery call.**
 

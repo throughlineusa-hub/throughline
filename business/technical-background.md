@@ -1,24 +1,24 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.16 · **Revision date:** December 21, 2026 · **Status:** Internal design
+**Version:** 0.17 · **Revision date:** December 22, 2026 · **Status:** For IT reviewers
 
-ThroughLine helps small businesses across industries use existing records to decide where work slows down, what to change and whether it helped. Property-management work can cover residential, commercial, mixed-use and association portfolios.
+This document describes ThroughLine’s data flows, trust boundaries, controls and failure handling for IT and security reviewers.
 
-The offline demonstration turns fictional repair histories and property totals into charts and tables. A practice administrator can run and check three dated reports in the local Automation Center, then review rules-based alerts in a local Alert Center and rebuild any result with Verify this finding. A local intake step translates fictional spreadsheet exports, holds a bad delivery whole with reasons and runs the checks, reports and alerts in one recorded step. It accepts only fictional files from a folder on the same computer and keeps the last verified reports available on failure. Live connections and artificial intelligence (AI) integrations are proposed. A subscriber platform is planned after the pilot.
+It assumes working knowledge of relational data, access control and release management. Section numbers follow the build, test and acceptance sequence. Nothing here authorizes a connection, an account or a transfer of client records. The prototype is single-host, uses fictional data only and is not production-certified.
 
-### A weekly example
+### Implementation status
 
-**Fictional example.** A manager asks whether assigned repairs need earlier follow-up.
+Treat each section as a proposed design unless the text describes the fictional demonstration.
 
-**What needs attention?** Three rental repairs took 8, 10 and 28 hours. A fourth request is still open. A fifth was canceled. The middle completion time of 10 hours says nothing about the open request.
+**What runs today.** A web server bound to the loopback interface, with separate database files per organization and per engagement. Salted scrypt password hashes, optional time-based one-time codes, a 15-minute lockout after five failed sign-ins, and HttpOnly, SameSite=Strict session cookies. File intake, reconciliation, rules-based monitoring and versioned reports run on demand.
 
-**What evidence supports a decision?** The 28-hour repair took four hours to assign. Another 20 passed before the first visit. Check access and scheduling with staff before proposing a reminder.
+**What is proposed.** Read-only source connectors, on-premises AI drafting, external cloud requests for cleared public material, separate environments and a hosted client workspace. None is active.
 
-**How would we judge a change?** Compare similar requests over equal periods. Check whether completion time falls without more open or reopened repairs. A comparison alone cannot prove the cause.
+**What is undecided.** Hosting and jurisdiction, encryption and key ownership, identity provider, subprocessors, recovery objectives and retention periods. The IT security draft tracks these decisions.
 
-### Who stands behind the analysis
+### Processing boundary
 
-Our hybrid model uses cloud services for approved external work and local AI for internal analysis. Private findings stay out of cloud AI. A ThroughLine analyst checks every finding and can finish without AI. The client decides what to change.
+The hybrid model separates external work from internal analysis. Cloud services may receive only cleared external material. Client records, private findings, prompts and drafts stay on approved local infrastructure. Reviewed, versioned calculations produce every number. An analyst approves each release, and the workflow completes without AI.
 
 ---
 
@@ -44,33 +44,33 @@ Our hybrid model uses cloud services for approved external work and local AI for
 | [3.3 Acceptance environment](#33-acceptance-environment) | 12 |
 | [3.3.1 Production configuration](#331-production-configuration) | 12 |
 
-### Can we trust the first visit times?
+### Worked example used throughout
 
-**Fictional example.** More repairs lack visit times, yet the missing share fell. Page 5 explains why. Page 8 traces results to events. Page 10 shows how counting a reassignment twice can hide a gap.
+**Fictional example.** In a maintenance event log, the count of missing visit times rises while the rate falls. Page 5 calculates both. Page 8 traces a result to its events. Page 10 shows how a one-to-many join corrupts the denominator.
 
 ---
 
 ## 1. Document scope
 
-Start with a decision an owner or manager can make. Define the unit of work, the evidence available by the deadline and what a useful change would look like. Measure the process without ranking employees.
+Approved records enter, and analyst-reviewed aggregates leave. This document covers the components, controls and environments between those two points. The unit of analysis is a process step, never an employee.
 
-### Two ways an investigation starts
+### System boundary
 
-**A leader brings a question.** **Fictional example.** A retailer asks when to reorder. Compare stock counts with delivery dates. Test an earlier order and check days out of stock alongside unsold inventory.
+**In scope.** Ingestion, field mapping, reconciliation, calculation, access control, analyst review, release, retention, recovery, and development and test controls.
 
-**A review exposes a problem.** **Fictional example.** A design firm reports faster delivery, but late projects are still open. Check all projects due, then test earlier scope reviews. Track on-time delivery and rework.
+**Out of scope.** Writing to client systems, tenant screening, eviction, decisions about an individual tenant or unit owner, employee ranking, contract terms and pricing.
 
 ### What the engagement delivers
 
 | Deliverable | What the client can verify |
 |---|---|
-| Agreed measures | The goal, source, calculation, period and exclusions for each measure. Staff confirm what each field means in daily work. |
-| Visual report | Counts alongside rates, comparisons with the starting point, gaps in coverage and a recommended next step in time for the decision. |
-| Decision record | The client’s choice, owner, starting point, expected benefit, cost, review date and actual outcome. The record also states what would justify revisiting the decision. |
+| Agreed measures | Definition, source fields, calculation, period, eligible records and exclusions for each measure. The process owner confirms field semantics. |
+| Visual report | Numerators and denominators, baseline comparison, coverage gaps, cutoff, rule version and source reference. |
+| Decision record | The client’s choice, owner, baseline, expected effect, cost, review date and actual outcome, retained in the client’s approved workspace. |
 
 ### Where the design applies
 
-**Fictional examples.** In the Blind Spot Review demonstration, a consulting firm compares margins with and without subcontractors. Separate engagements keep records apart. The property exercise compares maintenance and occupancy over time. Keep units, rentable area, property types and associations separate. The [key performance indicator register](kpi-register.md) defines property measures. Neither exercise authorizes client access.
+**Fictional examples.** Two configurations exercise the same intake, calculation and review path through separate client mappings. The consulting configuration reconciles a monthly income statement to a job list and isolates each engagement. The property configuration reconciles maintenance events and aggregate totals. Units and rentable area remain separate denominators. The [key performance indicator register](kpi-register.md) defines its measures. Neither configuration authorizes client access.
 
 ---
 
@@ -78,7 +78,7 @@ Start with a decision an owner or manager can make. Define the unit of work, the
 
 ### 2.1 System context diagram
 
-The business controls the records and recipients. The diagram follows a private maintenance review. Public research is a separate external task.
+The client controls the records and recipients. The diagram shows the internal path only. External requests use a separate component with no route to internal data.
 
 ```mermaid
 flowchart LR
@@ -89,24 +89,24 @@ flowchart LR
     E -->|Outcomes| C
 ```
 
-**External work.** An application programming interface (API) lets software request a service. An approved cloud API could look up public guidance. A cloud AI API could draft public text from cleared sources. A person checks the request, sources and result.
+**External work.** An outbound component may call an approved cloud API for public research or drafting from cleared sources. A person reviews the payload before transmission and the response before use.
 
 **Private records.** Agree on source, fields, dates, storage, access and deletion. Use an export or a separate read-only data API. For this exercise accept coded maintenance events and authorized property-level aggregates. Rent collection is limited to reconciled rent-due and rent-collected totals by property and period. Exclude tenant balances, transaction ledgers, unit-level delinquency, personal details, addresses, notes, photos and individual survey answers. Limit every audience to its permitted properties or association.
 
-#### Maintenance decisions by audience
+#### Data flows and trust boundaries
 
-| Decision | Fictional examples: evidence, possible action and follow-up |
+| Flow | Direction, content and control |
 |---|---|
-| Manager: change routing? | Check creation and assignment times for similar repairs. If requests sit unassigned, test a daily queue review. Track assignment time and open work. |
-| Coordinator: follow up sooner? | Compare assignments with first visits. Test reminders for unconfirmed appointments. Check time to visit and extra staff effort. |
-| Rental owner: question repeat work? | Compare final closures and reopenings at one property. Ask the manager to test a completion check. Monitor repeat work and completion times. |
-| Board: review approvals earlier? | Match common-area requests to recorded approvals. If work stalls, test earlier review. Compare elapsed time for similar jobs at that association. |
+| Source to importer | Inbound only. Authorized fields and dates, by approved file or read-only credentials. The importer sends no analysis back to the source. |
+| Importer to calculation | Internal. Mapped, reconciled snapshots only. A delivery that fails a check is held whole. |
+| Calculation to local AI | Optional and internal. Suppressed group summaries, with no source files, credentials or network egress. |
+| Analyst to recipient | Outbound after approval. Aggregates within the recipient’s authorized scope, through the client’s channel. |
 
 ---
 
 ### 2.2 System architecture model
 
-Only the importer can read the business’s data API. After totals reconcile, reviewed rules produce the numbers. With permission, local AI can draft from a checked summary. The analyst can also go straight to review.
+Only the importer holds source credentials. Calculation starts after control totals reconcile. The local AI step is optional, reads a suppressed summary and has no write path to results.
 
 ```mermaid
 flowchart LR
@@ -115,7 +115,7 @@ flowchart LR
     C --> E
 ```
 
-**How the measure works.** **Fictional example.** Each row records an event. Group events by request within the same property. Count closed requests missing a first visit time, divide by all closed requests and multiply by 100. Exclude open and canceled requests from this measure.
+**Measure definition.** **Fictional example.** Grain: one row per event. Aggregate to one row per request within a property before counting. Numerator: closed requests with a null first visit time. Denominator: all closed requests. Exclude open and canceled requests. A null never becomes zero.
 
 #### What the maintenance log shows
 
@@ -128,7 +128,7 @@ Fictional comparison, November 2026. Both groups cover the same property and rep
 
 **Finding.** One more request lacked a visit time. The number of closed requests doubled, so the missing share fell from 20% to 15%, a difference of **5 percentage points**.
 
-**Recommendation.** Check whether visits were recorded elsewhere or never needed. Missing times cannot establish that visits were missed. Where request and completion times are reliable, the total elapsed time can still be measured.
+**Interpretation limit.** A null shows a missing record, not a missed visit. Check whether the time is stored in another system. Elapsed time from request to completion remains measurable where both timestamps are reliable.
 
 ---
 
@@ -164,13 +164,13 @@ External services have no access to internal analysis. The importer checks files
 |---|---|
 | External requests | Check the approved destination and outgoing fields. Return public material for review. Keep this connection separate from the importer. |
 | Import and validation | Read the authorized file, API response or aggregate return. Map events and measures, reconcile totals and separate each firm’s records. |
-| Calculation engine | Run reviewed database queries, the saved instructions for selecting and counting records. Return the period, counts, units, exclusions, rule version and source reference. |
+| Calculation engine | Run reviewed, versioned queries. Return the period, counts, units, exclusions, rule version and source reference. |
 | Access controls | Check the firm, recipient and permitted detail. Before local AI or release, suppress small groups and comparisons that might identify a person. |
 | Reporting workspace | Show verified charts and supporting evidence to the analyst. Record the approved report, the client’s decision and subsequent reviews. |
 
 #### 2.3.1 AI agent responsibilities
 
-An **AI agent** can select permitted tools for an assignment. Internal agents run locally with approved summaries and read-only comparisons. They cannot use cloud APIs, retrieve records or publish reports.
+No AI runs in the demonstration. A proposed **AI agent** would run locally with an allowlist of read-only tools over approved summaries. It would have no cloud API access, source retrieval or publishing rights.
 
 | Role | Permitted work | What the analyst checks |
 |---|---|---|
@@ -184,7 +184,7 @@ An **AI agent** can select permitted tools for an assignment. Internal agents ru
 
 #### 2.3.2 Logical database schema
 
-A **schema** describes what one record represents and how it connects to others. **Fictional example.** A snapshot is a fixed copy of an approved maintenance log. Every link must stay within one client.
+The diagram shows logical entities, not physical tables. A snapshot is an immutable copy of one approved source. Every relationship is confined to one client.
 
 ```mermaid
 erDiagram
@@ -197,7 +197,7 @@ erDiagram
     RESULT ||--o{ REVIEW : measures
 ```
 
-Each line connects one parent record to zero or more related records. A request can have several events, but each event belongs to one request.
+Relationships are one-to-zero-or-many. Keys are scoped by client, so the same request code in two clients never joins.
 
 | Record | One row represents | Key fields and links |
 |---|---|---|
@@ -217,7 +217,7 @@ Development, quality assurance, acceptance and production serve different purpos
 
 ### 3.1 Development environment
 
-Engineers build and test with **synthetic data**: invented records with known answers. The founder approves a hosted coding assistant for project code, documentation and fictional data only. It must not receive client records, interviews or private analyses. A developer checks the code and authorizes a release.
+Engineers build and test with synthetic data that has independently worked answers. The founder approves a hosted coding assistant for project code, documentation and fictional data only. It must not receive client records, interviews or private analyses. A developer checks the code and authorizes a release.
 
 #### 3.1.1 Developer workstation
 
@@ -256,7 +256,7 @@ flowchart LR
 
 ##### A test that catches the wrong denominator
 
-**Fictional example.** The manager wants the share of closed rental requests missing a visit time. The denominator, the number we divide by, must count requests rather than assignments.
+**Fictional example.** Measure: share of closed rental requests with a null visit time. The denominator must count distinct requests, not joined assignment rows.
 
 | Request | Assignments | Visit time | Count as missing? |
 |---|---|---|---|
@@ -298,7 +298,7 @@ Simulate exports and cloud APIs. Inspect outgoing requests without contacting re
 
 ### 3.3 Acceptance environment
 
-Acceptance is the client’s opportunity to check that the proposed report supports a real decision. Use a private preview with fictional records. The client confirms the definitions, report recipients, review schedule and action owner. ThroughLine records any changes and repeats the affected tests.
+Acceptance confirms definitions, access and recipients in a private preview with fictional records before any live import. The client also signs off the review schedule and action owner. ThroughLine records any changes and repeats the affected tests.
 
 **Fictional example: first visit.** A request was assigned at 9 a.m. Without a visit time, the interval is unknown. Add a noon visit to the same test request. The report must now show three hours. Zero in either case fails the test.
 

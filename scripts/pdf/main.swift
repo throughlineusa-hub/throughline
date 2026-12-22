@@ -6,13 +6,14 @@ for face in [regular, bold, serif] {
 }
 
 let templates: [(id: String, md: String, pdf: String, count: Int, layout: Report.Type)] = [
+    ("summary", "business/executive-summary.md", "business/ThroughLine-Executive-Summary.pdf", 1, Guide.self),
     ("product", "business/product-overview.md", "business/ThroughLine-Company-Overview.pdf", 2, Guide.self),
     ("review", "business/blind-spot-review.md", "business/ThroughLine-Blind-Spot-Review.pdf", 1, Infographic.self),
     ("consulting", "business/consulting-firms.md", "business/ThroughLine-Consulting-Firms.pdf", 1, Guide.self),
+    ("kickoff", "business/kickoff-page-sample.md", "business/ThroughLine-Kickoff-Page-Sample.pdf", 1, Sample.self),
     ("analyst", "business/analyst-guide.md", "business/ThroughLine-Analyst-Guide.pdf", 2, Guide.self),
     ("security", "business/it-security.md", "business/ThroughLine-IT-Security.pdf", 2, Guide.self),
-    ("technical", "business/technical-background.md", "business/ThroughLine-Technical-Background.pdf", 12, Technical.self),
-    ("interview", "discovery/interview-guide.md", "discovery/ThroughLine-Interview-Guide.pdf", 2, Interview.self)
+    ("technical", "business/technical-background.md", "business/ThroughLine-Technical-Background.pdf", 12, Technical.self)
 ]
 
 var args = CommandLine.arguments.dropFirst()

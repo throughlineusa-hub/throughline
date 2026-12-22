@@ -52,6 +52,11 @@ class Report {
     private let buffer = NSMutableData()
     var drawing = true
     var keepEndingsTogether: Bool { false }
+    // Drafts and IT documents print their version and status. A page for a client prints the month only.
+    var clientFacing: Bool {
+        let status = pages[0][1].components(separatedBy: "**Status:** ").last!
+        return !status.contains("draft") && !status.contains("IT")
+    }
     lazy var rows = markdown.split(separator: "\n").map { heading(String($0)) }
     lazy var revision = revisionLabel()
 
@@ -70,7 +75,6 @@ class Report {
     }
 
     private func revisionLabel() -> String {
-        if self is Interview { return "FOR INTERVIEWERS" }
         let fields = pages[0][1].components(separatedBy: " · ")
         let labels = ["**Version:** ", "**Revision date:** ", "**Status:** "]
         require(fields.count == 3 && zip(fields, labels).allSatisfy { $0.hasPrefix($1) && $0.count > $1.count },
@@ -81,6 +85,10 @@ class Report {
         guard let date = formatter.date(from: String(fields[1].dropFirst(labels[1].count))) else {
             require(false, "\(source): use a date like December 18, 2026")
             return ""
+        }
+        if clientFacing {
+            formatter.dateFormat = "MMMM yyyy"
+            return formatter.string(from: date).uppercased()
         }
         formatter.dateFormat = "dd MMM yyyy"
         return "REV \(fields[0].dropFirst(labels[0].count))     /     \(formatter.string(from: date).uppercased())"
@@ -149,6 +157,20 @@ class Report {
         text(revision + "     /     " + no, 358, 757, 208, 8.4, 12, teal, bold, 0, .right)
     }
 
+    // A list whose lines start with a bold label: label on the left, explanation on the right.
+    func points(_ s: String, _ top: CGFloat, _ gap: CGFloat) -> CGFloat {
+        var y = top
+        for (i, line) in s.components(separatedBy: "\n").enumerated() {
+            let parts = line.dropFirst(2).components(separatedBy: "**")
+            require(line.hasPrefix("- **") && parts.count >= 3, "\(source): start each point with a bold label")
+            if i > 0 { y += gap }
+            let a = text(parts[1], left, y, 158, 12, 16, teal, bold)
+            let b = text(parts.dropFirst(2).joined(separator: "**").trimmingCharacters(in: .whitespaces), left+170, y, width-170, 12, 16)
+            y += max(a, b)
+        }
+        return y-top
+    }
+
     func endPage() {
         NSGraphicsContext.current = nil
         ctx.endPDFPage()
@@ -177,16 +199,14 @@ class Report {
         for pair in captures(#"\[([^\]]+)\]\((https?://[^)]+)\)"#, in: markdown) {
             addLink(pair[0], pair[1], to: pdf)
         }
-        if !(self is Interview) {
-            _ = revision
-            let contact = pages.last!.last!
-            let address = contact.components(separatedBy: " · ").last!
-            require(contact.hasPrefix("**Contact:** ") && address.contains("@"),
-                    "\(source): expected a final contact line with an email address")
-            addLink(address, "mailto:" + address, to: pdf)
-            if markdown.contains("Schedule a discovery call.") {
-                addLink("Schedule a discovery call.", "mailto:" + address + "?subject=Discovery%20call", to: pdf)
-            }
+        _ = revision
+        let contact = pages.last!.last!
+        let address = contact.components(separatedBy: " · ").last!
+        require(contact.hasPrefix("**Contact:** ") && address.contains("@"),
+                "\(source): expected a final contact line with an email address")
+        addLink(address, "mailto:" + address, to: pdf)
+        if markdown.contains("Schedule a discovery call.") {
+            addLink("Schedule a discovery call.", "mailto:" + address + "?subject=Discovery%20call", to: pdf)
         }
         return pdf
     }

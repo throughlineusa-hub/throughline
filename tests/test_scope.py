@@ -106,6 +106,15 @@ class KickoffPage(Unit):
         self.page()
         self.refused(409, scope.save_page, PAGE, "consultant")  # nothing changed
 
+    def test_dates_are_optional_and_checked(self):
+        body = self.page(starts="2026-07-01", due="2026-07-17")["pages"][0]["body"]
+        self.assertEqual((body["starts"], body["due"]), ("2026-07-01", "2026-07-17"))
+        self.assertIsNone(self.page()["pages"][-1]["body"]["due"])
+        for bad in ({"starts": "July 1"}, {"due": "2026-02-30"}, {"starts": 20260701}, {"starts": "2026-07-17", "due": "2026-07-01"}):
+            with self.assertRaises(scope.ScopeError) as caught:
+                self.page(**bad)
+            self.assertEqual(caught.exception.status, 400, bad)
+
     def test_broken_a_delivered_item_cannot_leave_the_page(self):
         self.page()
         self.agree()

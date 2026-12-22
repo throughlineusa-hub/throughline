@@ -45,7 +45,7 @@ The [feature guide](mvp-skeleton.md#hybrid-model) describes the proposed safegua
 
 ## Current discovery interviews
 
-Use the [interview guide](../discovery/interview-guide.md) with firms matching the three fit conditions. Hear one recent decision before suggesting a solution. Count firms separately from people.
+Use the founder's own interview script, kept outside this project, with firms matching the three fit conditions. Hear one recent decision before suggesting a solution. Count firms separately from people.
 
 **What we have heard so far.** One interview, with the operating lead of a small consulting firm. The notes were partly unclear, so treat this as provisional and customer-reported, not as evidence about other firms:
 

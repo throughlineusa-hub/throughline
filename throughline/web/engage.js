@@ -329,16 +329,21 @@ function kickoffPage(d, p, send) {
     party === "client" ? h("label", {}, "In the client's own words, what will they receive? ", h("textarea", { name: "words", rows: 2, required: true, minlength: 15, maxlength: 600 })) : null,
     party === "client" ? h("label", {}, "In the client's own words, what is not included? ", h("textarea", { name: "excluded", rows: 2, required: true, minlength: 10, maxlength: 600 })) : null,
     h("button", { type: "submit", class: "secondary" }, label));
-  return h("article", { class: "card briefing kickoff", "aria-labelledby": "kickoff-title" },
+  const day = iso => iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) : "Not set";
+  const fact = (label, value) => h("div", {}, h("dt", {}, label), h("dd", {}, value));
+  return h("article", { class: `card briefing kickoff${b.goals.length > 2 ? " long" : ""}`, "aria-labelledby": "kickoff-title" },
+    h("div", { class: "print-only" }, h("span", { class: "logo" }, h("i", {}), "ThroughLine")),
     h("div", { class: "run-heading" }, h("div", {}, h("div", { class: "eyebrow" }, `Fictional · ${d.client_name} · version ${p.version}`), h("h2", { id: "kickoff-title" }, `Kickoff page: ${b.package}`)),
       h("span", { class: `pill ${p.agreed ? "pass" : "waiting"}` }, p.agreed ? "Signed by both" : "Waiting for sign-off")),
+    h("dl", { class: "kickoff-facts" }, fact("Package", b.package), fact("Work starts", day(b.starts)), fact("Briefing due", day(b.due))),
     h("div", { class: "decision" }, h("b", {}, "Decision: "), b.decision, ` Decision owner: ${b.decision_owner}.`),
     h("h3", {}, "Goals"), list(b.goals.map(g => `${g.area}: from “${g.now}” to “${g.goal}”`)), row("Limits the client set", b.constraints),
     h("div", { class: "kickoff-lists" }, h("div", {}, h("h3", {}, "You will receive"), list(b.deliverables.map(x => `${x.id} · ${x.text}`))), h("div", {}, h("h3", {}, "Not included"), list(b.exclusions))),
     b.choice && (b.choice.brought_in.length || b.choice.added.length || b.choice.taken_out.length) ? h("p", {}, h("b", {}, "Changed from the standard package: "),
       [b.choice.brought_in.concat(b.choice.added).length ? `added ${b.choice.brought_in.concat(b.choice.added).join(", ")}` : null, b.choice.taken_out.length ? `left out ${b.choice.taken_out.join(", ")}` : null].filter(Boolean).join("; "), ".") : null,
     row("Complete when", b.acceptance), row("Follow-up", b.follow_up),
-    h("p", { class: "note" }, "Correcting our own mistake is part of the package. Anything else outside the list needs a written answer before work starts."),
+    h("h3", {}, "If you ask for something new"), h("ol", {}, h("li", {}, "We write it down and say if it is included, our own mistake to fix, or extra."),
+      h("li", {}, "For an extra, we show whether another package covers it."), h("li", {}, "You answer in writing: add it, swap it or leave it. Extra work waits for your answer.")),
     h("div", { class: "kickoff-lists" }, ["firm", "client"].map(party => { const s = signed(party), label = party === "firm" ? "For the consulting firm" : "For the client";
       return h("div", {}, h("h3", {}, label), s ? [h("p", {}, `${s.name}, ${when(s.at)}`), s.words ? h("p", {}, party === "client" ? h("b", {}, "Will receive: ") : null, `“${s.words}”`) : null,
           party === "client" ? h("p", {}, h("b", {}, "Not included: "), p.excluded_words ? `“${p.excluded_words}”` : "not asked separately on this version") : null, h("p", { class: "note" }, `Recorded by ${s.actor}.`)]
@@ -361,7 +366,7 @@ function kickoffForm(d, latest, send, picked) {
   const extra = list => (pack && old ? list.filter(x => !standard.has(x)) : pack ? [] : list).join("\n");
   return h("form", { class: "record-form", onsubmit: send("page", f => ({ fields: { decision: f.decision.value, decision_owner: f.owner.value,
       ...(pack ? { choice: { package: pack.id, lines: offered.filter(l => f.elements[`line-${l.id}`].checked).map(l => l.id) } } : { package: f.package.value }), constraints: f.constraints.value || null,
-      acceptance: f.acceptance.value, follow_up: f.follow.value, deliverables: lines(f.deliverables.value), exclusions: lines(f.exclusions.value),
+      starts: f.starts.value || null, due: f.due.value || null, acceptance: f.acceptance.value, follow_up: f.follow.value, deliverables: lines(f.deliverables.value), exclusions: lines(f.exclusions.value),
       goals: [...rows.children].map(x => Object.fromEntries(["area", "now", "goal", "measure"].map(k => [k, x.querySelector(`[name=${k}]`).value || null]))).filter(g => g.area || g.now || g.goal) } }), "Saved. It now needs both sign-offs.") },
     pack ? h("fieldset", { class: "package-lines" }, h("legend", {}, h("b", {}, `Package the client chose: ${pack.name}`)),
       offered.map(l => h("label", { class: "check" }, h("input", { type: "checkbox", name: `line-${l.id}`, checked: inside.includes(l.id) }), ` ${l.text}`)),
@@ -369,7 +374,8 @@ function kickoffForm(d, latest, send, picked) {
     h("div", {}, h("b", {}, "Goals (up to four)"), rows), h("button", { type: "button", class: "secondary", onclick: () => { if (rows.children.length < 4) rows.append(goalRow()); } }, "Add a goal"),
     h("label", {}, pack ? "Added for this client, one per line " : "Deliverables, one per line ", h("textarea", { name: "deliverables", rows: pack ? 2 : 4, required: !pack }, extra(b.deliverables.map(x => x.text)))),
     h("label", {}, pack ? "Also not included for this client, one per line " : "Not included, one per line ", h("textarea", { name: "exclusions", rows: pack ? 2 : 3, required: !pack }, extra(b.exclusions))),
-    text("constraints", "Limits the client set, if any", b.constraints, false), text("acceptance", "It is complete when", b.acceptance), text("follow", "Follow-up", b.follow_up),
+    text("constraints", "Limits the client set, if any", b.constraints, false), h("label", {}, "Work starts ", h("input", { name: "starts", type: "date", value: b.starts || "" })), h("label", {}, "Briefing due ", h("input", { name: "due", type: "date", value: b.due || "" })),
+    text("acceptance", "It is complete when", b.acceptance), text("follow", "Follow-up", b.follow_up),
     h("button", { type: "submit", class: "primary" }, latest ? "Save as a new version" : "Save the kickoff page"));
 }
 

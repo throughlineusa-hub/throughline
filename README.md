@@ -79,15 +79,16 @@ The [founder decisions](business/decision-log.md#2026-12-20--hybrid-model) set t
 
 | Reader | Editable source | Ready to read |
 |---|---|---|
+| Owner or partner, one page | [Executive Summary](business/executive-summary.md) | [1-page PDF](business/ThroughLine-Executive-Summary.pdf) |
 | First introduction | [Company Overview](business/product-overview.md) | [2-page PDF](business/ThroughLine-Company-Overview.pdf) |
 | Decision owner | [Blind Spot Review](business/blind-spot-review.md) | [1-page PDF](business/ThroughLine-Blind-Spot-Review.pdf) |
 | Consulting partner | [Consulting Firms](business/consulting-firms.md) | [1-page PDF](business/ThroughLine-Consulting-Firms.pdf) |
+| Consulting partner, sample | [Kickoff page, fictional](business/kickoff-page-sample.md) | [1-page PDF](business/ThroughLine-Kickoff-Page-Sample.pdf) |
 | Analyst | [Analyst Guide](business/analyst-guide.md) | [2-page PDF](business/ThroughLine-Analyst-Guide.pdf) |
-| IT reviewer | [IT Security](business/it-security.md) | [2-page draft](business/ThroughLine-IT-Security.pdf) |
-| Engineering, internal | [Technical Background & AI Architecture](business/technical-background.md) | [12-page PDF](business/ThroughLine-Technical-Background.pdf) |
-| Interviewers, internal | [Discovery interview guide](discovery/interview-guide.md) | [2-page PDF](discovery/ThroughLine-Interview-Guide.pdf) |
+| IT reviewer, client questions | [IT Security](business/it-security.md) | [2-page draft](business/ThroughLine-IT-Security.pdf) |
+| IT and engineering readers only | [Technical Background & AI Architecture](business/technical-background.md) | [12-page PDF](business/ThroughLine-Technical-Background.pdf) |
 
-Send one relevant item. The IT draft awaits hosting decisions. The technical report and interview guide are internal.
+Send one relevant item. The IT draft awaits hosting decisions. The Technical Background is for IT readers only, never a business reader.
 
 ## Run the local checks
 
@@ -105,7 +106,7 @@ The [calculation tests](tests/test_backend.py) check known answers, failures and
 
 1. Read the [working rules](AGENTS.md) to see how OpenCode collaborates with you.
 2. Review the [business brief](business/brief.md), [pricing](business/pricing.md) and [founder decisions](business/decision-log.md).
-3. Use the [research notes](business/sources.md) and [interview guide](discovery/interview-guide.md). Confirm the decision before selecting a measure.
+3. Use the [research notes](business/sources.md) and the founder's own interview script, kept outside this project. Confirm the decision before selecting a measure.
 4. Trace the [historical property workflow](business/mvp-skeleton.md#proposed-pilot-workflow) through the [KPI catalog](business/kpi-register.md), [15 architecture questions](architecture/00-system-overview.md) and fictional checks.
 5. For every shared update, follow [verify.md](verify.md): record the founder decision first, then apply it across all project Markdown, examples, settings and PDFs in the same change.
 

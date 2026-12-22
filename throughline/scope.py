@@ -42,7 +42,7 @@ ANSWERS = {"agreed_separately": "Extra: agreed separately", "swapped": "Extra: s
            "declined": "Extra: not going ahead", "absorbed": "Extra: done at no charge"}
 CHANGES_PAGE = ("agreed_separately", "swapped")  # the kickoff page no longer matches what was agreed
 MEASURES = {k: (label, unit) for k, label, unit in engagement_report.MEASURES}
-FIELDS = ("decision", "decision_owner", "package", "goals", "deliverables", "exclusions", "constraints", "acceptance", "follow_up", "choice")
+FIELDS = ("decision", "decision_owner", "package", "goals", "deliverables", "exclusions", "constraints", "acceptance", "follow_up", "choice", "starts", "due")
 MOST = 12  # lines on each side of the page, so it stays on one sheet
 UNLISTED = "not_listed"
 LIMITS = ("A person sorts every request and records every answer. This page sends nothing, sets no price and does not show "
@@ -134,6 +134,18 @@ def _list(value, name, low, high):
     return value
 
 
+def _day(value, name):
+    """An optional calendar date. A page signed before dates were asked simply has none."""
+    if value in (None, ""):
+        return None
+    try:
+        if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
+            raise ValueError
+    except ValueError:
+        raise ScopeError(400, f"{name}: use a date like 2026-07-01") from None
+    return value
+
+
 # ---- the kickoff page ----------------------------------------------------------------------------------------
 def _clean(fields, earlier):
     """Validate one page. A deliverable keeps its number while its wording is unchanged."""
@@ -144,7 +156,10 @@ def _clean(fields, earlier):
             "package": None if fields.get("choice") is not None else _text(fields.get("package"), "package", 3, 120),
             "constraints": _text(fields.get("constraints"), "constraints", 3, 300, optional=True),
             "acceptance": _text(fields.get("acceptance"), "when it is complete", 5, 300),
-            "follow_up": _text(fields.get("follow_up"), "follow-up", 5, 300)}
+            "follow_up": _text(fields.get("follow_up"), "follow-up", 5, 300),
+            "starts": _day(fields.get("starts"), "work starts"), "due": _day(fields.get("due"), "briefing due")}
+    if page["starts"] and page["due"] and page["due"] < page["starts"]:
+        raise ScopeError(400, "the briefing cannot be due before work starts")
     goals = []
     for g in _list(fields.get("goals"), "goals", 1, 4):
         if not isinstance(g, dict) or set(g) - {"area", "now", "goal", "measure"}:

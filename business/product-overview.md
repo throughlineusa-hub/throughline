@@ -1,48 +1,56 @@
 # ThroughLine | Company Overview
 
-**Version:** 1.0 · **Revision date:** December 21, 2026 · **Status:** Service introduction
+**Version:** 2.0 · **Revision date:** December 22, 2026 · **Status:** Service introduction
 
 ## Better decisions. Fewer blind spots.
 
-Sales are up. Your team is busy. Which work is actually paying off?
+> Sales are up. Your team is busy. Which work is actually paying off?
 
-ThroughLine is a business analytics and advisory firm for small businesses. We help you check the numbers, spot changes you might have missed and decide what deserves a closer look.
+ThroughLine is a business analytics and advisory firm for small businesses. We check the numbers behind your next decision and look for what nobody thought to ask.
 
-### Where the approach applies
+### Growing sales, shrinking margin
 
-**Your analyst, or an extension of your analytical team.** If you’re growing without an analyst, we can help you interpret existing reports. If you run a consulting team, we can take on a specific check so your people can focus on the client.
+**Fictional example.** One services firm. Its own report said margin was improving, because it left out subcontractors. Counting them changes which question to ask next.
 
-### Look beyond the question you started with
+| 2026 | Jan | Feb | Mar | Apr | May | Jun |
+|---|---:|---:|---:|---:|---:|---:|
+| Monthly revenue | $60,000 | $65,000 | $73,000 | $78,000 | $86,000 | $93,000 |
+| Margin after all delivery costs | 45.42% | 43.31% | 41.15% | 38.01% | 36.21% | 33.39% |
 
-**Fictional example.** A firm asks which service brings in more revenue. One service is growing quickly, but the cost of outside help is rising faster. Before selling more of that package, the partners want to know which work the fee actually covers.
+### Your analyst, or an extension of your analytical team
 
-### See what supports the answer
-
-We show the source, dates and calculation behind each finding. A human analyst checks the evidence and explains what’s missing. Sometimes the right answer is that the records don’t support a decision yet.
+- **Small businesses.** No analyst on staff? Bring the reports you already have. We help you read them and decide what deserves a closer look.
+- **Consulting firms.** Keep the client relationship. We take on a defined check, so your consultants can stay with the client.
 
 ---
 
 ## The Blind Spot Review
 
-A focused, paid review of one business decision. You know what’s included, what’s outside the package and how you’ll judge the work before we start.
-
-### Tell us what you already use
-
-On a free discovery call, describe your decision and existing tools. A short, free readiness check establishes whether the records could answer the question. No files or passwords needed for the call.
-
-### Choose what we can use
-
-You choose what data is approved. We agree on fields, access, privacy and delivery before any transfer. We start with exports where possible. You don’t need to learn another dashboard.
+> One decision. One page. Proof you can check.
 
 ### What clients receive
 
-You receive a one-page briefing, supporting figures and a walkthrough with an analyst. We distinguish what changed from what might explain it. If a new question changes the work, we agree on scope before proceeding.
+- **A one-page briefing.** What changed, what it means for your decision and what is still unknown.
+- **The evidence.** The source, dates and calculation behind each finding.
+- **A walkthrough.** A human analyst checks the work and answers your questions.
+- **A clear boundary.** What’s included, and what isn’t, agreed in writing before we start.
 
-### Decide what happens next
+### Three questions we can help with
 
-You own the decision. We agree when to review results and what to compare. If you need ongoing support, reporting follows an agreed cadence. The goal is a check your team can use again as the business changes.
+- **Which work pays?** **Fictional.** A firm’s fastest-growing service also needs the most outside help.
+- **Is delivery really faster?** **Fictional.** Finished projects look quicker because the late ones are still open.
+- **Are clients getting more than they bought?** **Fictional.** Extra requests are answered, but nobody writes them down.
 
-Our demonstration uses fictional records. We confirm security and data access separately before any client work.
+### How it works
+
+- **1. Talk.** A free discovery call about one decision. No files or passwords needed.
+- **2. Check.** A short, free readiness check: could your records answer the question?
+- **3. Review.** We agree on scope, price and data access in writing. Then we do the work.
+- **4. Follow up.** You decide what to do. We agree when to look at what happened.
+
+### Good to know
+
+Records can show what changed, not always why. If they can’t support an answer, we tell you. We agree on data access and security before any client work.
 
 **Schedule a discovery call.**
 

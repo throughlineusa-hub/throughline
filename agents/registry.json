@@ -1,5 +1,5 @@
 {
-  "registry_version": "2026-12-22.1",
+  "registry_version": "2026-12-22.2",
   "interface_versions": [
     "1"
   ],
@@ -2439,7 +2439,7 @@
         "Holds no price, hourly rate, invoice or hours by person, and sends nothing.",
         "A recorded sign-off is a person's note; the client does not sign in."
       ],
-      "version": "1.1.0",
+      "version": "1.2.0",
       "interface_version": "1",
       "mcp": {
         "status": "documented, not exposed"

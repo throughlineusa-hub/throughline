@@ -380,7 +380,11 @@ input.reason { width: min(100%, 420px); margin-bottom: 10px }
 .kickoff-lists { display: grid; gap: 6px 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) }
 .kickoff ul { padding-left: 20px } .kickoff h3 { margin-top: 12px }
 .goal-row :is(input, select) { flex: 1 1 180px } .goal-rows { display: grid; gap: 8px }
-@media print { .briefing.kickoff { font-size: 13px } .briefing.kickoff .note { font-size: 11px } .kickoff-lists { grid-template-columns: 1fr 1fr } }
+.kickoff-facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 12px 0 } .kickoff-facts dt { color: var(--muted); font-size: 12px } .kickoff-facts dd { margin: 0; font-weight: 650 }
+.kickoff ol { padding-left: 20px } .print-only { display: none }
+@media print { .print-only { display: block; margin-bottom: 8px } .print-only .logo i { background: var(--teal); box-shadow: -7px 5px var(--teal), 7px -5px var(--teal); print-color-adjust: exact; -webkit-print-color-adjust: exact }
+  body:has(.kickoff) :is(main, #panel) { padding: 0; margin-top: 0 }
+  .briefing.kickoff { font-size: 14px; line-height: 1.4 } .briefing.kickoff.long { font-size: 12.5px; line-height: 1.3 } .briefing.kickoff .note { font-size: 11px } .kickoff-lists { grid-template-columns: 1fr 1fr } .kickoff :is(p, ul, ol) { margin: 4px 0 } .kickoff h3 { margin: 9px 0 2px } }
 /* Packages side by side */
 .package-table :is(td, th), .package-table :is(td, th):first-child, .package-table td > span:not(.pill) { white-space: normal; vertical-align: top } .package-table small { display: block } .package-table .pill { margin-left: 6px; white-space: nowrap }
 @media (max-width: 600px) { .package-table table { table-layout: fixed; font-size: 12px } .package-table :is(td, th) { padding: 7px 4px; overflow-wrap: anywhere } .package-table th:first-child { width: 34% } .package-table button { padding: 6px 4px; font-size: 12px } .package-table .pill { margin: 4px 0 0; white-space: normal } }

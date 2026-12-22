@@ -25,6 +25,11 @@ func verify(_ pdf: PDFDocument, _ report: Report, _ count: Int, _ rules: String)
     require(pdf.pageCount == count, "\(source): expected \(count) pages")
     var blocks = report.pages.flatMap { $0 }
     blocks[0] = report.title
+    if report.clientFacing {
+        require(blocks[1].hasPrefix("**Version:** "), "\(source): expected the version line under the title")
+        blocks.remove(at: 1)
+        if report is Sample { blocks.removeFirst() }  // its title runs in the header
+    }
     let expected = words(blocks.map(printedBlock).joined(separator: "\n"))
     let printed = (0..<count).map { p -> String in
         let text = pdf.page(at: p)!.string ?? ""
@@ -33,7 +38,7 @@ func verify(_ pdf: PDFDocument, _ report: Report, _ count: Int, _ rules: String)
     let actual = words(printed)
     let diff = Set(expected.keys).union(actual.keys).filter { expected[$0] != actual[$0] }
     require(diff.isEmpty, "\(source): PDF text differs from Markdown: \(diff.sorted().prefix(12))")
-    if !(report is Interview) {
+    do {
         let contact = blocks.first { $0.hasPrefix("**Contact:** ") }!
         let line = String(contact.dropFirst("**Contact:** ".count))
         require(rules.contains(line), "\(source): check contact details against AGENTS.md")

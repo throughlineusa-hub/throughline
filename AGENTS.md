@@ -107,25 +107,25 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 10. Company overview and stakeholder documents
 
-**Business basis:** [Commercial focus](business/decision-log.md#2026-12-21--blind-spot-review-and-commercial-focus), [publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records) and [distribution](business/playbook.md#route-one-item-at-a-time).
+**Business basis:** [Commercial focus](business/decision-log.md#2026-12-21--blind-spot-review-and-commercial-focus), [publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records) [PDF update](business/decision-log.md#2026-12-22--pdf-update-stronger-value-clearer-audiences) and [distribution](business/playbook.md#route-one-item-at-a-time).
 
-Use the two-page [Company Overview](business/product-overview.md) for introductions. Send one relevant item at a time. Keep the 12-page technical design internal. The two-page IT draft awaits hosting and control verification.
+Use the two-page [Company Overview](business/product-overview.md) for introductions and the one-page [Executive Summary](business/executive-summary.md) for an owner or partner, limited to the current offer. Send one relevant item at a time. Write the 12-page Technical Background for IT readers only and never send it to a business reader. The two-page IT draft awaits hosting and control verification.
 
 1. Lead with accessible, proactive and verifiable help. Promise no growth or return.
 2. Cover both starting points: investigating a known problem and discovering a problem nobody has asked about. Show how trusted data, visual reporting and follow-up connect the two.
 3. Use “Schedule a discovery call” as the sole public invitation. Keep fees private. Use the fictional margin example without attributing the change to scope creep.
 4. Distinguish proposals, demonstrations and measured results. Require a measurement plan in the agreement and separate written permission for publication.
 
-In the technical report, cover AI assistance during development and testing as well as ongoing client analysis. Preserve the linked contents, five diagrams and the distinction between a proposed design and an implemented service.
+In the Technical Background, assume technical knowledge, say what runs today, what is proposed and what is undecided, and cover AI assistance during development and testing as well as ongoing client analysis. Preserve the linked contents, five diagrams and the distinction between a proposed design and an implemented service.
 
 For every stakeholder document:
 
-- Show the version, revision date and status. Use this contact line: **Richard Casimir and Lloyd Walter · throughlineusa@gmail.com**. Check the clickable email in the PDF.
+- Keep the version, revision date and status in the Markdown. Print them only on drafts and IT documents; client-facing PDFs print the month. Use this contact line: **Richard Casimir and Lloyd Walter · throughlineusa@gmail.com**. Check the clickable email in the PDF.
 - Label each illustrative example **Fictional** where it appears, including grouped examples in tables. Only present an actual outcome as a measured client result when verified and approved for sharing. Cite public research separately. Keep organizations, employers, clients and interviewees anonymous in examples.
 - Keep recruitment language, green callout boxes, document approval sections and the redundant weekly-review chart out of the reports.
 - Edit the Markdown first. Use the [PDF generation guide](scripts/pdf/README.md) and the renderers stored in this repository to regenerate affected PDFs. Check text, layout, page counts and links before sharing. Commit source and PDF together.
 
-Use an **executive summary** only when requested to condense a specific report, proposal or decision. Lead with the main finding or recommendation, supporting evidence, tradeoffs and requested action. Reserve project dates, detailed phases and client commitments for a scoped proposal.
+Beyond that document, use an **executive summary** only when requested to condense a specific report, proposal or decision. Lead with the main finding or recommendation, supporting evidence, tradeoffs and requested action. Reserve project dates, detailed phases and client commitments for a scoped proposal.
 
 Ask the founder about missing facts that would materially change the document.
 

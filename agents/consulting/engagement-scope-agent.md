@@ -4,13 +4,13 @@
 
 - Agent ID: TL-CON-013
 - Capability ID: TL-CON-013
-- Version: 1.1.0 · interface 1
+- Version: 1.2.0 · interface 1
 - Originating phase: 4.5
 - Responsible role: Engineer on duty for engagement scope
 - Status: Operational
 - Implementation reference: [`throughline/scope.py`](../../throughline/scope.py), [`throughline/packages.py`](../../throughline/packages.py), [`packages/consulting.json`](../../packages/consulting.json)
 - Last verified: 2026-12-21 by the unit tests, auto-test and release check
-- Business authority: [2026-12-22--packages-side-by-side-coverage-and-hours-on-extra-requests](../../business/decision-log.md#2026-12-22--packages-side-by-side-coverage-and-hours-on-extra-requests), [2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view](../../business/decision-log.md#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view), [engagement-kit.md](../../business/engagement-kit.md)
+- Business authority: [2026-12-22--pdf-update-stronger-value-clearer-audiences](../../business/decision-log.md#2026-12-22--pdf-update-stronger-value-clearer-audiences), [2026-12-22--packages-side-by-side-coverage-and-hours-on-extra-requests](../../business/decision-log.md#2026-12-22--packages-side-by-side-coverage-and-hours-on-extra-requests), [2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view](../../business/decision-log.md#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view), [engagement-kit.md](../../business/engagement-kit.md)
 
 This is a ThroughLine capability specification under the [agent rule](../../agent-rule.md) and [agent standard](../agent-standard.md). It is not an AI subagent and grants no permission.
 
@@ -22,6 +22,7 @@ Clients sometimes buy a small package and expect a large one. Packages side by s
 
 - Compare two or three packages and show what each line is based on.
 - Fill in the kickoff page from the client's choice, with every package line on one side or the other.
+- Show the package, optional dates and what happens with a new request on the one printed page.
 - Keep every version of the page with its two sign-offs, including the client's words on what is not included.
 - Track deliverables against the last page both sides signed.
 - Keep each request, how a person sorted it, the package that covers it, the hours it took and the recorded answer.
@@ -87,6 +88,7 @@ The roles listed with each operation above, enforced on the server for every req
 
 ## Business Rules
 
+- [2026-12-22--pdf-update-stronger-value-clearer-audiences](../../business/decision-log.md#2026-12-22--pdf-update-stronger-value-clearer-audiences)
 - [2026-12-22--packages-side-by-side-coverage-and-hours-on-extra-requests](../../business/decision-log.md#2026-12-22--packages-side-by-side-coverage-and-hours-on-extra-requests)
 - [2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view](../../business/decision-log.md#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view)
 - [engagement-kit.md](../../business/engagement-kit.md)
@@ -152,7 +154,7 @@ Documented, not exposed. Gateway tools that reach this capability are listed in 
 
 ## Versioning and Compatibility
 
-Version 1.1.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.2.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
 
 ## Continuous Improvement
 

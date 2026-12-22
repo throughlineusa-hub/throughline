@@ -67,7 +67,7 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Repository | The project files and the version history Git manages. |
 | Product overview | A standalone introduction to an offering. It explains who it helps, how it works and when to use it. |
 | Scope card | A short record of the decision, included work, exclusions and acceptance criteria. The buyer explains the package back before work starts. |
-| Executive summary | A short account of a specific report or proposal. It highlights the main finding or recommendation, the evidence, tradeoffs and the decision requested. |
+| Executive summary | A short account of a specific report, proposal or offer. It highlights the main finding or recommendation, the evidence, tradeoffs and the decision requested. |
 | MVP | Minimum viable product: the smallest service or product that can test a useful decision. Here, one firm's maintenance review covers two portfolios. |
 | Data-readiness assessment | A check during setup of whether approved records contain reliable information for the decision. |
 | Work order | A request to perform maintenance. One request can have many recorded steps, including reassignments. |

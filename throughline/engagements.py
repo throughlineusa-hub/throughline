@@ -253,6 +253,7 @@ def _demo_package(where, engagement, log):
     author, partner, client = f"advisory.consultant2 {DEMO}", f"advisory.partner {DEMO}", "Studio owner at the client (fictional)"
     old = found["pages"][-1]["body"]
     scope.save_page(where, {**{k: old[k] for k in scope.FIELDS if k in old and k != "package"}, "deliverables": [], "exclusions": [],
+                            "starts": "2026-07-01", "due": "2026-07-17",
                             "choice": {"package": "review", "lines": ["briefing", "margin_by_line", "walkthrough", "questions"]}}, author)
     scope.sign(where, 2, "firm", "Managing partner (fictional)", None, partner, "admin")
     scope.sign(where, 2, "client", client, "One page on which service earns the most, a call to go through it and one round of questions.", author,

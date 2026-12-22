@@ -9,7 +9,7 @@ final class Guide: Report {
             var top: CGFloat = 76
             if page == 0 {
                 top += text(title, left, top, width, 13, 17, teal, bold) + 4
-                top += text(blocks[1], left, top, width, 10, 14, muted) + 16
+                top += clientFacing ? 6 : text(blocks[1], left, top, width, 10, 14, muted) + 16
             }
             drawing = false
             let base = layout(content, top, 0)
@@ -30,6 +30,14 @@ final class Guide: Report {
                 y += 2 * gap
                 box(left, y, width, 0.7, rule)
                 y += gap + text(heading(s), left, y+gap, width, 15, 20, ink, bold)
+            } else if s.hasPrefix("> ") {
+                y += gap + text(String(s.dropFirst(2)), left, y+gap, width, 15.5, 21, teal, bold)
+            } else if s.hasPrefix("- ") {
+                y += gap + points(s, y+gap, 0.7*gap)
+            } else if s.hasPrefix("| 2026") {
+                y += gap + chart(s, y+gap)
+            } else if s.hasPrefix("| ") {
+                y += gap + figures(s, y+gap)
             } else {
                 y += gap
                 let contact = s.hasPrefix("**Contact:")
@@ -37,6 +45,43 @@ final class Guide: Report {
             }
         }
         return y
+    }
+
+    // Two rows of bars over one set of months. Each row has its own scale from zero, so no axis is shared.
+    private func chart(_ s: String, _ top: CGFloat) -> CGFloat {
+        let rows = tableCells(s)
+        require(rows.count == 3 && rows.allSatisfy { $0.count == 7 }, "\(source): expected two measures over six months")
+        let height: CGFloat = 46, step: CGFloat = 68
+        var y = top
+        for (r, row) in rows.dropFirst().enumerated() {
+            let values = row.dropFirst().map { Double($0.filter { $0.isNumber || $0 == "." })! }
+            let fill = r == 0 ? teal : color(0xB35421)
+            text(row[0], left, y+22, 104, 11.5, 15, ink, bold)
+            for (i, v) in values.enumerated() {
+                let x = left+112+CGFloat(i)*step, h = height*CGFloat(v/values.max()!)
+                box(x+7, y+15+height-h, 54, h, fill)
+                text(row[i+1], x, y+height-h, step, 10.5, 13, ink, bold, 0, .center)
+            }
+            y += height+15
+            box(left+112, y, 6*step, 0.7, blueGray)
+            y += r == 0 ? 10 : 4
+        }
+        text(rows[0][0], left, y, 104, 10.5, 13, muted)
+        for i in 1...6 { text(rows[0][i], left+112+CGFloat(i-1)*step, y, step, 10.5, 13, muted, regular, 0, .center) }
+        return y+13-top
+    }
+
+    private func figures(_ s: String, _ top: CGFloat) -> CGFloat {
+        let rows = tableCells(s)
+        require(rows.count == 2 && rows.allSatisfy { $0.count == 3 }, "\(source): expected three figures with one label each")
+        var height: CGFloat = 0
+        for i in 0..<3 {
+            let x = left+CGFloat(i)*176, tone = i == 2 ? color(0xB35421) : teal
+            box(x, top, 3, 74, tone)
+            require(text(rows[0][i], x+13, top, 155, 25, 32, tone, bold) <= 33, "\(source): figure wraps")
+            height = max(height, 34 + text(rows[1][i], x+13, top+34, 145, 11.5, 15))
+        }
+        return max(height, 74)
     }
 }
 
@@ -46,9 +91,8 @@ final class Infographic: Report {
         require(b.count == 13, "\(source): check infographic sections")
         beginPage(1, title)
         text(title, left, 77, width, 14, 18, teal, bold)
-        text(b[1], left, 100, width, 10, 13, muted)
-        text(heading(b[2]), left, 127, width, 29, 38, ink, serif)
-        text(b[3], left, 172, width, 11, 15)
+        text(heading(b[2]), left, 111, width, 29, 38, ink, serif)
+        text(b[3], left, 160, width, 11, 15)
         let rows = tableCells(b[4])
         require(rows.count == 4 && rows.allSatisfy { $0.count == 3 }, "Expected two months and three measures")
         for (i, r) in rows.enumerated() {

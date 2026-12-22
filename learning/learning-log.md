@@ -40,7 +40,7 @@ Use the [Company Overview](../business/product-overview.md) for introductions. *
 
 ## 2026-12-18 — From an interview to a first test
 
-The [interview guide](../discovery/interview-guide.md) starts with what the business does, whom it serves and how a request moves through the team. Ask where the person fits into that work, then explore one recent decision before suggesting a solution.
+The interview guide used then ([since removed](../business/decision-log.md#2026-12-22--pdf-update-stronger-value-clearer-audiences)) starts with what the business does, whom it serves and how a request moves through the team. Ask where the person fits into that work, then explore one recent decision before suggesting a solution.
 
 **Fictional practice case.** A board wants a chart of common-area repairs. Ask, “When did you last decide which repairs to review? What did you know at that point?” If the agenda closes on Monday and the report arrives Tuesday, even an accurate chart may be too late.
 

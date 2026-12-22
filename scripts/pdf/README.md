@@ -13,29 +13,30 @@ sh scripts/pdf.sh product
 sh scripts/pdf.sh --check product
 ```
 
-Select one or more names below, or omit names to build or check all seven PDFs.
+Select one or more names below, or omit names to build or check all eight PDFs.
 
 | Name | Editable source | Output | Pages |
 |---|---|---|---:|
+| `summary` | [Executive Summary](../../business/executive-summary.md) | [PDF](../../business/ThroughLine-Executive-Summary.pdf) | 1 |
 | `product` | [Company Overview](../../business/product-overview.md) | [PDF](../../business/ThroughLine-Company-Overview.pdf) | 2 |
 | `technical` | [Technical Background & AI Architecture](../../business/technical-background.md) | [PDF](../../business/ThroughLine-Technical-Background.pdf) | 12 |
 | `review` | [Blind Spot Review](../../business/blind-spot-review.md) | [PDF](../../business/ThroughLine-Blind-Spot-Review.pdf) | 1 |
 | `consulting` | [Consulting Firms](../../business/consulting-firms.md) | [PDF](../../business/ThroughLine-Consulting-Firms.pdf) | 1 |
+| `kickoff` | [Sample kickoff page](../../business/kickoff-page-sample.md) | [PDF](../../business/ThroughLine-Kickoff-Page-Sample.pdf) | 1 |
 | `analyst` | [Analyst Guide](../../business/analyst-guide.md) | [PDF](../../business/ThroughLine-Analyst-Guide.pdf) | 2 |
 | `security` | [IT Security](../../business/it-security.md) | [PDF](../../business/ThroughLine-IT-Security.pdf) | 2 |
-| `interview` | [Internal interview guide](../../discovery/interview-guide.md) | [PDF](../../discovery/ThroughLine-Interview-Guide.pdf) | 2 |
 
 The [command](../pdf.sh) compiles the tools in a temporary directory. A build checks all selected documents before replacing any PDFs. `--check` renders in memory and exits with an error if a PDF is missing or differs. It does not write project files. A matching PDF is left in place even if its creation timestamp differs.
 
 ## Before sharing
 
-1. Follow the [ISM verification standard](../../verify.md). Check the [service description](../../business/brief.md#how-information-would-move), [commercial boundaries](../../business-development-rule.md) and approved KPI/ROI limits. Show the distinction between approved external cloud APIs, read-only source retrieval and internal local AI. Label examples fictional. Update version, revision date and status under each stakeholder document's title. Keep the contact line last. The renderer builds the email link from that address and checks it against [AGENTS.md](../../AGENTS.md).
+1. Follow the [ISM verification standard](../../verify.md). Check the [service description](../../business/brief.md#how-information-would-move), [commercial boundaries](../../business-development-rule.md) and approved KPI/ROI limits. Show the distinction between approved external cloud APIs, read-only source retrieval and internal local AI. Label examples fictional. Update version, revision date and status under each stakeholder document's title. The PDF prints them only for a draft or IT document; a client-facing page prints the month ([decision](../../business/decision-log.md#2026-12-22--pdf-update-stronger-value-clearer-audiences)). Keep the contact line last. The renderer builds the email link from that address and checks it against [AGENTS.md](../../AGENTS.md).
 2. Run `sh scripts/pdf.sh --check`. The [checks](Checks.swift) compare the Markdown and PDF word and number counts, page counts and contact links. They also check the technical report's bookmarks and contents links, and compare the saved pages, text and link destinations with the new render.
 3. Open the changed pages in Preview. Read the columns in order, check headings and margins, compare the figures and diagram arrows with the source, and test the email and source links. Word counts alone cannot catch a misplaced label, a mistaken calculation or a broken external site.
 4. Review the Git changes. Commit the Markdown, PDF and any template changes together.
 
 ## Changing a layout
 
-Keep blank lines between blocks and `---` page breaks. Use [Guide and infographic](Guide.swift), [Technical](Technical.swift) or [Interview](Interview.swift). Shorten overflowing text before publishing.
+Keep blank lines between blocks and `---` page breaks. Use [Guide and infographic](Guide.swift), [Technical](Technical.swift) or [Sample](Sample.swift). In a guide, `> ` marks the lead line, `- **Label.** text` a labeled point, a table starting with `2026` the two-measure chart and any other table three large figures. Shorten overflowing text before publishing.
 
 [Report.swift](Report.swift) handles shared typography, page headers and links. [Diagrams.swift](Diagrams.swift) positions the five technical diagrams: their labels come from the Markdown, but a change to the connections also requires updating the arrows in that file. [main.swift](main.swift) maps document names to templates and output paths.
