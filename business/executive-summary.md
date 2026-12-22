@@ -1,35 +1,37 @@
 # ThroughLine | Executive Summary
 
-**Version:** 1.0 · **Revision date:** December 22, 2026 · **Status:** Service introduction
+**Version:** 1.1 · **Revision date:** December 22, 2026 · **Status:** Service introduction
 
 ## Better decisions. Fewer blind spots.
 
-> Your reports show what happened. We show you what they leave out, before you decide.
+> Get an independent analyst’s perspective without building an analytics department.
 
-ThroughLine is a business analytics and advisory firm for small consulting and professional services firms. We are your analyst, or an extension of the team you have.
+ThroughLine helps small consulting and professional services firms decide where to focus. We can be your analyst or take on a specific investigation for your team.
 
 ### What a second look can change
 
-**Fictional example.** One services firm, January to June 2026. Its own report left out subcontractors.
+**Fictional example.** Should a firm expand its fastest-growing service? From January to June 2026, two ways of counting delivery costs told different stories.
 
 | 55% | 2.24 points | 12.03 points |
 |---|---|---|
-| Revenue growth | Margin gain in the firm’s own report | Margin lost once subcontractors were counted |
+| Revenue growth | Margin increase excluding subcontractors | Margin decline including subcontractors |
 
-### What you get from a Blind Spot Review
+Check which jobs needed more outside help before committing to more of that work.
 
-- **One clear answer.** A one-page briefing on the decision in front of you.
-- **Proof you can check.** The source, dates and calculation behind every finding.
-- **A person to ask.** An analyst checks the evidence and walks you through it.
-- **No surprises.** You agree what’s included, and what isn’t, before work starts.
+### What a Blind Spot Review gives you
+
+- **A second look.** We check your question and look for changes you may have missed.
+- **A briefing you can defend.** One page, with sources, dates and calculations available.
+- **A person to ask.** An analyst walks you through the options and the limits of the evidence.
+- **A way to check progress.** You decide what to do. We agree what to compare and when.
 
 ### What we need from you
 
-One decision, the person who will make it, and permission to use records you already have. The discovery call and a short readiness check are free. The review is paid, with its price agreed in writing first.
+Start with one decision and its owner. Discovery and a short readiness check are free. Before the paid review, we agree in writing on scope, price, security and the records you authorize.
 
 ### Good to know
 
-Records can show what changed, not always why. If they can’t support an answer, we tell you. We agree on data access and security before any client work.
+Records can show what changed without explaining why. If the evidence falls short, we say so.
 
 **Schedule a discovery call.**
 

@@ -36,6 +36,8 @@ final class Guide: Report {
                 y += gap + points(s, y+gap, 0.7*gap)
             } else if s.hasPrefix("| 2026") {
                 y += gap + chart(s, y+gap)
+            } else if s.hasPrefix("| ") && tableCells(s).first?.count == 2 {
+                y += gap + comparison(s, y+gap)
             } else if s.hasPrefix("| ") {
                 y += gap + figures(s, y+gap)
             } else {
@@ -45,6 +47,22 @@ final class Guide: Report {
             }
         }
         return y
+    }
+
+    private func comparison(_ block: String, _ top: CGFloat) -> CGFloat {
+        var y = top
+        let column = width / 2
+        for (index, cells) in tableCells(block).enumerated() {
+            require(cells.count == 2, "\(source): expected two comparison columns")
+            if index == 0 { box(left, y, width, 0.9, teal) }
+            let heights = cells.enumerated().map { i, cell in
+                text(cell, left+6+CGFloat(i)*column, y+5, column-12, 11.4, 15,
+                     index == 0 ? teal : body, index == 0 ? bold : regular)
+            }
+            y += (heights.max() ?? 0) + 10
+            box(left, y, width, 0.6, rule)
+        }
+        return y-top
     }
 
     // Two rows of bars over one set of months. Each row has its own scale from zero, so no axis is shared.

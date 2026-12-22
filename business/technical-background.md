@@ -1,6 +1,6 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.17 · **Revision date:** December 22, 2026 · **Status:** For IT reviewers
+**Version:** 0.18 · **Revision date:** December 22, 2026 · **Status:** For IT reviewers
 
 This document describes ThroughLine’s data flows, trust boundaries, controls and failure handling for IT and security reviewers.
 
@@ -62,11 +62,11 @@ Approved records enter, and analyst-reviewed aggregates leave. This document cov
 
 ### What the engagement delivers
 
-| Deliverable | What the client can verify |
+| Control | What it protects in a client decision |
 |---|---|
-| Agreed measures | Definition, source fields, calculation, period, eligible records and exclusions for each measure. The process owner confirms field semantics. |
-| Visual report | Numerators and denominators, baseline comparison, coverage gaps, cutoff, rule version and source reference. |
-| Decision record | The client’s choice, owner, baseline, expected effect, cost, review date and actual outcome, retained in the client’s approved workspace. |
+| Reusable method | Client mappings translate local fields without changing business rules. Engagement isolation lets teams reuse definitions without sharing records. |
+| Verified briefing | Reconcile totals and run three backtests before automation. Deterministic calculations and versioned evidence let a reviewer reproduce a finding and detect drift. |
+| Decision record | Independent review challenges unsupported advice. Preserve the approved version so the client can compare later outcomes with the original baseline and assumptions. |
 
 ### Where the design applies
 

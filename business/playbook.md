@@ -4,11 +4,13 @@ Internal · [Business development rule](../business-development-rule.md) · [Pri
 
 ## Positioning
 
+Use the [four customer tests](brief.md#what-customers-should-be-able-to-say) to choose one benefit for the reader. Run the [validation plan](validation-plan.md) alongside the six sales stages. Hear the problem before using any pitch.
+
 **Better decisions. Fewer blind spots.** Business analytics and advisory for small firms. **Your analyst, or an extension of your analytical team.** Start with a real decision. Show what the numbers leave out. End with what the buyer gets, who decides and what would have to be true to take the next step.
 
 ### 10 seconds
 
-ThroughLine helps small firms spot what their reports miss. We check the numbers and explain what matters for your next decision.
+ThroughLine gives small firms an independent analyst to check the numbers and spot what their reports might miss.
 
 ### 30 seconds
 
@@ -28,7 +30,7 @@ That is what a Blind Spot Review is for. You get a short briefing, the figures b
 
 ## Copy for each channel
 
-- **Website:** Better decisions. Fewer blind spots. Get an analyst on your side, even if you don't have one on staff. One decision, one briefing, and the numbers behind it. **Schedule a discovery call.**
+- **Website:** Better decisions. Fewer blind spots. Get an independent analyst or extra help for your team. We check the records you approve, look for overlooked changes and explain your options. You decide what to do. Together we define how to check the outcome. **Schedule a discovery call.**
 - **LinkedIn / referral:** A client asks for “one more revision.” Was that in the package? A Blind Spot Review compares what was promised with what the records can show. We flag the gaps before you draw conclusions about profitability. **Schedule a discovery call.**
 - **Consulting partner:** Keep ownership of the client relationship. We check the records you’re authorized to share, flag overlooked changes and hand your team a method they can explain. **Schedule a discovery call.**
 

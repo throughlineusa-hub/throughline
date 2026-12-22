@@ -111,9 +111,9 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 Use the two-page [Company Overview](business/product-overview.md) for introductions and the one-page [Executive Summary](business/executive-summary.md) for an owner or partner, limited to the current offer. Send one relevant item at a time. Write the 12-page Technical Background for IT readers only and never send it to a business reader. The two-page IT draft awaits hosting and control verification.
 
-1. Lead with accessible, proactive and verifiable help. Promise no growth or return.
+1. Apply the [value proposition decision](business/decision-log.md#2026-12-22--value-proposition-and-customer-validation). Show accessible, proactive and verifiable help through the reader’s decision. Treat the four customer tests as goals, never testimonials. Promise no growth or return.
 2. Cover both starting points: investigating a known problem and discovering a problem nobody has asked about. Show how trusted data, visual reporting and follow-up connect the two.
-3. Use “Schedule a discovery call” as the sole public invitation. Keep fees private. Use the fictional margin example without attributing the change to scope creep.
+3. Use “Schedule a discovery call” as the sole public invitation. Keep fees private. Use the fictional margin example without attributing the change to scope creep. For consulting firms, compare the purchased review with later requests instead.
 4. Distinguish proposals, demonstrations and measured results. Require a measurement plan in the agreement and separate written permission for publication.
 
 In the Technical Background, assume technical knowledge, say what runs today, what is proposed and what is undecided, and cover AI assistance during development and testing as well as ongoing client analysis. Preserve the linked contents, five diagrams and the distinction between a proposed design and an implemented service.

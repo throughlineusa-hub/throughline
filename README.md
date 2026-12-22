@@ -2,6 +2,8 @@
 
 **Better decisions. Fewer blind spots.** ThroughLine provides analytical help to small businesses. Active outreach focuses on micro and small management consulting and professional services firms.
 
+**Current priority:** [Customer validation](business/validation-plan.md). Interview firms about a recent decision before showing the fictional example. Measure delivery effort before quoting.
+
 Start with the [Blind Spot Review demo](docs/phase-4.5/demo-walkthrough.md). Use the [business development rule](business-development-rule.md), [sales playbook](business/playbook.md) and [private scope and measurement kit](business/engagement-kit.md). The [discussion record](business/go-to-market-discussion.md) shows how the commercial choices were reached and what is still open. The property proposal is retired; its fictional exercise remains available.
 
 **[All features and pilot workflow](business/mvp-skeleton.md) · [KPI catalog](business/kpi-register.md) · [Running on different machines](docs/running-on-different-machines.md) · [ISM verification standard](verify.md)**
@@ -112,7 +114,7 @@ The [calculation tests](tests/test_backend.py) check known answers, failures and
 
 ## Updating PDFs
 
-Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all seven documents, layout checks and individual commands.
+Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all eight documents, layout checks and individual commands.
 
 ## How to read these files
 

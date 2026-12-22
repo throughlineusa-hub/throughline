@@ -95,7 +95,7 @@ def check_commercial(docs, errors):
         errors.append("business/kickoff-page-sample.md: label it fictional and keep prices out")
     # Only the hand-checked fictional case contains dollar amounts.
     monthly = ["$60,000", "$65,000", "$73,000", "$78,000", "$86,000", "$93,000"]
-    amounts = {"review": ["$60,000", "$93,000"], "product": monthly, "consulting": monthly,
+    amounts = {"review": ["$60,000", "$93,000"], "product": monthly,
                "analyst": ["$93,000", "$41,700", "$51,300", "$20,250", "$31,050"]}
     for key, name, _, _ in GUIDES:
         text = docs[name]
@@ -107,7 +107,11 @@ def check_commercial(docs, errors):
             errors.append(f"{name}: mark unresolved hosting")
         if key == "summary" and not all(value in text for value in ("Fictional", "| 55% | 2.24 points | 12.03 points |")):
             errors.append(f"{name}: check fictional figures against the services hand answers")
-        if key in ("product", "consulting") and not ("Fictional" in text and "| 45.42% | 43.31% | 41.15% | 38.01% | 36.21% | 33.39% |" in text):
+        if key == "consulting" and not all(value in text for value in
+                ("Fictional example", "| What the client purchased | What the client now requests |",
+                 "| Financial review | Next quarter’s forecast |", "in writing")):
+            errors.append(f"{name}: distinguish the fictional purchase from later requests")
+        if key == "product" and not ("Fictional" in text and "| 45.42% | 43.31% | 41.15% | 38.01% | 36.21% | 33.39% |" in text):
             errors.append(f"{name}: check the fictional chart against the services hand answers")
         if key == "review" and not all(value in text for value in
                 ("Fictional", "52.92% | 55.16%", "45.42% | 33.39%", "12.03 percentage points")):

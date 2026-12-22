@@ -2,6 +2,19 @@
 
 **Better decisions. Fewer blind spots.** ThroughLine is a business analytics and advisory firm. **Your analyst, or an extension of your analytical team.** Make help accessible, look proactively for overlooked changes and show verifiable evidence. Offer independent judgment and adapt to existing tools.
 
+## What customers should be able to say
+
+These are design goals from the positioning discussion, **not customer quotes**. ThroughLine offers an independent analyst without requiring a firm to build a department. We start with existing tools and approved information, investigate a question and check for overlooked changes within scope. The client controls the records, decision and implementation.
+
+| Intended experience | What to demonstrate |
+|---|---|
+| They catch things we miss. | Show how a different definition changes the decision, or explain why no action is indicated. |
+| Their numbers are right. | Reconcile totals and let the reader reproduce the calculation. Withhold unsupported findings. |
+| They make us look good. | Give the consultant a briefing they can defend, a clear account of uncertainty and a method they can reuse. |
+| They’re easy to work with. | Start without files or passwords. Confirm scope, use authorized exports where feasible and walk through the evidence personally. |
+
+Test immediate understanding, the next decision and longer-term measurement separately in [customer validation](validation-plan.md).
+
 ## Who we serve
 
 Our method can help small businesses across industries. **Active outreach only to micro and small management consulting and professional services firms** (roughly 1–49 employees, a working segment). Use relationships, referrals and consulting partnerships. No paid ads.

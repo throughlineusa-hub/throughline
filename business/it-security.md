@@ -1,26 +1,35 @@
 # ThroughLine | Information security
 
-**Version:** 1.0 · **Revision date:** December 21, 2026 · **Status:** IT draft — hosting undecided
+**Version:** 1.1 · **Revision date:** December 22, 2026 · **Status:** IT draft — hosting undecided
 
 ## Before any records move
 
-For IT and security reviewers. The prototype runs on one computer with fictional records. No customer hosting environment or production data transfer has been approved. This draft identifies the decisions required before access.
+> Private by default. You decide what ThroughLine may use.
 
-### Who chooses the data?
+IT review draft. Only fictional records run on one computer. No production transfer is approved.
 
-You choose what data is approved. Document the decision, owner, source, fields, period and permitted uses. Confirm the underlying client's authority as well as the consulting firm's. A shared folder is not permission to read every file.
+| Control | Current status |
+|---|---|
+| Organization and engagement isolation | Fictional prototype only |
+| Calculation verification | Fictional prototype only |
+| Role permissions and revocation | Fictional prototype only |
+| Hosting and jurisdiction | Undecided |
+| Production encryption and key ownership | Design and verification required |
+| Live source connections | Not implemented |
+| Internal AI processing | Proposed only |
+| Client retention and deletion | Agreement and verification required |
+
+Confirm both firms’ authority, purpose, fields, period, storage and retention. Folder access alone is insufficient.
 
 ### How is information classified?
 
-**Public:** explicitly cleared for release. **Approved business information:** private and limited to the agreed work. **Restricted:** hold until additional authorization and safeguards are in place. **Excluded:** never collect or process. Treat uncertain material as restricted.
+**Public:** cleared for release. **Approved business information:** private, agreed use only. **Restricted:** hold for authorization and safeguards. **Excluded:** never collect. Treat uncertain material as restricted.
 
-### How does the information system work?
+### How does intake work?
 
-In the local exercise, a person places a prepared export in the intake folder. A mapping translates column names and units. Checks reconcile totals before use. A database stores structured records separately by engagement. A mismatch holds the delivery. Approved aggregate views limit what a report can reveal.
+In the fictional exercise, a person supplies a local export. Mappings translate fields and units. A mismatch with source totals holds the delivery.
 
-### What connects to our systems?
-
-No live connector is active. Start with an inventory of your tools and export options. Any future connection needs its own review, read-only permissions and field limits. Never send credentials or records by discovery email.
+Future connectors require separate review, read-only access and field limits. Never email records or credentials to the discovery address.
 
 ---
 

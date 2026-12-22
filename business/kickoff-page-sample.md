@@ -1,8 +1,8 @@
 # ThroughLine | Sample kickoff page
 
-**Version:** 1.0 · **Revision date:** December 22, 2026 · **Status:** Fictional sample
+**Version:** 1.1 · **Revision date:** December 22, 2026 · **Status:** Fictional sample
 
-## Kickoff page: Margin review
+## Before we begin, what counts as success?
 
 **Fictional sample.** Prepared by Fictional Advisory Partners for Fictional Studio LLC.
 
@@ -10,13 +10,7 @@
 |---|---|---|---|
 | Margin review | July 1, 2026 | July 17, 2026 | July 21, 2026 |
 
-### The decision
-
-Which service line should we offer new clients first? The studio owner decides.
-
-| Where you are now | Where you want to be |
-|---|---|
-| The studio sells every service to every client. | Know which work leaves the most after delivery costs. |
+**The decision.** The studio offers every service to every client. Which should the owner offer first, based on margin after delivery costs?
 
 | You will receive | Not included |
 |---|---|
@@ -25,7 +19,11 @@ Which service line should we offer new clients first? The studio owner decides.
 | One walkthrough with an analyst | Follow-up check after three months |
 | One round of clarifying questions | Setting prices, website or marketing work |
 
-**Complete when** the owner can explain which service leaves the most and what the records cannot show.
+### How we’ll judge the work
+
+- **Delivery.** The firm supplies the agreed briefing, calculations and walkthrough.
+- **Decision.** The owner can explain which service keeps the most per dollar and what’s unknown.
+- **Outcome.** The owner compares later margins with the baseline. Delivery alone proves no gain.
 
 ### If you ask for something new
 

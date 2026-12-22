@@ -79,9 +79,9 @@ Machine time and human time are recorded separately and never per person. In the
 
 ## Dual-track sprint plan
 
-Richard and Lloyd have about 30 combined hours a week. Each two-week sprint splits them between **discovery** (learning what managers need) and **delivery** (building and checking it). Estimates are planning figures, not commitments.
+Use the [customer validation plan](../../business/validation-plan.md#weekly-capacity) for Richard and Lloyd’s 30 combined weekly hours. It supersedes the earlier split. These exercises contribute to that plan; they are not additional quotas.
 
-| Sprint | Discovery (about 10 h a week) | Delivery (about 20 h a week) | Done when |
+| Sprint | Discovery | Delivery | Done when |
 |---|---|---|---|
 | 1 | Walk two consulting or professional services firms through a [fictional review](../phase-4.5/demo-walkthrough.md) | Assess [feedback](discovery-and-feedback.md) and agree priorities | Two feedback forms recorded; decisions logged |
 | 2 | Time a manual report on the same fictional evidence | Record review and correction minutes in the workspace | Machine and human time compared on equal evidence |

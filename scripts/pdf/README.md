@@ -37,6 +37,6 @@ The [command](../pdf.sh) compiles the tools in a temporary directory. A build ch
 
 ## Changing a layout
 
-Keep blank lines between blocks and `---` page breaks. Use [Guide and infographic](Guide.swift), [Technical](Technical.swift) or [Sample](Sample.swift). In a guide, `> ` marks the lead line, `- **Label.** text` a labeled point, a table starting with `2026` the two-measure chart and any other table three large figures. Shorten overflowing text before publishing.
+Keep blank lines between blocks and `---` page breaks. Use [Guide and infographic](Guide.swift), [Technical](Technical.swift) or [Sample](Sample.swift). In a guide, `> ` marks the lead line, `- **Label.** text` a labeled point, a table starting with `2026` the two-measure chart, two columns a comparison and three columns the summary figures. Check both sides of a comparison for wrapping. Shorten overflowing text before publishing.
 
 [Report.swift](Report.swift) handles shared typography, page headers and links. [Diagrams.swift](Diagrams.swift) positions the five technical diagrams: their labels come from the Markdown, but a change to the connections also requires updating the arrows in that file. [main.swift](main.swift) maps document names to templates and output paths.

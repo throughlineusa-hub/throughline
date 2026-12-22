@@ -110,6 +110,8 @@ Edit the authoritative decision/source first, then update all dependent files in
 
 The current cross-document contract is:
 
+- Apply the [value proposition decision](business/decision-log.md#2026-12-22--value-proposition-and-customer-validation). Check that the fictional consulting comparison separates the purchase from later requests, the kickoff distinguishes delivery from outcome, and the [validation plan](business/validation-plan.md) treats targets as estimates within 30 combined weekly hours.
+
 - Active outreach only to micro and small management consulting and professional services firms through relationships, referrals and consulting partnerships.
 - Free discovery, one combined founder hour maximum for free readiness work, then a paid fixed-scope Blind Spot Review. Verify inclusions, change terms, evidence and separate publication consent.
 - Route the Executive Summary, Company Overview, infographic, consulting overview, sample kickoff page, analyst guide or draft IT guide by audience. Client-facing PDFs print the month instead of a revision number and status ([decision](business/decision-log.md#2026-12-22--pdf-update-stronger-value-clearer-audiences)). Check the single discovery invitation, fictional figures and absence of public prices. Keep the Technical Background for IT readers only. The founder's interview script stays outside this project. Property pilot terms and publication are retired; retain the fictional controls below.

@@ -1,26 +1,34 @@
 # ThroughLine | Analyst guide
 
-**Version:** 1.0 · **Revision date:** December 21, 2026 · **Status:** Fictional walkthrough
+**Version:** 1.1 · **Revision date:** December 22, 2026 · **Status:** Fictional walkthrough
 
-## Can you defend the finding?
+## Additional capacity. An independent perspective.
 
-You own the analysis. We can take on the recurring checks and give you a second reading of the numbers. Agree on one question, the records in scope and the decision the evidence must support.
+Your team knows the business. ThroughLine can take on recurring checks, investigate an unanswered question or challenge an assumption before you present a finding.
+
+| Your team | ThroughLine |
+|---|---|
+| Set priorities and explain the decision. | Define a measurable comparison. |
+| Describe the records and constraints. | Reconcile approved sources and flag gaps. |
+| Challenge the explanation. | Test alternatives and record assumptions. |
+| Advise the client or decision owner. | Prepare evidence you can reproduce. |
+| Agree what success means. | Define a baseline and follow-up check. |
 
 ### Start with the definition
 
-**Fictional example.** A services firm's June income statement shows $93,000 in sales and $41,700 in staff costs. The firm treats subcontractors as overhead. For a decision about pricing delivery work, you want to see those costs too.
+**Fictional example.** June sales were $93,000 and staff costs were $41,700. The firm treats subcontractors as overhead. Should pricing also reflect their cost?
 
 ### Check the totals first
 
-Compare invoices, staff costs and subcontractor costs on the job list with the monthly statement. Check the same period and service lines. If they disagree, hold the comparison and explain what needs reconciling.
+Match invoices, staff and subcontractor costs to the monthly statement by service line. Hold the comparison if totals disagree.
 
 ### Put the two views side by side
 
-**Fictional calculation.** After staff costs, $51,300 remains, or 55.16% of sales. Subtract $20,250 of subcontractor costs as well and $31,050 remains, or 33.39%. Both figures answer a question. Label which costs each includes.
+**Fictional calculation.** After staff costs, $51,300 remains (55.16%). Subtract $20,250 for subcontractors and $31,050 remains (33.39%). Label both definitions.
 
 ### Challenge the explanation
 
-Did the mix of work change? Did projects take more outside help? Compare like projects before concluding that a package was underpriced. A change in margin alone cannot establish cause.
+Did the mix of work change? Compare similar projects before concluding that a package was underpriced. Margin alone cannot establish cause.
 
 ---
 
@@ -44,7 +52,7 @@ Name the client decision owner, the starting measure, the expected effect and a 
 
 ### Keep the method
 
-At handover, agree which definitions and checks your team can reuse. Leave client records and confidential examples out of reusable instructions.
+At handover, walk through the calculation together. Keep the agreed definitions, checks and assumptions so another analyst can repeat the work. Leave client records and confidential examples out of reusable instructions.
 
 **Schedule a discovery call.**
 

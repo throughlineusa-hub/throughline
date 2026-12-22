@@ -1,6 +1,6 @@
 # ThroughLine | Blind Spot Review
 
-**Version:** 1.2 · **Revision date:** December 22, 2026 · **Status:** Fictional demonstration
+**Version:** 1.3 · **Revision date:** December 22, 2026 · **Status:** Fictional demonstration
 
 ## Revenue rose 55%. What did that hide?
 
@@ -12,17 +12,17 @@
 | Margin excluding subcontractors | 52.92% | 55.16% |
 | Margin including subcontractors | 45.42% | 33.39% |
 
-## What would you ask next?
+## Should the firm expand its fastest-growing service?
 
-**Check the definition.** The firm counted staff time but treated outside help as overhead. Both views use the same sales. Only one shows what remained after paying for outside delivery work.
+**What the firm saw.** Revenue climbed and reported margin improved. The firm counted staff time but treated subcontractors as overhead.
 
-**Look beyond the headline.** With both costs included, margin fell by 12.03 percentage points. Which jobs needed more help? Did the agreed fee cover it?
+**What a second look revealed.** With both delivery costs included, margin fell by 12.03 percentage points. The two calculations answer different questions.
 
-**Decide what to investigate.** Compare the work promised with what was delivered. Without a change log, extra revisions are a possibility, not a conclusion.
+**What to check before expanding.** Which jobs needed more outside help? Did the fees cover it? Compare promised and delivered work before attributing the change to extra requests.
 
-## Your review
+## You don’t have to know every question to ask.
 
-One decision. A one-page briefing. Evidence you can check and a human analyst to walk you through it.
+In a Blind Spot Review, an independent analyst checks the figures, investigates conflicting signals and walks you through a one-page briefing on your decision and what to check next.
 
 **Schedule a discovery call.**
 

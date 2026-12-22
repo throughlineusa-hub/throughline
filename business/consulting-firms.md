@@ -1,32 +1,33 @@
 # ThroughLine | For consulting firms
 
-**Version:** 2.0 · **Revision date:** December 22, 2026 · **Status:** Service introduction
+**Version:** 2.1 · **Revision date:** December 22, 2026 · **Status:** Service introduction
 
-## Better decisions. Fewer blind spots.
+## More analytical capacity. Clearer client expectations.
 
-> An analyst behind your team, one client question at a time.
+> Your client bought a review. Now they want a forecast.
 
-We check the numbers, find what they leave out and hand you a page you can defend. Your consultants stay with the client.
+ThroughLine can check the figures while your consultants focus on client advice and winning new work. Start by agreeing what the package covers.
 
-### What your client’s report might not say
+**Fictional example.** At the first walkthrough, the client asks for more.
 
-**Fictional example.** A client’s report showed margin improving. It left out subcontractors.
+| What the client purchased | What the client now requests |
+|---|---|
+| Financial review | Next quarter’s forecast |
+| Margin analysis | Pricing strategy |
+| Management briefing | Implementation plan |
+| One walkthrough | Ongoing advisory support |
 
-| 2026 | Jan | Feb | Mar | Apr | May | Jun |
-|---|---:|---:|---:|---:|---:|---:|
-| Monthly revenue | $60,000 | $65,000 | $73,000 | $78,000 | $86,000 | $93,000 |
-| Margin after all delivery costs | 45.42% | 43.31% | 41.15% | 38.01% | 36.21% | 33.39% |
+Use the signed kickoff page to explain the difference. You decide what to offer. Agree in writing to add, swap or decline work. We correct our own errors.
 
-### What your firm gets
+### What your team can hand off
 
-- **An answer you can defend.** A one-page briefing with the source and calculation behind every finding.
-- **A clear edge to the package.** One page, agreed up front: what’s included, what isn’t and what happens when the client asks for more.
-- **Your client stays yours.** You keep the relationship and present the work.
-- **A method you keep.** We write down how to repeat the check, without any client’s records in it.
+- **Check the evidence.** We reconcile figures and challenge assumptions. You get a one-page briefing you can defend, with supporting calculations.
+- **Structure unfamiliar work.** Compare the starting point with the client’s goal and constraints. Keep the method without carrying over client records.
+- **Plan the follow-up.** Agree what to measure, who will act and when to compare results. A renewal alone can’t show whether advice helped.
 
 ### How it starts
 
-A free discovery call and a short, free readiness check. Then a paid Blind Spot Review of one decision. We agree on scope, price, data access and security in writing first. Records can show what changed, not always why. If they can’t support an answer, we tell you.
+Discovery and a short readiness check are free. Before a paid Blind Spot Review, agree on scope, price, security and end-client permission. We flag missing evidence. You present the work and keep the relationship.
 
 **Schedule a discovery call.**
 

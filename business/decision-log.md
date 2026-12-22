@@ -2,7 +2,19 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-22 — Value proposition and customer validation
+
+**Owner:** ThroughLine founder. **Basis:** Approval of the complete eight-document revision and interview-first plan following the positioning discussion. One provisional COO account motivates the package example; it does not establish demand or results.
+
+**Decision:** Use the [four customer tests](brief.md#what-customers-should-be-able-to-say) as intended benefits, never testimonials. Show how independent analytical capacity complements existing tools, how a client can defend a finding and how follow-up works. Keep the eight audiences, lengths, privacy limits and distribution rules below. The consulting sheet now leads with capacity and expectations and compares a fictional purchase with later requests instead of repeating the revenue chart. This supersedes the shared opening and chart requirement for that sheet only.
+
+**Next work:** Adopt the [validation plan](validation-plan.md) as a temporary allocation of 30 combined hours, superseding the earlier 10/20 sprint split. Test the offer through interviews, demonstrations and qualified proposal conversations while maintaining existing capabilities. Targets are planning estimates. No fee, hosting, client access, new software or publication of client evidence is authorized here.
+
+**Review:** Compare coded evidence weekly, after the COO follow-up and before a proposal. Revisit positioning if buyers misunderstand the offer, cannot identify a recurring cost or prefer a simpler solution. Review actual effort and willingness to pay before approving a range.
+
 ## 2026-12-22 — PDF update: stronger value, clearer audiences
+
+**Update:** The [consulting sheet exception](#2026-12-22--value-proposition-and-customer-validation) replaces its opening and chart.
 
 **Owner:** ThroughLine founder. **Basis:** The founder asked how to make the PDFs better, then answered the recommendations: "Yes please amplify the value proposition as well", "Executive summary: Please only have relevant information", "Product Overview: Do recommendations", "KickOff Page: DO recommendation", "Interview Guide: Dont worry about an interview guide I already have one so delete it" and "Tech Background: this document is specifially for IT, no regular people".
 

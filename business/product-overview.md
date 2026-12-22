@@ -1,56 +1,59 @@
 # ThroughLine | Company Overview
 
-**Version:** 2.0 · **Revision date:** December 22, 2026 · **Status:** Service introduction
+**Version:** 2.1 · **Revision date:** December 22, 2026 · **Status:** Service introduction
 
 ## Better decisions. Fewer blind spots.
 
-> Sales are up. Your team is busy. Which work is actually paying off?
+> You have the reports. What deserves your attention?
 
-ThroughLine is a business analytics and advisory firm for small businesses. We check the numbers behind your next decision and look for what nobody thought to ask.
+Sales are up, your team is busy and two reports disagree about which work pays best. You need someone to check the figures, challenge the assumptions and explain what the difference means before you commit to more work.
 
-### Growing sales, shrinking margin
-
-**Fictional example.** One services firm. Its own report said margin was improving, because it left out subcontractors. Counting them changes which question to ask next.
-
-| 2026 | Jan | Feb | Mar | Apr | May | Jun |
-|---|---:|---:|---:|---:|---:|---:|
-| Monthly revenue | $60,000 | $65,000 | $73,000 | $78,000 | $86,000 | $93,000 |
-| Margin after all delivery costs | 45.42% | 43.31% | 41.15% | 38.01% | 36.21% | 33.39% |
+ThroughLine gives small businesses independent analytical support without requiring them to build an analytics department.
 
 ### Your analyst, or an extension of your analytical team
 
-- **Small businesses.** No analyst on staff? Bring the reports you already have. We help you read them and decide what deserves a closer look.
-- **Consulting firms.** Keep the client relationship. We take on a defined check, so your consultants can stay with the client.
+| Your situation | How we help |
+|---|---|
+| You’re growing without an analyst. | We investigate one decision using records you already keep. |
+| Your reports are hard to interpret. | We reconcile the figures and explain which measure fits the decision. |
+| Your consultants need extra capacity. | We take on a defined check. Your team keeps the client relationship. |
+
+### Start with your question
+
+Which services pay for themselves? Where does work stall? Did a change help? We agree on what you need to decide, what success means and what your records can show.
+
+### Look for what nobody thought to ask
+
+**Fictional examples.** Finished projects look faster, but are overdue jobs still open? Sales are up, but did the team take on work beyond the package? We check for conflicting signals within the scope you approve.
+
+### Why bring in an analytical partner?
+
+Keep your spreadsheets, dashboards and other tools. A human analyst takes responsibility for checking the source, investigating discrepancies and explaining the options. You can challenge the reasoning directly. You decide what to do.
 
 ---
 
 ## The Blind Spot Review
 
-> One decision. One page. Proof you can check.
+> Should we sell more of our fastest-growing service?
+
+**Fictional example.** A firm’s reported margin rose from 52.92% to 55.16%. Its calculation treated subcontractors as overhead. Here’s what remained after counting both staff and subcontractor costs.
+
+| 2026 | Jan | Feb | Mar | Apr | May | Jun |
+|---|---:|---:|---:|---:|---:|---:|
+| Monthly revenue | $60,000 | $65,000 | $73,000 | $78,000 | $86,000 | $93,000 |
+| Margin after delivery costs | 45.42% | 43.31% | 41.15% | 38.01% | 36.21% | 33.39% |
+
+Before expanding, the partners could check which jobs needed more outside help and whether the fees covered it. The figures alone can’t explain why costs changed.
 
 ### What clients receive
 
-- **A one-page briefing.** What changed, what it means for your decision and what is still unknown.
-- **The evidence.** The source, dates and calculation behind each finding.
-- **A walkthrough.** A human analyst checks the work and answers your questions.
-- **A clear boundary.** What’s included, and what isn’t, agreed in writing before we start.
-
-### Three questions we can help with
-
-- **Which work pays?** **Fictional.** A firm’s fastest-growing service also needs the most outside help.
-- **Is delivery really faster?** **Fictional.** Finished projects look quicker because the late ones are still open.
-- **Are clients getting more than they bought?** **Fictional.** Extra requests are answered, but nobody writes them down.
+- **Today: a one-page briefing.** See what changed, what we checked and what remains unknown. Trace each finding to its source, dates and calculation.
+- **Next: a conversation about your options.** An analyst walks you through the evidence and explains what would change the recommendation.
+- **Over time: a check you can repeat.** Agree on a starting measure and a review date so your team can compare results on the same basis.
 
 ### How it works
 
-- **1. Talk.** A free discovery call about one decision. No files or passwords needed.
-- **2. Check.** A short, free readiness check: could your records answer the question?
-- **3. Review.** We agree on scope, price and data access in writing. Then we do the work.
-- **4. Follow up.** You decide what to do. We agree when to look at what happened.
-
-### Good to know
-
-Records can show what changed, not always why. If they can’t support an answer, we tell you. We agree on data access and security before any client work.
+Describe one decision on a free discovery call. No files or passwords needed. A short, free readiness check explores what your existing tools can provide. Before the paid review, we agree in writing on scope, price, security, approved fields and reporting schedule.
 
 **Schedule a discovery call.**
 
