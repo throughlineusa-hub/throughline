@@ -2,7 +2,7 @@
 
 **Better decisions. Fewer blind spots.** ThroughLine provides analytical help to small businesses. Active outreach focuses on micro and small management consulting and professional services firms.
 
-Start with the [Blind Spot Review demo](docs/phase-4.5/demo-walkthrough.md). Use the [business development rule](business-development-rule.md), [sales playbook](business/playbook.md) and [private scope and measurement kit](business/engagement-kit.md). The property proposal is retired; its fictional exercise remains available.
+Start with the [Blind Spot Review demo](docs/phase-4.5/demo-walkthrough.md). Use the [business development rule](business-development-rule.md), [sales playbook](business/playbook.md) and [private scope and measurement kit](business/engagement-kit.md). The [discussion record](business/go-to-market-discussion.md) shows how the commercial choices were reached and what is still open. The property proposal is retired; its fictional exercise remains available.
 
 **[All features and pilot workflow](business/mvp-skeleton.md) · [KPI catalog](business/kpi-register.md) · [Running on different machines](docs/running-on-different-machines.md) · [ISM verification standard](verify.md)**
 

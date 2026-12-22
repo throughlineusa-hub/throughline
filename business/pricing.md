@@ -64,6 +64,7 @@ Use “unknown” when inputs are missing or a divisor is zero. Revisit the meas
 
 ## Questions to resolve
 
+- Three founder answers are pending: the COO's fee, the first-call range and whether a review fee is ever credited. See the [discussion record](go-to-market-discussion.md#still-open-for-the-founder).
 - Who can approve spending, who owns the decision and what does the current process cost?
 - How does delivery time vary by workflow, business type and audience? How much goes to changes beyond the selected package?
 - Does an authorized data connection save enough preparation time to justify its cost? Does local drafting save time after corrections?

@@ -21,6 +21,6 @@ The founder owns positioning and prices. The contact lead records the next decis
 
 ## Distribution and proof
 
-Use the [sales playbook](business/playbook.md) for scripts, objections and routing. Send only the document needed for the next decision. No fees in public assets; [costing](business/pricing.md) stays internal. Use the [private agreement kit](business/engagement-kit.md) only after qualification. The two-page IT draft is not security clearance. No one should email records to the discovery address.
+Use the [sales playbook](business/playbook.md) for scripts, objections and routing. Send only the document needed for the next decision. No fees in public assets; [costing](business/pricing.md) and the [discussion record](business/go-to-market-discussion.md) stay internal. Use the [private agreement kit](business/engagement-kit.md) only after qualification. The two-page IT draft is not security clearance. No one should email records to the discovery address.
 
 Keep claims separate: customer report, hypothesis, fictional demonstration, measured result, founder decision. Track engineering complete, demonstration ready, customer validated, pilot ready and commercially validated separately. A prototype proves none of the last three by itself. Feed coded evidence into the backlog; never build a connector, tutorial or new workflow solely from one request.
