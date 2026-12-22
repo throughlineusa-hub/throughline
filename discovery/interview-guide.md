@@ -1,6 +1,6 @@
 # ThroughLine | Discovery interview guide
 
-**30 minutes · Consulting and professional services · Internal · December 21, 2026.**
+**30 minutes · Consulting and professional services · Internal · December 22, 2026.**
 
 ### Open the conversation (2 minutes)
 
@@ -38,7 +38,7 @@
 
 ### Go deeper (3 minutes)
 
-Choose one of the follow-ups on page 2. If they ask for a tool, ask: “How did you handle that last time?”
+Choose one of the follow-ups on page 2. Always ask the AI agent question there. If they ask for a tool, ask: “How did you handle that last time?”
 
 ### Confirm and close (3 minutes)
 
@@ -56,7 +56,7 @@ Discussing access never authorizes collection or connection.
 
 **Firm principal.** What did this decision cost? Who approves outside help? When did a client last expect more than they bought?
 
-**Scope.** What did the buyer expect? What was agreed, delivered, changed or absorbed? How much extra work did that create?
+**Packages and scope.** What does each package leave out, and who tells the client? What did the buyer expect? What was agreed, delivered, changed or absorbed? How much extra work?
 
 **Capacity.** Which non-core task displaced other work? Was it a one-off or does it recur? What did you postpone?
 
@@ -70,7 +70,7 @@ Discussing access never authorizes collection or connection.
 
 **External data API.** Does it offer read-only access to those fields? Who approves it, and what does it cost?
 
-**Hybrid tools.** Which cloud services may receive cleared public material? What rules govern local AI for internal drafts?
+**AI agent and hybrid tools.** Which repeated step would you hand to an AI agent, and which never? What would you check? Which cloud services may receive cleared public material? What rules govern local AI for internal drafts?
 
 **Delivery.** Who checks a report before a client sees it? Who sets access and deletion rules?
 

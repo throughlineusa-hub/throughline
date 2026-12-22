@@ -24,7 +24,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlsplit
 
 from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline
-from . import assessments, briefing, corrections, engagements, methods, outcomes, recommendations, scope, services
+from . import assessments, briefing, corrections, engagements, methods, outcomes, packages, recommendations, scope, services
 from . import intake, orchestrator, report, reports, results, sample, verification
 
 
@@ -1132,8 +1132,8 @@ class App:
         return self._scope_write(ctx, ("fields",), lambda f, b, u: scope.save_page(f, b["fields"], u["username"]))
 
     def scope_sign(self, ctx):
-        return self._scope_write(ctx, ("version", "party", "name", "words"), lambda f, b, u: scope.sign(
-            f, b["version"], b["party"], b["name"], b["words"], u["username"], u["role"]))
+        return self._scope_write(ctx, ("version", "party", "name", "words", "excluded"), lambda f, b, u: scope.sign(
+            f, b["version"], b["party"], b["name"], b["words"], u["username"], u["role"], b["excluded"]))
 
     def scope_deliver(self, ctx):
         return self._scope_write(ctx, ("deliverable", "event", "note"), lambda f, b, u: scope.deliver(
@@ -1144,12 +1144,38 @@ class App:
             f, b["text"], b["asked_by"], b["asked_on"], u["username"]))
 
     def scope_sort(self, ctx):
-        return self._scope_write(ctx, ("request", "kind", "reason"), lambda f, b, u: scope.sort(
-            f, b["request"], b["kind"], b["reason"], u["username"]))
+        return self._scope_write(ctx, ("request", "kind", "reason", "line"), lambda f, b, u: scope.sort(
+            f, b["request"], b["kind"], b["reason"], u["username"], b["line"]))
 
     def scope_answer(self, ctx):
-        return self._scope_write(ctx, ("request", "answer", "note", "deliverable", "minutes"), lambda f, b, u: scope.answer(
-            f, b["request"], b["answer"], b["note"], u["username"], b["deliverable"] or None, b["minutes"]))
+        return self._scope_write(ctx, ("request", "answer", "note", "deliverable"), lambda f, b, u: scope.answer(
+            f, b["request"], b["answer"], b["note"], u["username"], b["deliverable"] or None))
+
+    def scope_match(self, ctx):
+        return self._scope_write(ctx, ("request", "line"), lambda f, b, u: scope.match(f, b["request"], b["line"], u["username"]))
+
+    def scope_hours(self, ctx):
+        return self._scope_write(ctx, ("request", "hours", "note"), lambda f, b, u: scope.record_hours(
+            f, b["request"], b["hours"], b["note"], u["username"]))
+
+    def package_overview(self, ctx):
+        """The packages side by side, and extra requests for each engagement this person can open."""
+        user = self._ready(ctx)
+        visible = self._engagement_list(user)
+        if not visible and user["role"] != "consultant":
+            raise RequestError(HTTPStatus.FORBIDDEN, "packages are for a consulting firm's partner, consultants and analysts")
+        if ctx.query:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
+        rows = []
+        try:
+            offered = packages.compare(packages.load())
+            for eng in visible:
+                found = scope.summary(engagements.folder(self.settings.data, user["organization"], eng))
+                rows.append({"id": eng["id"], "client_name": eng["client_name"], "status": eng["status"], "scope": found})
+        except (packages.PackageError, engagements.EngagementError) as exc:
+            raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
+        self.store.record_view(user["id"], user["org"], "packages_viewed", user["org"])
+        return {"packages": offered, "engagements": rows}
 
     def method_library(self, ctx):
         """Methodology templates hold no client data, so every signed-in reporting role may read them."""
@@ -1416,6 +1442,9 @@ class App:
         ("POST", "/api/engagements/scope/request"): "scope_request",
         ("POST", "/api/engagements/scope/sort"): "scope_sort",
         ("POST", "/api/engagements/scope/answer"): "scope_answer",
+        ("POST", "/api/engagements/scope/match"): "scope_match",
+        ("POST", "/api/engagements/scope/hours"): "scope_hours",
+        ("GET", "/api/packages"): "package_overview",
         ("GET", "/api/methods"): "method_library",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",

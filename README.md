@@ -45,7 +45,7 @@ python3 -m throughline review R01 --as-of 2026-09-28
 
 **[Phase 4 management reporting](docs/phase-4/README.md)** — the **Reports** tab builds versioned management reports from verified results after three backtests. An organization analyst reviews and approves; approved versions never change. Phase 5 is planned, not started.
 
-**[Phase 4.5 reusable engagement analysis](docs/phase-4.5/README.md)** — a fictional consulting firm analyzes two fictional services clients, from differing spreadsheets to a one-page briefing, recommendation records, corrections, an outcome check, and a signed kickoff page with a scope tracker and goal view. Run `python3 -m throughline engagements demo`, then follow the [5-minute walkthrough](docs/phase-4.5/demo-walkthrough.md).
+**[Phase 4.5 reusable engagement analysis](docs/phase-4.5/README.md)** — a fictional consulting firm analyzes two fictional services clients, from differing spreadsheets to a one-page briefing, recommendation records, corrections, an outcome check, and packages side by side that fill in a signed kickoff page with a scope tracker and goal view. Run `python3 -m throughline engagements demo`, then follow the [5-minute walkthrough](docs/phase-4.5/demo-walkthrough.md).
 
 **[Phase 2 testing checklist and screenshots](docs/phase-2/README.md)** — check KPI monitoring in the Alert Center: the worked alerts, held comparisons, review and audit trail, access limits, a failed backtest and recovery.
 

@@ -223,6 +223,7 @@ function tabsFor(me) {
   if (me.can_view_alerts) tabs.push(["alerts", "Alerts"]);
   if (me.can_view_reports) tabs.push(["reports", "Reports"]);
   if (me.can_view_engagements) tabs.push(["engagements", "Engagements"]);
+  if (me.can_view_engagements) tabs.push(["packages", "Packages"]);
   if (me.can_view_reports || me.can_view_engagements) tabs.push(["methods", "Methods"]);
   if (me.can_view_incidents && (me.can_view_reports || me.can_view_engagements)) tabs.push(["incidents", "Incidents"]);
   if (me.can_view_runs) tabs.push(["runs", "Runs"]);
@@ -294,7 +295,7 @@ function refreshTab() {
   const panel = h("div", { id: "panel", role: "tabpanel", "aria-labelledby": `tab-${state.tab}` });
   previous.replaceWith(panel);
   put(panel, h("p", { class: "loading" }, "Loading…"));
-  const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, reports: reportsView, engagements: engagementsView, methods: methodsView, incidents: incidentsView, runs: runsView, automation: automationView,
+  const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, reports: reportsView, engagements: engagementsView, packages: packagesView, methods: methodsView, incidents: incidentsView, runs: runsView, automation: automationView,
                   team: teamView, issues: issuesView,
                   orgs: orgsView, account: accountView };
   Promise.resolve()

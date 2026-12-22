@@ -1,5 +1,5 @@
 {
-  "registry_version": "2026-12-21.5",
+  "registry_version": "2026-12-22.1",
   "interface_versions": [
     "1"
   ],
@@ -2312,9 +2312,11 @@
       "phase": "4.5",
       "status": "operational",
       "spec": "agents/consulting/engagement-scope-agent.md",
-      "description": "Keeps one engagement's signed kickoff page, tracks what is delivered, left and extra, and shows the client's current state, goal and gap.",
+      "description": "Compares the firm's packages, keeps one engagement's signed kickoff page, tracks what is delivered, left and extra, which package covers an extra request and the hours it took, and shows the client's current state, goal and gap.",
       "implementation": [
-        "throughline/scope.py"
+        "throughline/scope.py",
+        "throughline/packages.py",
+        "packages/consulting.json"
       ],
       "operations": [
         {
@@ -2380,15 +2382,45 @@
             "org_admin",
             "org_consultant"
           ]
+        },
+        {
+          "name": "match_request_to_package",
+          "kind": "state_changing",
+          "entry": "POST /api/engagements/scope/match",
+          "roles": [
+            "org_admin",
+            "org_consultant"
+          ]
+        },
+        {
+          "name": "record_hours",
+          "kind": "state_changing",
+          "entry": "POST /api/engagements/scope/hours",
+          "roles": [
+            "org_admin",
+            "org_consultant"
+          ]
+        },
+        {
+          "name": "read_packages",
+          "kind": "read_only",
+          "entry": "GET /api/packages",
+          "roles": [
+            "org_admin",
+            "org_analyst",
+            "org_consultant"
+          ]
         }
       ],
       "inputs": [
+        "the package file, each line marked with its evidence",
         "kickoff page fields, sign-offs, deliveries, requests and answers entered by a person",
         "verified figures (TL-DATA-006)",
         "client-stated targets (TL-CON-009)"
       ],
       "outputs": [
         "scope.sqlite: append-only scope records",
+        "the Packages screen",
         "the Scope and goals screen"
       ],
       "depends_on": [
@@ -2398,14 +2430,16 @@
       ],
       "backtests": "Not an automation: every record is made by a person, and the goal view only reads verified figures.",
       "tests": [
-        "tests/test_scope.py"
+        "tests/test_scope.py",
+        "tests/test_packages.py"
       ],
       "limitations": [
-        "Fictional demonstration based on one interview.",
-        "Holds no price, invoice or hours by person, and sends nothing.",
+        "Fictional demonstration based on one interview; the package contents are our assumption.",
+        "Packages are edited as a file and reviewed in Git; there is no editor in the workspace.",
+        "Holds no price, hourly rate, invoice or hours by person, and sends nothing.",
         "A recorded sign-off is a person's note; the client does not sign in."
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "interface_version": "1",
       "mcp": {
         "status": "documented, not exposed"

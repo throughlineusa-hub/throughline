@@ -2,6 +2,19 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-22 — Packages side by side, coverage and hours on extra requests
+
+**Owner:** ThroughLine founder. **Basis:** The founder asked for four additions to [engagement scope](#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view), built "with the idea that interview data will get added onto this so build a good foundation". The need still rests on [one provisional interview](brief.md#current-discovery-interviews).
+
+1. **Compare.** Two or three packages side by side, showing what each includes and leaves out.
+2. **Choose.** The client's choice fills in the kickoff page, and the client signs off on what is excluded.
+3. **Cover.** When a request falls outside the client's package, show which package would have covered it.
+4. **Count hours.** Record hours on extra requests so the firm can see what scope creep costs it. Hours belong to a request, never to a person.
+5. **Built to change.** Packages are data in one file. Each line says whether it is our assumption, customer-reported or a founder decision. Only coded themes and interview counts go in; [interview notes stay in approved storage](../discovery/interview-guide.md#capture-one-decision-per-interview). A signed page keeps the packages it was signed against.
+6. **AI agent: not decided.** The founder thinks one might be useful, has not asked an interviewee about it and will ask in the next interview. Nothing is built or activated.
+
+**Limits and review:** Fictional data only. The three example packages and their contents are ThroughLine's assumption, not an offer and not something a firm confirmed. The screen shows hours, not money, because no hourly rate has been approved. Revisit the package contents after each interview, and the AI question after the next one.
+
 ## 2026-12-21 — Engagement scope: kickoff page, tracker and goal view
 
 **Owner:** ThroughLine founder. **Basis:** The founder proposed five features and answered three questions about them: "First bullet point is good", "COO gets word documents, pdfs, excel sheets" and "Yes we have to receive more interview information in order to complete third bullet point so hold 5". The need rests on [one provisional interview](brief.md#current-discovery-interviews).

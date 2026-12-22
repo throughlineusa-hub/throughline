@@ -53,6 +53,7 @@ Use the [interview guide](../discovery/interview-guide.md) with firms matching t
 - Client information arrives as Word documents, PDFs and Excel sheets. Which of them hold figures and which hold agreements is not known yet.
 - Time goes to work outside the firm's core service, and the firm would rather spend it winning business.
 - Confirm whether shared folders feed an informal comparison of current and desired states, and what client values constrain the options.
+- Ask whether an AI agent would help, and with which step. No one has been asked yet, so this is the founder's idea and not a customer need.
 - Verify whether repeat work is the only measure of impact. Frequency, cost and willingness to pay are unknown.
 
 No property-management interview is recorded, and no measured result exists. The [Phase 4.5 guide](../docs/phase-4.5/README.md#what-we-heard-and-what-this-phase-does-about-it) shows which of these the fictional prototype addresses and which it does not. Learn the volume of work, current reports, data availability, approval paths, cost of the problem and willingness to pay. Ask separately about external services, data access and local AI. [Research](sources.md) suggests questions; it cannot establish what any firm needs.

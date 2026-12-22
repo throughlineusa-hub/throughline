@@ -77,20 +77,37 @@ A before-and-after comparison cannot show that the recommendation caused the cha
 
 ### 9. Scope and goals
 
-Open **Engagements → Scope and goals**. It has three parts, added after the first eight by a [separate decision](../../business/decision-log.md#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view).
+Open **Engagements → Scope and goals**. It was added after the first eight parts by a [separate decision](../../business/decision-log.md#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view) and [extended with packages](../../business/decision-log.md#2026-12-22--packages-side-by-side-coverage-and-hours-on-extra-requests) on December 22, 2026.
 
-- **Kickoff page.** One printable page: the decision, goals, deliverables, exclusions, when it is complete and the follow-up. The partner signs for the firm. A person records the client's sign-off in the client's own words. A change adds a version that needs both sign-offs again; until then the tracker follows the last agreed version.
+- **Packages.** Two or three packages side by side, with what each includes and leaves out. Press **Client chose this** and the kickoff page fills in: every package line is either included or listed as not included. The page shows any change from the standard package.
+- **Kickoff page.** One printable page: the decision, goals, deliverables, exclusions, when it is complete and the follow-up. The partner signs for the firm. A person records the client's sign-off in the client's own words: what they will receive and, separately, what is not included. A change adds a version that needs both sign-offs again; until then the tracker follows the last agreed version.
 - **Package tracker.** What the client bought, what is delivered and what is left. A person sorts each request as **included**, a **correction of our own work** or **extra**, and gives the reason. An extra reads **not agreed yet** until someone records the answer: agreed separately, swapped for a deliverable, not going ahead or done at no charge. After an agreed change or swap, the tracker asks for a new kickoff page.
+- **Coverage and hours.** For each request, a person picks the package line it is about. The screen then shows which package covers it, or that none does. It refuses a line that contradicts the signed page. Hours are recorded as the total so far. The **Packages** tab adds them up for the firm.
 - **Goal view.** Where the client is and wants to be, in their words. If a figure was chosen, the verified first and latest months, the client's stated target and the gap appear beside it.
 
 | Fictional example | ENG-101 | ENG-201 |
 |---|---|---|
-| Bought, delivered, left | 4, 4, 0 | 3, 1, 2 |
-| Requests | 1 included, 1 correction, 1 extra that did not go ahead | 1 extra done at no charge (90 minutes), 1 extra not agreed yet |
+| Package | Margin review, written by hand before packages existed | Margin review, chosen from the list (page version 2) |
+| Bought, delivered, left | 4, 4, 0 | 4, 1, 3 |
+| Requests | 1 included, 1 correction, 1 extra that did not go ahead | 1 extra done at no charge, 2 extras not agreed yet |
+| Would another package cover the extras? | Not matched | Last year's comparison and next quarter's forecast: Margin review with outlook. Website pages: no package |
+| Hours on extras | Not recorded | 1.5 + 0 + 2.5 = 4 hours, none covered by an agreement |
 | Gross margin, first and latest month | 45.42%, 39.66% | 52.86%, 52.78% |
 | Client's target and gap | at least 40%, 0.34 points short | none stated, so the gap is not established |
 
-Minutes belong to a request, never to a person, and unknown minutes are not counted as zero. Records are append-only. Only the partner and assigned consultants can record; the reviewer reads; a finished engagement is read-only. It holds no price or invoice and sends nothing.
+Hours belong to a request, never to a person, and hours that were not recorded are not counted as zero. There is no hourly rate, so the cost is shown in hours, not money. Records are append-only. Only the partner and assigned consultants can record; the reviewer reads; a finished engagement is read-only. It holds no price or invoice and sends nothing.
+
+#### Add what an interview teaches us
+
+The packages live in [`packages/consulting.json`](../../packages/consulting.json), so a finding changes data, not screens.
+
+1. Keep the notes in approved storage outside this project. Bring back only a coded theme, without names, firms, quotes or amounts.
+2. Add the theme under `evidence` as `customer_reported`, with the number of interviews that support it. Raise that number when another interview agrees.
+3. Point the lines and packages it supports at that evidence. Change, add or remove a line if the finding says so. Anything unconfirmed stays marked **Our assumption**.
+4. Raise the `version` and run `python3 -m unittest tests.test_packages`. The check refuses a price, a client name or a line without evidence.
+5. Changing what a package means is a founder decision: record it in the [decision log](../../business/decision-log.md) first.
+
+Engagements already signed keep the packages they were signed against. New ones use the new version. Requests marked **Not on the list** show what the packages may be missing.
 
 ## File intake plan
 
@@ -127,7 +144,7 @@ python3 -m throughline engagements status
 - [ ] `python3 -m throughline.validation` agrees with the hand-worked answers for both services clients and the property firm.
 - [ ] As `advisory.consultant2`, open `http://127.0.0.1:8765/api/engagements/detail?engagement=ENG-101`: refused, exactly as for `ENG-999`.
 - [ ] As `advisory.partner`, open **Engagements → Fictional Services Co. → Outcome check** and compare it with the table above.
-- [ ] `python3 -m unittest tests.test_scope` passes.
+- [ ] `python3 -m unittest tests.test_scope tests.test_packages` passes.
 - [ ] As `advisory.partner`, open **Scope and goals** for each client and compare it with the [table above](#9-scope-and-goals). Print the kickoff page. It should fit one page.
 - [ ] As `advisory.consultant2`, record a request on ENG-201. It must read **Not sorted yet** until you sort it.
 - [ ] Open the July report's **One-page briefing** and print it. It should fit one page.
@@ -159,8 +176,11 @@ Fictional records on one computer. No live connection, AI, hosting, notification
 | 5 | Two services clients share one industry profile | Known limitation | Add a mapping per client and a method per repeated question |
 | 6 | Preparation time saved is unknown | Measurement | Record minutes per report version during practice |
 | 7 | Word, PDF and messier Excel files | Customer-reported need | Founder approves the [plan](#file-intake-plan) or changes it |
-| 8 | Workload view per consultant | On hold | Needs more interview information. It would also need a decision, because ThroughLine does not rank or measure individual staff |
+| 8 | Package contents confirmed by interviews | Customer-reported need | All ten lines are our assumption. Ask the [package questions](../../discovery/interview-guide.md#follow-the-decision) and update the file |
+| 9 | AI agent | Founder idea, not a customer need yet | Ask in the next interview. Building one needs a founder decision |
+| 10 | Cost of extra requests in money | Open | Needs an hourly rate approved by the founder |
+| 11 | Workload view per consultant | On hold | Needs more interview information. It would also need a decision, because ThroughLine does not rank or measure individual staff |
 
 ## Tested environment
 
-macOS 26.2 on arm64 (Apple silicon), Python 3.12.7, SQLite 3.45.3, the built-in browser of the Claude desktop app. Both briefings and the ENG-101 kickoff page printed to a one-page Letter PDF in Google Chrome; none was printed on paper. No other environment was tested.
+macOS 26.2 on arm64 (Apple silicon), Python 3.12.7, SQLite 3.45.3, the built-in browser of the Claude desktop app. Both briefings and both kickoff pages printed to a one-page Letter PDF in Google Chrome; none was printed on paper. No other environment was tested.

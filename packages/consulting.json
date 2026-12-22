@@ -1,0 +1,28 @@
+{
+  "id": "consulting",
+  "version": "2026-12-22.1",
+  "note": "Fictional packages for the fictional consulting firm. They are not an offer and hold no price. Edit this file, raise the version and run the scope tests; pages already signed keep the packages they were signed against.",
+  "evidence": [
+    {"id": "A1", "kind": "assumption", "says": "The three packages and what each one includes are our own example. No firm has confirmed them."},
+    {"id": "I1", "kind": "customer_reported", "interviews": 1, "says": "Clients choose a smaller package and expect the results of a larger one."}
+  ],
+  "lines": [
+    {"id": "briefing", "text": "One-page briefing for the decision maker", "evidence": ["A1"]},
+    {"id": "margin_by_line", "text": "Margin by service line, with the calculation", "evidence": ["A1"]},
+    {"id": "walkthrough", "text": "One walkthrough with an analyst", "evidence": ["A1"]},
+    {"id": "questions", "text": "One round of clarifying questions", "evidence": ["A1"]},
+    {"id": "last_year", "text": "Comparison with last year", "evidence": ["A1"]},
+    {"id": "forecast", "text": "Forecast for next quarter", "evidence": ["A1"]},
+    {"id": "follow_up", "text": "Follow-up check after three months", "evidence": ["A1"]}
+  ],
+  "never": [
+    {"id": "set_prices", "text": "Setting prices", "evidence": ["A1"]},
+    {"id": "marketing", "text": "Website or marketing work", "evidence": ["A1"]},
+    {"id": "unpaid_work", "text": "Finding unpaid revisions from the margin figures", "evidence": ["A1"]}
+  ],
+  "packages": [
+    {"id": "check", "name": "Margin check", "for": "One quick answer about which work pays.", "includes": ["briefing", "margin_by_line"], "evidence": ["A1"]},
+    {"id": "review", "name": "Margin review", "for": "One decision, explained in person.", "includes": ["briefing", "margin_by_line", "walkthrough", "questions"], "evidence": ["A1"]},
+    {"id": "outlook", "name": "Margin review with outlook", "for": "A decision that also depends on what comes next.", "includes": ["briefing", "margin_by_line", "walkthrough", "questions", "last_year", "forecast", "follow_up"], "evidence": ["A1"]}
+  ]
+}

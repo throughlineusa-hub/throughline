@@ -159,7 +159,7 @@ def public_checks(client):
         for path in ("/api/me", "/api/snapshot", "/api/review?scope=R01", "/api/admin/reports", "/api/org/members",
                      "/api/org/automation", "/api/alerts", "/api/alerts/detail?id=1", "/api/alerts/runs",
                       "/api/alerts/rules", "/api/admin/monitoring", "/api/verify?scope=R01&view=review",
-                      "/api/engagements", "/api/engagements/detail?engagement=ENG-101", "/api/incidents", "/api/methods"):
+                      "/api/engagements", "/api/engagements/detail?engagement=ENG-101", "/api/incidents", "/api/methods", "/api/packages"):
             status, _, _ = client.call(path)
             _expect(status == 401, f"{path} without sign-in returned {status}, expected 401")
         status, _, _ = client.call("/api/session", method="POST", body={"username": "x", "password": "y"}, marker=False)
@@ -796,9 +796,15 @@ def engagement_check(settings):
                 if new["status"] != "Not sorted yet":
                     return "fail", "a new client request was not left for a person to sort", json.dumps(new)
                 status, found = two.json(scoped + "/sort", method="POST", body={
-                    "engagement": "ENG-201", "request": new["id"], "kind": "extra", "reason": "Not on the kickoff page."})
+                    "engagement": "ENG-201", "request": new["id"], "kind": "extra", "reason": "Not on the kickoff page.", "line": "forecast"})
                 if status != 200 or found["tracker"]["requests"][-1]["status"] != "Extra: not agreed yet":
                     return "fail", f"an extra request did not stay 'not agreed yet' ({status})", ""
+                if found["tracker"]["requests"][-1]["match"]["covered_by"] != ["Margin review with outlook"]:
+                    return "fail", "an extra request did not show the package that covers it", json.dumps(found["tracker"]["requests"][-1]["match"])
+                two.json(scoped + "/hours", method="POST", body={"engagement": "ENG-201", "request": new["id"], "hours": 1.25, "note": None})
+                firm = two.json("/api/packages")[1]["engagements"]
+                if [(e["id"], e["scope"]["counts"]["hours"]) for e in firm] != [("ENG-201", 5.25)]:
+                    return "fail", "hours on extra requests differ from the worked answer, or another engagement was shown", json.dumps(firm)[:300]
                 goal = one.json(scoped + "?engagement=ENG-101")[1]["goals"][0]["records"]
                 if (goal["now"]["value"], goal["target"]["value"], goal["gap"], goal["status"]) != (39.66, 40, 0.34, "Not met"):
                     return "fail", "the goal view differs from the worked answer", json.dumps(goal)
@@ -826,7 +832,7 @@ def engagement_check(settings):
                 return "fail", "an export that disagrees with the P&L was not held whole", held["message"]
             return "pass", ("two services clients matched the hand-worked answers; briefing and outcome check opened; the "
                             "approved margin applied and the client's suggestions were kept; an extra request stayed "
-                            "not agreed and the goal view showed the 0.34-point gap; another "
+                            "not agreed with the package that covers it and 5.25 hours; the goal view showed the 0.34-point gap; another "
                             "consultant and another organization were refused; revoking ended the session; a mismatched "
                             "invoice was held with nothing loaded"), ""
     return ("Engagements: worked answers, isolation, revocation and a mismatched export",

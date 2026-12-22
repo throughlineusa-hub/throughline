@@ -178,7 +178,7 @@ def demo_scope(where, engagement, log=print):
     """Fictional kickoff page, deliveries and requests, added once. An existing page is never changed."""
     from . import scope
     if (Path(where) / scope.DB).is_file():
-        return
+        return _demo_package(where, engagement, log)
     author, partner = f"advisory.consultant1 {DEMO}", f"advisory.partner {DEMO}"
     if engagement == "ENG-101":
         scope.save_page(where, {
@@ -196,7 +196,8 @@ def demo_scope(where, engagement, log=print):
             "follow_up": "Compare margin on the same basis at the September review."}, author)
         scope.sign(where, 1, "firm", "Managing partner (fictional)", None, partner, "admin")
         scope.sign(where, 1, "client", "Operations director at the client (fictional)",
-                   "We get one page that shows both margins and someone to walk us through it. We still set our own prices.", author, "consultant")
+                   "We get one page that shows both margins and someone to walk us through it. We still set our own prices.", author, "consultant",
+                   "No forecast, no new prices and no search for unpaid revisions.")
         for d, note in (("D1", "Briefing handed to the operations director, July 8 (fictional)."),
                         ("D2", "Calculations sent with the briefing, July 8 (fictional)."),
                         ("D3", "Walkthrough held with the operations director, July 10 (fictional)."),
@@ -207,7 +208,7 @@ def demo_scope(where, engagement, log=print):
                  "Covered by D4, the round of clarifying questions.", None),
                 ("The June label on the second chart is wrong.", "2026-07-10", "correction", "Our own labeling mistake on D1 (fictional).", None),
                 ("What should we charge next quarter?", "2026-07-14", "extra", "The page excludes setting prices and a forecast.",
-                 ("declined", "Operations director chose to keep the review as agreed; email of July 15 in the client folder (fictional).", None)))
+                 ("declined", "Operations director chose to keep the review as agreed; email of July 15 in the client folder (fictional).")))
     elif engagement == "ENG-201":
         scope.save_page(where, {
             "decision": "Decide which service line to offer new clients first.",
@@ -220,10 +221,11 @@ def demo_scope(where, engagement, log=print):
             "follow_up": "Agree on a review date at the walkthrough."}, author)
         scope.sign(where, 1, "firm", "Managing partner (fictional)", None, partner, "admin")
         scope.sign(where, 1, "client", "Studio owner at the client (fictional)",
-                   "One page on which service earns the most, and a call to go through it.", author, "consultant")
+                   "One page on which service earns the most, and a call to go through it.", author, "consultant",
+                   "A new price list and anything to do with our website.")
         scope.deliver(where, "D2", "delivered", "Margin table shared with the studio owner, July 9 (fictional).", author)
         asks = (("Add last year's figures for comparison.", "2026-07-09", "extra", "The page covers this year's records only.",
-                 ("absorbed", "The partner agreed to do it once at no charge; note of July 9 in the client folder (fictional).", 90)),
+                 ("absorbed", "The partner agreed to do it once at no charge; note of July 9 in the client folder (fictional).")),
                 ("Can you also refresh our website pages?", "2026-07-13", "extra", "The page excludes website and marketing work.", None))
     else:
         return
@@ -232,5 +234,34 @@ def demo_scope(where, engagement, log=print):
         rid = scope.request(where, text, who, day, author)["tracker"]["requests"][-1]["id"]
         scope.sort(where, rid, kind, reason, author)
         if reply:
-            scope.answer(where, rid, reply[0], reply[1], author, None, reply[2])
+            scope.answer(where, rid, reply[0], reply[1], author)
     log(f"{engagement}: fictional kickoff page, tracker and goal view added.")
+    _demo_package(where, engagement, log)
+
+
+def _demo_package(where, engagement, log):
+    """ENG-201 moves to a chosen package once. ENG-101 stays as an example of a page written by hand before packages.
+    Skipped when anyone other than the demo setup has recorded something, so no person's work is changed."""
+    from . import scope
+    if engagement != "ENG-201":
+        return
+    found = scope.view(where)
+    requests = found["tracker"]["requests"] if found["tracker"] else []
+    actors = {p["actor"] for p in found["pages"]} | {r["actor"] for r in requests} | {s["actor"] for r in requests for s in r["sorts"]}
+    if any(p["body"].get("choice") for p in found["pages"]) or not all(a.endswith(DEMO) for a in actors) or len(requests) != 2:
+        return
+    author, partner, client = f"advisory.consultant2 {DEMO}", f"advisory.partner {DEMO}", "Studio owner at the client (fictional)"
+    old = found["pages"][-1]["body"]
+    scope.save_page(where, {**{k: old[k] for k in scope.FIELDS if k in old and k != "package"}, "deliverables": [], "exclusions": [],
+                            "choice": {"package": "review", "lines": ["briefing", "margin_by_line", "walkthrough", "questions"]}}, author)
+    scope.sign(where, 2, "firm", "Managing partner (fictional)", None, partner, "admin")
+    scope.sign(where, 2, "client", client, "One page on which service earns the most, a call to go through it and one round of questions.", author,
+               "consultant", "No forecast, no comparison with last year, no prices and no website work.")
+    scope.match(where, "REQ-0001", "last_year", author)
+    scope.record_hours(where, "REQ-0001", 1.5, "Last year's months added to the table (fictional).", author)
+    scope.match(where, "REQ-0002", "marketing", author)
+    scope.record_hours(where, "REQ-0002", 0, "No work started (fictional).", author)
+    rid = scope.request(where, "Could you also show us next quarter?", client, "2026-07-15", author)["tracker"]["requests"][-1]["id"]
+    scope.sort(where, rid, "extra", "The page leaves out a forecast.", author, "forecast")
+    scope.record_hours(where, rid, 2.5, "A first draft was started before anyone agreed to it (fictional).", author)
+    log(f"{engagement}: fictional package choice, coverage and hours added.")

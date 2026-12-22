@@ -271,3 +271,15 @@ The founder [approved a fictional kickoff page, tracker and goal view](../busine
 
 1. **Richard:** Open ENG-201 and decide what you would write back about the website request. Which line on the kickoff page supports you?
 2. **Lloyd:** In [the scope tests](../tests/test_scope.py), find the test that proves the software never sorts a request.
+
+## 2026-12-22 — Packages as data: ready for the next interview
+
+The founder [asked for packages, coverage and hours](../business/decision-log.md#2026-12-22--packages-side-by-side-coverage-and-hours-on-extra-requests) on a foundation that interviews can change.
+
+- **Separate what may change from what must not.** Package contents sit in one JSON file (a plain-text list a program can read). The rules, such as "a price is refused", sit in code with tests.
+- **Say how you know.** Every line shows its basis. Today all ten say "Our assumption". The day an interview confirms one, its label changes, and nobody has to remember which were guesses.
+- **Copy what was agreed.** A signed page carries its own copy of the packages. Editing the file next month cannot change what a client signed today.
+- **Not recorded is not zero.** The first version showed 0 hours for an engagement where nobody had written any down. A partner would have read that as "no extra work".
+
+1. **Richard:** Before the next interview, open **Packages** and pick the three lines you are least sure about. Ask about those.
+2. **Lloyd:** In [the package tests](../tests/test_packages.py), find the case that changes the packages after a page is signed. What stays the same?

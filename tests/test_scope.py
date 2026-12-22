@@ -16,6 +16,7 @@ PAGE = {"decision": "Decide which service to offer first.", "decision_owner": "O
         "deliverables": ["One-page briefing", "Supporting calculation", "One walkthrough"], "exclusions": ["A price list"],
         "constraints": None, "acceptance": "The owner can explain the result.", "follow_up": "Review in September."}
 WORDS = "One page on margins and a call to go through it."
+OUT = "No new price list."
 
 
 def setUpModule():
@@ -44,7 +45,7 @@ class Case(unittest.TestCase):
 
     def agree(self, version=1):
         scope.sign(self.folder, version, "firm", "Partner", None, "partner", "admin")
-        return scope.sign(self.folder, version, "client", "Owner", WORDS, "consultant", "consultant")
+        return scope.sign(self.folder, version, "client", "Owner", WORDS, "consultant", "consultant", OUT)
 
 
 class Unit(Case):
@@ -66,7 +67,7 @@ class KickoffPage(Unit):
         self.page()
         self.assertFalse(scope.sign(self.folder, 1, "firm", "Partner", None, "partner", "admin")["pages"][0]["agreed"])
         self.assertIsNone(scope.view(self.folder)["tracker"])
-        found = scope.sign(self.folder, 1, "client", "Owner", WORDS, "consultant", "consultant")
+        found = scope.sign(self.folder, 1, "client", "Owner", WORDS, "consultant", "consultant", OUT)
         self.assertTrue(found["pages"][0]["agreed"])
         self.assertEqual(found["tracker"]["counts"]["bought"], 3)
 
@@ -74,11 +75,13 @@ class KickoffPage(Unit):
         self.refused(409, scope.sign, 1, "firm", "Partner", None, "partner", "admin")  # no page yet
         self.page()
         self.refused(403, scope.sign, 1, "firm", "Consultant", None, "consultant", "consultant")
-        self.refused(400, scope.sign, 1, "client", "Owner", "", "consultant", "consultant")  # the client's own words are missing
-        self.refused(400, scope.sign, 1, "client", "Owner", "ok", "consultant", "consultant")
-        self.refused(400, scope.sign, 1, "vendor", "Owner", WORDS, "consultant", "consultant")
+        self.refused(400, scope.sign, 1, "client", "Owner", "", "consultant", "consultant", OUT)  # the client's own words are missing
+        self.refused(400, scope.sign, 1, "client", "Owner", "ok", "consultant", "consultant", OUT)
+        self.refused(400, scope.sign, 1, "client", "Owner", WORDS, "consultant", "consultant")  # nothing said about what is left out
+        self.refused(400, scope.sign, 1, "firm", "Partner", None, "partner", "admin", OUT)
+        self.refused(400, scope.sign, 1, "vendor", "Owner", WORDS, "consultant", "consultant", OUT)
         self.agree()
-        self.refused(409, scope.sign, 1, "client", "Owner", WORDS, "consultant", "consultant")  # twice
+        self.refused(409, scope.sign, 1, "client", "Owner", WORDS, "consultant", "consultant", OUT)  # twice
         self.page(package="Larger review")
         self.refused(409, scope.sign, 1, "firm", "Partner", None, "partner", "admin")  # an old version
 
@@ -94,7 +97,7 @@ class KickoffPage(Unit):
 
     def test_broken_pages_are_refused(self):
         for change in ({"goals": []}, {"deliverables": []}, {"exclusions": []}, {"decision": ""}, {"decision_owner": None},
-                       {"deliverables": ["Same thing", "Same thing"]}, {"deliverables": ["x" * 201]}, {"deliverables": ["Item %d" % i for i in range(9)]},
+                       {"deliverables": ["Same thing", "Same thing"]}, {"deliverables": ["x" * 201]}, {"deliverables": ["Item %d" % i for i in range(13)]},
                        {"goals": [{**PAGE["goals"][0], "measure": "invented"}]}, {"goals": [{**PAGE["goals"][0], "measure": ["a"]}]},
                        {"price": "100"}, {"goals": PAGE["goals"] * 5}, {"package": 7}):
             with self.subTest(change=change):
@@ -181,27 +184,50 @@ class Tracker(Unit):
         self.refused(400, scope.answer, rid, "declined", note, "consultant", "D1")
         self.refused(400, scope.answer, rid, "declined", "yes", "consultant")
         self.refused(404, scope.answer, rid, "swapped", note, "consultant", "D9")
-        for minutes in (0, -5, 4801, 1.5, True, "90"):
-            self.refused(400, scope.answer, rid, "absorbed", note, "consultant", None, minutes)
         scope.deliver(self.folder, "D1", "delivered", "Handed over.", "consultant")
         self.refused(409, scope.answer, rid, "swapped", note, "consultant", "D1")
         self.refused(400, scope.request, "A long call.", "Owner", "July 14", "consultant")
         self.refused(400, scope.request, "A long call.", "Owner", "2026-02-30", "consultant")
 
-    def test_unknown_minutes_are_not_zero_and_belong_to_no_person(self):
-        first, second = self.ask("extra"), self.ask("extra")
-        scope.answer(self.folder, first, "absorbed", "Partner agreed to do it once.", "consultant", None, 90)
-        scope.answer(self.folder, second, "absorbed", "Partner agreed to do it once.", "consultant")
+    def test_unknown_hours_are_not_zero_and_belong_to_no_person(self):
+        first, second, third = self.ask("extra"), self.ask("extra"), self.ask("extra")
         c = scope.view(self.folder)["tracker"]["counts"]
-        self.assertEqual((c["absorbed"], c["absorbed_minutes"], c["absorbed_unknown"]), (2, 90, 1))
+        self.assertEqual((c["hours"], c["hours_unknown"]), (None, 3))
+        scope.record_hours(self.folder, first, 1, None, "consultant")
+        scope.record_hours(self.folder, first, 1.5, "Finished it.", "consultant")  # so far, not in addition
+        scope.record_hours(self.folder, second, 0, "Nothing started.", "consultant")
+        c = scope.view(self.folder)["tracker"]["counts"]
+        self.assertEqual((c["hours"], c["hours_without_agreement"], c["hours_unknown"]), (1.5, 1.5, 1))
+        self.assertEqual([self.status(r)["hours"] for r in (first, second, third)], [1.5, 0, None])
+        self.assertEqual(len(self.status(first)["hours_history"]), 2)
+        scope.answer(self.folder, first, "agreed_separately", "Owner agreed by email, July 15.", "consultant")
+        c = scope.view(self.folder)["tracker"]["counts"]
+        self.assertEqual((c["hours"], c["hours_without_agreement"]), (1.5, 0))
         self.assertFalse([k for k in c if "person" in k or "consultant" in k])
+
+    def test_broken_hours_are_refused(self):
+        rid = self.ask("extra")
+        for wrong in (-1, 201, 0.1, True, "2", None, [1], float("nan"), float("inf")):
+            with self.subTest(wrong=wrong):
+                self.refused(400, scope.record_hours, rid, wrong, None, "consultant")
+        self.refused(404, scope.record_hours, "REQ-9999", 1, None, "consultant")
+        self.refused(409, scope.record_hours, self.ask("correction"), 1, None, "consultant")
+        self.refused(409, scope.record_hours, self.ask(), 1, None, "consultant")
+
+    def test_minutes_kept_by_an_earlier_version_still_count(self):
+        rid = self.ask("extra")
+        with closing(sqlite3.connect(self.folder / scope.DB)) as db, db:
+            db.execute("INSERT INTO answers (request, version, answer, note, minutes, actor, at) VALUES (?,1,'absorbed','Done once.',90,'c','t')", (rid,))
+        self.assertEqual(self.status(rid)["hours"], 1.5)
 
     def test_broken_records_cannot_be_edited_or_deleted(self):
         rid = self.ask("extra")
         scope.answer(self.folder, rid, "declined", "Owner agreed by email.", "consultant")
         scope.deliver(self.folder, "D1", "delivered", "Handed over.", "consultant")
+        scope.match(self.folder, rid, "marketing", "consultant")
+        scope.record_hours(self.folder, rid, 1, None, "consultant")
         with closing(sqlite3.connect(self.folder / scope.DB)) as db:
-            for table in ("pages", "signoffs", "deliveries", "requests", "sorts", "answers"):
+            for table in scope.TABLES:
                 for statement in (f"DELETE FROM {table}", f"UPDATE {table} SET actor='someone else'"):
                     with self.subTest(statement=statement), self.assertRaisesRegex(sqlite3.IntegrityError, "append-only"):
                         db.execute(statement)
@@ -234,6 +260,30 @@ class Goals(unittest.TestCase):
 
 
 class Demo(unittest.TestCase):
+    def test_a_first_version_workspace_moves_to_a_package_once(self):
+        """The live example before packages existed: one page written by hand, two requests, minutes kept on an answer."""
+        _, _, south = base.Shared.copy(self)
+        new = scope.view(south)["tracker"]
+        (south / scope.DB).unlink()
+        with mock.patch.object(engagements, "_demo_package", lambda *a: None):
+            engagements.demo_scope(south, "ENG-201", log=lambda _: None)
+        self.assertIsNone(scope.view(south)["pages"][-1]["body"].get("choice"))
+        engagements.demo_scope(south, "ENG-201", log=lambda _: None)
+        self.assertEqual(scope.view(south)["tracker"]["counts"], new["counts"])
+        before = backup._content(south / scope.DB)
+        engagements.demo_scope(south, "ENG-201", log=lambda _: None)
+        self.assertEqual(backup._content(south / scope.DB), before)
+
+    def test_broken_the_demo_never_changes_a_persons_page(self):
+        _, _, south = base.Shared.copy(self)
+        (south / scope.DB).unlink()
+        with mock.patch.object(engagements, "_demo_package", lambda *a: None):
+            engagements.demo_scope(south, "ENG-201", log=lambda _: None)
+        scope.sort(south, "REQ-0002", "extra", "Sorted again by a person.", "advisory.consultant2")
+        before = backup._content(south / scope.DB)
+        engagements.demo_scope(south, "ENG-201", log=lambda _: None)
+        self.assertEqual(backup._content(south / scope.DB), before)
+
     def test_a_repeat_changes_nothing_and_a_finished_example_is_filled_once(self):
         root, north, south = base.Shared.copy(self)
         before = [backup._content(f / scope.DB) for f in (north, south)]
@@ -261,11 +311,12 @@ class Server(base.Server):
     PATH = "/api/engagements/scope"
 
     def writes(self, engagement):
-        return (("/page", {"fields": PAGE}), ("/sign", {"version": 1, "party": "client", "name": "Owner", "words": WORDS}),
+        return (("/page", {"fields": PAGE}), ("/sign", {"version": 1, "party": "client", "name": "Owner", "words": WORDS, "excluded": OUT}),
                 ("/deliver", {"deliverable": "D1", "event": "delivered", "note": "Handed over."}),
                 ("/request", {"text": "Something more.", "asked_by": "Owner", "asked_on": "2026-07-14"}),
-                ("/sort", {"request": "REQ-0001", "kind": "extra", "reason": "Not on the page."}),
-                ("/answer", {"request": "REQ-0002", "answer": "declined", "note": "Owner agreed by email.", "deliverable": None, "minutes": None}))
+                ("/sort", {"request": "REQ-0001", "kind": "extra", "reason": "Not on the page.", "line": None}),
+                ("/answer", {"request": "REQ-0002", "answer": "declined", "note": "Owner agreed by email.", "deliverable": None}),
+                ("/match", {"request": "REQ-0001", "line": "forecast"}), ("/hours", {"request": "REQ-0001", "hours": 1, "note": None}))
 
     def test_access_follows_the_engagement(self):
         one, two, reviewer = (self.client(f"advisory.{n}") for n in ("consultant1", "consultant2", "reviewer"))
@@ -290,16 +341,28 @@ class Server(base.Server):
         self.assertEqual((status, found["tracker"]["requests"][-1]["status"]), (200, "Not sorted yet"))
         self.assertEqual(found["tracker"]["requests"][-1]["actor"], "advisory.consultant2")
         self.assertEqual(self.post(two, self.PATH + "/request", **body, actor="advisory.partner")[0], 400)
-        self.assertEqual(self.post(two, self.PATH + "/sign", engagement="ENG-201", version=1, party="firm", name="Me", words=None)[0], 403)
+        self.assertEqual(self.post(two, self.PATH + "/sign", engagement="ENG-201", version=1, party="firm", name="Me", words=None, excluded=None)[0], 403)
         self.assertEqual(self.post(two, self.PATH + "/page", engagement="ENG-201", fields=[])[0], 400)
         for wrong in (None, 5, ["D1"], {"a": 1}):
             self.assertIn(self.post(two, self.PATH + "/answer", engagement="ENG-201", request="REQ-0002", answer="swapped", note="Owner agreed by email.",
-                                    deliverable=wrong, minutes=None)[0], (400, 404))
+                                    deliverable=wrong)[0], (400, 404))
             self.assertIn(self.post(two, self.PATH + "/deliver", engagement="ENG-201", deliverable=wrong, event="delivered", note="Handed over.")[0], (400, 404))
-            self.assertIn(self.post(two, self.PATH + "/sort", engagement="ENG-201", request=wrong, kind="extra", reason="Not on the page.")[0], (400, 404))
+            self.assertIn(self.post(two, self.PATH + "/sort", engagement="ENG-201", request=wrong, kind="extra", reason="Not on the page.", line=None)[0], (400, 404))
+            self.assertEqual(self.post(two, self.PATH + "/match", engagement="ENG-201", request="REQ-0002", line=wrong)[0], 400)
+            self.assertEqual(self.post(two, self.PATH + "/hours", engagement="ENG-201", request="REQ-0002", hours="1" if wrong == 5 else wrong, note=None)[0], 400)
+            self.assertEqual(self.post(two, self.PATH + "/page", engagement="ENG-201", fields={**PAGE, "choice": {"package": wrong, "lines": wrong}})[0], 400)
         with closing(sqlite3.connect(self.server.settings.accounts)) as db:
             seen = {a for a, in db.execute("SELECT DISTINCT action FROM audit_log WHERE target='ENG-201'")}
         self.assertLessEqual({"scope_recorded"}, seen)
+
+    def test_the_firm_sees_hours_only_for_engagements_it_can_open(self):
+        seen = lambda name: self.get(self.client(name), "/api/packages")  # noqa: E731
+        status, all_ = seen("advisory.partner")
+        self.assertEqual((status, [e["id"] for e in all_["engagements"]], len(all_["packages"]["packages"])), (200, ["ENG-101", "ENG-201"], 3))
+        self.assertEqual([e["id"] for e in seen("advisory.consultant2")[1]["engagements"]], ["ENG-201"])
+        self.assertNotIn("Services Co", json.dumps(seen("advisory.consultant2")[1]))
+        for name in ("org1.admin", "org1.rentals", "operator"):
+            self.assertEqual(seen(name)[0], 403, name)
 
     def test_broken_a_finished_engagement_is_read_only(self):
         partner = self.client("advisory.partner")

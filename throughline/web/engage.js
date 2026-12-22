@@ -202,6 +202,34 @@ function accessCard(d, send) {
 const REQUEST_TONE = { "Included in the package": "pass", "Correction of our own work": "running", "Not sorted yet": "waiting", "Extra: not agreed yet": "fail" };
 const ANSWER_LABEL = { agreed_separately: "Agreed separately, in writing", swapped: "Swapped for a deliverable", declined: "Not going ahead", absorbed: "Done at no charge" };
 
+const hoursNumber = n => n === null ? "Not recorded" : Number(n.toFixed(2));
+const hoursText = n => `${hoursNumber(n)} hour${n === 1 ? "" : "s"}`;
+const coveredText = m => !m ? "" : m.covered_by.length ? `Covered by: ${m.covered_by.join(", ")}.` : m.text ? "No package covers this." : "Not on the package list. If clients keep asking for it, the packages may be missing something.";
+
+// Two or three packages next to each other. Marks are words as well as signs, so they read without color.
+function packageTable(p, chosen, pick) {
+  return h("div", {}, h("div", { class: "package-table" }, table(["What you get", ...p.packages.map(x => x.name)], [
+    ["Best for", ...p.packages.map(x => h("span", {}, x.for, x.id === chosen ? h("span", { class: "pill pass" }, "Client's choice") : null))],
+    ...p.lines.map(l => [h("span", {}, l.text, h("small", { class: "muted" }, ` ${l.basis.join(", ")}`)),
+      ...p.packages.map(x => l.in.includes(x.id) ? h("span", { class: "included" }, "✓ Included") : h("span", { class: "left-out" }, l.never ? "✕ Not offered" : "✕ Left out"))]),
+    ...(pick ? [["", ...p.packages.map(x => h("button", { type: "button", class: "secondary", onclick: () => pick(x) }, x.id === chosen ? "Fill in again" : "Client chose this"))]] : [])], { left: true })),
+    h("details", {}, h("summary", {}, "What these packages are based on"), h("ul", {}, p.evidence.map(e => h("li", {}, h("b", {}, `${e.label}${e.interviews ? `, ${e.interviews} interview${e.interviews === 1 ? "" : "s"}` : ""}: `), e.says))),
+      h("p", { class: "note" }, `Packages version ${p.version}. ${p.note}`)));
+}
+
+async function packagesView(panel) {
+  const d = await api("/api/packages"), rows = d.engagements.filter(e => e.scope), sum = k => rows.reduce((n, e) => n + (e.scope.counts[k] || 0), 0);
+  const stat = (label, value, small) => h("div", {}, h("span", {}, label), h("strong", {}, value), h("small", {}, small));
+  put(panel, h("section", { class: "card" }, h("div", { class: "eyebrow" }, "Fictional"), h("h2", {}, "Packages side by side"), packageTable(d.packages)),
+    h("section", { class: "card tracker" }, h("h2", {}, "What extra requests cost the firm"),
+      rows.length ? [h("div", { class: "stats" }, stat("Extra requests", sum("extra"), `in ${rows.length} engagement${rows.length === 1 ? "" : "s"}`), stat("Hours spent on them", Number(sum("hours").toFixed(2)), `not recorded for ${sum("hours_unknown")} request${sum("hours_unknown") === 1 ? "" : "s"}`),
+          stat("Not covered by an agreement", Number(sum("hours_without_agreement").toFixed(2)), "hours at no charge, not going ahead or not agreed yet"), stat("In another package", sum("in_larger_package"), `${sum("in_no_package")} in no package`)),
+        table(["Engagement", "Package", "Extra requests", "Hours", "Hours not covered by an agreement", "Requests without hours"], rows.map(e => { const c = e.scope.counts;
+          return [`${e.id} · ${e.client_name}`, e.scope.package, c.extra, hoursNumber(c.hours), hoursNumber(c.hours_without_agreement), c.hours_unknown]; }), { left: true })]
+        : h("p", { class: "muted" }, "No signed kickoff page yet."),
+      h("p", { class: "note" }, "Hours belong to a request, never to a person. Not recorded does not mean zero. ThroughLine holds no hourly rate, so it shows hours, not money.")));
+}
+
 async function scopeView(panel, found) {
   const d = found || await api("/api/engagements/scope" + q({ engagement: state.engagement }));
   const send = (path, body, done) => async e => {
@@ -209,14 +237,17 @@ async function scopeView(panel, found) {
     try { const r = await api("/api/engagements/scope/" + path, { method: "POST", body: { engagement: d.engagement, ...body(e && e.target) } }); toast(done); await scopeView(panel, r); }
     catch (err) { toast(err.message); }
   };
-  const latest = d.pages[d.pages.length - 1];
+  const latest = d.pages[d.pages.length - 1], chosen = latest && latest.body.choice ? latest.body.choice.package : null;
+  const editor = d.can.edit ? h("details", { class: "card no-print", open: !latest }, h("summary", {}, latest ? "Change the kickoff page (adds a version, needs both sign-offs again)" : "Write the kickoff page")) : null;
+  if (editor) editor.append(kickoffForm(d, latest, send));
+  const pick = editor ? p => { editor.querySelector("form").replaceWith(kickoffForm(d, latest, send, p)); editor.open = true; editor.scrollIntoView(); toast(`${p.name} filled in. Check it, then save.`); } : null;
   put(panel,
     d.tracker ? scopeTracker(d, send) : h("section", { class: "card" }, h("h2", {}, "Package tracker"),
       h("p", { class: "muted" }, latest ? "Tracking starts when both sides have signed the kickoff page." : "Start with the kickoff page. Tracking begins when both sides have signed it.")),
     d.goals.length ? goalView(d) : null,
     latest ? kickoffPage(d, latest, send) : null,
-    d.can.edit ? h("details", { class: "card no-print", open: !latest }, h("summary", {}, latest ? "Change the kickoff page (adds a version, needs both sign-offs again)" : "Write the kickoff page"),
-      kickoffForm(d, latest, send)) : null,
+    h("details", { class: "card no-print", open: !chosen }, h("summary", {}, "Compare packages"), packageTable(d.packages, chosen, pick)),
+    editor,
     d.pages.length > 1 ? h("details", { class: "card no-print" }, h("summary", {}, `Earlier versions (${d.pages.length - 1})`),
       table(["Version", "Package", "Written", "Signed by both"], d.pages.slice(0, -1).reverse().map(p => [p.version, p.body.package, `${p.actor}, ${when(p.at)}`, p.agreed ? "Yes" : "No"]), { left: true })) : null,
     h("p", { class: "note no-print" }, d.limits));
@@ -239,7 +270,8 @@ function scopeTracker(d, send) {
       x.history.length ? `${x.history[x.history.length - 1].note} Recorded by ${x.history[x.history.length - 1].actor}.` : "—"]), { left: true }),
     d.can.edit ? h("details", {}, h("summary", {}, "Record a delivery or the client's answer"), t.deliverables.map(x => h("div", { class: "rec" }, h("b", {}, `${x.id} · ${x.text}`), next(x).map(e => deliver(x, e))))) : null,
     h("h3", {}, `Client requests (${c.requests})`),
-    c.absorbed ? h("p", { class: "note" }, `${c.absorbed} extra request${c.absorbed === 1 ? " was" : "s were"} done at no charge${c.absorbed_minutes ? `: ${c.absorbed_minutes} minutes recorded` : ""}${c.absorbed_unknown ? `, time unknown for ${c.absorbed_unknown}` : ""}. Time belongs to the request, not to a person.`) : null,
+    c.extra ? h("p", {}, c.hours === null ? h("b", {}, "No hours recorded on extra requests yet.") : [h("b", {}, `${hoursText(c.hours)} spent on extra requests. `), c.hours_without_agreement === null ? "" : `${hoursText(c.hours_without_agreement)} not covered by an agreement.`, c.hours_unknown ? ` Hours are not recorded for ${c.hours_unknown}.` : ""],
+      c.in_larger_package ? ` Another package covers ${c.in_larger_package} of ${c.extra} requests.` : "", h("span", { class: "muted" }, " Hours belong to the request, not to a person.")) : null,
     t.requests.length ? t.requests.map(r => requestCard(d, r, open, send)) : h("p", { class: "muted" }, "No requests recorded."),
     d.can.edit ? h("details", {}, h("summary", {}, "Record a request from the client"), h("form", { class: "record-form", onsubmit: send("request", f => ({ text: f.text.value, asked_by: f.who.value, asked_on: f.day.value }), "Request recorded. Now sort it.") },
       h("label", {}, "What did they ask for? ", h("textarea", { name: "text", rows: 2, required: true, maxlength: 500 })),
@@ -248,22 +280,30 @@ function scopeTracker(d, send) {
 }
 
 function requestCard(d, r, open, send) {
-  const last = r.sorts[r.sorts.length - 1], a = r.answer;
+  const last = r.sorts[r.sorts.length - 1], a = r.answer, lines = d.packages.lines;
+  const linePicker = () => h("select", { name: "line", required: true, "aria-label": `Package line for ${r.id}` }, h("option", { value: "" }, "Which package line is it about?"),
+    lines.map(l => h("option", { value: l.id, selected: Boolean(r.match) && r.match.line === l.id }, l.text)), h("option", { value: "not_listed", selected: Boolean(r.match) && r.match.line === "not_listed" }, "Not on the list"));
   return h("div", { class: "rec" }, h("div", { class: "run-heading" }, h("b", {}, `${r.id} · ${r.text}`), h("span", { class: `pill ${REQUEST_TONE[r.status] || "idle"}` }, r.status)),
     h("p", { class: "muted" }, `Asked by ${r.asked_by} on ${r.asked_on}.`),
     last ? h("p", {}, h("b", {}, "Why: "), last.reason) : null,
-    a ? h("p", {}, h("b", {}, "Answer: "), a.note, a.deliverable ? ` It replaces ${a.deliverable}.` : "", a.minutes ? ` ${a.minutes} minutes.` : "") : null,
+    a ? h("p", {}, h("b", {}, "Answer: "), a.note, a.deliverable ? ` It replaces ${a.deliverable}.` : "") : null,
+    r.kind === "extra" && r.match ? h("p", {}, h("b", {}, r.match.text ? `${r.match.text}. ` : ""), coveredText(r.match)) : null,
+    r.kind === "extra" ? h("p", {}, h("b", {}, "Hours so far: "), r.hours === null ? "not recorded" : Number(r.hours.toFixed(2)), r.hours_history.length && r.hours_history[r.hours_history.length - 1].note ? `. ${r.hours_history[r.hours_history.length - 1].note}` : "") : null,
     r.page_outdated ? h("div", { class: "callout review" }, "The kickoff page does not show this change yet. Add a version and have both sides sign it.") : null,
-    d.can.edit && !a ? h("form", { class: "inline", onsubmit: send("sort", f => ({ request: r.id, kind: f.kind.value, reason: f.reason.value }), "Sorted.") },
+    d.can.edit && !a ? h("form", { class: "inline", onsubmit: send("sort", f => ({ request: r.id, kind: f.kind.value, reason: f.reason.value, line: f.line.value }), "Sorted.") },
       h("select", { name: "kind", "aria-label": `Sort ${r.id}` }, [["included", "Included"], ["correction", "Correction of our work"], ["extra", "Extra"]].map(([k, l]) => h("option", { value: k, selected: k === r.kind }, l))),
+      linePicker(),
       h("input", { name: "reason", required: true, maxlength: 500, placeholder: "What on the page decides it?", "aria-label": `Reason for ${r.id}` }),
       h("button", { type: "submit", class: "secondary" }, r.kind ? "Sort again" : "Sort")) : null,
+    d.can.edit && r.kind && !r.match && a ? h("form", { class: "inline", onsubmit: send("match", f => ({ request: r.id, line: f.line.value }), "Package line recorded.") }, linePicker(), h("button", { type: "submit", class: "secondary" }, "Record line")) : null,
+    d.can.edit && r.kind === "extra" ? h("form", { class: "inline", onsubmit: send("hours", f => ({ request: r.id, hours: Number(f.hours.value), note: f.note.value || null }), "Hours recorded.") },
+      h("label", {}, "Total hours so far ", h("input", { name: "hours", type: "number", min: 0, max: 200, step: 0.25, required: true, class: "minutes" })),
+      h("input", { name: "note", maxlength: 300, placeholder: "What the time went to (no names)", "aria-label": `Hours note for ${r.id}` }), h("button", { type: "submit", class: "secondary" }, "Record hours")) : null,
     d.can.edit && !a && r.kind === "extra" ? h("form", { class: "record-form", onsubmit: send("answer", f => ({ request: r.id, answer: f.answer.value, note: f.note.value,
-      deliverable: f.answer.value === "swapped" ? f.swap.value : null, minutes: f.minutes.value ? Number(f.minutes.value) : null }), "Answer recorded.") },
+      deliverable: f.answer.value === "swapped" ? f.swap.value : null }), "Answer recorded.") },
       h("label", {}, "What was agreed? ", h("select", { name: "answer" }, Object.entries(ANSWER_LABEL).filter(([k]) => k !== "swapped" || open.length).map(([k, l]) => h("option", { value: k }, l)))),
       open.length ? h("label", {}, "Only for a swap: which deliverable does it replace? ", h("select", { name: "swap" }, open.map(x => h("option", { value: x.id }, `${x.id} · ${x.text}`)))) : null,
       h("label", {}, "Who agreed, when, and where is the written answer? ", h("input", { name: "note", required: true, maxlength: 500 })),
-      h("label", {}, "Minutes of extra work, if known ", h("input", { name: "minutes", type: "number", min: 1, max: 4800, class: "minutes" })),
       h("button", { type: "submit", class: "secondary" }, "Record the answer")) : null);
 }
 
@@ -284,9 +324,10 @@ function goalView(d) {
 function kickoffPage(d, p, send) {
   const b = p.body, signed = party => p.signoffs[party];
   const row = (label, value) => value ? h("p", {}, h("b", {}, `${label}: `), value) : null, list = xs => h("ul", {}, xs.map(x => h("li", {}, x)));
-  const form = (party, label) => h("form", { class: "record-form no-print", onsubmit: send("sign", f => ({ version: p.version, party, name: f.who.value, words: f.words ? f.words.value : null }), "Sign-off recorded.") },
+  const form = (party, label) => h("form", { class: "record-form no-print", onsubmit: send("sign", f => ({ version: p.version, party, name: f.who.value, words: f.words ? f.words.value : null, excluded: f.excluded ? f.excluded.value : null }), "Sign-off recorded.") },
     h("label", {}, party === "firm" ? "Partner signing for the firm " : "Who signed at the client? ", h("input", { name: "who", required: true, maxlength: 120 })),
     party === "client" ? h("label", {}, "In the client's own words, what will they receive? ", h("textarea", { name: "words", rows: 2, required: true, minlength: 15, maxlength: 600 })) : null,
+    party === "client" ? h("label", {}, "In the client's own words, what is not included? ", h("textarea", { name: "excluded", rows: 2, required: true, minlength: 10, maxlength: 600 })) : null,
     h("button", { type: "submit", class: "secondary" }, label));
   return h("article", { class: "card briefing kickoff", "aria-labelledby": "kickoff-title" },
     h("div", { class: "run-heading" }, h("div", {}, h("div", { class: "eyebrow" }, `Fictional · ${d.client_name} · version ${p.version}`), h("h2", { id: "kickoff-title" }, `Kickoff page: ${b.package}`)),
@@ -294,15 +335,22 @@ function kickoffPage(d, p, send) {
     h("div", { class: "decision" }, h("b", {}, "Decision: "), b.decision, ` Decision owner: ${b.decision_owner}.`),
     h("h3", {}, "Goals"), list(b.goals.map(g => `${g.area}: from “${g.now}” to “${g.goal}”`)), row("Limits the client set", b.constraints),
     h("div", { class: "kickoff-lists" }, h("div", {}, h("h3", {}, "You will receive"), list(b.deliverables.map(x => `${x.id} · ${x.text}`))), h("div", {}, h("h3", {}, "Not included"), list(b.exclusions))),
+    b.choice && (b.choice.brought_in.length || b.choice.added.length || b.choice.taken_out.length) ? h("p", {}, h("b", {}, "Changed from the standard package: "),
+      [b.choice.brought_in.concat(b.choice.added).length ? `added ${b.choice.brought_in.concat(b.choice.added).join(", ")}` : null, b.choice.taken_out.length ? `left out ${b.choice.taken_out.join(", ")}` : null].filter(Boolean).join("; "), ".") : null,
     row("Complete when", b.acceptance), row("Follow-up", b.follow_up),
     h("p", { class: "note" }, "Correcting our own mistake is part of the package. Anything else outside the list needs a written answer before work starts."),
     h("div", { class: "kickoff-lists" }, ["firm", "client"].map(party => { const s = signed(party), label = party === "firm" ? "For the consulting firm" : "For the client";
-      return h("div", {}, h("h3", {}, label), s ? [h("p", {}, `${s.name}, ${when(s.at)}`), s.words ? h("p", {}, `“${s.words}”`) : null, h("p", { class: "note" }, `Recorded by ${s.actor}.`)]
+      return h("div", {}, h("h3", {}, label), s ? [h("p", {}, `${s.name}, ${when(s.at)}`), s.words ? h("p", {}, party === "client" ? h("b", {}, "Will receive: ") : null, `“${s.words}”`) : null,
+          party === "client" ? h("p", {}, h("b", {}, "Not included: "), p.excluded_words ? `“${p.excluded_words}”` : "not asked separately on this version") : null, h("p", { class: "note" }, `Recorded by ${s.actor}.`)]
         : [h("p", { class: "muted" }, "Not signed yet."), (party === "firm" ? d.can.sign_firm : d.can.edit) ? form(party, party === "firm" ? "Sign for the firm" : "Record the client's sign-off") : null]); })),
     h("button", { type: "button", class: "secondary no-print", onclick: () => window.print() }, "Print one page"));
 }
 
-function kickoffForm(d, latest, send) {
+function kickoffForm(d, latest, send, picked) {
+  // Starting from a package, every line is either included or not included. The two boxes hold only what is added for this client.
+  const old = latest && latest.body.choice, offered = d.packages.lines.filter(l => !l.never), never = d.packages.lines.filter(l => l.never);
+  const pack = picked || (old ? d.packages.packages.find(p => p.id === old.package) : null);
+  const inside = picked ? picked.includes : old ? old.lines : [], standard = new Set(d.packages.lines.map(l => l.text));
   const b = latest ? latest.body : { goals: [], deliverables: [], exclusions: [] }, lines = v => v.split("\n").map(x => x.trim()).filter(Boolean);
   const text = (name, label, value, required = true) => h("label", {}, `${label} `, h("input", { name, required, maxlength: 300, value: value || "" }));
   const goalRow = (g = {}) => h("fieldset", { class: "goal-row" }, h("input", { name: "area", placeholder: "Goal area", "aria-label": "Goal area", maxlength: 80, value: g.area || "" }),
@@ -310,13 +358,17 @@ function kickoffForm(d, latest, send) {
     h("input", { name: "goal", placeholder: "Where they want to be", "aria-label": "Where they want to be", maxlength: 300, value: g.goal || "" }),
     h("select", { name: "measure", "aria-label": "Figure from the records" }, h("option", { value: "" }, "No figure"), d.measures.map(m => h("option", { value: m.key, selected: m.key === g.measure }, m.label))));
   const rows = h("div", { class: "goal-rows" }, [...b.goals, {}].slice(0, 4).map(goalRow));
-  return h("form", { class: "record-form", onsubmit: send("page", f => ({ fields: { decision: f.decision.value, decision_owner: f.owner.value, package: f.package.value, constraints: f.constraints.value || null,
+  const extra = list => (pack && old ? list.filter(x => !standard.has(x)) : pack ? [] : list).join("\n");
+  return h("form", { class: "record-form", onsubmit: send("page", f => ({ fields: { decision: f.decision.value, decision_owner: f.owner.value,
+      ...(pack ? { choice: { package: pack.id, lines: offered.filter(l => f.elements[`line-${l.id}`].checked).map(l => l.id) } } : { package: f.package.value }), constraints: f.constraints.value || null,
       acceptance: f.acceptance.value, follow_up: f.follow.value, deliverables: lines(f.deliverables.value), exclusions: lines(f.exclusions.value),
       goals: [...rows.children].map(x => Object.fromEntries(["area", "now", "goal", "measure"].map(k => [k, x.querySelector(`[name=${k}]`).value || null]))).filter(g => g.area || g.now || g.goal) } }), "Saved. It now needs both sign-offs.") },
-    text("package", "Package", b.package), text("decision", "What decision will this help with?", b.decision), text("owner", "Who decides at the client?", b.decision_owner),
+    pack ? h("fieldset", { class: "package-lines" }, h("legend", {}, h("b", {}, `Package the client chose: ${pack.name}`)),
+      offered.map(l => h("label", { class: "check" }, h("input", { type: "checkbox", name: `line-${l.id}`, checked: inside.includes(l.id) }), ` ${l.text}`)),
+      h("p", { class: "note" }, `A line without a check goes under Not included. Always left out: ${never.map(l => l.text).join(", ")}.`)) : text("package", "Package (or choose one above)", b.package), text("decision", "What decision will this help with?", b.decision), text("owner", "Who decides at the client?", b.decision_owner),
     h("div", {}, h("b", {}, "Goals (up to four)"), rows), h("button", { type: "button", class: "secondary", onclick: () => { if (rows.children.length < 4) rows.append(goalRow()); } }, "Add a goal"),
-    h("label", {}, "Deliverables, one per line ", h("textarea", { name: "deliverables", rows: 4, required: true }, b.deliverables.map(x => x.text).join("\n"))),
-    h("label", {}, "Not included, one per line ", h("textarea", { name: "exclusions", rows: 3, required: true }, b.exclusions.join("\n"))),
+    h("label", {}, pack ? "Added for this client, one per line " : "Deliverables, one per line ", h("textarea", { name: "deliverables", rows: pack ? 2 : 4, required: !pack }, extra(b.deliverables.map(x => x.text)))),
+    h("label", {}, pack ? "Also not included for this client, one per line " : "Not included, one per line ", h("textarea", { name: "exclusions", rows: pack ? 2 : 3, required: !pack }, extra(b.exclusions))),
     text("constraints", "Limits the client set, if any", b.constraints, false), text("acceptance", "It is complete when", b.acceptance), text("follow", "Follow-up", b.follow_up),
     h("button", { type: "submit", class: "primary" }, latest ? "Save as a new version" : "Save the kickoff page"));
 }
