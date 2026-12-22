@@ -1,10 +1,12 @@
 # ThroughLine | Small business consulting and pilot feature guide
 
-**Internal working design · December 20, 2026.** A minimum viable product (MVP) is the smallest version that can test whether a service helps someone make a decision. For small businesses across industries, start with one recurring decision, an owner who can act and a result that can be checked.
+**Internal working design · December 21, 2026.** A minimum viable product (MVP) is the smallest version that can test whether a service helps someone make a decision. For small businesses across industries, start with one recurring decision, an owner who can act and a result that can be checked.
 
-**One proposed pilot:** One small property management firm manages rentals and condominium associations. The proposed two-month consulting pilot investigates maintenance and, where reliable authorized aggregates already exist, leasing/occupancy, turnover, rent collection and resident satisfaction. Select measures with the firm; participation, usable records and outcomes remain unconfirmed. This asset mix is the first proposal, not the limit of ThroughLine's property management scope.
+**Current offer:** [Blind Spot Review](brief.md#the-service) for micro and small consulting and professional services firms. Discovery, scope confirmation, the change log and outcome plan are manual. Use the [agreement kit](engagement-kit.md) and [fictional demonstration](../docs/phase-4.5/demo-walkthrough.md). Phase 5 implementation requires separate approval.
 
-See the [business brief](brief.md), [fixed pilot terms](pricing.md#property-management-pilot), [founder decisions](decision-log.md) and [evidence limits](sources.md). For installation, commands and expected output, use the [machine guide](../docs/running-on-different-machines.md).
+**Readiness:** Check engineering against tests and demonstration readiness in a timed rehearsal. One provisional interview does not establish customer validation. Pilot readiness still requires security, permissions and agreement; commercial validation requires observed demand, repeat work and sustainable margin. Property pilot references below document a retired design and fictional exercises only.
+
+See the [business brief](brief.md), [private costing](pricing.md#blind-spot-review), [founder decisions](decision-log.md) and [evidence limits](sources.md). For installation, commands and expected output, use the [machine guide](../docs/running-on-different-machines.md).
 
 ## What works today
 
@@ -27,7 +29,7 @@ See the [business brief](brief.md), [fixed pilot terms](pricing.md#property-mana
 | Keep the workspace running | Run `python3 -m throughline keepalive install` on a Mac (or `keepalive run` in an open Terminal elsewhere), then `python3 -m throughline keepalive status`. See the [workspace guide](../docs/local-workspace.md#keep-the-workspace-running). | Checks the local server's health every 10 seconds, starts it when nothing is listening, restarts a server it started after a crash or 3 failed checks in a row, starts again at login and shows outages, restarts and out-of-date code in the operator's Issues panel. Records stay on this device. Not hosting, backups or outside monitoring. |
 | Automated tests and issue reports | Run `python3 -m throughline autotest`, or set `THROUGHLINE_AUTOTEST_MINUTES` while the server runs. | Runs all project checks plus live server checks, including role limits and isolation between organizations. Writes dated JSON and Markdown reports to `build/throughline/issues/` and shows them in the operator's Issues panel. Reports stay on this device; nothing is emailed or posted. Passing checks cover only what they test. |
 | Documentation checks | Follow [verify.md](../verify.md) and run the [local checker](../scripts/check_docs.py). | Identifies broken internal links and selected inconsistencies in project scope, model use, fees and publication details. A person reviews meaning and external sources. |
-| Stakeholder documents | Use the [Product Overview](product-overview.md) for the broad introduction and the [consolidated Executive Summary](executive-summary-property-management.md) for the service and one proposed pilot. | Editable Markdown and shareable PDFs, including a [technical design](technical-background.md) for reviewers. The [publishing tools](../scripts/pdf/README.md) rebuild and check them on a Mac. |
+| Stakeholder documents | Use the [playbook](playbook.md) to select one relevant introduction or guide. | IT material remains draft pending hosting and verification. |
 
 **Decided:** The [hybrid model](#hybrid-model) uses cloud APIs for external work and local artificial intelligence (AI) for internal work. Analyst review is required with or without AI.
 
@@ -43,7 +45,7 @@ Ask the owner to walk through the last decision. Identify what was known by the 
 
 ## Proposed pilot workflow
 
-The following is a **consulting workflow to confirm with the firm**. The proposed steps can be performed by people. A passing fictional example does not authorize live data.
+Historical property design only. These steps describe the retired scenario for engineering reference.
 
 | Feature and user | Input and action | Output and check |
 |---|---|---|

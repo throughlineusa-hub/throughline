@@ -1,8 +1,8 @@
 # ThroughLine | Consulting for small businesses
 
-ThroughLine helps small business owners and managers use their records to decide what needs attention, what to change and whether it helped. We work across industries, including property management for residential, commercial, mixed-use and association portfolios. The first proposal remains a single firm managing rentals and condominium associations.
+**Better decisions. Fewer blind spots.** ThroughLine provides analytical help to small businesses. Active outreach focuses on micro and small management consulting and professional services firms.
 
-**One proposed pilot.** One property management firm manages rental properties and condominium associations. The two-month consulting engagement would review maintenance and, where existing authorized aggregates are ready, occupancy/leasing, turnover, rent collection and resident satisfaction. Results stay separate by property type and audience. The [pilot terms](business/pricing.md#property-management-pilot) remain $1,000 for both portfolios. Participation and results are unconfirmed.
+Start with the [Blind Spot Review demo](docs/phase-4.5/demo-walkthrough.md). Use the [business development rule](business-development-rule.md), [sales playbook](business/playbook.md) and [private scope and measurement kit](business/engagement-kit.md). The property proposal is retired; its fictional exercise remains available.
 
 **[All features and pilot workflow](business/mvp-skeleton.md) · [KPI catalog](business/kpi-register.md) · [Running on different machines](docs/running-on-different-machines.md) · [ISM verification standard](verify.md)**
 
@@ -79,12 +79,15 @@ The [founder decisions](business/decision-log.md#2026-12-20--hybrid-model) set t
 
 | Reader | Editable source | Ready to read |
 |---|---|---|
-| First introduction | [Product Overview](business/product-overview.md) | [2-page PDF](business/ThroughLine-Product-Overview.pdf) |
-| Property managers and the pilot prospect | [Consolidated Executive Summary](business/executive-summary-property-management.md) | [2-page PDF](business/ThroughLine-Executive-Summary-Property-Management.pdf) |
-| Technical reviewers | [Technical Background & AI Architecture](business/technical-background.md) | [12-page PDF](business/ThroughLine-Technical-Background.pdf) |
+| First introduction | [Company Overview](business/product-overview.md) | [2-page PDF](business/ThroughLine-Company-Overview.pdf) |
+| Decision owner | [Blind Spot Review](business/blind-spot-review.md) | [1-page PDF](business/ThroughLine-Blind-Spot-Review.pdf) |
+| Consulting partner | [Consulting Firms](business/consulting-firms.md) | [1-page PDF](business/ThroughLine-Consulting-Firms.pdf) |
+| Analyst | [Analyst Guide](business/analyst-guide.md) | [2-page PDF](business/ThroughLine-Analyst-Guide.pdf) |
+| IT reviewer | [IT Security](business/it-security.md) | [2-page draft](business/ThroughLine-IT-Security.pdf) |
+| Engineering, internal | [Technical Background & AI Architecture](business/technical-background.md) | [12-page PDF](business/ThroughLine-Technical-Background.pdf) |
 | Interviewers, internal | [Discovery interview guide](discovery/interview-guide.md) | [2-page PDF](discovery/ThroughLine-Interview-Guide.pdf) |
 
-The Executive Summary combines a standalone property-management introduction with the single proposed pilot and approved terms. The Product Overview remains the broader company introduction.
+Send one relevant item. The IT draft awaits hosting decisions. The technical report and interview guide are internal.
 
 ## Run the local checks
 
@@ -103,12 +106,12 @@ The [calculation tests](tests/test_backend.py) check known answers, failures and
 1. Read the [working rules](AGENTS.md) to see how OpenCode collaborates with you.
 2. Review the [business brief](business/brief.md), [pricing](business/pricing.md) and [founder decisions](business/decision-log.md).
 3. Use the [research notes](business/sources.md) and [interview guide](discovery/interview-guide.md). Confirm the decision before selecting a measure.
-4. Trace the [workflow](business/mvp-skeleton.md#proposed-pilot-workflow) through the [KPI catalog](business/kpi-register.md), [15 architecture questions](architecture/00-system-overview.md) and fictional checks. The pilot metrics beyond maintenance require approved, reconciled, aggregate source data.
+4. Trace the [historical property workflow](business/mvp-skeleton.md#proposed-pilot-workflow) through the [KPI catalog](business/kpi-register.md), [15 architecture questions](architecture/00-system-overview.md) and fictional checks.
 5. For every shared update, follow [verify.md](verify.md): record the founder decision first, then apply it across all project Markdown, examples, settings and PDFs in the same change.
 
 ## Updating PDFs
 
-Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all four documents, layout checks and individual commands.
+Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all seven documents, layout checks and individual commands.
 
 ## How to read these files
 

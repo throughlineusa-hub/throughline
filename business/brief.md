@@ -1,18 +1,24 @@
 # ThroughLine — Consulting for small businesses
 
-**Mission:** Help small business owners and managers use the records they already keep to decide what needs attention, what to change and whether it helped.
+**Better decisions. Fewer blind spots.** ThroughLine is a business analytics and advisory firm. **Your analyst, or an extension of your analytical team.** Make help accessible, look proactively for overlooked changes and show verifiable evidence. Offer independent judgment and adapt to existing tools.
 
 ## Who we serve
 
-ThroughLine serves **small businesses across industries**, including small property management businesses. Property management can cover residential rentals and multifamily housing, condominium or community associations, commercial buildings and mixed-use properties. Adapt decisions, records and measures to the asset and service type; occupancy by unit does not compare directly with leased commercial area or common-area maintenance.
+Our method can help small businesses across industries. **Active outreach only to micro and small management consulting and professional services firms** (roughly 1–49 employees, a working segment). Use relationships, referrals and consulting partnerships. No paid ads.
 
 Start with an owner or manager who makes a recurring decision, can act on the answer and can authorize access or bring in someone who can. Look for a meaningful cost of delay, rework or missed opportunities. Confirm the buyer, staff time and available evidence before proposing work.
 
-Another small consulting firm is also a possible client. ThroughLine would analyze its client engagements with the same care, one engagement at a time. This is an [early direction being tested with fictional data](decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis), not an offer.
+Look for at least one of three needs: growing without an analyst, having reports but struggling to interpret them, or needing extra analytical capacity for consulting engagements. Confirm the need with an example. Google Workspace may make exports convenient; prevalence and ease are hypotheses. A provider never determines sensitivity or authorization.
 
-**Fictional examples.** A retailer deciding when to reorder needs to know which items run out before delivery. A design firm deciding when to review project scope needs to see hours used against work delivered. A property manager may ask why repairs remain open, whether vacant space is taking longer to lease, or whether owners receive clear reporting. The [Product Overview](product-overview.md) connects questions to possible tests.
+Use the [Company Overview](product-overview.md) for a general introduction. Follow the [business development rule](../business-development-rule.md) and [playbook](playbook.md) for qualification and distribution.
 
 ## The service
+
+**Blind Spot Review.** Free discovery, then a free feasibility check capped at one combined founder hour. Use the [scope card and measurement plan](engagement-kit.md) to agree a paid, fixed-scope review of one decision. Confirm the package in the buyer’s own words. Obtain written agreement before extra work. Agree cadence with the client.
+
+Lead with a one-page briefing and consultant walkthrough, then supporting charts and evidence on request. Test comprehension at 30 seconds, three minutes and 10–15 minutes. A second person checks findings and advice before release. A valid review may find no material issue. Keep onboarding personal until actual client difficulty warrants reconsideration.
+
+Include detection within the authorized scope. Track preliminary diagnosis against one combined hour per client per month in a private spreadsheet, separate from presales readiness. Deeper investigation requires permission and separate agreed scope. The client owns implementation and stakeholder distribution.
 
 **Consulting comes first.** Analysts investigate a known problem or look for overlooked changes, then advise the client. The client chooses what to do.
 
@@ -25,11 +31,13 @@ Another small consulting firm is also a possible client. ThroughLine would analy
 
 ## How information would move
 
-**Hybrid model: cloud APIs for external uses, local AI for internal uses.** An application programming interface (API) lets software request information or a service. Classify the task and its inputs before sending anything. If the boundary is unclear, keep the material internal.
+**Private by default.** Public means explicitly cleared. Approved business information stays private and limited to the documented purpose. Restricted or uncertain material waits for further authorization and safeguards. Excluded information is never collected. Confirm end-client permission independently. The [IT draft](it-security.md) lists unresolved controls. Only fictional data is authorized today.
+
+**Hybrid model: cloud APIs for external uses, local AI for internal uses.** An application programming interface (API) lets software request information or a service. Classify both the task and the material. Keep uncertain inputs internal.
 
 **External work.** An approved cloud API could retrieve public information. A cloud artificial intelligence (AI) service could help draft a public FAQ from cleared public material. Check the source and review the wording before use. Keep private records, internal prompts, findings and client drafts out of cloud AI, even if the eventual reader is outside ThroughLine.
 
-**Approved records in.** Accept a file or use a separate importer to request agreed fields from the business’s system through a read-only data API. Agree on sources, fields, access, storage and deletion first. Permission to retrieve records does not authorize AI processing. For the proposed property pilot, use coded maintenance events and, when authorized and already available, non-identifying property-level counts, lease dates, aggregate rent-due and rent-collected totals, and aggregate survey scores.
+**Approved records in.** Accept a file or use a separate importer to request agreed fields from the business’s system through a read-only data API. Agree on sources, fields, access, storage and deletion first. Permission to retrieve records does not authorize AI processing. For the fictional property exercise, use coded maintenance events and, when authorized and already available, non-identifying property-level counts, lease dates, aggregate rent-due and rent-collected totals, and aggregate survey scores.
 
 **Internal work.** Reviewed calculations establish the numbers. With permission, local AI on an approved computer could help an analyst investigate or draft from verified group summaries screened for identifying details. Block model access to source systems, external services and publication. If the model fails, finish manually without cloud fallback. An analyst verifies each release and the business controls recipients. Never send internal analysis to a cloud model.
 
@@ -37,25 +45,25 @@ The [feature guide](mvp-skeleton.md#hybrid-model) describes the proposed safegua
 
 ## Current discovery interviews
 
-Interview small business owners, managers and staff across industries. Ask what the business does, who relies on it and how one recent decision unfolded before suggesting a solution. For the property proposal, seek the perspectives of the buyer, coordinator, rental owners and board representatives. Use the [interview guide](../discovery/interview-guide.md). Count distinct firms separately from people interviewed.
+Use the [interview guide](../discovery/interview-guide.md) with firms matching the three fit conditions. Hear one recent decision before suggesting a solution. Count firms separately from people.
 
 **What we have heard so far.** One interview, with the operating lead of a small consulting firm. The notes were partly unclear, so treat this as provisional and customer-reported, not as evidence about other firms:
 
 - Clients choose a smaller package and expect the results of a larger one. This was the strongest frustration.
 - Time goes to work outside the firm's core service, and the firm would rather spend it winning business.
-- There is no formal framework for analyzing client data, which arrives through shared folders.
-- Impact is judged informally, by whether clients come back.
+- Confirm whether shared folders feed an informal comparison of current and desired states, and what client values constrain the options.
+- Verify whether repeat work is the only measure of impact. Frequency, cost and willingness to pay are unknown.
 
 No property-management interview is recorded, and no measured result exists. The [Phase 4.5 guide](../docs/phase-4.5/README.md#what-we-heard-and-what-this-phase-does-about-it) shows which of these the fictional prototype addresses and which it does not. Learn the volume of work, current reports, data availability, approval paths, cost of the problem and willingness to pay. Ask separately about external services, data access and local AI. [Research](sources.md) suggests questions; it cannot establish what any firm needs.
 
-## Proposed pilot: one firm managing rentals and condos
+## Retired property example
 
-**Starting profile for property outreach:** Small, full-service property managers in Greater Boston and surrounding Massachusetts communities, including firms with 2–10 employees. Property types may include residential rentals, multifamily, condominium or community associations, commercial and mixed-use buildings. The management firm is the prospective buyer. Owners and boards are stakeholders. No unit-count tiers are assumed.
+The [commercial decision](decision-log.md#2026-12-21--blind-spot-review-and-commercial-focus) retired the proposal. Keep fictional residential, commercial, mixed-use and association exercises separate; units and leased area are different denominators.
 
-**One proposed pilot** covers rental maintenance and condominium common-area work at the same firm. **Question to validate:** Where do requests spend the most time, and should the manager test a change to routing or follow-up? Measure elapsed time between recorded steps. Where existing authorized data support it, also review occupancy and vacancy, lease renewal and days to lease, turnover, property-level rent collection, and aggregate resident satisfaction. Select priorities with the firm; do not pool property types or audiences.
+The historical design used rental and condominium maintenance with conditional occupancy, leasing, turnover, rent collection and resident satisfaction. See the [KPI register](kpi-register.md) and [feature guide](mvp-skeleton.md).
 
 **Evidence needed and limits:** Confirm maintenance timestamps and the definitions, periods, and source totals for any added measures. Use existing authorized data only. For collection rate, permit aggregate rent due and collected by property and period; do not import transaction ledgers, tenant balances or unit-level delinquency. Exclude personal identifiers, addresses, notes, photos, individual survey responses and free text. Suppress small groups. Agree on a baseline, targets, effort limit, recipients and review dates. Existing portals restrict each owner to their properties and each board to its association.
 
-**Status:** The prospect has not been confirmed as a participant. The [pilot terms](pricing.md#property-management-pilot) cover one setup with assessment and two months of consulting. The [MVP feature guide](mvp-skeleton.md) describes the proposed test and the [KPI register](kpi-register.md) defines provisional measures. The consolidated [Executive Summary](executive-summary-property-management.md) introduces property management and presents this one proposed pilot; the [Product Overview](product-overview.md) is the general company introduction.
+Use only property-level rent-due and rent-collected totals in that exercise. No client intake or outreach is authorized by it.
 
 See the founder decisions on [small businesses across industries](decision-log.md#2026-12-20--small-businesses-across-industries), the [hybrid model](decision-log.md#2026-12-20--hybrid-model) and [project-wide verification](decision-log.md#2026-12-20--verify-every-markdown-file).

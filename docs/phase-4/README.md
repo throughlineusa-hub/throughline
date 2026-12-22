@@ -66,7 +66,7 @@ Each case edits a saved report and asks `reports.quality` whether it still match
 
 ## Efficiency measurements
 
-Machine time and human time are recorded separately and never per person. In the fictional run, one generation with three backtests took about 1.5 seconds on the tested Mac. Human preparation, review and correction minutes start empty; no labor saving is claimed until those minutes are recorded against a manual report built from the same evidence. The $1,000 pilot terms are unchanged, and the $300 subscription stays an unvalidated hypothesis ([pricing](../../business/pricing.md#what-to-measure)).
+Machine time and human time are recorded separately and never per person. In the fictional run, one generation with three backtests took about 1.5 seconds on the tested Mac. Human preparation, review and correction minutes start empty. Compare with a manual report built from the same evidence before assessing [delivery economics](../../business/pricing.md#what-to-measure).
 
 ## Readiness
 
@@ -83,13 +83,13 @@ Richard and Lloyd have about 30 combined hours a week. Each two-week sprint spli
 
 | Sprint | Discovery (about 10 h a week) | Delivery (about 20 h a week) | Done when |
 |---|---|---|---|
-| 1 | Walk two property managers through a fictional report using the [discovery questions](discovery-and-feedback.md) | Fix what the walkthroughs reveal; founder confirms the classification | Two feedback forms recorded; decisions logged |
+| 1 | Walk two consulting or professional services firms through a [fictional review](../phase-4.5/demo-walkthrough.md) | Assess [feedback](discovery-and-feedback.md) and agree priorities | Two feedback forms recorded; decisions logged |
 | 2 | Time a manual report on the same fictional evidence | Record review and correction minutes in the workspace | Machine and human time compared on equal evidence |
 | 3 | Test whether managers act on Insufficient information items | Phase 5 decision record design review | Founder authorizes or defers Phase 5 |
 
 ## Phase 5 plan (not started)
 
-Phase 5 would record what management decided about a finding and later measure what happened. Nothing below is built. It needs a separate founder decision.
+Phase 5 would connect management decisions to Phase 4 reports. The [COO interview](../../business/brief.md#current-discovery-interviews) satisfies the interview prerequisite only. Phase 4.5 has a separate fictional engagement outcome check. Phase 5 implementation needs a separate founder decision.
 
 **Contract already tested.** A decision references an approved report by report id, version, fingerprint and finding id. The cross-phase test shows a later generation adds no version and the approved report, its fingerprint and the finding stay unchanged.
 

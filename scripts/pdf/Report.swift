@@ -184,6 +184,9 @@ class Report {
             require(contact.hasPrefix("**Contact:** ") && address.contains("@"),
                     "\(source): expected a final contact line with an email address")
             addLink(address, "mailto:" + address, to: pdf)
+            if markdown.contains("Schedule a discovery call.") {
+                addLink("Schedule a discovery call.", "mailto:" + address + "?subject=Discovery%20call", to: pdf)
+            }
         }
         return pdf
     }

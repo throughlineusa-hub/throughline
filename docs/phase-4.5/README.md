@@ -121,7 +121,7 @@ Fictional records on one computer. No live connection, AI, hosting, notification
 | # | Item | Type | Next step |
 |---:|---|---|---|
 | 1 | Four founder questions | Policy | Done December 21, 2026; see [Founder answers](#founder-answers) |
-| 2 | Package scope against client expectations | Customer-reported need | Ask about it in further interviews before proposing a feature |
+| 2 | Package scope against client expectations | Customer-reported need | Test the [manual scope card](../../business/engagement-kit.md) and count mismatches, unplanned effort and corrections separately before considering software. |
 | 3 | Operators cannot see engagement runs in run health; a failed run still writes a device issue report | Known limitation | Add stage results without client names |
 | 4 | Files are placed in the intake folder by hand | By design | A shared-folder connection needs a founder decision |
 | 5 | Two services clients share one industry profile | Known limitation | Add a mapping per client and a method per repeated question |

@@ -10,12 +10,12 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 1. Start with the business decision
 
-**Business basis:** [Who we serve](business/brief.md#who-we-serve), [the service](business/brief.md#the-service), [current discovery interviews](business/brief.md#current-discovery-interviews), [small businesses across industries](business/decision-log.md#2026-12-20--small-businesses-across-industries), [broader property management](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures) and [one proposed pilot](business/decision-log.md#2026-12-19--one-property-management-pilot).
+**Business basis:** [Commercial focus](business/decision-log.md#2026-12-21--blind-spot-review-and-commercial-focus), [who we serve](business/brief.md#who-we-serve) and [discovery](business/brief.md#current-discovery-interviews).
 
 - Start with the decision a client needs to make. Identify who makes it and what evidence would help.
 - Measure process steps, not individual staff performance. Investigate where a handoff breaks down without ranking the people involved.
-- Serve small businesses across industries. Adapt discovery, examples and training to the decision. Property management includes residential, association, commercial and mixed-use work; the Greater Boston proposal is one initial profile, not a sector-wide restriction.
-- Plan for [one proposed pilot](business/brief.md#proposed-pilot-one-firm-managing-rentals-and-condos) with one firm managing both rentals and condominium associations. Keep property types separate. Add leasing, turnover, rent collection and resident measures only from the [approved aggregates](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures). The prospect is unconfirmed.
+- Follow the [business development rule](business-development-rule.md). Actively approach only micro and small management consulting and professional services firms. Confirm one of the three needs before pitching.
+- Start with the paid Blind Spot Review after free discovery and a readiness check capped at one combined founder hour. Test package expectations, non-core work and impact using the [agreement kit](business/engagement-kit.md). Property work is an internal fictional exercise only.
 
 ## 2. Teach while working
 
@@ -45,7 +45,7 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 - Define what one row represents before joining tables. Check for duplicates, missing matches and incorrect totals.
 - Use reproducible calculations, such as reviewed SQL queries, for business metrics.
 - Use the [offline backend](docs/property-backend.md) only with its fictional data. Check a result against the source rows, repeat the run and test failures. Keep the one-week hand check as an independent reference. The history exercise accepts only its pinned fictional exports; it is neither a live importer nor a tamper-proof archive. Reconcile each cumulative delivery, retry and cutoff, and show that an earlier report survives a later load.
-- Use the provisional KPI register for definitions, eligible records, missing data and exclusions. Choose measures for the workflow and property type. In the pilot, reconcile maintenance events to requests and added property measures to approved aggregate source totals. Do not treat an unknown value as zero.
+- Use the provisional KPI register for definitions, eligible records, missing data and exclusions. Choose measures for the workflow and property type. In the property exercise, reconcile maintenance events to requests and added property measures to approved aggregate source totals. Do not treat an unknown value as zero.
 - Prefer the simplest design that meets the need. Consult the [architecture overview](architecture/00-system-overview.md) for open questions.
 - Keep architecture documents technology-independent. Describe future requirements, responsibilities and checks without naming vendors, development frameworks or AI models. Choose the platform stack [after the pilot](business/decision-log.md#2026-12-19--offer-and-delivery).
 
@@ -71,7 +71,7 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 - Build charts from verified metrics. Label units, comparison periods and missing data.
 - Separate observations from possible explanations. A before-and-after comparison alone cannot establish cause.
 - Record the decision, owner, baseline, expected effect, review date and actual outcome in the client's approved workspace.
-- Verify each report and recipient before release. Use the client's approved channel. For the property pilot, use the firm's existing portals, restricted to each [owner or board's scope](business/mvp-skeleton.md#who-can-see-what).
+- Verify each report and recipient before release. Use the client's approved channel. For the historical property scenario, use the firm's existing portals, restricted to each [owner or board's scope](business/mvp-skeleton.md#who-can-see-what).
 
 ## 7. Protect client information
 
@@ -79,7 +79,7 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 - Use synthetic data for development. Keep client records, raw interviews, passwords and access keys out of this repository and AI prompts. Store original notes only in approved storage outside the project, even if a folder is ignored by Git.
 - [Project settings](opencode.jsonc) load the [brief](business/brief.md), [pricing](business/pricing.md), [verification rule](verify.md), [platform development rule](platform-rule.md) and [automation backtest rule](automation-rule.md) as AI instructions. Never put client records or raw interview content in any instruction file.
-- For the proposed property pilot, use coded maintenance events and only the authorized property-level aggregates described in the [expanded scope](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures). The rent-collection KPI permits property-level rent-due and rent-collected totals only. Exclude transaction ledgers, tenant balances, account numbers, unit-level delinquency, free text, photos, personal identifiers and individual survey responses. Any future unit-level delinquency reporting is restricted to authorized firm staff and board officers.
+- For the fictional property exercise, use coded maintenance events and only the authorized property-level aggregates described in the [expanded scope](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures). The rent-collection KPI permits property-level rent-due and rent-collected totals only. Exclude transaction ledgers, tenant balances, account numbers, unit-level delinquency, free text, photos, personal identifiers and individual survey responses. Any future unit-level delinquency reporting is restricted to authorized firm staff and board officers.
 - Keep development assistants separate from client analysis. The founder permits the hosted coding assistant to receive project code, documentation and fictional data only ([decision](business/decision-log.md#2026-12-20--hosted-coding-assistant-for-project-materials)). Keep client workspaces and secrets out of prompts and handoffs.
 - Only a separate importer may request approved fields from an authorized external data API. Use read-only credentials, restrict the request to the agreed source and scope, and never send analysis or prompts to that source.
 - Isolate clients and enforce permissions in the application and database. Give tools only the access needed, read-only by default.
@@ -87,10 +87,10 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 ## 8. Check the economics
 
-**Business basis:** [Pilot terms](business/pricing.md#property-management-pilot), [subscription hypothesis](business/pricing.md#subscription-hypothesis) and [cost and value measures](business/pricing.md#what-to-measure).
+**Business basis:** [Review economics](business/pricing.md#blind-spot-review), [subscription hypothesis](business/pricing.md#subscription-hypothesis) and [cost and value measures](business/pricing.md#what-to-measure).
 
 - Compare setup work and recurring costs separately against the pricing assumptions.
-- Include the assessment in setup and count the fixed service fee once for both months and both portfolios. Added aggregate KPIs depend on approved existing data and the agreed scope; custom integrations, new surveys or excess preparation need a separate written agreement. Never count pilot fees as recurring revenue.
+- Treat free readiness as acquisition. Track combined founder effort and the 50% recurring margin floor. Never count one-time fees as recurring. No public prices. Use only an approved private range on the first call; obtain written agreement before extra work.
 - Include delivery time, corrections, support, local computing costs, external cloud API and data access fees, integrations and hosting. Attribute costs once to the activity that generated them. Compare local drafting with manual review on the same evidence. Label estimates and unknowns.
 
 ## 9. Keep decisions traceable and business documents consistent
@@ -105,16 +105,16 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 - Follow dependencies into discovery, architecture, learning materials and the README. Keep the [machine guide](docs/running-on-different-machines.md) current when features or prerequisites change. Run the applicable example, [backend](business/decision-log.md#2026-12-20--fictional-property-reporting-backend), document and PDF checks there and report which environments were actually tested.
 - Commit verified, in-scope changes locally with a clear Git message. Push only when the founder explicitly requests it.
 
-## 10. Product overview and stakeholder documents
+## 10. Company overview and stakeholder documents
 
-**Business basis:** [Publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records), [consolidated executive summary](business/decision-log.md#2026-12-20--consolidated-property-management-executive-summary), [small business examples](business/product-overview.md#where-the-approach-applies), [property KPI scope](business/decision-log.md#2026-12-20--broader-property-management-and-pilot-measures), [information flow](business/brief.md#how-information-would-move) and [technical scope](business/technical-background.md#1-document-scope).
+**Business basis:** [Commercial focus](business/decision-log.md#2026-12-21--blind-spot-review-and-commercial-focus), [publishing standards](business/decision-log.md#2026-12-18--publishing-and-project-records) and [distribution](business/playbook.md#route-one-item-at-a-time).
 
-Use the two-page [Product Overview](business/product-overview.md) as the default introduction to ThroughLine. The 12-page [Technical Background & AI Architecture](business/technical-background.md) is its technical companion. Each must stand alone for a reader unfamiliar with the company. Explain unfamiliar terms on first use.
+Use the two-page [Company Overview](business/product-overview.md) for introductions. Send one relevant item at a time. Keep the 12-page technical design internal. The two-page IT draft awaits hosting and control verification.
 
-1. Explain who the service helps, the recurring decisions they face and what they receive. Lead with consulting for small businesses across industries. Describe the subscriber platform as planned after the pilot.
+1. Lead with accessible, proactive and verifiable help. Promise no growth or return.
 2. Cover both starting points: investigating a known problem and discovering a problem nobody has asked about. Show how trusted data, visual reporting and follow-up connect the two.
-3. Show how the method applies to small businesses and broad property management, including rental, commercial, mixed-use and association decisions. Connect questions to evidence, action and an outcome measure. For the proposed pilot, cover maintenance plus available, authorized aggregate leasing, turnover, rent collection and resident measures. Distinguish external cloud APIs, source retrieval, verified calculations and internal local AI.
-4. Distinguish proposed capabilities, illustrative examples and measured client results. Use the consolidated Executive Summary for the one proposed pilot; use the Product Overview for the general introduction. Never present pilot terms as a general offer.
+3. Use “Schedule a discovery call” as the sole public invitation. Keep fees private. Use the fictional margin example without attributing the change to scope creep.
+4. Distinguish proposals, demonstrations and measured results. Require a measurement plan in the agreement and separate written permission for publication.
 
 In the technical report, cover AI assistance during development and testing as well as ongoing client analysis. Preserve the linked contents, five diagrams and the distinction between a proposed design and an implemented service.
 

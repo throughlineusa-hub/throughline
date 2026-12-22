@@ -22,6 +22,7 @@ Documents that contradict each other or the code mislead the founder and clients
 
 - Check every link and inventory.
 - Check pinned facts.
+- Check the [commercial decision](../../business/decision-log.md#2026-12-21--blind-spot-review-and-commercial-focus): seven publication targets, fictional amounts, no public fees, discovery invitation, IT draft status and internal cost arithmetic. A reviewer checks claims and routing separately.
 - Run the capability registry check.
 - Check the PDFs.
 

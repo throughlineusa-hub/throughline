@@ -5,7 +5,7 @@
 ## How to use the catalog
 
 - Start with a decision, its owner and deadline. Keep only measures that could inform that decision and a check for unintended effects.
-- Status labels: **Prototype** means calculated with fictional records. **Proposed pilot** means included in the one proposed engagement if authorized data are ready. **Conditional pilot** means a candidate for that engagement only if the firm has reliable records, approves access and the result is safe to report. **Later** requires separate scope and approval. **Excluded** is not used.
+- **Prototype** means calculated with fictional records. **Proposed pilot** and **Conditional pilot** describe the retired property scenario only: base measures and additional measures requiring reliable, authorized aggregates respectively. **Later** requires separate scope and approval. **Excluded** is not used.
 - Match definitions to property type. Residential occupancy is usually counted by dwelling units; commercial occupancy is usually calculated by rentable area. Association common areas do not have rental occupancy. Do not mix units, rentable area or unrelated portfolios.
 - Confirm source, unit of work, denominator, eligible period, cutoff, exclusions, missing data and review date. Show counts and coverage beside rates. Unknown is not zero. Suppress small groups and comparisons that could identify a person.
 - The client sets its own target after reviewing its records. This project adopts no vendor benchmark. Match reporting cadence to the decision and the source's update schedule.
@@ -30,11 +30,11 @@ Ask what the owner could change and by when. Pick one outcome and one check for 
 
 For the same period, compare the monetary benefit the firm can attribute to the change with the extra costs it incurred to make it, including implementation and service fees. Count each cost once. If benefit, attribution or cost is unknown, or incremental cost is zero, report ROI as unknown. A before-and-after comparison alone cannot establish cause.
 
-The [proposed pilot](decision-log.md#2026-12-20--consolidated-property-management-executive-summary) promises no return. The firm would verify the inputs separately; this calculation does not expand the [permitted financial inputs](decision-log.md#2026-12-20--broader-property-management-and-pilot-measures). See the [fictional calculation](../synthetic/expected-results.md#property-kpi-formula-checks-fictional).
+The [Blind Spot Review](brief.md#the-service) promises no return. The firm would verify the inputs separately; this calculation does not expand the [permitted financial inputs](decision-log.md#2026-12-20--broader-property-management-and-pilot-measures). See the [fictional calculation](../synthetic/expected-results.md#property-kpi-formula-checks-fictional).
 
 ## Which records qualify
 
-Use the same agreed definitions for an approved file export and a read-only data API. Confirm the [source and access rules](mvp-skeleton.md#hybrid-model) before retrieval. The proposed pilot may use coded maintenance events plus authorized property-level aggregates; custom collection or source work is not assumed.
+Use the same agreed definitions for an approved file export and a read-only data API. Confirm the [source and access rules](mvp-skeleton.md#hybrid-model) before retrieval. The property exercise uses coded maintenance events plus authorized property-level aggregates; custom collection or source work is not assumed.
 
 | Source question | Measurement consequence |
 |---|---|
@@ -74,7 +74,7 @@ The [one-week fictional file](../synthetic/work-orders.csv) supports only mainte
 
 The [working backend](decision-log.md#2026-12-20--fictional-property-reporting-backend) applies the same weekly rules to 26 intake weeks. The chart compares the last four routine weekly medians with the preceding four for one scope. Show open and reopened counts at each week's cutoff alongside the comparison. Investigate if every recent median exceeds every earlier one; hold the comparison if a median is unavailable. This is a teaching rule, not a target or evidence of a cause.
 
-**Prototype coverage of conditional measures.** The [SQL views](../throughline/sql/metrics.sql) calculate monthly rental occupancy and vacancy, renewal, residential turnover, days to lease, make-ready time, collection rate and satisfaction with response coverage. Use month-end stock for residential turnover, eligible expirations for renewal, completed cycles in the month for duration medians and a 1–5 rating scale. The commercial and mixed-use exercises cover occupancy and vacancy only. No commercial lease turnover or association occupancy is calculated. The catalog below describes engagement eligibility; the prototype does not expand the proposed pilot.
+**Prototype coverage of conditional measures.** The [SQL views](../throughline/sql/metrics.sql) calculate monthly rental occupancy and vacancy, renewal, residential turnover, days to lease, make-ready time, collection rate and satisfaction with response coverage. Use month-end stock for residential turnover, eligible expirations for renewal, completed cycles in the month for duration medians and a 1–5 rating scale. The commercial and mixed-use exercises cover occupancy and vacancy only. No commercial lease turnover or association occupancy is calculated. The catalog below describes engagement eligibility; the prototype does not expand the retired scenario.
 
 The [exercise checks](../synthetic/expected-results.md#fictional-backend-checks) use a demonstration minimum of five requests per weekly group and five observations for a time, cycle, renewal or survey statistic. Withhold related values that would reveal the screened result. The firm would have to confirm its own reporting groups, suppression and audience rules before any live use.
 
@@ -102,7 +102,7 @@ A fall in gross margin counts as a problem when the latest month is more than 2 
 
 ## HappyCo property KPI catalog (provisional)
 
-The user-provided HappyCo guide is written mainly for multifamily operators. It supplies **measure ideas**; the definitions below adapt them to different property types and this proposed pilot. Do not adopt its examples, survey results or target percentages.
+The user-provided HappyCo guide is written mainly for multifamily operators. It supplies **measure ideas**; the definitions below adapt them to different property types and the historical design. Do not adopt its examples, survey results or target percentages.
 
 ### Maintenance operations
 

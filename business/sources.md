@@ -44,6 +44,6 @@ Trace each claim back to the [measure definition](kpi-register.md) and the verif
 
 ## What to test in discovery
 
-- Ask how each business makes a recurring decision now. Which recent question did the existing tools answer, and what was missing? For property management, ask which asset types and measures matter. Vendor pages do not establish what a firm has installed or will pay.
+- Ask a consulting firm for the last decision its reports left unresolved. Test whether existing exports are usable. No source here establishes Google Workspace adoption, lower privacy risk or a need for a connector.
 - The consultants suggested testing buyer demand, fixed scope, delivery costs and repeatability before expanding the platform. Treat suggested interview counts, tools, partnerships, pricing experiments and scaling thresholds as advice, not commitments. Do not rely on unsupported market or revenue claims.
 - Record reported problems, independently checked evidence, inferences and decisions separately. Confirm whether asset types share a workflow, who holds each source, what aggregates can be supplied, who can act and what an improvement would be worth. No verified local market size or subscription forecast is available.

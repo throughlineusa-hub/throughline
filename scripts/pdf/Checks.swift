@@ -25,11 +25,9 @@ func verify(_ pdf: PDFDocument, _ report: Report, _ count: Int, _ rules: String)
     require(pdf.pageCount == count, "\(source): expected \(count) pages")
     var blocks = report.pages.flatMap { $0 }
     blocks[0] = report.title
-    if report is Summary { blocks.append("ThroughLine") } // wordmark beside the title
     let expected = words(blocks.map(printedBlock).joined(separator: "\n"))
     let printed = (0..<count).map { p -> String in
         let text = pdf.page(at: p)!.string ?? ""
-        if report is Summary && p == 0 { return text }
         return text.split(separator: "\n").dropFirst().dropLast().joined(separator: "\n")
     }.joined(separator: "\n")
     let actual = words(printed)
@@ -43,6 +41,11 @@ func verify(_ pdf: PDFDocument, _ report: Report, _ count: Int, _ rules: String)
         let last = pdf.page(at: count-1)!
         require(last.annotations.contains { ($0.action as? PDFActionURL)?.url?.absoluteString == mail },
                 "\(source): missing contact link on the last page")
+        if report is Guide || report is Infographic {
+            require(last.annotations.contains {
+                ($0.action as? PDFActionURL)?.url?.absoluteString == mail + "?subject=Discovery%20call"
+            }, "\(source): missing discovery link")
+        }
     }
     if report is Technical {
         let targets = captures(#"\]\(#[^)]+\) \| (\d+) \|"#, in: report.markdown).map { Int($0[0])! }

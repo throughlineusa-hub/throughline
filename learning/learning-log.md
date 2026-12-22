@@ -22,7 +22,7 @@ Open [AGENTS.md](../AGENTS.md). The title names the document, section headings g
 
 ## 2026-12-17 — Choosing a stakeholder document
 
-Use the [Product Overview](../business/product-overview.md) for the broad introduction. The consolidated [Executive Summary](../business/executive-summary-property-management.md) introduces property management and presents the one proposed rental and condominium pilot.
+Use the [Company Overview](../business/product-overview.md) for introductions. **Fictional exercise:** A client buys a margin review and expects a forecast. Fill in the [scope card](../business/engagement-kit.md) and ask a second reader to describe the deliverable. A wrong total needs correction; a new forecast needs agreement.
 
 **Try it:** Which document belongs in a first conversation about maintenance follow-up? Which one quotes the fee? A proposal states what the team would test. A future report on whether the change helped would require measured results.
 
@@ -50,7 +50,7 @@ The [interview guide](../discovery/interview-guide.md) starts with what the busi
 
 The contact address appears twice in a PDF: as visible text and as the destination of a clickable email link. Our [PDF renderers](../scripts/pdf/README.md) use the Markdown contact line for both. The [decision log](../business/decision-log.md) explains why the team keeps these tools with the reports.
 
-**Try it:** Run `sh scripts/pdf.sh --check product` from the project folder. Open the [Product Overview](../business/ThroughLine-Product-Overview.pdf) and click the address on page 2. Check the recipient in the draft, then close it without sending.
+**Try it:** Run `sh scripts/pdf.sh --check product` from the project folder. Open the [Company Overview](../business/ThroughLine-Company-Overview.pdf) and click the address on page 2. Check the recipient in the draft, then close it without sending.
 
 ## 2026-12-19 — Counting requests instead of assignments
 

@@ -6,9 +6,12 @@ for face in [regular, bold, serif] {
 }
 
 let templates: [(id: String, md: String, pdf: String, count: Int, layout: Report.Type)] = [
-    ("product", "business/product-overview.md", "business/ThroughLine-Product-Overview.pdf", 2, Product.self),
+    ("product", "business/product-overview.md", "business/ThroughLine-Company-Overview.pdf", 2, Guide.self),
+    ("review", "business/blind-spot-review.md", "business/ThroughLine-Blind-Spot-Review.pdf", 1, Infographic.self),
+    ("consulting", "business/consulting-firms.md", "business/ThroughLine-Consulting-Firms.pdf", 1, Guide.self),
+    ("analyst", "business/analyst-guide.md", "business/ThroughLine-Analyst-Guide.pdf", 2, Guide.self),
+    ("security", "business/it-security.md", "business/ThroughLine-IT-Security.pdf", 2, Guide.self),
     ("technical", "business/technical-background.md", "business/ThroughLine-Technical-Background.pdf", 12, Technical.self),
-    ("property", "business/executive-summary-property-management.md", "business/ThroughLine-Executive-Summary-Property-Management.pdf", 2, Summary.self),
     ("interview", "discovery/interview-guide.md", "discovery/ThroughLine-Interview-Guide.pdf", 2, Interview.self)
 ]
 

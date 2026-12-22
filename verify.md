@@ -24,7 +24,7 @@ Use the source in the first column to decide what is approved. The other systems
 |---|---|---|
 | Audience and service | [Business brief](business/brief.md) and [founder decision log](business/decision-log.md) | Small businesses across industries; property management across asset types; no invented customer evidence. |
 | Approved decision and limits | [Decision log](business/decision-log.md) | Owner, date, basis, limitations, affected files and review trigger are recorded. |
-| Fees and offer | [Pricing](business/pricing.md) | Executive proposal copies the single approved Pilot terms line. Do not infer new fees or service commitments. |
+| Fees and offer | [Pricing](business/pricing.md) | No public fees. Confirm founder approval before discussing a private range. Verify scope and measurement plan against the [commercial rule](business-development-rule.md). |
 | Feature and operating status | [Feature guide](business/mvp-skeleton.md) | Label implemented, proposed, conditional, later and excluded accurately. |
 | Client measures | [KPI register](business/kpi-register.md) | Definitions, property type, denominator, source, status, missing values, access, cadence and audience agree. |
 | Evidence and research limits | [Sources](business/sources.md) | HappyCo, Deltek and Buildium are measure-idea sources only, not targets or evidence of demand, results or buyer priorities. |
@@ -107,11 +107,11 @@ If a change adds a data type, recipient, integration, workflow, automation or co
 
 Edit the authoritative decision/source first, then update all dependent files in the same change. Preserve meaningful history with an explicit “superseded” label and link. Keep audience-specific detail, but do not let an executive summary, interview guide, architecture, README or learning example contradict the decision.
 
-For the current property pilot, the cross-document contract is:
+The current cross-document contract is:
 
-- The target market is small businesses across industries. Property management covers residential rentals, multifamily, condominium/community associations, commercial and mixed-use portfolios.
-- The one proposed pilot is one firm managing rentals and condominium associations. The terms remain $500 setup plus $500 for both months, $1,000 total.
-- The Product Overview is the broad introduction. One consolidated property-management Executive Summary covers the service and this pilot; do not keep a second, overlapping executive-summary source or PDF target.
+- Active outreach only to micro and small management consulting and professional services firms through relationships, referrals and consulting partnerships.
+- Free discovery, one combined founder hour maximum for free readiness work, then a paid fixed-scope Blind Spot Review. Verify inclusions, change terms, evidence and separate publication consent.
+- Route the Company Overview, infographic, consulting overview, analyst guide or draft IT guide by audience. Check the single discovery invitation, fictional figures and absence of public prices. Keep engineering and interview guides internal. Property pilot terms and publication are retired; retain the fictional controls below.
 - The ingestion exercise accepts only the three prepared fictional cutoffs in the pinned standard or office layout. It maps them to shared definitions, keeps an append-oriented local history, and rebuilds dated reports from each accepted cutoff. It does not retrieve or authorize client data, prove tamper resistance, or change the pilot offer.
 - Phase 3 intake reads exports only from each organization's local intake folder and translates them through a client mapping that holds no business rules. A delivery is accepted or held whole; a blank is never zero; accepted history is never silently replaced by a resubmission. The size, freshness, order and resubmission limits are founder policy ([intake limits](business/decision-log.md#2026-12-21--phase-3-intake-limits)); change them only with a new decision.
 - Every feature follows the [agent rule](agent-rule.md): a registered identifier, its own specification, cross-phase tests and a permanent lifecycle. Specifications never grant permission. `python3 -m throughline capabilities check` runs in the documentation check, the auto-test and the release.

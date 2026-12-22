@@ -129,7 +129,7 @@ Run the commands separately. Stop on an error. The `demo` output, generated fict
 1. **Backend:** Expect 1,143 requests, 5,796 unique events and 30 property-month summaries. `check` reports a match with a fresh run. `review R01` prints eight weeks, latest first. Verify **37.93 hours** for the latest median wait from assignment to first visit. The [test suite](../tests/test_backend.py) finishes with `OK`.
 2. **History exercise:** `ingest` lists three cutoffs: **1,052 requests** with **5,320 events**; **1,098** with **5,559**; then **1,143** with **5,796**. The second delivery adds **46 requests and 239 events**, not the cumulative totals again. `check-history` reports that receipts and dated reports match.
 3. [The one-week example](../scripts/pilot_example.py) reads only the bundled [fictional event log](../synthetic/work-orders.csv) and [expected results](../synthetic/expected-results.md). Expect five rental requests and three condominium requests. Median completion times are **10 hours** and **19 hours**, respectively. The last line is `OK: both portfolios match the hand calculations.` Compare both groups, not a combined average.
-4. [The documentation check](../scripts/check_docs.py) prints `OK:` followed by Markdown and local link counts. It checks local links, headings, navigation, working rules, selected scope wording, status and contact details. It checks the single Executive Summary against the pilot terms and the [return on investment formula](../business/kpi-register.md#evaluating-the-return-on-a-change), and checks the four publication paths and configured page counts. Use the Mac checks below for the actual PDF pages. External websites and the meaning of each claim still need separate review.
+4. [The documentation check](../scripts/check_docs.py) prints `OK:` with Markdown and link counts. It checks navigation, business rules, public fee restrictions, fictional figures, KPI and ROI controls and seven publication paths. Verify rendered pages on a Mac.
 
 5. **Reporting automation:** After the manual history steps, `automate` prints three passing backtests, verifies all three reports and adds **zero** deliveries. `automate --status` shows the latest attempt. Each computer creates its own `automation.sqlite` and lock file under `THROUGHLINE_DATA` (default `build/throughline/`). Compare results, not run numbers or elapsed seconds. Try the [recovery drill](property-backend.md#practice-a-failure-and-retry).
 6. **Interactive workspace and auto-tests:** `autotest` ends with `PASS: 37 passed, 0 failed, 0 skipped` and names its report under `build/throughline/issues/`. To use the workspace, run `python3 -m throughline serve` (Windows: `py -3 -m throughline serve`) and open `http://127.0.0.1:8765`. The first `serve` creates practice accounts and writes their temporary passwords to `build/throughline/practice-logins.md`; the accounts database is created separately on each computer and is never copied between them. Settings come from `THROUGHLINE_*` session variables; in PowerShell set one with `$env:THROUGHLINE_PORT = "8800"`. The [workspace guide](local-workspace.md) covers roles and limits. If the port is busy, choose another. To keep the server running, use `python3 -m throughline keepalive install` on a Mac; on Windows or Linux run `python3 -m throughline keepalive run` (Windows: `py -3 -m throughline keepalive run`) in a window that stays open. The login agent and its records belong to each computer and are never copied.
@@ -152,13 +152,13 @@ swiftc --version
 sh scripts/pdf.sh --check
 ```
 
-Expect four `OK` lines. The script compiles from source in a temporary directory and removes the executable when done. A writable temporary directory is required. The comparison checks text, page counts, matching renders and link destinations. A different OS or font version may change layout even with identical source.
+Expect seven `OK` lines. The script compiles from source in a temporary directory and removes the executable when done. A writable temporary directory is required. The comparison checks text, page counts, matching renders and link destinations. A different OS or font version may change layout even with identical source.
 
-3. After editing a stakeholder document, rebuild its PDF and verify it. For the consolidated property management Executive Summary:
+3. After editing a stakeholder document, rebuild and verify it. For the infographic:
 
 ```sh
-sh scripts/pdf.sh property
-sh scripts/pdf.sh --check property
+sh scripts/pdf.sh review
+sh scripts/pdf.sh --check review
 ```
 
 For all documents run `sh scripts/pdf.sh` then `sh scripts/pdf.sh --check`. Review the pages visually and check the email link. See [all PDF commands and output names](../scripts/pdf/README.md). Send the updated sources and verified PDFs together. If PDF work happens on another computer, review the returned revision before sharing it.
@@ -208,7 +208,7 @@ To test a future importer, simulate the [fictional event log](../synthetic/work-
 | `No module named throughline` or `sqlite3` missing or too old | Start in the project folder. Check the Python installation includes `sqlite3` and reports SQLite 3.28 or newer. The SQL uses window functions to rank records within groups. |
 | Backend output missing, changed or locked | Close any database or spreadsheet editor. Run `demo` then `check` from the same revision. Refresh the browser. The [walkthrough](property-backend.md#verify-recover-and-decide-what-to-do-next) explains how to diagnose a persistent error. |
 | Wrong counts, time error or conflicting duplicate | Compare the source columns and original time offsets with a clean copy. Spreadsheet software can rewrite codes and dates. Do not adjust the expected results to force a pass. |
-| Pilot terms disagree | Compare the consolidated Executive Summary with [pricing](../business/pricing.md#property-management-pilot). Resolve the source first; rebuild the affected PDF on a Mac. |
+| Public fees or inaccurate claims | Compare with the [commercial rule](../business-development-rule.md), correct the source and rebuild. |
 | Script reports a carriage return or a page break is missed | Save text as UTF-8 with LF line endings. The [Git attributes](../.gitattributes) set those endings for the project sources. |
 | Missing Apple frameworks, compiler or font | Confirm you are on a Mac, check the selected developer tools and enable the fonts. A Windows or Linux Swift installation is insufficient. |
 | PDF marked out of date | Check the source revision and Mac environment first. Review any changed layout, then rebuild and check again on the publishing Mac. |

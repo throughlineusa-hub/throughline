@@ -1,12 +1,12 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.15 · **Revision date:** December 21, 2026 · **Status:** Proposed design
+**Version:** 0.16 · **Revision date:** December 21, 2026 · **Status:** Internal design
 
 ThroughLine helps small businesses across industries use existing records to decide where work slows down, what to change and whether it helped. Property-management work can cover residential, commercial, mixed-use and association portfolios.
 
 The offline demonstration turns fictional repair histories and property totals into charts and tables. A practice administrator can run and check three dated reports in the local Automation Center, then review rules-based alerts in a local Alert Center and rebuild any result with Verify this finding. A local intake step translates fictional spreadsheet exports, holds a bad delivery whole with reasons and runs the checks, reports and alerts in one recorded step. It accepts only fictional files from a folder on the same computer and keeps the last verified reports available on failure. Live connections and artificial intelligence (AI) integrations are proposed. A subscriber platform is planned after the pilot.
 
-### What to expect each week
+### A weekly example
 
 **Fictional example.** A manager asks whether assigned repairs need earlier follow-up.
 
@@ -70,7 +70,7 @@ Start with a decision an owner or manager can make. Define the unit of work, the
 
 ### Where the design applies
 
-One proposed pilot would cover rentals and condominium associations at one firm. Weekly reports would cover maintenance. With reliable, authorized property summaries, the firm could also review occupancy, leasing, turnover, rent collection and resident satisfaction monthly or by lease cycle. Keep units, rentable area, property types and associations separate. The [key performance indicator register](kpi-register.md) defines these measures. Participation and source access are unconfirmed.
+**Fictional examples.** In the Blind Spot Review demonstration, a consulting firm compares margins with and without subcontractors. Separate engagements keep records apart. The property exercise compares maintenance and occupancy over time. Keep units, rentable area, property types and associations separate. The [key performance indicator register](kpi-register.md) defines property measures. Neither exercise authorizes client access.
 
 ---
 
@@ -91,7 +91,7 @@ flowchart LR
 
 **External work.** An application programming interface (API) lets software request a service. An approved cloud API could look up public guidance. A cloud AI API could draft public text from cleared sources. A person checks the request, sources and result.
 
-**Private records.** Agree on source, fields, dates, storage, access and deletion. Use an export or a separate read-only data API. For the pilot accept coded maintenance events and authorized property-level aggregates. Rent collection is limited to reconciled rent-due and rent-collected totals by property and period. Exclude tenant balances, transaction ledgers, unit-level delinquency, personal details, addresses, notes, photos and individual survey answers. Limit every audience to its permitted properties or association.
+**Private records.** Agree on source, fields, dates, storage, access and deletion. Use an export or a separate read-only data API. For this exercise accept coded maintenance events and authorized property-level aggregates. Rent collection is limited to reconciled rent-due and rent-collected totals by property and period. Exclude tenant balances, transaction ledgers, unit-level delinquency, personal details, addresses, notes, photos and individual survey answers. Limit every audience to its permitted properties or association.
 
 #### Maintenance decisions by audience
 

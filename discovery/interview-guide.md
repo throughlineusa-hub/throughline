@@ -1,10 +1,10 @@
 # ThroughLine | Discovery interview guide
 
-**30 minutes · Small businesses · Internal guide · December 20, 2026.** Ask the bold questions. Hear the firm's experience before describing ThroughLine.
+**30 minutes · Consulting and professional services · Internal · December 21, 2026.**
 
 ### Open the conversation (2 minutes)
 
-“Thanks for making time. I’d like to understand how your business makes decisions and handles recurring work. We’re looking at the process, not individual performance. Please leave out names, addresses, identifying details, records and screenshots. You can skip any question. May I take notes?”
+“Thanks for making time. We’re studying decisions, not individual performance. Please omit identifiers, records and screenshots. Skip any question. May I take notes?”
 
 ### Understand the firm (5 minutes)
 
@@ -12,11 +12,11 @@
 
 **2. Who relies on your team?** What do customers expect? How do they judge whether the work went well?
 
-**3. How does a request move through the business?** Walk me through a recent job. What varies between types of work?
+**3. How does a request move through the firm?** Walk me through a recent job.
 
 ### Connect their role to that work (4 minutes)
 
-**4. Where do you fit into that process?** What are you responsible for? What are you trying to accomplish right now?
+**4. Where do you fit in?** What are you trying to accomplish?
 
 **5. What’s a problem you keep having to solve?** Who does it affect, and how?
 
@@ -44,35 +44,35 @@ Choose one of the follow-ups on page 2. If they ask for a tool, ask: “How did 
 
 “You were trying to ___, the team chose ___ because ___, and afterward ___. What did I miss?”
 
-“Who sees a different side of this? May I send a short recap and our two-page overview?”
+“Who approves help? What would a demo have to show?” Share only an approved private range; otherwise arrange a follow-up. Ask permission to send one relevant item.
 
 ---
 
 ## Follow-ups and interview notes
 
-Start with a real decision. Choose a role-specific follow-up. Discussing access does not authorize data collection or connection.
+Discussing access never authorizes collection or connection.
 
 ### Follow the decision
 
 **Firm principal.** What did this decision cost? Who approves outside help? When did a client last expect more than they bought?
 
-**Coordinator.** Which times were recorded for receipt, acknowledgment, assignment, first visit and closure? What happens after a reassignment or reopening?
+**Scope.** What did the buyer expect? What was agreed, delivered, changed or absorbed? How much extra work did that create?
 
-**Rental owner.** How did you get the last repair update? What, if anything, did you have to ask for?
+**Capacity.** Which non-core task displaced other work? Was it a one-off or does it recur? What did you postpone?
 
-**Condo board.** How was the last common-area repair approved? What could the board see? What did the manager have to explain?
+**Method.** What was the gap? Which values mattered? How did you check impact beyond renewal?
 
 **Workarounds.** What is checked outside the main system? How long does it take? When does the current process work well?
 
 ### Ask about access after hearing the example
 
-**Source.** What system holds the data? Can it export approved property-level occupancy, lease, rent and survey totals without personal details or comments?
+**Source.** Which tools and folders do you use? What happens between receiving a file and trusting the figures? Who may authorize each field?
 
 **External data API.** Does it offer read-only access to those fields? Who approves it, and what does it cost?
 
 **Hybrid tools.** Which cloud services may receive cleared public material? What rules govern local AI for internal drafts?
 
-**Delivery.** Who checks a report before a customer or board sees it? Who sets access and deletion rules?
+**Delivery.** Who checks a report before a client sees it? Who sets access and deletion rules?
 
 ### Capture one decision per interview
 
@@ -80,7 +80,7 @@ With permission, keep notes in approved storage outside the project. Omit identi
 
 | Field | What to capture |
 |---|---|
-| Business | Staff, customers, sites, units, associations and services. Count businesses separately from people. |
+| Business | Team size, engagement types and services. Count businesses separately from people. |
 | Interview | Role, priorities, note consent, pre-read version or none, identifiers removed (yes/no). |
 | Decision | Goal, trigger, frequency, owner, deadline, options, choice and reason. |
 | Evidence type | Per claim: reported, verified, inferred or decided. Include source and period. |
@@ -93,4 +93,4 @@ With permission, keep notes in approved storage outside the project. Omit identi
 
 “By [deadline], [role] must decide [choice] using [evidence]. Check [outcome] and [side effect].”
 
-If the decision recurs and someone can act, try one comparison with fictional records. Ask which measure would change the decision, such as occupancy or repair speed for a property manager. If evidence is missing, verify it first.
+If the decision recurs, ask which measure could change it. Test with fictional records. If unclear wording alone explains the problem, try the scope card first.

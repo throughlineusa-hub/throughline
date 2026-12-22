@@ -9,7 +9,13 @@ from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SUMMARY = "business/executive-summary-property-management.md"
+GUIDES = [
+    ("product", "business/product-overview.md", "business/ThroughLine-Company-Overview.pdf", "2"),
+    ("review", "business/blind-spot-review.md", "business/ThroughLine-Blind-Spot-Review.pdf", "1"),
+    ("consulting", "business/consulting-firms.md", "business/ThroughLine-Consulting-Firms.pdf", "1"),
+    ("analyst", "business/analyst-guide.md", "business/ThroughLine-Analyst-Guide.pdf", "2"),
+    ("security", "business/it-security.md", "business/ThroughLine-IT-Security.pdf", "2"),
+]
 VERIFY = "verify.md"
 
 
@@ -70,22 +76,31 @@ def check_links(docs, files, errors):
     return len(links)
 
 
-def check_pilot(docs, errors):
-    required = {"AGENTS.md", "business/pricing.md", "business/decision-log.md", SUMMARY}
+def check_commercial(docs, errors):
+    required = {"AGENTS.md", "business/pricing.md", "business/decision-log.md",
+                "business/playbook.md", "business/engagement-kit.md", "business-development-rule.md"}
+    required.update(name for _, name, _, _ in GUIDES)
     missing = required - docs.keys()
     if missing:
         errors.append("Missing project files: " + ", ".join(sorted(missing)))
         return
     rules = docs["AGENTS.md"]
-    summaries = {
-        name for name in docs
-        if name.startswith("business/") and Path(name).name.lower().startswith("executive-summary")
-    }
-    if summaries != {SUMMARY}:
-        errors.append("Project structure: keep one consolidated property-management Executive Summary")
-    status = re.search(r"\*\*Status:\*\* ([^\n]+)", docs[SUMMARY])
-    if not status or "proposed pilot" not in status[1].lower():
-        errors.append(f"{SUMMARY}: identify the pilot as proposed in the summary status")
+    if "business/executive-summary-property-management.md" in docs:
+        errors.append("Retired property proposal must not be published")
+    # Only the hand-checked fictional case contains dollar amounts.
+    amounts = {"review": ["$60,000", "$93,000"],
+               "analyst": ["$93,000", "$41,700", "$51,300", "$20,250", "$31,050"]}
+    for key, name, _, _ in GUIDES:
+        text = docs[name]
+        if re.findall(r"\$\s*[\d,.]+(?<![.,])", text) != amounts.get(key, []):
+            errors.append(f"{name}: check fictional amounts; no public fees")
+        if text.count("Schedule a discovery call.") != 1 or "**Version:**" not in text:
+            errors.append(f"{name}: check version and single discovery invitation")
+        if key == "security" and "IT draft — hosting undecided" not in text:
+            errors.append(f"{name}: mark unresolved hosting")
+        if key == "review" and not all(value in text for value in
+                ("Fictional", "52.92% | 55.16%", "45.42% | 33.39%", "12.03 percentage points")):
+            errors.append(f"{name}: check fictional margins against the services hand answers")
     sections = re.split(r"^## ", rules, flags=re.MULTILINE)[1:]
     if not sections:
         errors.append("AGENTS.md: missing working rules")
@@ -93,20 +108,15 @@ def check_pilot(docs, errors):
         if not re.search(r"^\*\*Business basis:\*\* .*\]\(business/[^)]+\.md", section, re.MULTILINE):
             errors.append(f"AGENTS.md: missing business basis for {section.splitlines()[0]}")
 
-    terms = re.findall(r"^\*\*Pilot terms:\*\* .+$", docs["business/pricing.md"], re.MULTILINE)
-    quoted = re.findall(r"^\*\*Pilot terms:\*\* .+$", docs[SUMMARY], re.MULTILINE)
-    if len(terms) != 1 or quoted != terms:
-        errors.append(f"{SUMMARY}: use the single Pilot terms line from business/pricing.md")
-    else:
-        fees = [int(s.replace(",", "")) for s in re.findall(r"\$([\d,]+)", terms[0])]
-        if len(fees) != 3 or fees[0] + fees[1] != fees[2]:
-            errors.append("business/pricing.md: check setup + two-month service = total")
+    for rate in (30, 50, 60, 90):
+        cost = 8 * rate + 60
+        margins = [f"{(1 - cost / fee) * 100:.1f}%" for fee in (500, 750, 1000, 1500)]
+        if f"| ${rate} | ${cost} | " + " | ".join(margins) + " |" not in docs["business/pricing.md"]:
+            errors.append(f"Check internal cost and margin scenarios at ${rate}/hour")
 
     for name, text in docs.items():
         if not name.startswith("business/"):
             continue
-        if re.search(r"\b(two|2) (?:\w+ )?pilots\b|\bpilot [12]\b", text, re.IGNORECASE):
-            errors.append(f"{name}: review possible reference to multiple pilots")
         if "**Version:**" in text:
             contact = re.search(r"^\*\*Contact:\*\* (.+)$", text, re.MULTILINE)
             if not contact or contact[1] not in rules or contact[1] not in docs["business/decision-log.md"]:
@@ -159,7 +169,7 @@ def check_system_integrity(docs, files, errors):
         "AGENTS.md", VERIFY, "business/brief.md",
         "business/decision-log.md", "business/kpi-register.md",
         "business/mvp-skeleton.md", "business/pricing.md",
-        "business/sources.md", SUMMARY, "business/product-overview.md", "learning/glossary.md",
+        "business/sources.md", "business/product-overview.md", "learning/glossary.md",
     }
     missing = required - docs.keys()
     if missing:
@@ -265,10 +275,8 @@ def check_system_integrity(docs, files, errors):
         if path not in files:
             errors.append(f"System inventory: missing {label} at {path}")
 
-    publications = [
-        ("product", "business/product-overview.md", "business/ThroughLine-Product-Overview.pdf", "2"),
+    publications = GUIDES + [
         ("technical", "business/technical-background.md", "business/ThroughLine-Technical-Background.pdf", "12"),
-        ("property", SUMMARY, "business/ThroughLine-Executive-Summary-Property-Management.pdf", "2"),
         ("interview", "discovery/interview-guide.md", "discovery/ThroughLine-Interview-Guide.pdf", "2"),
     ]
     pdf_main_path = ROOT / system_components["PDF template registry"]
@@ -281,7 +289,7 @@ def check_system_integrity(docs, files, errors):
     expected_pdf_paths = {pdf for _, _, pdf, _ in publications}
     actual_pdf_paths = {path for path in files if path.endswith(".pdf")}
     if actual_pdf_paths != expected_pdf_paths:
-        errors.append("Publication inventory: expected one consolidated Executive Summary and four PDFs total")
+        errors.append("Publication inventory: expected five audience guides and two internal PDFs")
 
     rules = docs[VERIFY].lower()
     if "information systems manager" not in rules or "source-of-truth register" not in rules:
@@ -296,27 +304,31 @@ def check_system_integrity(docs, files, errors):
     feature = docs["business/mvp-skeleton.md"].lower()
     sources = docs["business/sources.md"].lower()
     verify = docs[VERIFY].lower()
-    summary = docs[SUMMARY].lower()
     product = docs["business/product-overview.md"].lower()
+    if not config_path.is_file() or '"business-development-rule.md"' not in config_path.read_text():
+        errors.append("opencode.jsonc: load the commercial rule")
+    for token in ("blind spot review", "better decisions. fewer blind spots."):
+        if any(token not in text for text in (decision, brief, product)):
+            errors.append(f"Commercial focus: check {token!r} in decision, brief and overview")
 
     for token in ("residential", "commercial", "mixed-use", "association"):
-        if any(token not in text for text in (brief, kpis, product, summary)):
-            errors.append(f"Property scope: {token!r} missing from brief, KPI register, product overview or summary")
+        if any(token not in text for text in (brief, kpis)):
+            errors.append(f"Property scope: {token!r} missing from brief or KPI register")
 
     for token in ("maintenance", "occupancy", "leasing", "turnover", "rent collection", "resident satisfaction"):
-        if token not in summary or token not in kpis:
-            errors.append(f"Pilot KPI coverage: {token!r} missing from the Executive Summary or KPI register")
+        if token not in brief or token not in kpis:
+            errors.append(f"Property exercise: {token!r} missing from brief or KPI register")
 
     roi = re.search(r"^\*\*return on investment \(roi\)\*\* = (.+)\.$", kpis, re.MULTILINE)
     if not roi or "incremental cost" not in roi[1]:
         errors.append("business/kpi-register.md: define ROI using incremental cost")
     else:
-        for name in (SUMMARY, "learning/glossary.md"):
+        for name in ("business/engagement-kit.md", "learning/glossary.md"):
             text = docs[name].lower()
             if roi[1] not in text or "report roi as unknown" not in text:
                 errors.append(f"{name}: match the KPI register's ROI formula and unknown-result rule")
-    if any("rent-due and rent-collected totals" not in text for text in (decision, feature, summary)):
-        errors.append("Rent-collection exception: document aggregate-only limits in the decision, feature guide and summary")
+    if any("rent-due and rent-collected totals" not in text for text in (decision, feature, brief)):
+        errors.append("Rent-collection exception: document aggregate-only limits in the decision, feature guide and brief")
     if "tenant balances" not in feature or "unit-level delinquency" not in feature:
         errors.append("Feature guide: exclude tenant balances and unit-level delinquency")
     if "only for kpi ideas" not in sources:
@@ -424,12 +436,12 @@ def main():
     docs = {name: (ROOT / name).read_text(encoding="utf-8") for name in sorted(files) if name.endswith(".md")}
     errors = []
     count = check_links(docs, files, errors)
-    check_pilot(docs, errors)
+    check_commercial(docs, errors)
     check_system_integrity(docs, files, errors)
     check_formula_examples(docs, errors)
     if errors:
         raise SystemExit("\n".join(errors))
-    print(f"OK: {len(docs)} Markdown files, {count} local links, ISM controls, pilot scope, KPIs/ROI and terms.")
+    print(f"OK: {len(docs)} Markdown files, {count} local links, ISM controls, commercial scope, KPIs/ROI and costs.")
 
 
 if __name__ == "__main__":

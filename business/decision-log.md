@@ -2,6 +2,18 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-21 — Blind Spot Review and commercial focus
+
+**Owner:** ThroughLine founder. **Basis:** Founder positioning interview and approval of all eight closing recommendations. One provisional [discovery account](brief.md#current-discovery-interviews) suggests mismatched expectations and time diverted from core work. Demand, hours saved, interest in a case study and willingness to pay are unknown.
+
+1. **Better decisions. Fewer blind spots.** A business analytics and advisory firm: “Your analyst, or an extension of your analytical team.” Lead with accessible help, proactive investigation and verifiable evidence. Independent judgment and adapting to existing systems support those promises. Actively pursue only micro and small management consulting and professional services firms (roughly 1–49 employees). Use the three fit conditions in the [brief](brief.md). No promise of growth or exclusive capability.
+2. **Offer and boundaries.** Free discovery, then a free preliminary readiness check capped at one combined founder hour outside the call. Further assessment needs written paid scope. The paid, fixed-scope Blind Spot Review addresses one decision. Set inclusions, exclusions, evidence, review effort, change handling, agreed cadence and measurement before starting. Consultant-led onboarding; reconsider a tutorial only after observed friction. Close each engagement with a handover and review. Use the [commercial process](../business-development-rule.md).
+3. **Superseded:** All earlier directions to pursue property firms, quote or publish the property pilot, or maintain its Executive Summary and property-focused collateral. Remove the offer and publication. Keep the underlying fictional exercises, definitions and data restrictions. Earlier property outreach, fees and delivery terms below are history only. [Pricing](pricing.md) now governs private models, the 50% recurring floor and first-call range; no range has been approved yet. Exact terms only in a qualified private proposal. Value scenarios are illustrations.
+4. **Go to market.** Relationships, referrals and consulting partnerships only. Contact → discovery → demo → readiness check → pilot → renewal. Use “Schedule a discovery call” as the sole public call to action. Keep the overview broad, route only relevant documents, keep detailed engineering internal. Start with short pitches, an infographic and a fictional demo. Defer animation until the full MVP works. IT material stays draft until hosting and controls are verified.
+5. **Permission and proof.** Treat information as private by default. The client selects specific authorized records, with separate permission for AI. Agree on a measurement plan in the pilot agreement. Seek a mutually useful case study separately; require written publication permission and retain anonymity unless separately authorized by both founder and relevant parties. Track renewals separately from actual outcomes.
+
+**Limits and review:** This authorizes documentation, sales materials and controls, not hosting, client intake, AI activation, distribution or a scope-management application. Keep the prototype local and fictional. Revisit after the next discovery conversation, costed demonstration and first paid engagement; change audience, price, integrations or scope only on a new decision.
+
 ## 2026-12-21 — Phase 4.5 policy answers
 
 **Owner:** ThroughLine founder. **Basis:** The founder answered the four questions left open by [Phase 4.5](#2026-12-21--phase-45-reusable-engagement-analysis): "1) yes 2) 5 3) Yes 4) Accepted with suggestions".
@@ -231,13 +243,17 @@ Keep client analysis on the approved internal path in the [hybrid-model decision
 
 ## 2026-12-20 — Consolidated property-management executive summary
 
-**Owner:** ThroughLine founder. **Decision:** Combine the general property-management introduction and the rental/condominium pilot proposal into one standalone [Executive Summary](executive-summary-property-management.md). The [Product Overview](product-overview.md) remains the general introduction across small businesses and property-management asset types.
+**Superseded** by [commercial focus](#2026-12-21--blind-spot-review-and-commercial-focus).
+
+**Owner:** ThroughLine founder. **Decision:** Combine the general property-management introduction and the rental/condominium pilot proposal into one standalone Executive Summary. The [Product Overview](product-overview.md) remains the general introduction across small businesses and property-management asset types.
 
 The consolidated summary introduces the service and KPI framework, then presents the single proposed pilot, its conditional measures, ROI approach, data limits, approved terms and next step. Keep one editable executive-summary Markdown file and one generated PDF. Retire the duplicate mixed-portfolio summary and its separate PDF selector.
 
 **Limits and review:** The summary does not promise outcomes, ROI, data availability or buyer acceptance. The pilot remains unconfirmed and costs $1,000 under the [approved pricing](pricing.md#property-management-pilot). Property measures and ROI remain conditional on authorized, reliable evidence. Revisit this format if the audience or offer changes.
 
 ## 2026-12-19 — One property management pilot
+
+**Superseded** by [commercial focus](#2026-12-21--blind-spot-review-and-commercial-focus).
 
 **Owner:** ThroughLine founder. **Basis:** The prospective firm manages both rentals and condominium associations. The same management team could act on findings for either portfolio.
 
@@ -247,9 +263,11 @@ Propose **one pilot with one firm**, covering both portfolios. Start discovery w
 
 ## 2026-12-19 — Offer and delivery
 
+**Commercial terms superseded** by [commercial focus](#2026-12-21--blind-spot-review-and-commercial-focus).
+
 **Owner:** ThroughLine founder. **Basis:** Final fee clarification and preference to use the firm's existing tools while testing the service.
 
-Charge one setup fee including the assessment and one fixed fee covering both months, as specified in [pricing](pricing.md#property-management-pilot). Offer consulting first. Use the firm's existing portals for approved owner and board summaries. The [Product Overview](product-overview.md) introduces ThroughLine. The consolidated [Executive Summary](executive-summary-property-management.md) presents the one proposed pilot and approved terms.
+The retired proposal charged $500 for setup including assessment and $500 for both months. The firm would have used existing portals for approved owner and board summaries.
 
 **Limits and review:** Select the subscriber platform's technology after the pilot. Follow the current [hybrid model](#2026-12-20--hybrid-model) regardless of that choice. The monthly amount in pricing is a hypothesis. Review it against buyer feedback, measured setup and delivery effort, and value to the firm. The two founders each have 15 hours per week across the business; that is not a billable allowance.
 
