@@ -41,7 +41,8 @@ Use throughlineusa@gmail.com as the discovery destination. Personalize the openi
 | Reader and question | Send or show |
 |---|---|
 | Owner or partner with one minute: is this for me? | [Executive Summary](ThroughLine-Executive-Summary.pdf) |
-| General prospect: what do you do? | [Company Overview](ThroughLine-Company-Overview.pdf) |
+| Interested client: what do you do? | [ThroughLine at a glance](ThroughLine-At-a-Glance.pdf) |
+| General prospect: how would this work for me? | [Company Overview](ThroughLine-Company-Overview.pdf) |
 | Busy owner: why spend time on this? | [One-page infographic](ThroughLine-Blind-Spot-Review.pdf) |
 | Consulting partner: whose work is included? | [Consulting overview](ThroughLine-Consulting-Firms.pdf), then the [sample kickoff page](ThroughLine-Kickoff-Page-Sample.pdf) if they ask how it is agreed |
 | Analyst: can I defend this? | [Analyst guide](ThroughLine-Analyst-Guide.pdf) |

@@ -13,6 +13,7 @@ let templates: [(id: String, md: String, pdf: String, count: Int, layout: Report
     ("kickoff", "business/kickoff-page-sample.md", "business/ThroughLine-Kickoff-Page-Sample.pdf", 1, Sample.self),
     ("analyst", "business/analyst-guide.md", "business/ThroughLine-Analyst-Guide.pdf", 2, Guide.self),
     ("security", "business/it-security.md", "business/ThroughLine-IT-Security.pdf", 2, Guide.self),
+    ("intro", "business/at-a-glance.md", "business/ThroughLine-At-a-Glance.pdf", 1, Introduction.self),
     ("technical", "business/technical-background.md", "business/ThroughLine-Technical-Background.pdf", 12, Technical.self)
 ]
 

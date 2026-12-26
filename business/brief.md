@@ -23,7 +23,7 @@ Start with an owner or manager who makes a recurring decision, can act on the an
 
 Look for at least one of three needs: growing without an analyst, having reports but struggling to interpret them, or needing extra analytical capacity for consulting engagements. Confirm the need with an example. Google Workspace may make exports convenient; prevalence and ease are hypotheses. A provider never determines sensitivity or authorization.
 
-Use the [Company Overview](product-overview.md) for a general introduction. Follow the [business development rule](../business-development-rule.md) and [playbook](playbook.md) for qualification and distribution.
+Use [ThroughLine at a glance](at-a-glance.md) for a quick introduction and the [Company Overview](product-overview.md) for more detail. Follow the [business development rule](../business-development-rule.md) and [playbook](playbook.md) for qualification and distribution.
 
 ## The service
 

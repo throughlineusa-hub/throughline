@@ -22,7 +22,7 @@ Documents that contradict each other or the code mislead the founder and clients
 
 - Check every link and inventory.
 - Check pinned facts.
-- Check the [publication decision](../../business/decision-log.md#2026-12-22--value-proposition-and-customer-validation): eight publication targets, fictional figures, purchased versus requested work, no public fees, discovery invitation, IT draft status and internal cost arithmetic. A reviewer checks claims and routing separately.
+- Check all nine publications including the [client introduction](../../business/decision-log.md#2026-12-23--client-introduction): fictional figures, purchased versus requested work, no public fees, discovery invitation, IT draft status and internal cost arithmetic. A reviewer checks claims and routing separately.
 - Run the capability registry check.
 - Check the PDFs.
 

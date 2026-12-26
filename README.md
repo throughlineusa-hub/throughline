@@ -82,7 +82,8 @@ The [founder decisions](business/decision-log.md#2026-12-20--hybrid-model) set t
 | Reader | Editable source | Ready to read |
 |---|---|---|
 | Owner or partner, one page | [Executive Summary](business/executive-summary.md) | [1-page PDF](business/ThroughLine-Executive-Summary.pdf) |
-| First introduction | [Company Overview](business/product-overview.md) | [2-page PDF](business/ThroughLine-Company-Overview.pdf) |
+| First introduction | [ThroughLine at a glance](business/at-a-glance.md) | [1-page PDF](business/ThroughLine-At-a-Glance.pdf) |
+| Interested in more detail | [Company Overview](business/product-overview.md) | [2-page PDF](business/ThroughLine-Company-Overview.pdf) |
 | Decision owner | [Blind Spot Review](business/blind-spot-review.md) | [1-page PDF](business/ThroughLine-Blind-Spot-Review.pdf) |
 | Consulting partner | [Consulting Firms](business/consulting-firms.md) | [1-page PDF](business/ThroughLine-Consulting-Firms.pdf) |
 | Consulting partner, sample | [Kickoff page, fictional](business/kickoff-page-sample.md) | [1-page PDF](business/ThroughLine-Kickoff-Page-Sample.pdf) |
@@ -114,7 +115,7 @@ The [calculation tests](tests/test_backend.py) check known answers, failures and
 
 ## Updating PDFs
 
-Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all eight documents, layout checks and individual commands.
+Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all nine documents, layout checks and individual commands.
 
 ## How to read these files
 

@@ -16,6 +16,7 @@ GUIDES = [
     ("consulting", "business/consulting-firms.md", "business/ThroughLine-Consulting-Firms.pdf", "1"),
     ("analyst", "business/analyst-guide.md", "business/ThroughLine-Analyst-Guide.pdf", "2"),
     ("security", "business/it-security.md", "business/ThroughLine-IT-Security.pdf", "2"),
+    ("intro", "business/at-a-glance.md", "business/ThroughLine-At-a-Glance.pdf", "1"),
 ]
 VERIFY = "verify.md"
 
@@ -95,7 +96,7 @@ def check_commercial(docs, errors):
         errors.append("business/kickoff-page-sample.md: label it fictional and keep prices out")
     # Only the hand-checked fictional case contains dollar amounts.
     monthly = ["$60,000", "$65,000", "$73,000", "$78,000", "$86,000", "$93,000"]
-    amounts = {"review": ["$60,000", "$93,000"], "product": monthly,
+    amounts = {"intro": ["$100", "$45", "$33"], "review": ["$60,000", "$93,000"], "product": monthly,
                "analyst": ["$93,000", "$41,700", "$51,300", "$20,250", "$31,050"]}
     for key, name, _, _ in GUIDES:
         text = docs[name]
@@ -105,6 +106,9 @@ def check_commercial(docs, errors):
             errors.append(f"{name}: check version and single discovery invitation")
         if key == "security" and "IT draft — hosting undecided" not in text:
             errors.append(f"{name}: mark unresolved hosting")
+        if key == "intro" and not all(label in text for label in
+                ("Fictional example", "55%", "| January | June |", "| $45 | $33 |", "rounded")):
+            errors.append(f"{name}: verify the fictional comparison per hundred dollars")
         if key == "summary" and not all(value in text for value in ("Fictional", "| 55% | 2.24 points | 12.03 points |")):
             errors.append(f"{name}: check fictional figures against the services hand answers")
         if key == "consulting" and not all(value in text for value in
@@ -304,7 +308,7 @@ def check_system_integrity(docs, files, errors):
     expected_pdf_paths = {pdf for _, _, pdf, _ in publications}
     actual_pdf_paths = {path for path in files if path.endswith(".pdf")}
     if actual_pdf_paths != expected_pdf_paths:
-        errors.append("Publication inventory: expected six audience guides, one sample and one IT document")
+        errors.append("Publication inventory: expected seven audience guides, one sample and one IT document")
 
     rules = docs[VERIFY].lower()
     if "information systems manager" not in rules or "source-of-truth register" not in rules:

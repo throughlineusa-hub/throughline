@@ -2,6 +2,10 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-23 — Client introduction
+
+**Owner:** ThroughLine founder. **Basis:** Request for a single page any interested client can understand. Use [ThroughLine at a glance](at-a-glance.md) for a quick introduction and the Company Overview for more detail. Keep the owner summary focused on its decision. This adds a ninth publication, not a new service. Use a fictional comparison rounded to dollars per hundred, no public fees and one discovery invitation. Revisit if readers cannot describe the service, deliverable and next step after a short read.
+
 ## 2026-12-22 — Value proposition and customer validation
 
 **Owner:** ThroughLine founder. **Basis:** Approval of the complete eight-document revision and interview-first plan following the positioning discussion. One provisional COO account motivates the package example; it does not establish demand or results.

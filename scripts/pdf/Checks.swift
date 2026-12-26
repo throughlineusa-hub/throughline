@@ -46,7 +46,7 @@ func verify(_ pdf: PDFDocument, _ report: Report, _ count: Int, _ rules: String)
         let last = pdf.page(at: count-1)!
         require(last.annotations.contains { ($0.action as? PDFActionURL)?.url?.absoluteString == mail },
                 "\(source): missing contact link on the last page")
-        if report is Guide || report is Infographic {
+        if report is Guide || report is Infographic || report is Introduction {
             require(last.annotations.contains {
                 ($0.action as? PDFActionURL)?.url?.absoluteString == mail + "?subject=Discovery%20call"
             }, "\(source): missing discovery link")

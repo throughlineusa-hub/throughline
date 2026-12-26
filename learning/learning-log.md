@@ -22,7 +22,9 @@ Open [AGENTS.md](../AGENTS.md). The title names the document, section headings g
 
 ## 2026-12-17 — Choosing a stakeholder document
 
-Use the [Company Overview](../business/product-overview.md) for introductions. **Fictional exercise:** A client buys a margin review and expects a forecast. Fill in the [scope card](../business/engagement-kit.md) and ask a second reader to describe the deliverable. A wrong total needs correction; a new forecast needs agreement.
+Use [ThroughLine at a glance](../business/at-a-glance.md) for introductions. **Fictional exercise:** Verify its rounded dollars per hundred from the [hand calculations](../synthetic/services/expected-results.md): January 45.42% rounds to $45 and June 33.39% to $33. These are amounts after delivery costs, not net profit.
+
+**Fictional exercise:** A client buys a margin review and expects a forecast. Fill in the [scope card](../business/engagement-kit.md) and ask a second reader to describe the deliverable. A wrong total needs correction; a new forecast needs agreement.
 
 **Try it:** Which document belongs in a first conversation about maintenance follow-up? Which one quotes the fee? A proposal states what the team would test. A future report on whether the change helped would require measured results.
 

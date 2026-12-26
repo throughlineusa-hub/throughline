@@ -13,10 +13,11 @@ sh scripts/pdf.sh product
 sh scripts/pdf.sh --check product
 ```
 
-Select one or more names below, or omit names to build or check all eight PDFs.
+Select one or more names below, or omit names to build or check all nine PDFs.
 
 | Name | Editable source | Output | Pages |
 |---|---|---|---:|
+| `intro` | [ThroughLine at a glance](../../business/at-a-glance.md) · [layout](Introduction.swift) | [PDF](../../business/ThroughLine-At-a-Glance.pdf) | 1 |
 | `summary` | [Executive Summary](../../business/executive-summary.md) | [PDF](../../business/ThroughLine-Executive-Summary.pdf) | 1 |
 | `product` | [Company Overview](../../business/product-overview.md) | [PDF](../../business/ThroughLine-Company-Overview.pdf) | 2 |
 | `technical` | [Technical Background & AI Architecture](../../business/technical-background.md) | [PDF](../../business/ThroughLine-Technical-Background.pdf) | 12 |
