@@ -94,6 +94,10 @@ def check_commercial(docs, errors):
     sample = docs.get("business/kickoff-page-sample.md", "")
     if "Fictional sample" not in sample or "$" in sample:
         errors.append("business/kickoff-page-sample.md: label it fictional and keep prices out")
+    health = docs.get("business/family-health-center-worcester.md", "")
+    body = health.partition("\n## ")[2]
+    if not body or re.search(r"\d|\$|Schedule", body) or "summary data you approve" not in body:
+        errors.append("business/family-health-center-worcester.md: keep figures, prices and patient records out")
     # Only the hand-checked fictional case contains dollar amounts.
     monthly = ["$60,000", "$65,000", "$73,000", "$78,000", "$86,000", "$93,000"]
     amounts = {"intro": ["$100", "$45", "$33"], "review": ["$60,000", "$93,000"], "product": monthly,
@@ -296,6 +300,8 @@ def check_system_integrity(docs, files, errors):
 
     # The sample kickoff page sits after the consulting page in the PDF registry.
     publications = GUIDES[:4] + [("kickoff", "business/kickoff-page-sample.md", "business/ThroughLine-Kickoff-Page-Sample.pdf", "1")] + GUIDES[4:] + [
+        ("health", "business/family-health-center-worcester.md",
+         "business/ThroughLine-Family-Health-Center-of-Worcester.pdf", "1"),
         ("technical", "business/technical-background.md", "business/ThroughLine-Technical-Background.pdf", "12"),
     ]
     pdf_main_path = ROOT / system_components["PDF template registry"]
@@ -308,7 +314,7 @@ def check_system_integrity(docs, files, errors):
     expected_pdf_paths = {pdf for _, _, pdf, _ in publications}
     actual_pdf_paths = {path for path in files if path.endswith(".pdf")}
     if actual_pdf_paths != expected_pdf_paths:
-        errors.append("Publication inventory: expected seven audience guides, one sample and one IT document")
+        errors.append("Publication inventory: expected seven audience guides, one sample, one health center page and one IT document")
 
     rules = docs[VERIFY].lower()
     if "information systems manager" not in rules or "source-of-truth register" not in rules:

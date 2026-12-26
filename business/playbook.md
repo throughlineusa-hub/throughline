@@ -45,6 +45,7 @@ Use throughlineusa@gmail.com as the discovery destination. Personalize the openi
 | General prospect: how would this work for me? | [Company Overview](ThroughLine-Company-Overview.pdf) |
 | Busy owner: why spend time on this? | [One-page infographic](ThroughLine-Blind-Spot-Review.pdf) |
 | Consulting partner: whose work is included? | [Consulting overview](ThroughLine-Consulting-Firms.pdf), then the [sample kickoff page](ThroughLine-Kickoff-Page-Sample.pdf) if they ask how it is agreed |
+| Family Health Center of Worcester only: where would we start? | [Health center page](ThroughLine-Family-Health-Center-of-Worcester.pdf). Ask where a patient’s visit gets stuck. Accept no patient information |
 | Analyst: can I defend this? | [Analyst guide](ThroughLine-Analyst-Guide.pdf) |
 | IT: where does data go? | [Security draft](ThroughLine-IT-Security.pdf) only with its open questions; the [Technical Background](ThroughLine-Technical-Background.pdf) is a design for IT readers only; the founder decides before it goes outside |
 | Qualified buyer: what will I get? | Walk through the [fictional demo](../docs/phase-4.5/demo-walkthrough.md), then provide only the tailored scope and proposal |

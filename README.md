@@ -87,6 +87,7 @@ The [founder decisions](business/decision-log.md#2026-12-20--hybrid-model) set t
 | Decision owner | [Blind Spot Review](business/blind-spot-review.md) | [1-page PDF](business/ThroughLine-Blind-Spot-Review.pdf) |
 | Consulting partner | [Consulting Firms](business/consulting-firms.md) | [1-page PDF](business/ThroughLine-Consulting-Firms.pdf) |
 | Consulting partner, sample | [Kickoff page, fictional](business/kickoff-page-sample.md) | [1-page PDF](business/ThroughLine-Kickoff-Page-Sample.pdf) |
+| Family Health Center of Worcester only | [Health center page](business/family-health-center-worcester.md) | [1-page PDF](business/ThroughLine-Family-Health-Center-of-Worcester.pdf) |
 | Analyst | [Analyst Guide](business/analyst-guide.md) | [2-page PDF](business/ThroughLine-Analyst-Guide.pdf) |
 | IT reviewer, client questions | [IT Security](business/it-security.md) | [2-page draft](business/ThroughLine-IT-Security.pdf) |
 | IT and engineering readers only | [Technical Background & AI Architecture](business/technical-background.md) | [12-page PDF](business/ThroughLine-Technical-Background.pdf) |
@@ -115,7 +116,7 @@ The [calculation tests](tests/test_backend.py) check known answers, failures and
 
 ## Updating PDFs
 
-Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all nine documents, layout checks and individual commands.
+Edit the Markdown, then run `sh scripts/pdf.sh` on macOS. Run `sh scripts/pdf.sh --check` to verify the saved copies. The [PDF generation guide](scripts/pdf/README.md) covers all ten documents, layout checks and individual commands.
 
 ## How to read these files
 

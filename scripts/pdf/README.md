@@ -13,7 +13,7 @@ sh scripts/pdf.sh product
 sh scripts/pdf.sh --check product
 ```
 
-Select one or more names below, or omit names to build or check all nine PDFs.
+Select one or more names below, or omit names to build or check all ten PDFs.
 
 | Name | Editable source | Output | Pages |
 |---|---|---|---:|
@@ -24,6 +24,7 @@ Select one or more names below, or omit names to build or check all nine PDFs.
 | `review` | [Blind Spot Review](../../business/blind-spot-review.md) | [PDF](../../business/ThroughLine-Blind-Spot-Review.pdf) | 1 |
 | `consulting` | [Consulting Firms](../../business/consulting-firms.md) | [PDF](../../business/ThroughLine-Consulting-Firms.pdf) | 1 |
 | `kickoff` | [Sample kickoff page](../../business/kickoff-page-sample.md) | [PDF](../../business/ThroughLine-Kickoff-Page-Sample.pdf) | 1 |
+| `health` | [Family Health Center of Worcester](../../business/family-health-center-worcester.md) · [layout](HealthCenter.swift) | [PDF](../../business/ThroughLine-Family-Health-Center-of-Worcester.pdf) | 1 |
 | `analyst` | [Analyst Guide](../../business/analyst-guide.md) | [PDF](../../business/ThroughLine-Analyst-Guide.pdf) | 2 |
 | `security` | [IT Security](../../business/it-security.md) | [PDF](../../business/ThroughLine-IT-Security.pdf) | 2 |
 

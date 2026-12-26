@@ -6,7 +6,7 @@ The founder owns positioning and prices. The contact lead records the next decis
 
 ## Who and why
 
-**Better decisions. Fewer blind spots.** Use the three [fit tests](business/brief.md#who-we-serve). Actively approach only micro and small management consulting and professional services firms through relationships, referrals and consulting partnerships. No paid ads. Lead with accessible help, proactive review and verifiable findings. Use the customer's vocabulary, one decision and one relevant example. Never promise growth, a finding, time savings or a return.
+**Better decisions. Fewer blind spots.** Use the three [fit tests](business/brief.md#who-we-serve). Actively approach only micro and small management consulting and professional services firms through relationships, referrals and consulting partnerships. No paid ads. One exception: the [Family Health Center of Worcester page](business/decision-log.md#2026-12-25--family-health-center-of-worcester-page), for that center only. Lead with accessible help, proactive review and verifiable findings. Use the customer's vocabulary, one decision and one relevant example. Never promise growth, a finding, time savings or a return.
 
 ## Six stages and exit criteria
 

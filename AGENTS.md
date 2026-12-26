@@ -14,7 +14,7 @@ The [business documents](business/brief.md) define what ThroughLine does and why
 
 - Start with the decision a client needs to make. Identify who makes it and what evidence would help.
 - Measure process steps, not individual staff performance. Investigate where a handoff breaks down without ranking the people involved.
-- Follow the [business development rule](business-development-rule.md). Actively approach only micro and small management consulting and professional services firms. Confirm one of the three needs before pitching.
+- Follow the [business development rule](business-development-rule.md). Actively approach only micro and small management consulting and professional services firms. Confirm one of the three needs before pitching. The [Family Health Center of Worcester page](business/decision-log.md#2026-12-25--family-health-center-of-worcester-page) is a one-time exception.
 - Start with the paid Blind Spot Review after free discovery and a readiness check capped at one combined founder hour. Test package expectations, non-core work and impact using the [agreement kit](business/engagement-kit.md). Property work is an internal fictional exercise only.
 
 ## 2. Teach while working
@@ -113,7 +113,7 @@ Use [At a glance](business/at-a-glance.md) for a [quick introduction](business/d
 
 1. Apply the [value proposition decision](business/decision-log.md#2026-12-22--value-proposition-and-customer-validation). Show accessible, proactive and verifiable help through the reader’s decision. Treat the four customer tests as goals, never testimonials. Promise no growth or return.
 2. Cover both starting points: investigating a known problem and discovering a problem nobody has asked about. Show how trusted data, visual reporting and follow-up connect the two.
-3. Use “Schedule a discovery call” as the sole public invitation. Keep fees private. Use the fictional margin example without attributing the change to scope creep. For consulting firms, compare the purchased review with later requests instead.
+3. Use “Schedule a discovery call” as the sole public invitation, except on the [Family Health Center of Worcester page](business/decision-log.md#2026-12-25--family-health-center-of-worcester-page). Keep fees private. Use the fictional margin example without attributing the change to scope creep. For consulting firms, compare the purchased review with later requests instead.
 4. Distinguish proposals, demonstrations and measured results. Require a measurement plan in the agreement and separate written permission for publication.
 
 In the Technical Background, assume technical knowledge, say what runs today, what is proposed and what is undecided, and cover AI assistance during development and testing as well as ongoing client analysis. Preserve the linked contents, five diagrams and the distinction between a proposed design and an implemented service.

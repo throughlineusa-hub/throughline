@@ -17,7 +17,7 @@ Test immediate understanding, the next decision and longer-term measurement sepa
 
 ## Who we serve
 
-Our method can help small businesses across industries. **Active outreach only to micro and small management consulting and professional services firms** (roughly 1–49 employees, a working segment). Use relationships, referrals and consulting partnerships. No paid ads.
+Our method can help small businesses across industries. **Active outreach only to micro and small management consulting and professional services firms** (roughly 1–49 employees, a working segment). Use relationships, referrals and consulting partnerships. No paid ads. The founder approved [one exception](decision-log.md#2026-12-25--family-health-center-of-worcester-page), Family Health Center of Worcester.
 
 Start with an owner or manager who makes a recurring decision, can act on the answer and can authorize access or bring in someone who can. Look for a meaningful cost of delay, rework or missed opportunities. Confirm the buyer, staff time and available evidence before proposing work.
 
