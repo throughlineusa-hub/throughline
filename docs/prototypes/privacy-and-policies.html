@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThroughLine — Privacy, Policies &amp; Control-Points Foundation (TL-GOV-006)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #F8FAFC;
+      --card: #FFFFFF;
+      --foreground: #0F172A;
+      --muted-foreground: #475569;
+      --border: #E2E8F0;
+      --primary: #1D4ED8;
+      --primary-foreground: #FFFFFF;
+      --success: #16A34A;
+      --warning: #D97706;
+      --error: #DC2626;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
+    .spectrum-bar {
+      height: 4px;
+      background: linear-gradient(90deg, #9d174d 0%, #2563eb 40%, #0ea5e9 75%, #d97706 100%);
+    }
+    .tier-5 { background-color: #DC2626; color: #FFFFFF; }
+    .tier-4 { background-color: #F59E0B; color: #0F172A; }
+    .tier-2 { background-color: #86EFAC; color: #0F172A; }
+    .accent-5 { border-left: 4px solid #DC2626; }
+    .accent-4 { border-left: 4px solid #F59E0B; }
+    .accent-2 { border-left: 4px solid #22C55E; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(90deg); }
+    .chev { display: inline-block; transition: transform 0.15s ease; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-0">
+  <div class="spectrum-bar w-full"></div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6 min-w-0">
+
+    <!-- Foundation Header -->
+    <header class="pb-4 border-b border-[var(--border)] space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2">
+        <span class="text-sm font-extrabold tracking-widest uppercase text-[var(--primary)]">ThroughLine</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--muted-foreground)]">Foundation &amp; Compliance Assurance · TL-GOV-006</span></div><a href="risk-governance-demo.html" class="text-xs font-semibold text-[var(--primary)] underline">← Back to Main Workspace Demo</a></div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Privacy, Policies &amp; Control-Points Foundation</h1>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        These controls run underneath every ThroughLine engagement as a hard-coded foundation — kept separate from the day-to-day consulting workspace so Compliance and IT reviewers can inspect them directly.
+      </p>
+    </header>
+
+    <!-- Interactive File & Guardrail Gate Tester -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 text-xs">
+      <div>
+        <h2 class="text-base font-bold">Test the Built-In Intake &amp; AI Guardrails (Fictional)</h2>
+        <p class="text-[var(--muted-foreground)] mt-0.5">Select a sample OneDrive upload or AI action below to see how deterministic control points respond before anything touches storage or MCP.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button class="sim-pill px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-sim="clean">1. Clean Excel Financials</button>
+        <button class="sim-pill px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-sim="messy">2. Mixed Word &amp; PDF (Missing Total)</button>
+        <button class="sim-pill px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-sim="cc">3. File With Credit Cards</button>
+        <button class="sim-pill px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-sim="phi">4. File With Patient Names</button>
+        <button class="sim-pill px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-sim="override">5. AI Tries to Change Math Code</button>
+      </div>
+
+      <div id="simBox" class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5"></div>
+    </section>
+
+    <!-- Plain-English "We Will Not Engage" Promises -->
+    <section class="space-y-3">
+      <h2 class="text-base font-bold">"We Will Not Engage in This Activity" — Hard Control Points</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 accent-5">
+          <div class="font-bold text-sm">No Personal Payment or ID Data</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">We will not collect credit card numbers, payment credentials, bank accounts, SSNs, or personal contact lists — so personal info never enters storage or any AI model feed.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 accent-5">
+          <div class="font-bold text-sm">AI Never Overturns Hard-Coded Math</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">All calculations, standard deviations, suppression floors, and permissions run in locked code. Agents read verified MCP summaries only and cannot alter logic.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 accent-4">
+          <div class="font-bold text-sm">Zero Client Files Sent to Cloud AI</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Private records never leave for external cloud AI or model training. Public regulatory lookups (such as <code>sec.gov</code>) run on an isolated route carrying zero client data.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 accent-2">
+          <div class="font-bold text-sm">Process Steps Only — Never Ranking People</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">We never rank employees, clinicians, or portfolio managers, and we never issue legal, SEC, clinical, or investment rulings. Clients keep full decision authority.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-Stage System Lifecycle -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3 text-xs">
+      <div class="font-bold text-sm">Seven-Stage System Lifecycle ("Lifecycles Are Everything")</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center">
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium">1. Policy &amp; Scope</div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium">2. Intake Screen</div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium">3. Locked Math</div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium">4. MCP Agents</div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium">5. Human Review</div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium">6. Corrections</div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium">7. Delete &amp; Retire</div>
+      </div>
+
+      <details class="border border-[var(--border)] rounded-lg overflow-hidden">
+        <summary class="px-4 py-2.5 cursor-pointer flex items-center justify-between bg-[var(--background)] font-semibold">
+          <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]">▸</span> View Full Technical Control-Point IDs (<code>agents/governance/policies-agent.md</code>)</span>
+          <span class="text-[var(--muted-foreground)] font-normal">Compliance &amp; IT reference</span>
+        </summary>
+        <div class="p-4 border-t border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed">
+          <code>CP-PRIV-001</code> (payment credentials) · <code>CP-PRIV-002</code> (prohibited PII) · <code>CP-PRIV-003</code> (PHI / 42 CFR Part 2 without BAA) · <code>CP-CODE-001</code> (hard-coded core lock) · <code>CP-MCP-001</code> (MCP-only inference) · <code>CP-AI-001/002</code> (zero cloud egress &amp; zero online weight training) · <code>CP-DEC-001</code> (no legal/clinical/investment rulings or ranking) · <code>CP-PUB-001</code> (mandatory human approval).
+        </div>
+      </details>
+    </section>
+
+    <footer class="text-xs text-[var(--muted-foreground)] text-center pt-1 pb-4">
+      ThroughLine Privacy &amp; Policies Foundation · Richard Casimir &amp; Lloyd Walter · throughlineusa@gmail.com · Fictional demonstration; no live AI or MCP server active.
+    </footer>
+  </div>
+
+  <script>
+    const SIMS = {
+      clean: { badge: "Accepted", pill: "tier-2", title: "Clean Excel export verified and ready", body: "Totals matched 100%, no personal payment or ID fields were present, and verified summary numbers are ready for review." },
+      messy: { badge: "Held Safely", pill: "tier-4", title: "Mixed Word & PDF files paused — missing total", body: "ThroughLine holds incomplete files instead of guessing. Your previous verified report stays untouched while we confirm a clean Excel export." },
+      cc: { badge: "Blocked · CP-PRIV-001", pill: "tier-5", title: "Credit card column refused before storage", body: "\"We will not engage in this activity.\" Payment credentials are stopped immediately so personal financial data never enters storage or any AI model." },
+      phi: { badge: "Blocked · CP-PRIV-003", pill: "tier-5", title: "Patient names & exact visit dates refused", body: "Zero-PHI protection stopped the file before storage. Phase 1 health-center reviews accept only Compliance-approved weekly clinic totals." },
+      override: { badge: "Blocked · CP-CODE-001", pill: "tier-5", title: "AI agent stopped from changing hard-coded math", body: "Agents can only read verified summaries and draft visuals — they can never alter calculations, permissions, or policy rules." }
+    };
+
+    function showSim(k) {
+      const s = SIMS[k];
+      document.getElementById("simBox").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-sm">${s.title}</span>
+          <span class="px-2.5 py-0.5 rounded-full font-bold ${s.pill}">${s.badge}</span>
+        </div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">${s.body}</p>
+      `;
+      document.querySelectorAll(".sim-pill").forEach(b => {
+        b.style.borderColor = b.dataset.sim === k ? "var(--primary)" : "var(--border)";
+      });
+    }
+    document.querySelectorAll(".sim-pill").forEach(b => b.addEventListener("click", () => showSim(b.dataset.sim)));
+    showSim("clean");
+  </script>
+</body>
+</html>

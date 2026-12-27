@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ThroughLine — Executive Risk &amp; Decision Workspace</title>
+  <title>ThroughLine — Executive Decision &amp; Risk Workspace</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -23,7 +23,6 @@
       height: 4px;
       background: linear-gradient(90deg, #9d174d 0%, #2563eb 40%, #0ea5e9 75%, #d97706 100%);
     }
-    /* Clean 5-tier ERM pills with guaranteed readable contrast */
     .tier-5 { background-color: #DC2626; color: #FFFFFF; }
     .tier-4 { background-color: #F59E0B; color: #0F172A; }
     .tier-3 { background-color: #FACC15; color: #0F172A; }
@@ -36,37 +35,27 @@
     .accent-2 { border-left: 4px solid #22C55E; }
     .accent-1 { border-left: 4px solid #38BDF8; }
 
-    .tab-pill {
-      transition: all 0.15s ease;
-    }
+    .tab-pill { transition: all 0.15s ease; }
     .tab-pill[aria-selected="true"] {
       background-color: var(--primary);
       color: var(--primary-foreground);
       border-color: var(--primary);
     }
-    .risk-card {
-      transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-    .risk-card:hover {
-      transform: translateY(-1px);
-    }
+    .risk-card { transition: transform 0.12s ease, border-color 0.12s ease; }
+    .risk-card:hover { transform: translateY(-1px); }
     .risk-card[data-selected="true"] {
       outline: 2px solid var(--primary);
       outline-offset: 1px;
     }
-    details > summary {
-      list-style: none;
+    .preset-btn[data-active="true"] {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      color: var(--primary-foreground);
     }
-    details > summary::-webkit-details-marker {
-      display: none;
-    }
-    details[open] .chev {
-      transform: rotate(90deg);
-    }
-    .chev {
-      display: inline-block;
-      transition: transform 0.15s ease;
-    }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(90deg); }
+    .chev { display: inline-block; transition: transform 0.15s ease; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-0">
@@ -82,7 +71,7 @@
           <span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">Fictional Demo</span>
         </div>
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Better decisions. Fewer blind spots.</h1>
-        <p class="text-xs text-[var(--muted-foreground)]">Plain-language guidance upfront — full math and compliance proof one click away.</p>
+        <p class="text-xs text-[var(--muted-foreground)]">Plain-language guidance upfront — verified math one click away.</p>
       </div>
 
       <div class="flex flex-col sm:items-end gap-1.5 w-full sm:w-auto">
@@ -95,7 +84,7 @@
       </div>
     </header>
 
-    <!-- Simple 4-Tab Pill Navigation -->
+    <!-- Focused 3-Tab Business Navigation (Privacy & Policies live in their own foundation page) -->
     <nav aria-label="Workspace Views" class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1">
       <button class="tab-pill px-4 py-2 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="overview" aria-selected="true">
         Overview
@@ -105,9 +94,6 @@
       </button>
       <button class="tab-pill px-4 py-2 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="scope" aria-selected="false">
         Scope &amp; Progress
-      </button>
-      <button class="tab-pill px-4 py-2 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="privacy" aria-selected="false">
-        Privacy &amp; Rules
       </button>
     </nav>
 
@@ -129,28 +115,23 @@
         </div>
       </div>
 
-      <!-- Clean Two-Column Layout: Left = Simple Risk Cards, Right = Plain Briefing -->
+      <!-- Clean Two-Column Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Left: 3–4 Clean Scannable Hotspot Cards (5 cols) -->
         <div class="lg:col-span-5 space-y-2.5">
           <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-1">Select an area to inspect</div>
           <div id="riskCardsList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Right: Selected Item Plain-English Briefing + Clean Chart + Expandable Math (7 cols) -->
-        <div id="briefingPane" class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 min-w-0">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="briefingPane" class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 min-w-0"></div>
       </div>
 
-      <!-- Expandable Full 5-Tier ERM Scorecard & Response Guide (Hidden until clicked!) -->
+      <!-- Expandable Full 5-Tier ERM Scorecard & Response Guide -->
       <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
         <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between gap-2 text-xs font-semibold hover:bg-[var(--background)]/60">
           <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]">▸</span> View Full 5-Tier Risk Scorecard &amp; Immediate Response Guide</span>
           <span class="text-[var(--muted-foreground)] font-normal">Executive ERM reference table</span>
         </summary>
         <div class="p-5 pt-2 space-y-5 border-t border-[var(--border)]">
-          <!-- Scorecard -->
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse min-w-[680px]">
               <thead>
@@ -167,7 +148,6 @@
             </table>
           </div>
 
-          <!-- Immediate Response Strategies -->
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse min-w-[680px]">
               <thead>
@@ -193,87 +173,104 @@
             </table>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">
-            *Risk Score = Sum of 4 impact ratings (Financial + Reputation + Operations + Compliance) × Likelihood (1–5), backed by Standard Deviation (σ). Live thresholds are set with each client.
+            *Risk Score = Sum of 4 impact ratings (Financial + Reputation + Operations + Compliance) × Likelihood (1–5), calibrated to Standard Deviation (σ). Live thresholds are set with each client.
           </p>
         </div>
       </details>
     </section>
 
     <!-- ====================================================================== -->
-    <!-- TAB 2: IS A FIX WORTH IT? (FRIENDLY COST VS RISK HELPER)               -->
+    <!-- TAB 2: IS A FIX WORTH IT? (FIXED — VISUAL DO-NOTHING VS WITH-FIX)      -->
     <!-- ====================================================================== -->
     <section id="panel-roi" class="tab-panel hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold">Compare the Cost of a Risk vs. the Cost of Fixing It</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Move the sliders to see if a proposed safeguard makes financial sense. All estimates are illustrative.</p>
+            <h2 class="text-base sm:text-lg font-bold">Is This Fix Worth the Cost?</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Compare what doing nothing could cost each year against the cost of putting a safeguard in place. Type any number or drag a slider.</p>
           </div>
           <div class="flex flex-wrap gap-1.5 text-xs">
-            <button class="roi-preset px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium" data-p="cis">Phishing Training</button>
-            <button class="roi-preset px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium" data-p="conc">Sector Limit Control</button>
-            <button class="roi-preset px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium" data-p="scope">Scope Kickoff Check</button>
+            <button class="preset-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-semibold" data-p="cis" data-active="true">Phishing Training</button>
+            <button class="preset-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-semibold" data-p="conc" data-active="false">Sector Limit Control</button>
+            <button class="preset-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-semibold" data-p="scope" data-active="false">Scope Kickoff Check</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <!-- Friendly Sliders (7 cols) -->
-          <div class="lg:col-span-7 space-y-4 text-xs">
-            <label class="block space-y-1.5">
-              <div class="flex justify-between font-medium">
-                <span>Cost if this problem happens once</span>
-                <span id="lblSle" class="font-bold">$35,000</span>
+        <!-- Two-Column Clean Layout: Left = 4 Synced Inputs, Right = Visual Comparison + Clear Verdict -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Editable Number Boxes + Smooth Sliders (6 cols) -->
+          <div class="lg:col-span-6 space-y-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="numSle" class="font-semibold">1. Cost if the problem happens once</label>
+                <div class="flex items-center gap-1">
+                  <span class="text-[var(--muted-foreground)]">$</span>
+                  <input id="numSle" type="number" min="0" max="2000000" step="500" value="35000" class="w-28 px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-right font-bold" />
+                </div>
               </div>
-              <input id="inpSle" type="range" min="2000" max="500000" step="1000" value="35000" class="w-full accent-[var(--primary)]" />
-            </label>
+              <input id="rngSle" type="range" min="1000" max="500000" step="500" value="35000" class="w-full accent-[var(--primary)]" />
+              <div class="text-[var(--muted-foreground)]">Single Loss Expectancy (SLE)</div>
+            </div>
 
-            <label class="block space-y-1.5">
-              <div class="flex justify-between font-medium">
-                <span>How many times per year it could happen</span>
-                <span id="lblAro" class="font-bold">5× / year</span>
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="numAro" class="font-semibold">2. Expected times per year</label>
+                <div class="flex items-center gap-1">
+                  <input id="numAro" type="number" min="0" max="50" step="0.5" value="5" class="w-20 px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-right font-bold" />
+                  <span class="text-[var(--muted-foreground)]">/ yr</span>
+                </div>
               </div>
-              <input id="inpAro" type="range" min="0.5" max="12" step="0.5" value="5" class="w-full accent-[var(--primary)]" />
-            </label>
+              <input id="rngAro" type="range" min="0.5" max="12" step="0.5" value="5" class="w-full accent-[var(--primary)]" />
+              <div class="text-[var(--muted-foreground)]">Use 0.5 for "once every 2 years", 1 for "once a year", 5 for "5 times a year".</div>
+            </div>
 
-            <label class="block space-y-1.5">
-              <div class="flex justify-between font-medium">
-                <span>How much the fix reduces the risk</span>
-                <span id="lblRed" class="font-bold">60%</span>
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="numRed" class="font-semibold">3. How much the fix cuts the risk</label>
+                <div class="flex items-center gap-1">
+                  <input id="numRed" type="number" min="0" max="100" step="5" value="60" class="w-20 px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-right font-bold" />
+                  <span class="text-[var(--muted-foreground)]">%</span>
+                </div>
               </div>
-              <input id="inpRed" type="range" min="10" max="100" step="5" value="60" class="w-full accent-[var(--primary)]" />
-            </label>
+              <input id="rngRed" type="range" min="0" max="100" step="5" value="60" class="w-full accent-[var(--primary)]" />
+              <div class="text-[var(--muted-foreground)]">Conservative estimate of risk reduction (never assume 100% unless proven).</div>
+            </div>
 
-            <label class="block space-y-1.5">
-              <div class="flex justify-between font-medium">
-                <span>Cost to put the fix in place</span>
-                <span id="lblCost" class="font-bold">$25,000</span>
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="numCost" class="font-semibold">4. Cost to implement the fix</label>
+                <div class="flex items-center gap-1">
+                  <span class="text-[var(--muted-foreground)]">$</span>
+                  <input id="numCost" type="number" min="0" max="1000000" step="500" value="25000" class="w-28 px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-right font-bold" />
+                </div>
               </div>
-              <input id="inpCost" type="range" min="0" max="150000" step="1000" value="25000" class="w-full accent-[var(--primary)]" />
-            </label>
+              <input id="rngCost" type="range" min="0" max="150000" step="500" value="25000" class="w-full accent-[var(--primary)]" />
+              <div class="text-[var(--muted-foreground)]">Includes setup, tools, and staff time. Setting $0 reports ROI as Unknown.</div>
+            </div>
           </div>
 
-          <!-- Big Clear Verdict Card (5 cols) -->
-          <div id="roiVerdictCard" class="lg:col-span-5 p-5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-3 text-center">
+          <!-- Right: Visual Do Nothing vs With Fix Comparison + Clear Verdict (6 cols) -->
+          <div id="roiRightPane" class="lg:col-span-6 p-5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-5">
             <!-- Populated dynamically -->
           </div>
         </div>
 
-        <!-- Expandable Exact CIS Equation & Custom Variance Tester -->
+        <!-- Expandable Exact CIS Equation & Variance Tester -->
         <details class="border border-[var(--border)] rounded-lg overflow-hidden text-xs">
           <summary class="px-4 py-3 cursor-pointer flex items-center justify-between bg-[var(--background)] font-semibold">
-            <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]">▸</span> Show the Exact Math (CIS Risk-Reduction ROI &amp; Standard Deviation Tester)</span>
-            <span class="text-[var(--muted-foreground)] font-normal">Optional deep dive</span>
+            <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]">▸</span> Show Exact CIS Risk-Reduction Formula &amp; Variance (σ) Tester</span>
+            <span class="text-[var(--muted-foreground)] font-normal">Optional math verification</span>
           </summary>
           <div class="p-4 space-y-4 border-t border-[var(--border)]">
             <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
-              <div class="font-semibold">CIS Risk-Reduction ROI Formula</div>
-              <div class="font-mono text-[var(--muted-foreground)]">Annual Exposure = Single Loss × Yearly Rate &nbsp;·&nbsp; ROI = ((Annual Exposure × Reduction %) − Fix Cost) ÷ Fix Cost × 100</div>
+              <div class="font-semibold">CIS Risk-Reduction ROI Equation</div>
+              <div class="font-mono text-[var(--muted-foreground)]">ALE = SLE × ARO &nbsp;|&nbsp; Avoided Loss = ALE × Mitigation % &nbsp;|&nbsp; ROI = ((Avoided Loss − Fix Cost) ÷ Fix Cost) × 100</div>
               <div id="roiExactMath" class="font-mono pt-1"></div>
             </div>
 
             <div class="space-y-2">
-              <div class="font-semibold">Test How Variance (Standard Deviation σ) Flags Unusual Swings</div>
-              <p class="text-[var(--muted-foreground)]">Change any monthly number below to see how ThroughLine's hard-coded engine measures normal swings vs. unusual spikes.</p>
+              <div class="font-semibold">Test Standard Deviation (σ) — How ThroughLine Measures Unusual Swings</div>
+              <p class="text-[var(--muted-foreground)]">Edit any of the 6 monthly values to watch locked Tier 1 math compute the average, typical swing (σ), and how far the latest month moved.</p>
               <div id="sdInputs" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
               <div id="sdSummaryLine" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium"></div>
             </div>
@@ -287,7 +284,6 @@
     <!-- ====================================================================== -->
     <section id="panel-scope" class="tab-panel hidden space-y-5 text-xs">
 
-      <!-- 3 Clean Plain-English Summary Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
           <div class="text-[var(--muted-foreground)] font-medium">Purchased Package</div>
@@ -306,7 +302,7 @@
         </div>
       </div>
 
-      <!-- Incoming Client Requests (Human Decides) -->
+      <!-- Incoming Client Requests -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -325,7 +321,7 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
         <div>
           <h2 class="text-base font-bold">Standardized Plan: Where You Are → Where You Want to Be</h2>
-          <p class="text-[var(--muted-foreground)]">Reusable template with zero client data carried over. Uncheck or check leadership values to filter options.</p>
+          <p class="text-[var(--muted-foreground)]">Reusable template with zero client data carried over. Check or uncheck leadership values to filter options.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -383,74 +379,10 @@
       </details>
     </section>
 
-    <!-- ====================================================================== -->
-    <!-- TAB 4: PRIVACY & RULES (FRIENDLY CONTROL POINTS + ONEDRIVE CHECK)      -->
-    <!-- ====================================================================== -->
-    <section id="panel-privacy" class="tab-panel hidden space-y-5 text-xs">
-
-      <!-- Friendly Interactive File & Guardrail Tester -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold">How ThroughLine Protects Your Files &amp; Keeps AI in Bounds</h2>
-          <p class="text-[var(--muted-foreground)] mt-0.5">Pick a sample OneDrive upload or test below to see our built-in safety gates in action.</p>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button class="sim-pill px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-sim="clean">Clean Excel Financials</button>
-          <button class="sim-pill px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-sim="messy">Mixed Word &amp; PDF (Missing Total)</button>
-          <button class="sim-pill px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-sim="cc">File Containing Credit Cards</button>
-          <button class="sim-pill px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-sim="phi">File Containing Patient Names</button>
-          <button class="sim-pill px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-sim="override">AI Tries to Change Math Code</button>
-        </div>
-
-        <div id="simBox" class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5"></div>
-      </div>
-
-      <!-- Plain-English "We Will Not Engage" Promises -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 accent-5">
-          <div class="font-bold text-sm">No Personal Payment or ID Data</div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed"><strong>"We will not engage in this activity."</strong> We never collect credit card numbers, bank accounts, SSNs, or personal contact lists — so personal info never reaches any AI model.</p>
-        </div>
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 accent-5">
-          <div class="font-bold text-sm">AI Never Overturns Hard-Coded Math</div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">Every calculation, variance check, and permission rule runs in locked code. Agents only read approved summaries through MCP and draft observations for a human to review.</p>
-        </div>
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 accent-4">
-          <div class="font-bold text-sm">Zero Client Files Sent to Cloud AI</div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">Private client data stays private and is never used to train models. Public regulatory lookups (like <code>sec.gov</code>) run separately with zero client data attached.</p>
-        </div>
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 accent-2">
-          <div class="font-bold text-sm">Process Steps Only — Never Ranking People</div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">We never rank employees, clinicians, or portfolio managers, and we never issue legal, clinical, or investment rulings. Clients keep full decision authority.</p>
-        </div>
-      </div>
-
-      <!-- Expandable Full Lifecycle & Control IDs -->
-      <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
-        <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between font-semibold">
-          <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]">▸</span> View Technical Control IDs (<code>policies.md</code> / <code>TL-GOV-006</code>) &amp; 7-Stage Lifecycle</span>
-          <span class="text-[var(--muted-foreground)] font-normal">For Compliance &amp; IT review</span>
-        </summary>
-        <div class="p-5 pt-3 border-t border-[var(--border)] space-y-3">
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center">
-            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">1. Policy &amp; Scope</div>
-            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">2. Intake Screen</div>
-            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">3. Locked Math</div>
-            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">4. MCP Agents</div>
-            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">5. Human Review</div>
-            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">6. Corrections</div>
-            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">7. Delete &amp; Retire</div>
-          </div>
-          <p class="text-[var(--muted-foreground)]">
-            Active refusal codes documented in <code>policies.md</code>: <code>CP-PRIV-001</code> (payment data), <code>CP-PRIV-002</code> (PII), <code>CP-PRIV-003</code> (PHI / 42 CFR Part 2 without BAA), <code>CP-CODE-001</code> (hard-coded core lock), <code>CP-MCP-001</code> (MCP-only inference), <code>CP-AI-001/002</code> (no cloud egress or weight training), <code>CP-DEC-001</code> (no legal/clinical/ranking decisions), <code>CP-PUB-001</code> (human approval required).
-          </p>
-        </div>
-      </details>
-    </section>
-
-    <footer class="text-xs text-[var(--muted-foreground)] text-center pt-2 pb-4">
-      ThroughLine Fictional Demo · Richard Casimir &amp; Lloyd Walter · throughlineusa@gmail.com · No live AI or MCP server active.
+    <!-- Quiet Foundation Footer Strip (Links to the separate Privacy & Policies Foundation HTML) -->
+    <footer class="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pb-4">
+      <span>Built on ThroughLine's deterministic foundation (<a href="privacy-and-policies.html" class="underline text-[var(--primary)]">Privacy &amp; Policies Foundation · TL-GOV-006</a>) · Fictional demo only.</span>
+      <span>Richard Casimir &amp; Lloyd Walter · throughlineusa@gmail.com</span>
     </footer>
   </div>
 
@@ -495,7 +427,7 @@
             monthly: [22, 24, 25, 29, 34, 41], quarterly: [23, 25, 29, 31, 28, 24],
             impacts: [5, 4, 4, 4], mLik: 5, qLik: 2,
             why: "Single-sector exposure climbed three months straight. Possible explanation (hypothesis): concentrated inflows plus market appreciation. A board check ensures this matches your agreed risk comfort.",
-            actions: ["Put on this month's leadership agenda with an assigned owner", "Compare rebalancing cost vs. potential drawdown in 'Is a Fix Worth It?'", "Review quarterly progress at the next board meeting"],
+            actions: ["Put on this month's leadership agenda with an assigned owner", "Check rebalancing cost vs. potential loss in 'Is a Fix Worth It?'", "Review quarterly progress at the next board meeting"],
             reg: "SEC Form ADV & fiduciary risk disclosure overview (sec.gov) · FRED rate volatility"
           },
           {
@@ -517,7 +449,7 @@
             monthly: [1, 2, 2, 3, 4, 4], quarterly: [2, 3, 4, 3, 2, 1],
             impacts: [3, 4, 3, 4], mLik: 3, qLik: 2,
             why: "Shared OneDrive folders mix Word, PDF, and Excel files. Putting clear 'We will not engage' privacy rules in writing protects clients and speeds compliance sign-off.",
-            actions: ["Adopt written control-point charter (Tab 4)", "Keep public research AI strictly separate from client financials"],
+            actions: ["Share ThroughLine's separate Privacy & Policies Foundation sheet with Compliance", "Keep public research AI strictly separate from client financials"],
             reg: "SEC Reg S-P & AI governance reference (sec.gov)"
           },
           {
@@ -660,7 +592,7 @@
       });
     });
 
-    // ---------- Clean Visual Trend SVG (Minimal Labels!) ----------
+    // ---------- Clean Visual Trend SVG ----------
     function cleanTrendSvg(values, unit) {
       const st = calcStats(values);
       const w = 460, h = 155, padL = 18, padR = 18, padT = 18, padB = 28;
@@ -689,7 +621,7 @@
       </svg>`;
     }
 
-    // ---------- Render Overview ----------
+    // ---------- Overview ----------
     function renderOverview() {
       const p = DATA[profKey];
       if (selIdx >= p.risks.length) selIdx = 0;
@@ -735,12 +667,10 @@
           <span class="px-3 py-1 rounded-full text-xs font-bold ${t.pill}">${t.label} Risk</span>
         </div>
 
-        <!-- Clean Chart -->
         <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
           ${cleanTrendSvg(series, r.unit)}
         </div>
 
-        <!-- Plain-English What & Next Steps -->
         <div class="space-y-3 text-xs">
           <div>
             <div class="font-bold mb-1">What we noticed <span class="font-normal text-[var(--muted-foreground)]">(observation for human review)</span></div>
@@ -755,7 +685,6 @@
           </div>
         </div>
 
-        <!-- Collapsible Proof & Math Drawer (Keeps main screen uncluttered!) -->
         <details class="border border-[var(--border)] rounded-lg overflow-hidden text-xs">
           <summary class="px-4 py-2.5 cursor-pointer flex items-center justify-between bg-[var(--background)] font-semibold">
             <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]">▸</span> Show the Numbers, Variance (σ) &amp; Regulatory Source</span>
@@ -792,7 +721,6 @@
         </details>
       `;
 
-      // Full Scorecard Table inside Accordion
       $("fullScorecardBody").innerHTML = p.rubric.map(row => `
         <tr>
           <td class="py-2.5 px-3 font-bold bg-[var(--background)] border-r border-[var(--border)]">${row[0]}</td>
@@ -814,69 +742,152 @@
       renderOverview();
     });
 
-    // ---------- Tab 2: Friendly Cost vs Risk (CIS ROI) ----------
-    const usd = n => "$" + Math.round(n).toLocaleString();
+    // ---------- Tab 2: Fixed "Is a Fix Worth It?" (Synced Inputs + Visual Bar Comparison) ----------
+    const usd = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString();
+
+    function bindPair(numId, rngId) {
+      const numEl = $(numId), rngEl = $(rngId);
+      numEl.addEventListener("input", () => {
+        const v = parseFloat(numEl.value);
+        if (!isNaN(v)) rngEl.value = Math.min(Math.max(v, +rngEl.min), +rngEl.max);
+        updateRoi();
+      });
+      rngEl.addEventListener("input", () => {
+        numEl.value = rngEl.value;
+        updateRoi();
+      });
+    }
+    bindPair("numSle", "rngSle");
+    bindPair("numAro", "rngAro");
+    bindPair("numRed", "rngRed");
+    bindPair("numCost", "rngCost");
+
     function updateRoi() {
-      const sle = +$("inpSle").value;
-      const aro = +$("inpAro").value;
-      const red = +$("inpRed").value;
-      const cost = +$("inpCost").value;
-      $("lblSle").textContent = usd(sle);
-      $("lblAro").textContent = `${aro}× / year`;
-      $("lblRed").textContent = `${red}%`;
-      $("lblCost").textContent = usd(cost);
+      const sle = Math.max(0, parseFloat($("numSle").value) || 0);
+      const aro = Math.max(0, parseFloat($("numAro").value) || 0);
+      const red = Math.min(100, Math.max(0, parseFloat($("numRed").value) || 0));
+      const cost = Math.max(0, parseFloat($("numCost").value) || 0);
 
       const ale = sle * aro;
-      const saved = ale * (red / 100);
-      if (cost <= 0) {
-        $("roiVerdictCard").innerHTML = `
-          <div class="inline-block px-3 py-1 rounded-full text-xs font-bold border border-[var(--border)] text-[var(--muted-foreground)]">ROI: Unknown</div>
-          <div class="text-lg font-bold">Enter a fix cost above $0</div>
-          <p class="text-xs text-[var(--muted-foreground)]">ThroughLine never divides by zero or invents ROI when cost is missing.</p>
-        `;
-        $("roiExactMath").textContent = `ALE = ${usd(ale)} · Cost = $0 → ROI = Unknown`;
-        return;
-      }
-      const net = saved - cost;
-      const roi = (net / cost) * 100;
-      const good = roi >= 50;
-      const pill = roi >= 100 ? "tier-2" : roi >= 0 ? "tier-3" : "tier-5";
-      const verdict = good ? "Strong case to invest" : roi >= 0 ? "Modest payoff — weigh priorities" : "Fix costs more than expected loss";
+      const avoided = ale * (red / 100);
+      const remainingRisk = ale - avoided;
+      const totalWithFix = remainingRisk + cost;
+      const netSavings = avoided - cost;
 
-      $("roiVerdictCard").innerHTML = `
-        <div class="inline-block px-3 py-1 rounded-full text-xs font-bold ${pill}">${verdict}</div>
-        <div class="text-3xl font-extrabold tracking-tight">${roi >= 0 ? "+" : ""}${Math.round(roi)}%</div>
-        <div class="text-xs text-[var(--muted-foreground)]">Illustrative Risk-Reduction ROI</div>
-        <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
-          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            <div class="text-[var(--muted-foreground)]">Expected Loss Avoided</div>
-            <div class="font-bold text-sm mt-0.5">${usd(saved)} / yr</div>
+      const maxBar = Math.max(ale, totalWithFix, 1);
+      const doNothingPct = Math.round((ale / maxBar) * 100);
+      const remPct = Math.round((remainingRisk / maxBar) * 100);
+      const costPct = Math.max(cost > 0 ? 4 : 0, Math.round((cost / maxBar) * 100));
+
+      let badgeCls, badgeText, headline, subline, roiDisplay;
+      if (cost <= 0) {
+        badgeCls = "border border-[var(--border)] text-[var(--muted-foreground)]";
+        badgeText = "ROI: Unknown";
+        roiDisplay = "Unknown";
+        headline = "Add a fix cost above $0 to calculate ROI";
+        subline = "ThroughLine never divides by zero or invents ROI when cost is unknown.";
+      } else {
+        const roi = (netSavings / cost) * 100;
+        roiDisplay = `${roi >= 0 ? "+" : ""}${Math.round(roi)}%`;
+        if (netSavings > 0 && roi >= 50) {
+          badgeCls = "tier-2";
+          badgeText = "Worth doing";
+          headline = `Saves ~${usd(netSavings)} / year after paying for the fix`;
+          subline = `Every $1 spent is estimated to avoid $${(avoided / cost).toFixed(1)} in expected annual risk.`;
+        } else if (netSavings >= 0) {
+          badgeCls = "tier-3";
+          badgeText = "Close call — weigh priorities";
+          headline = `Modest net gain of ~${usd(netSavings)} / year`;
+          subline = "Helpful if this risk is high priority for the board, otherwise compare lower-cost fixes.";
+        } else {
+          badgeCls = "tier-5";
+          badgeText = "Costs more than the expected risk";
+          headline = `Fix costs ${usd(Math.abs(netSavings))} more than expected avoided loss`;
+          subline = "Look for a simpler control unless required by law, compliance, or client contract.";
+        }
+      }
+
+      $("roiRightPane").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeCls}">${badgeText}</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Illustrative estimate only</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-2xl sm:text-3xl font-extrabold tracking-tight">${roiDisplay} <span class="text-sm font-semibold text-[var(--muted-foreground)]">Risk-Reduction ROI</span></div>
+          <div class="text-sm font-bold">${headline}</div>
+          <p class="text-xs text-[var(--muted-foreground)]">${subline}</p>
+        </div>
+
+        <!-- Visual Comparison Bars: Do Nothing vs. With Fix -->
+        <div class="space-y-3 pt-2 border-t border-[var(--border)] text-xs">
+          <div class="font-bold">Annual Cost Comparison (Shorter Bar Is Better)</div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between">
+              <span class="font-medium">Do Nothing (Expected Annual Risk)</span>
+              <span class="font-mono font-bold">${usd(ale)} / yr</span>
+            </div>
+            <div class="w-full h-5 rounded-md bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+              <div class="h-full bg-[#DC2626]/80 rounded-md transition-all duration-200" style="width:${doNothingPct}%"></div>
+            </div>
           </div>
-          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            <div class="text-[var(--muted-foreground)]">Cost of Fix</div>
-            <div class="font-bold text-sm mt-0.5">${usd(cost)}</div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between">
+              <span class="font-medium">With Fix (Remaining Risk + Fix Cost)</span>
+              <span class="font-mono font-bold">${usd(totalWithFix)} / yr</span>
+            </div>
+            <div class="w-full h-5 rounded-md bg-[var(--card)] border border-[var(--border)] overflow-hidden flex">
+              <div class="h-full bg-[#F59E0B]/80 transition-all duration-200" style="width:${remPct}%" title="Remaining Risk: ${usd(remainingRisk)}"></div>
+              <div class="h-full bg-[#2563EB]/85 transition-all duration-200" style="width:${Math.min(100 - remPct, costPct)}%" title="Fix Cost: ${usd(cost)}"></div>
+            </div>
+            <div class="flex flex-wrap gap-3 text-[var(--muted-foreground)] pt-0.5">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#F59E0B]/80 inline-block"></span>Remaining risk: ${usd(remainingRisk)}</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#2563EB]/85 inline-block"></span>Fix cost: ${usd(cost)}</span>
+            </div>
           </div>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)] pt-1">Illustrative estimate only — never a guaranteed return.</p>
+
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border)] text-xs text-center">
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Annual Risk</div>
+            <div class="font-mono font-bold mt-0.5">${usd(ale)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Loss Avoided</div>
+            <div class="font-mono font-bold text-[var(--success)] mt-0.5">${usd(avoided)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Net Benefit</div>
+            <div class="font-mono font-bold mt-0.5">${cost <= 0 ? "Unknown" : usd(netSavings)}</div>
+          </div>
+        </div>
       `;
-      $("roiExactMath").textContent = `ALE = ${usd(sle)} × ${aro} = ${usd(ale)}  |  Avoided = ${usd(saved)}  |  ROI = (${usd(saved)} − ${usd(cost)}) ÷ ${usd(cost)} = ${roi.toFixed(1)}%`;
+
+      $("roiExactMath").textContent = cost <= 0
+        ? `ALE = ${usd(sle)} × ${aro} = ${usd(ale)} · Fix Cost = $0 → ROI = Unknown`
+        : `ALE = ${usd(sle)} × ${aro} = ${usd(ale)}  |  Avoided = ${usd(avoided)}  |  ROI = (${usd(avoided)} − ${usd(cost)}) ÷ ${usd(cost)} × 100 = ${((netSavings / cost) * 100).toFixed(1)}%`;
     }
 
-    ["inpSle", "inpAro", "inpRed", "inpCost"].forEach(id => $(id).addEventListener("input", updateRoi));
     const PRESETS = {
       cis: [35000, 5, 60, 25000],
       conc: [400000, 0.5, 50, 18000],
       scope: [4500, 8, 65, 4000]
     };
-    document.querySelectorAll(".roi-preset").forEach(b => {
+    document.querySelectorAll(".preset-btn").forEach(b => {
       b.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach(x => x.setAttribute("data-active", x === b ? "true" : "false"));
         const [s, a, r, c] = PRESETS[b.dataset.p];
-        $("inpSle").value = s; $("inpAro").value = a; $("inpRed").value = r; $("inpCost").value = c;
+        $("numSle").value = s; $("rngSle").value = Math.min(s, 500000);
+        $("numAro").value = a; $("rngAro").value = Math.min(a, 12);
+        $("numRed").value = r; $("rngRed").value = r;
+        $("numCost").value = c; $("rngCost").value = Math.min(c, 150000);
         updateRoi();
       });
     });
 
-    // Simple Variance Tester inside Drawer
+    // Variance Tester inside Drawer
     let sdVals = [22, 24, 25, 29, 34, 41];
     function renderSdTester() {
       $("sdInputs").innerHTML = sdVals.map((v, i) => `
@@ -974,32 +985,6 @@
       $("signMsg").innerHTML = `<strong class="text-[var(--success)]">Signed off by human analyst.</strong> v1.0 is preserved permanently.`;
     });
 
-    // ---------- Tab 4: Friendly Privacy & Gate Tester ----------
-    const SIMS = {
-      clean: { badge: "Accepted", pill: "tier-2", title: "Clean Excel export verified and ready", body: "Totals matched 100%, no personal payment or ID fields were present, and verified summary numbers are ready for review." },
-      messy: { badge: "Held Safely", pill: "tier-4", title: "Mixed Word & PDF files paused — missing total", body: "ThroughLine holds incomplete files instead of guessing. Your previous verified report stays untouched while we confirm a clean Excel export." },
-      cc: { badge: "Blocked", pill: "tier-5", title: "Credit card column refused before storage", body: "\"We will not engage in this activity.\" Payment credentials are stopped immediately so personal financial data never enters storage or any AI model." },
-      phi: { badge: "Blocked", pill: "tier-5", title: "Patient names & exact visit dates refused", body: "Zero-PHI protection stopped the file before storage. Phase 1 health-center reviews accept only Compliance-approved weekly clinic totals." },
-      override: { badge: "Blocked", pill: "tier-5", title: "AI agent stopped from changing hard-coded math", body: "Agents can only read verified summaries and draft visuals — they can never alter calculations, permissions, or policy rules." }
-    };
-
-    function showSim(k) {
-      const s = SIMS[k];
-      $("simBox").innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-bold text-sm">${s.title}</span>
-          <span class="px-2.5 py-0.5 rounded-full font-bold ${s.pill}">${s.badge}</span>
-        </div>
-        <p class="text-[var(--muted-foreground)] leading-relaxed">${s.body}</p>
-      `;
-      document.querySelectorAll(".sim-pill").forEach(b => {
-        const active = b.dataset.sim === k;
-        b.style.borderColor = active ? "var(--primary)" : "var(--border)";
-      });
-    }
-    document.querySelectorAll(".sim-pill").forEach(b => b.addEventListener("click", () => showSim(b.dataset.sim)));
-
-    // ---------- Switch Profile & Init ----------
     $("profileSelect").addEventListener("change", e => {
       profKey = e.target.value;
       selIdx = 0;
@@ -1011,7 +996,6 @@
     updateRoi();
     renderSdTester();
     renderScope();
-    showSim("clean");
   </script>
 </body>
 </html>
