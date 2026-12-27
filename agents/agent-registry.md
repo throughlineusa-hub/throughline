@@ -1,6 +1,6 @@
 # ThroughLine | Capability registry
 
-**Registry version:** 2026-12-22.2 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
+**Registry version:** 2026-12-26.1 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
 
 Documentation only. This file never grants runtime permission; the server enforces access on every request.
 
@@ -43,6 +43,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-CON-011 | Engagement reporting | consulting | 4.5 | operational | TL-DATA-006, TL-CON-001, TL-CON-007, TL-CON-009 | 1 (read_only) | [engagement-report-agent.md](consulting/engagement-report-agent.md) |
 | TL-CON-012 | Outcome check demonstration | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-CON-010 | 1 (read_only) | [outcome-check-agent.md](consulting/outcome-check-agent.md) |
 | TL-CON-013 | Engagement scope | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-GOV-004 | 10 (read_only, state_changing) | [engagement-scope-agent.md](consulting/engagement-scope-agent.md) |
+| TL-GOV-006 | Policies and risk control points | governance | 5 | proposed | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 1 (human_approval) | [policies-agent.md](governance/policies-agent.md) |
 
 ## Used by
 
@@ -66,8 +67,8 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-OPS-003 Release:** TL-OPS-004
 - **TL-OPS-004 Availability keep-alive:** no registered consumer (end of a workflow)
 - **TL-OPS-005 Local hosting:** TL-OPS-004
-- **TL-GOV-001 Accounts and access control:** TL-ANL-006, TL-OPS-005, TL-GOV-002, TL-GOV-004, TL-GOV-005
-- **TL-GOV-002 Capability registry and gateway:** TL-GOV-003
+- **TL-GOV-001 Accounts and access control:** TL-ANL-006, TL-OPS-005, TL-GOV-002, TL-GOV-004, TL-GOV-005, TL-GOV-006
+- **TL-GOV-002 Capability registry and gateway:** TL-GOV-003, TL-GOV-006
 - **TL-GOV-003 Documentation consistency:** TL-OPS-003
 - **TL-CON-001 Management reporting:** TL-CON-002, TL-CON-003, TL-CON-006, TL-GOV-005, TL-CON-008, TL-CON-010, TL-CON-011
 - **TL-CON-002 Investigation questions:** no registered consumer (end of a workflow)
@@ -76,7 +77,7 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-CON-005 Value and cost tracking:** no registered consumer (end of a workflow)
 - **TL-CON-006 Report review and approval:** TL-GOV-005, TL-CON-010
 - **TL-DATA-006 Services engagement records:** TL-CON-011, TL-CON-012, TL-CON-013
-- **TL-GOV-004 Engagement access:** TL-CON-013
+- **TL-GOV-004 Engagement access:** TL-CON-013, TL-GOV-006
 - **TL-GOV-005 Corrections and disclosure incidents:** no registered consumer (end of a workflow)
 - **TL-CON-007 Methodology templates:** TL-DATA-006, TL-CON-008, TL-CON-011
 - **TL-CON-008 Decision briefing:** no registered consumer (end of a workflow)
@@ -85,6 +86,7 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-CON-011 Engagement reporting:** no registered consumer (end of a workflow)
 - **TL-CON-012 Outcome check demonstration:** no registered consumer (end of a workflow)
 - **TL-CON-013 Engagement scope:** no registered consumer (end of a workflow)
+- **TL-GOV-006 Policies and risk control points:** no registered consumer (end of a workflow)
 
 ## Gateway tools (documented, not exposed)
 
