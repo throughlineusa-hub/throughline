@@ -2049,7 +2049,7 @@ button[aria-expanded=true].ghost {
 
 .um-banner {
   margin: 18px auto 6px;
-  max-width: 720px;
+  max-width: 760px;
   background: #edf6f4;
   border: 1px solid #c6dcdb;
   border-radius: 999px;
@@ -2061,6 +2061,95 @@ button[aria-expanded=true].ghost {
   gap: 10px;
   font-size: .82rem;
   color: var(--navy)
+}
+
+.um-search {
+  width: 100%;
+  max-width: 380px;
+  padding: 9px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #f8fafc;
+  font-size: .86rem;
+  color: var(--ink)
+}
+
+.um-search:focus {
+  outline: 2px solid var(--accent);
+  background: #ffffff
+}
+
+.um-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px
+}
+
+.um-form input,
+.um-form select {
+  padding: 8px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: .84rem;
+  color: var(--ink)
+}
+
+.um-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  margin-top: 8px;
+  border-top: 1px solid #f1f5f9;
+  font-size: .8rem;
+  color: var(--muted)
+}
+
+.um-pages {
+  display: flex;
+  align-items: center;
+  gap: 6px
+}
+
+.um-page {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: .8rem
+}
+
+.um-page[aria-current="page"] {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy)
+}
+
+.um-act {
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: var(--navy);
+  font-size: .74rem;
+  font-weight: 600
+}
+
+.um-act:hover {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--teal)
 }
 
 @media(max-width:860px) {
@@ -2583,40 +2672,68 @@ const PRACTICE_USERS = [
   { init: "SL", name: "Samira Lin (Fictional)", email: "s.lin@northstar-demo.example", group: "staff", role: "Engagement Lead", scope: "Assigned engagements only", status: "pending", last: "Invitation sent" },
   { init: "TH", name: "Taylor Holt (Fictional)", email: "t.holt@northstar-demo.example", group: "staff", role: "Analyst · Read-only", scope: "Verified summaries only", status: "inactive", last: "May 14, 2026" }
 ];
-let userFilter = "all";
+let userFilter = "all", userStatusFilter = "all", userQuery = "", showProvisionForm = false;
 
 function usersView() {
-  const list = PRACTICE_USERS.filter(u => userFilter === "all" || u.group === userFilter);
+  const q = userQuery.trim().toLowerCase();
+  const list = PRACTICE_USERS.filter(u =>
+    (userFilter === "all" || u.group === userFilter) &&
+    (userStatusFilter === "all" || u.status === userStatusFilter) &&
+    (!q || (u.name + " " + u.email + " " + u.role + " " + u.scope).toLowerCase().includes(q))
+  );
   const activeCount = PRACTICE_USERS.filter(u => u.status === "active").length;
+  const pendingCount = PRACTICE_USERS.filter(u => u.status === "pending").length;
   return `<section class="stack">
-    <div class="row between wrap" style="margin-bottom:4px">
-      <div><p class="small">Manage fictional practice accounts and scope-enforced permissions across your organization.</p></div>
-      <div class="row">${btn("ask:controls", ic("shield") + "Review access policy", "btn")}${btn("uadd:0", "+ Add Practice User", "btn primary")}</div>
+    <div class="row between wrap" style="margin-bottom:4px;gap:12px">
+      <div style="flex:1;min-width:240px">
+        <input id="umSearch" class="um-search" type="search" value="${userQuery.replace(/"/g,"&quot;")}" placeholder="Search practice accounts, roles, or scopes…" aria-label="Search practice accounts">
+        <p class="small" style="margin-top:8px">Curate your organization's access hierarchy and manage authentication states across verified workspaces.</p>
+      </div>
+      <div class="row wrap">
+        ${btn("ustatus:cycle", "Advanced Filters: " + userStatusFilter.toUpperCase(), "btn")}
+        ${btn("uform:toggle", showProvisionForm ? "Close Form" : "+ Provision User", "btn primary")}
+      </div>
     </div>
+    ${showProvisionForm ? `<form id="umProvForm" class="um-form">
+      <input name="name" required placeholder="Full name (Fictional)">
+      <input name="email" type="email" required placeholder="name@northstar-demo.example">
+      <select name="group"><option value="staff">Staff / Analyst</option><option value="admin">Org Admin</option></select>
+      <input name="role" required placeholder="Role (e.g. Engagement Lead)">
+      <input name="scope" required placeholder="Scope (e.g. Assigned engagements)">
+      <button type="submit" class="btn primary">Save Practice User</button>
+    </form>` : ""}
     <div class="um-grid">
-      <div class="um-card accent"><div class="um-kicker">Total Practice Accounts</div><div class="um-num">${PRACTICE_USERS.length}</div><div class="um-sub">Fictional demo organization</div></div>
-      <div class="um-card"><div class="um-kicker">Active Verified</div><div class="um-num">${activeCount}</div><div class="um-sub">&#9679; Scope-isolated</div></div>
-      <div class="um-card um-policy"><div><div class="um-kicker">Access Policy</div><div class="um-num" style="font-size:1.35rem;margin-top:8px">TL-GOV-006 · Tier 1</div><div class="um-sub" style="color:var(--muted)">Deterministic permission checks</div></div><span class="um-badge">Enforced</span></div>
+      <div class="um-card accent"><div class="um-kicker">Total Practice Accounts</div><div class="um-num">${PRACTICE_USERS.length}</div><div class="um-sub">&#8599; Scope-isolated demo org</div></div>
+      <div class="um-card"><div class="um-kicker">Active Verified</div><div class="um-num">${activeCount}</div><div class="um-sub">&#9679; Tier 1 deterministic sync</div></div>
+      <div class="um-card um-policy"><div><div class="um-kicker">Access Policy</div><div class="um-num" style="font-size:1.35rem;margin-top:8px">TL-GOV-006 Protocol</div><div class="um-sub" style="color:var(--muted)">Permissions stay separate from UI focus</div></div><span class="um-badge">Enforced</span></div>
     </div>
     <div class="um-card">
       <div class="um-bar">
-        <div class="um-filters"><span class="small" style="font-weight:700;margin-right:4px">Viewing:</span>${[["all","All"],["admin","Org Admins"],["staff","Staff & Analysts"]].map(([k,lbl])=>btn("ufilter:"+k,lbl,"um-fbtn",`aria-pressed="${userFilter===k}"`)).join("")}</div>
-        <span class="small">Fictional practice accounts only · No real client data</span>
+        <div class="um-filters"><span class="small" style="font-weight:700;margin-right:4px">Viewing:</span>${[["all","ALL"],["admin","ADMINS"],["staff","ANALYSTS"]].map(([k,lbl])=>btn("ufilter:"+k,lbl,"um-fbtn",`aria-pressed="${userFilter===k}"`)).join("")}</div>
+        <span class="small">Last updated: Just now &middot; Fictional practice accounts only</span>
       </div>
       <div style="overflow-x:auto">
         <table class="um-table">
-          <thead><tr><th>Name &amp; Identity</th><th>Account Role</th><th>Assigned Scope</th><th>Verification Status</th><th>Last Review</th></tr></thead>
-          <tbody>${list.map(u=>`<tr>
-            <td><div class="um-person"><span class="um-avatar" aria-hidden="true">${u.init}</span><div><strong>${u.name}</strong><div class="small">${u.email}</div></div></div></td>
-            <td><span class="um-role">${u.role}</span></td>
-            <td>${u.scope}</td>
-            <td><span class="um-st ${u.status}">&#9679; ${u.status.toUpperCase()}</span></td>
-            <td class="small">${u.last}</td>
-          </tr>`).join("")}</tbody>
+          <thead><tr><th>Name &amp; Identity</th><th>Account Role</th><th>Assigned Scope</th><th>Verification Status</th><th>Last Interaction</th><th>Actions</th></tr></thead>
+          <tbody>${list.length ? list.map((u)=>{
+            const realIdx = PRACTICE_USERS.indexOf(u);
+            return `<tr>
+              <td><div class="um-person"><span class="um-avatar" aria-hidden="true">${u.init}</span><div><strong>${u.name}</strong><div class="small">${u.email}</div></div></div></td>
+              <td><span class="um-role">${u.role}</span></td>
+              <td>${u.scope}</td>
+              <td><span class="um-st ${u.status}">&#9679; ${u.status.toUpperCase()}</span></td>
+              <td class="small">${u.last}</td>
+              <td>${btn("utoggle:"+realIdx, u.status==="active"?"Deactivate":"Activate", "um-act")}</td>
+            </tr>`;
+          }).join("") : `<tr><td colspan="6" class="small" style="text-align:center;padding:20px">No matching practice accounts.</td></tr>`}</tbody>
         </table>
       </div>
+      <div class="um-foot">
+        <span>Showing ${list.length ? "1&ndash;" + list.length : "0"} of ${PRACTICE_USERS.length} practice accounts</span>
+        <div class="um-pages"><button class="um-page" type="button" disabled aria-label="Previous page">&lsaquo;</button><button class="um-page" type="button" aria-current="page">1</button><button class="um-page" type="button" disabled aria-label="Next page">&rsaquo;</button></div>
+      </div>
     </div>
-    <div class="um-banner"><span class="um-badge">TL-GOV-006</span><span><strong>Permissions stay separate from UI focus:</strong> Switching between COO and CCO views never grants access to additional data.</span></div>
+    <div class="um-banner"><span class="um-badge">TL-GOV-006</span><span><strong>Governance check:</strong> ${pendingCount} practice account${pendingCount===1?" has":"s have"} not completed verification.</span>${pendingCount ? btn("ustatus:pending", "REVIEW", "um-act") : btn("ustatus:all", "SHOW ALL", "um-act")}</div>
   </section>`;
 }
 
@@ -2739,18 +2856,22 @@ function navigate(key) {
     render();
     return
   }
-  if (kind === "uadd") {
-    const idx = PRACTICE_USERS.length + 1;
-    PRACTICE_USERS.push({
-      init: "P" + idx,
-      name: "Practice Reviewer " + idx + " (Fictional)",
-      email: "reviewer" + idx + "@northstar-demo.example",
-      group: "staff",
-      role: "Analyst · Read-only",
-      scope: "Assigned engagements only",
-      status: "pending",
-      last: "Just added (demo)"
-    });
+  if (kind === "ustatus") {
+    if (rest === "cycle") {
+      const order = ["all", "active", "pending", "inactive"];
+      userStatusFilter = order[(order.indexOf(userStatusFilter) + 1) % order.length];
+    } else userStatusFilter = rest;
+    render();
+    return
+  }
+  if (kind === "uform") {
+    showProvisionForm = !showProvisionForm;
+    render();
+    return
+  }
+  if (kind === "utoggle" && Number.isInteger(n) && PRACTICE_USERS[n]) {
+    PRACTICE_USERS[n].status = PRACTICE_USERS[n].status === "active" ? "inactive" : "active";
+    PRACTICE_USERS[n].last = "Updated just now";
     render();
     return
   }
@@ -2801,6 +2922,34 @@ $("submit").innerHTML = ic("up");
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]") || e.target.closest(".cell")?.querySelector(".point");
   if (b) navigate(b.dataset.a)
+});
+document.addEventListener("input", e => {
+  if (e.target && e.target.id === "umSearch") {
+    userQuery = e.target.value;
+    render();
+    const inp = $("umSearch");
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }
+});
+document.addEventListener("submit", e => {
+  if (e.target && e.target.id === "umProvForm") {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const name = String(fd.get("name") || "").trim();
+    const email = String(fd.get("email") || "").trim();
+    const roleVal = String(fd.get("role") || "").trim();
+    const scopeVal = String(fd.get("scope") || "").trim();
+    const groupVal = String(fd.get("group") || "staff");
+    if (!name || !email) return;
+    const init = name.split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase() || "PU";
+    PRACTICE_USERS.unshift({
+      init, name: name.includes("Fictional") ? name : name + " (Fictional)",
+      email, group: groupVal, role: roleVal || "Analyst", scope: scopeVal || "Assigned engagements only",
+      status: "pending", last: "Invitation sent"
+    });
+    showProvisionForm = false;
+    render();
+  }
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && state.chat) {
