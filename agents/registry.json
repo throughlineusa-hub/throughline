@@ -2456,9 +2456,10 @@
       "phase": "5",
       "status": "operational",
       "spec": "agents/governance/policies-agent.md",
-      "description": "Screens fictional intake before staging and measures adverse deviation from prior verified periods.",
+      "description": "Screens fictional intake before staging, enforces the 11 refusal control points and lifecycle gate, validates public regulatory URLs, logs sanitized policy verdicts, and computes exact prior-window σ, 5-tier ERM scores, and illustrative CIS Risk-Reduction ROI.",
       "implementation": [
-        "throughline/policies.py"
+        "throughline/policies.py",
+        "throughline/risk_engine.py"
       ],
       "operations": [
         {
@@ -2472,13 +2473,49 @@
           "kind": "read_only",
           "entry": "internal policies.score_risk",
           "roles": ["local_operator"]
+        },
+        {
+          "name": "evaluate_policy_gate",
+          "kind": "read_only",
+          "entry": "internal policies.evaluate_policy_gate",
+          "roles": ["local_operator"]
+        },
+        {
+          "name": "evaluate_risk_packet",
+          "kind": "read_only",
+          "entry": "internal risk_engine.evaluate_risk_packet",
+          "roles": ["local_operator"]
+        },
+        {
+          "name": "list_control_points",
+          "kind": "read_only",
+          "entry": "CLI policies controls",
+          "roles": ["local_operator"]
+        },
+        {
+          "name": "export_control_charter",
+          "kind": "read_only",
+          "entry": "CLI policies charter",
+          "roles": ["local_operator"]
+        },
+        {
+          "name": "validate_public_regulatory_url",
+          "kind": "read_only",
+          "entry": "CLI policies check-url",
+          "roles": ["local_operator"]
+        },
+        {
+          "name": "run_tier1_policy_and_risk_demo",
+          "kind": "read_only",
+          "entry": "CLI policies demo",
+          "roles": ["local_operator"]
         }
       ],
       "inputs": [
-        "Decoded fictional export and trusted field mapping, or verified ordered series and versioned bands"
+        "Decoded fictional export and trusted field mapping, lifecycle policy gate envelope, public https:// URL, or verified ordered series, ERM ratings, and illustrative ROI inputs"
       ],
       "outputs": [
-        "Sanitized verdict or read-only baseline and adverse score"
+        "Sanitized allow/hold/deny verdict, Control-Point Charter, append-only policy_audit record, or read-only prior-window σ, ERM score, and illustrative ROI"
       ],
       "depends_on": [
         "TL-GOV-001",
@@ -2491,9 +2528,9 @@
         "tests/test_cross_phase.py"
       ],
       "limitations": [
-        "Fictional intake and scoring only; live governance, MCP and public adapters remain proposed."
+        "Fictional local Tier 1 screening, lifecycle checks, and scoring only; live HTTP routes, MCP exposure, and outbound regulatory fetching remain proposed."
       ],
-      "version": "1.1.0",
+      "version": "1.2.0",
       "interface_version": "1",
       "mcp": {
         "status": "not exposed"
