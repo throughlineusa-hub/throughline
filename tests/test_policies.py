@@ -136,3 +136,178 @@ class IntakeScreen(unittest.TestCase):
             self.assertEqual(held["status"], "quarantined")
             self.assertNotIn(name, json.dumps(engagements.summary(folder)))
             self.assertNotIn(name, json.dumps(intake.deliveries(folder)))
+
+
+class ConsultingEdgeCasesAndGovernanceTests(unittest.TestCase):
+    def test_normal_consulting_pl_text_and_gl_ids_do_not_false_positive(self):
+        rows = [
+            ["Payment processing fees", "202607010012", 4200],
+            ["Contact center operations", "202607010013", 18500],
+            ["Corporate card fees", "202607010014", 650],
+        ]
+        verdict = policies.screen_intake(
+            ["Category", "LedgerRef", "Amount"],
+            rows,
+            allowed_fields=["Category", "LedgerRef", "Amount"],
+        )
+        self.assertEqual(verdict.verdict, "allow")
+
+        # Real Luhn credit cards & explicit payment/contact headers still fail closed
+        self.assertEqual(
+            policies.screen_intake(["Category", "Ref"], [["Fee", "4532-0151-1283-0366"]], allowed_fields=["Category", "Ref"]).control,
+            "CP-PRIV-001",
+        )
+        self.assertEqual(
+            policies.screen_intake(["Payment", "Amount"], [], allowed_fields=["Payment", "Amount"]).control,
+            "CP-PRIV-001",
+        )
+        self.assertEqual(
+            policies.screen_intake(["Contact List", "Amount"], [], allowed_fields=["Contact List", "Amount"]).control,
+            "CP-PRIV-002",
+        )
+
+    def test_flat_window_includes_clear_flat_note(self):
+        res = score_risk([2, 2, 2], adverse="up", bands=FICTIONAL_BANDS)
+        self.assertEqual(res["band"], "Unknown")
+        self.assertIn("flat", (res["flat_note"] or "").lower())
+
+    def test_catalog_and_charter_cover_all_eleven_controls(self):
+        cat = policies.list_control_points()
+        self.assertEqual(cat["count"], 11)
+        ids = {c["id"] for c in cat["controls"]}
+        self.assertEqual(ids, {
+            "CP-PRIV-001", "CP-PRIV-002", "CP-PRIV-003", "CP-CODE-001", "CP-MCP-001",
+            "CP-AI-001", "CP-AI-002", "CP-DEC-001", "CP-PUB-001", "CP-AUTH-001", "CP-RET-001",
+        })
+        charter = policies.export_control_charter("Fictional Consulting Firm")
+        self.assertEqual(len(charter["commitments"]), 11)
+        self.assertIn("not legal advice", charter["disclaimer"])
+        with self.assertRaises(ValueError):
+            policies.export_control_charter(" ")
+
+    def test_public_regulatory_url_allowlist_and_client_token_block(self):
+        for url in (
+            "https://www.sec.gov/rules/final/2024/ia-6546.pdf",
+            "https://fred.stlouisfed.org/series/DGS10",
+            "https://www.bls.gov/cpi/",
+            "https://www.census.gov/",
+            "https://www.hhs.gov/",
+            "https://www.hrsa.gov/",
+        ):
+            res = policies.validate_public_regulatory_url(url)
+            self.assertEqual(res["verdict"], "allow", url)
+            self.assertIn("not legal", res["reference_only_notice"])
+
+        self.assertEqual(policies.validate_public_regulatory_url("http://www.sec.gov/")["verdict"], "deny")
+        self.assertEqual(policies.validate_public_regulatory_url("https://example.com/")["verdict"], "deny")
+        self.assertEqual(
+            policies.validate_public_regulatory_url("https://www.sec.gov/search", params={"client_name": "Acme"})["verdict"],
+            "deny",
+        )
+        self.assertEqual(
+            policies.validate_public_regulatory_url("https://www.sec.gov/search?q=AcmeFund", forbidden_tokens=("AcmeFund",))["verdict"],
+            "deny",
+        )
+
+    def test_lifecycle_policy_gate_enforces_all_refusals(self):
+        self.assertIn("CP-CODE-001", policies.evaluate_policy_gate({
+            "actor_type": "agent", "agent_id": "TL-DRAFT", "organization": "ORG1",
+            "action": "modify_formula", "mcp_verified": True,
+        })["control_ids"])
+        self.assertIn("CP-PUB-001", policies.evaluate_policy_gate({
+            "actor_type": "agent", "agent_id": "TL-DRAFT", "organization": "ORG1",
+            "action": "approve_report", "mcp_verified": True,
+        })["control_ids"])
+        self.assertIn("CP-MCP-001", policies.evaluate_policy_gate({
+            "actor_type": "agent", "agent_id": "TL-DRAFT", "organization": "ORG1",
+            "action": "draft_heatmap", "mcp_verified": False,
+        })["control_ids"])
+        self.assertIn("CP-DEC-001", policies.evaluate_policy_gate({
+            "actor_type": "human", "organization": "ORG1", "action": "rank_portfolio_managers",
+        })["control_ids"])
+        self.assertIn("CP-AI-001", policies.evaluate_policy_gate({
+            "actor_type": "human", "organization": "ORG1", "action": "draft_summary",
+            "destination": "cloud_ai", "contains_client_data": True,
+        })["control_ids"])
+        self.assertIn("CP-AI-002", policies.evaluate_policy_gate({
+            "actor_type": "system", "organization": "ORG1", "action": "fine_tune_model",
+            "contains_client_data": True,
+        })["control_ids"])
+
+        nda_hold = policies.evaluate_policy_gate({
+            "actor_type": "human", "organization": "ORG1", "action": "ingest_client_financials",
+            "nda_flowdown_confirmed": False,
+        })
+        self.assertEqual((nda_hold["verdict"], nda_hold["control_ids"]), ("hold", ["CP-AUTH-001"]))
+
+        ret_hold = policies.evaluate_policy_gate({
+            "actor_type": "human", "organization": "ORG1", "action": "delete_working_copies",
+            "regulated_books_and_records": True, "archive_handover_confirmed": False,
+        })
+        self.assertEqual((ret_hold["verdict"], ret_hold["control_ids"]), ("hold", ["CP-RET-001"]))
+        self.assertEqual(policies.evaluate_policy_gate({
+            "actor_type": "human", "organization": "ORG1", "action": "delete_working_copies",
+            "regulated_books_and_records": True, "archive_handover_confirmed": True,
+        })["verdict"], "allow")
+
+        self.assertEqual(policies.evaluate_policy_gate({
+            "actor_type": "agent", "agent_id": "TL-VIS", "organization": "ORG1",
+            "action": "draft_heatmap", "mcp_verified": True,
+        })["verdict"], "allow")
+        self.assertEqual(policies.evaluate_policy_gate({})["verdict"], "deny")
+
+    def test_append_only_policy_audit_log_blocks_mutation_and_secrets(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "policy_audit.sqlite"
+            log = policies.PolicyAuditLog(db)
+            entry = log.record(
+                lifecycle_stage="2. Data Sourcing & Intake",
+                organization="FICT",
+                actor_role="org_analyst",
+                verdict="deny",
+                control_ids=["CP-PRIV-001"],
+                summary="Blocked payment card column before storage",
+            )
+            self.assertEqual(entry["verdict"], "deny")
+            self.assertEqual(len(log.list_entries(organization="FICT")), 1)
+            with self.assertRaises(ValueError):
+                log.record(
+                    lifecycle_stage="2. Data Sourcing & Intake",
+                    organization="FICT",
+                    actor_role="org_analyst",
+                    verdict="deny",
+                    control_ids=["CP-PRIV-001"],
+                    summary="Blocked 4532-0151-1283-0366",
+                )
+            conn = sqlite3.connect(db)
+            try:
+                with self.assertRaises(sqlite3.DatabaseError):
+                    conn.execute("UPDATE policy_audit SET verdict = 'allow'")
+                with self.assertRaises(sqlite3.DatabaseError):
+                    conn.execute("DELETE FROM policy_audit")
+            finally:
+                conn.close()
+
+
+class RiskEngineAndRoiTests(unittest.TestCase):
+    def test_erm_score_cis_roi_and_packet_rollup(self):
+        from throughline import risk_engine
+        vh = risk_engine.erm_risk_score([5, 4, 4, 4], likelihood=5)
+        self.assertEqual((vh["score"], vh["tier_level"], vh["tier_label"]), (85, 5, "Very High"))
+
+        roi = risk_engine.risk_reduction_roi(35000, 5, 60, 25000)
+        self.assertEqual((roi["ale"], roi["avoided_loss"], roi["net_benefit"], roi["roi_pct"]), (175000.0, 105000.0, 80000.0, 320.0))
+        self.assertEqual(risk_engine.risk_reduction_roi(35000, 5, 60, 0)["status"], "Unknown")
+        self.assertEqual(risk_engine.risk_reduction_roi(35000, None, 60, 25000)["status"], "Unknown")
+
+        pkt = risk_engine.evaluate_risk_packet(
+            [
+                {"code": "Q1", "question": "Sector risk?", "series": [22, 24, 25, 29, 34, 41], "adverse": "up", "impacts": [5, 4, 4, 4], "likelihood": 5},
+                {"code": "Q2", "question": "Scope extras?", "series": [1, 1, 2, 2, 3, 4], "adverse": "up", "impacts": [3, 2, 3, 1], "likelihood": 3},
+            ],
+            cadence="monthly",
+            bands=FICTIONAL_BANDS,
+        )
+        self.assertEqual((pkt["peak_code"], pkt["peak_score"]), ("Q1", 85))
+        self.assertEqual(pkt["items"][0]["stats"]["band"], "Red")

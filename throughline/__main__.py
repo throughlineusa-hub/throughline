@@ -282,6 +282,88 @@ def monitor(folder, status_only):
         sys.exit(1)
 
 
+def run_policies_cli(args, parser):
+    """TL-GOV-006 read-only CLI: list controls, print a client charter, validate a URL, or run the fictional Tier 1 demo."""
+    from . import policies, risk_engine
+
+    if args.action == "controls":
+        cat = policies.list_control_points()
+        print(f"ThroughLine TL-GOV-006 Control Points (v{cat['policy_version']}) · {cat['count']} active refusals")
+        for c in cat["controls"]:
+            print(f"  {c['id']:12} | {c['stage']} | {c['statement']}")
+        return
+
+    if args.action == "charter":
+        ch = policies.export_control_charter(args.org)
+        print(f"Control-Point Charter · {ch['organization']} (policy v{ch['policy_version']})")
+        for item in ch["commitments"]:
+            print(f"  [{item['control_id']}] {item['commitment']}")
+        print(f"Note: {ch['disclaimer']}")
+        return
+
+    if args.action == "check-url":
+        if not args.url:
+            parser.error("policies check-url needs --url https://...")
+        res = policies.validate_public_regulatory_url(args.url)
+        print(f"Verdict: {res['verdict'].upper()} · host={res.get('host', '—')} · controls={','.join(res['control_ids']) or 'none'}")
+        for r in res["reasons"]:
+            print(f"  - [{r['control_id']}] {r['message']} Fix: {r['fix']}")
+        print(res["reference_only_notice"])
+        if res["verdict"] != "allow":
+            sys.exit(1)
+        return
+
+    # action == "demo" (fictional Tier 1 walkthrough)
+    print("ThroughLine Tier 1 Deterministic Engine Demo (Fictional data · zero AI / zero MCP active)")
+    print("-" * 86)
+    print("1) TL-GOV-006 Intake & Lifecycle Control Points:")
+    intake_cases = [
+        ("Clean P&L ('Payment processing fees')",
+         policies.screen_intake(["Category", "Amount"], [["Payment processing fees", 4200]], allowed_fields=["Category", "Amount"])),
+        ("Credit card value (Luhn)",
+         policies.screen_intake(["Code", "Ref"], [["C01", "4532-0151-1283-0366"]], allowed_fields=["Code", "Ref"])),
+        ("Patient Name / PHI column",
+         policies.screen_intake(["Patient Name", "Visits"], [["Fictional", 8]], allowed_fields=["Patient Name", "Visits"])),
+    ]
+    for label, v in intake_cases:
+        print(f"  {v.verdict.upper():5} | {label:38} | control: {v.control}")
+
+    gate_cases = [
+        ("Missing 4th-party NDA", policies.evaluate_policy_gate({
+            "actor_type": "human", "organization": "FICT", "action": "ingest_client_financials",
+            "nda_flowdown_confirmed": False, "lifecycle_stage": "1. Policy & Scope Definition"})),
+        ("AI edits math code", policies.evaluate_policy_gate({
+            "actor_type": "agent", "agent_id": "TL-ANL-DRAFT", "organization": "FICT",
+            "action": "modify_formula", "mcp_verified": True, "lifecycle_stage": "3. Deterministic Modeling"})),
+        ("Delete before SEC archive", policies.evaluate_policy_gate({
+            "actor_type": "human", "organization": "FICT", "action": "delete_working_copies",
+            "regulated_books_and_records": True, "archive_handover_confirmed": False,
+            "lifecycle_stage": "7. Retention, Revocation & Retirement"})),
+    ]
+    for label, res in gate_cases:
+        print(f"  {res['verdict'].upper():5} | {label:38} | control: {', '.join(res['control_ids']) or 'none'}")
+
+    print("\n2) Locked Tier 1 Decimal σ, ERM Score & Illustrative CIS ROI (Fictional):")
+    sec = policies.score_risk([22, 24, 25, 29, 34, 41], adverse="up", bands=policies.FICTIONAL_BANDS)
+    erm = risk_engine.erm_risk_score([5, 4, 4, 4], likelihood=5)
+    print(f"  Sector Exposure (up):   prior μ={sec['mean']:.1f}%, σ=±{sec['sigma']:.2f}, latest={sec['current']:.0f}%, "
+          f"z=+{sec['z']:.2f}σ ({sec['band']}) · ERM {erm['score']}/100 ({erm['tier_label']})")
+
+    mgn = policies.score_risk([56, 55, 54, 52, 49, 45], adverse="down", bands=policies.FICTIONAL_BANDS)
+    print(f"  Gross Margin (down):    prior μ={mgn['mean']:.1f}%, σ=±{mgn['sigma']:.2f}, latest={mgn['current']:.0f}%, "
+          f"z={mgn['z']:.2f}σ / adverse=+{mgn['adverse_z']:.2f}σ ({mgn['band']})")
+
+    flt = policies.score_risk([0, 0, 0, 0, 0, 1], adverse="up", bands=policies.FICTIONAL_BANDS)
+    print(f"  Flat Privacy Baseline:  prior μ={flt['mean']:.1f}, σ={flt['sigma']:.2f}, latest={flt['current']:.0f}, "
+          f"z={flt['z']}, band={flt['band']} ({flt['status']})")
+
+    roi_ok = risk_engine.risk_reduction_roi(35000, 5, 60, 25000)
+    roi_zero = risk_engine.risk_reduction_roi(35000, 5, 60, 0)
+    print(f"  CIS ROI (Phishing):     ALE=${roi_ok['ale']:,.0f}, Avoided=${roi_ok['avoided_loss']:,.0f}, "
+          f"Net=${roi_ok['net_benefit']:,.0f}, ROI=+{roi_ok['roi_pct']:.0f}% ({roi_ok['verdict']})")
+    print(f"  CIS ROI ($0 Cost Test): status={roi_zero['status']} ({roi_zero['verdict']})")
+
+
 def main():
     parser = argparse.ArgumentParser(description="ThroughLine · offline fictional property exercise")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -323,6 +405,10 @@ def main():
     eng.add_argument("action", choices=["prepare", "demo", "status"])
     caps = commands.add_parser("capabilities", help="Phase 3.5: check the capability registry, or regenerate its table")
     caps.add_argument("action", choices=["check", "render"])
+    pol = commands.add_parser("policies", help="TL-GOV-006: list control points, print charter, check a URL, or run the Tier 1 demo")
+    pol.add_argument("action", choices=["controls", "charter", "check-url", "demo"])
+    pol.add_argument("--org", default="Fictional Advisory Client", help="for charter: client or organization name")
+    pol.add_argument("--url", help="for check-url: public https:// URL to validate against the regulatory allowlist")
     read = commands.add_parser("review", help="read eight routine intake weeks using sql/review.sql")
     read.add_argument("scope", choices=["R01", "R02", "A01"])
     read.add_argument("--as-of", choices=delivery.cutoffs(), help="use an accepted historical cutoff")
@@ -341,6 +427,8 @@ def main():
         if args.command == "capabilities":
             from . import capabilities
             return capabilities.main(args.action)
+        if args.command == "policies":
+            return run_policies_cli(args, parser)
         if args.command == "release":
             from . import release
             return release.main([])
