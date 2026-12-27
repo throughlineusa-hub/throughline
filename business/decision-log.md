@@ -2,6 +2,14 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-27 — Fictional readiness and board summary
+
+**Owner and basis:** ThroughLine founder. The [COO and CCO interviews](brief.md#current-discovery-interviews) at one firm suggest testing uneven project work and board oversight together. Neither demand nor impact is established.
+
+**Decision:** Add the [export checklist and client charter](engagement-kit.md), clarify [open IT decisions](it-security.md), and demonstrate a single fixed-scope review and a manually printed fictional quarter in the [offline prototype](../docs/prototypes/ask-throughline.html). Separate planned work, administrative effort and extra requests. Show measured movement separately from illustrative map ratings. Client bands need prior written agreement.
+
+**Limits and review:** No live intake, folder access, connectors, AI, MCP, hosting, automated reporting or distribution. Revisit after the [walkthrough](../docs/prototypes/ask-throughline-guide.md), before new data or any client release. No pricing or audience change.
+
 ## 2026-12-27 — Tier 1 intake screening and sigma scoring
 
 **Owner and basis:** ThroughLine founder, requesting the Python engine, automated tests and GitHub save. This authorizes the first implementation of [TL-GOV-006](../agents/governance/policies-agent.md) under the [two-tier decision](#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance).

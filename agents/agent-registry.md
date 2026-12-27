@@ -1,6 +1,6 @@
 # ThroughLine | Capability registry
 
-**Registry version:** 2026-12-27.1 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
+**Registry version:** 2026-12-27.2 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
 
 Documentation only. This file never grants runtime permission; the server enforces access on every request.
 
@@ -45,6 +45,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-CON-013 | Engagement scope | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-GOV-004 | 10 (read_only, state_changing) | [engagement-scope-agent.md](consulting/engagement-scope-agent.md) |
 | TL-GOV-006 | Policies and risk control points | governance | 5 | operational | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 8 (read_only) | [policies-agent.md](governance/policies-agent.md) |
 | TL-CON-014 | Ask ThroughLine business assistant | consulting | 5 | proposed | TL-ANL-004, TL-GOV-006 | 1 (human_approval) | [throughline-assistant.md](advisory/throughline-assistant.md) |
+| TL-ANL-007 | Fictional readiness and quarterly board view | analytics | 5 | operational | TL-GOV-006 | 2 (read_only) | [board-view.md](analytics/board-view.md) |
 
 ## Used by
 
@@ -87,8 +88,9 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-CON-011 Engagement reporting:** no registered consumer (end of a workflow)
 - **TL-CON-012 Outcome check demonstration:** no registered consumer (end of a workflow)
 - **TL-CON-013 Engagement scope:** no registered consumer (end of a workflow)
-- **TL-GOV-006 Policies and risk control points:** TL-DATA-003, TL-DATA-006, TL-CON-014
+- **TL-GOV-006 Policies and risk control points:** TL-DATA-003, TL-DATA-006, TL-CON-014, TL-ANL-007
 - **TL-CON-014 Ask ThroughLine business assistant:** no registered consumer (end of a workflow)
+- **TL-ANL-007 Fictional readiness and quarterly board view:** no registered consumer (end of a workflow)
 
 ## Gateway tools (documented, not exposed)
 

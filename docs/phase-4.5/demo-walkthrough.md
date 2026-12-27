@@ -40,7 +40,7 @@ Keep answers in approved storage outside this project, without names or client d
 
 | Question | Honest answer |
 |---|---|
-| Does it connect to OneDrive? | Not today. A person copies the exports into a local folder. A connection would be a separate decision. |
+| Does it connect to OneDrive? | No. Use the [readiness checklist](../../business/engagement-kit.md#readiness--export-checklist) to rehearse with fictional summaries. The practice importer uses prepared fixtures only. |
 | Is this AI? | No. Fixed calculations, checked against answers worked by hand. A person writes each recommendation. |
 | How much time will it save? | We do not know. We have measured the computer's time, not yours. A trial would measure both. |
 | Can my consultants see each other's clients? | Only engagements they are assigned. Access ends when the engagement does. |

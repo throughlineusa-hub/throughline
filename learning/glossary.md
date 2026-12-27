@@ -4,6 +4,7 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 
 | Term | Meaning in this project |
 |---|---|
+| Quarter-end value | The final monthly reading in a quarter. For example, September margin is neither an average of three percentages nor the margin on all quarterly revenue. |
 | Prior-window sample deviation (σ) | How much earlier values typically vary around their mean. Divide the sum of squared differences by the number of earlier observations minus one, then take the square root. Exclude the current period. |
 | Signed z-score | The current value minus the prior mean, divided by σ. A negative score means below average. Whether that is adverse depends on the measure. |
 | Markdown (`.md`) | Plain text with formatting marks for titles, lists, links and tables. |

@@ -29,6 +29,8 @@ These targets guide learning across the existing six stages. They are not observ
 
 ## Test the message before explaining it
 
+For the [joint follow-up](../docs/prototypes/ask-throughline-guide.md), ask the COO to separate planned work, admin and extra requests and describe how to reconcile a summary without sharing a folder. Ask the CCO to trace the quarterly counts, identify missing rating history and name who sets bands, clears IT controls and authorizes board recipients. Record gaps separately from willingness to pay.
+
 Use one relevant document at a time. In a separate timed exercise, record what the reader can explain without coaching: the decision after 30 seconds, the next step and limitations after three minutes, and the source and calculation after 10–15 minutes. These are comprehension tests, not turnaround promises.
 
 | Reader concern | Evidence to look for |

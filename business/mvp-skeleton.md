@@ -2,7 +2,7 @@
 
 **Internal working design · December 21, 2026.** A minimum viable product (MVP) is the smallest version that can test whether a service helps someone make a decision. For small businesses across industries, start with one recurring decision, an owner who can act and a result that can be checked.
 
-**Current offer:** [Blind Spot Review](brief.md#the-service) for micro and small consulting and professional services firms. Discovery, scope confirmation, the change log and outcome plan are manual. Use the [agreement kit](engagement-kit.md) and [fictional demonstration](../docs/phase-4.5/demo-walkthrough.md). Phase 5 beyond the [Tier 1 screening and scoring decision](decision-log.md#2026-12-27--tier-1-intake-screening-and-sigma-scoring) requires separate approval.
+**Current offer:** [Blind Spot Review](brief.md#the-service) for micro and small consulting and professional services firms. Discovery, scope confirmation, the change log and outcome plan are manual. Use the [agreement kit](engagement-kit.md) and [fictional demonstration](../docs/phase-4.5/demo-walkthrough.md). Phase 5 beyond [Tier 1 screening and scoring](decision-log.md#2026-12-27--tier-1-intake-screening-and-sigma-scoring) and the [fictional readiness and board summary](decision-log.md#2026-12-27--fictional-readiness-and-board-summary) requires separate approval.
 
 **Readiness:** Check engineering against tests and demonstration readiness in a timed rehearsal. One provisional interview does not establish customer validation. Pilot readiness still requires security, permissions and agreement; commercial validation requires observed demand, repeat work and sustainable margin. Property pilot references below document a retired design and fictional exercises only.
 
@@ -12,6 +12,7 @@ See the [business brief](brief.md), [private costing](pricing.md#blind-spot-revi
 
 | Feature | How to use it | Result and limits |
 |---|---|---|
+| [Readiness and board view](../agents/analytics/board-view.md) | [Offline walkthrough](../docs/prototypes/ask-throughline-guide.md): Operations and Recommendations show the checklist; Risk & Compliance prints Q3. | One fixed fictional example, no import or distribution. Signed bands and security clearance remain prerequisites for real scoring. Live assistant proposed only. |
 | Discovery and scoping | Use the founder's own interview script, kept outside this project, and ask about one recent decision. | A manual record of evidence, assumptions and questions, kept in approved storage outside this project. |
 | Fictional calculation example | Run the [example](../scripts/pilot_example.py) against the bundled [event log](../synthetic/work-orders.csv). | Checks the event format, duplicates, chronology and status; prints counts, coverage, medians and long waits for two scopes. Compares against [hand calculations](../synthetic/expected-results.md). No client import. |
 | Fictional property reporting backend | Follow the [operator walkthrough](../docs/property-backend.md). Run `python3 -m throughline demo` to generate five source files, check them and build a local database and browser report. | Covers 26 maintenance weeks and six months of totals. The [SQL calculations](../throughline/sql/metrics.sql) support a first-visit review and separate property measures. The preview, spreadsheet tables and structured results are internal exercises. |

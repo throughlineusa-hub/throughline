@@ -10,13 +10,19 @@ Fictional usability study · [Offline dashboard](ask-throughline.html) · Decemb
 
 0:30  Select Explain this or Ask ThroughLine. Ask “What do you recommend?” The first step is to check the two decision records before new work starts. A discussion prompt sends nothing.
 
-1:00  Open Operations. Check the missing-signature issue, then select the CCO perspective and Risk & Compliance. The issue stays selected. Which part of the evidence does each leader need? Switch to Q3 to see the board review. The quarter contains 6 gaps across 24 changes, not 6 in September.
+1:00  Open Operations → Readiness & Export Checklist. Can the COO distinguish planned delivery, admin and extras for one project? Ask which totals they could reconcile without sharing OneDrive. Select CCO → Quarterly. The quarter contains 6 gaps across 24 changes, not 6 in September.
 
 2:00  Open How we know. Ask which log supplies the denominator and whether the missing entries prove a breach. Select Manual preparation and ask where time went. The total does not establish lost sales.
 
 3:00  In Recommendations compare an option with its tradeoff. Select Progress and Profitability. Distinguish 39.66% observed, 38% expected and 40% agreed goal. Ask whether the change establishes cause.
 
-4:00  Ask what is missing and select Discuss with my analyst. Ask the reader to name their next decision, owner, measure and date. Stop at five minutes. Do not ask for names, records, passwords or financial files.
+4:00  In Risk & Compliance choose **Export Quarterly Board Summary**. Ask which action is open, who owns it and when to review it. Can the CCO distinguish the September rating from the monthly figures? Stop at five minutes. Do not ask for names, records, passwords or financial files.
+
+## Print and verify
+
+Use portrait Letter or A4, default scale, browser headers and footers off. Choose a local **Save as PDF** destination or cancel. The export always covers all three Q3 findings, even from Monthly. Check one page, the Fictional label, 3 + 1 + 2 gaps out of 24 requests, 6 + 8 + 10 = 24 preparation hours and **39.66% at close**, not an average. No earlier heat-map ratings are available. Check that account and chat content is absent.
+
+The example preserves its original 1.1.0 calculation label. The [cross-phase check](../../tests/test_cross_phase.py) compares those saved means, sample spreads and deviations with the current scorer. Ask who approves each [charter](../../business/engagement-kit.md#threshold--control-point-charter) band and the recipients, and which [IT decisions](../../business/it-security.md) remain open. The checklist is read-only. No records are requested, and demonstration ratings are not client settings.
 
 ## Usability protocol
 

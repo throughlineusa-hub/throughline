@@ -4,6 +4,10 @@ Use this guide to move a **specific version of the project** between computers. 
 
 Start with the [feature guide](../business/mvp-skeleton.md). The repository contains an [offline reporting backend](property-backend.md), a [local practice workspace, Automation Center](local-workspace.md#automation-center) and [Alert Center](local-workspace.md#alert-center), a one-week maintenance example, tests, documents, a documentation checker and a PDF builder. The proposed service uses each client's approved channels, such as existing portals for property owners and boards. There is no live client service, data API connector, cloud integration, AI integration or subscriber application to install.
 
+## Offline readiness and board view
+
+Open [Ask ThroughLine](prototypes/ask-throughline.html) directly in a current browser. Follow the [print checks](prototypes/ask-throughline-guide.md#print-and-verify). No server, network or file upload is needed. `python3 -m unittest tests.test_ask_throughline` runs the live **Demo checks** in local Chromium or Chrome when found on PATH as `chromium` or `google-chrome`, or at the standard Mac Chrome location. Otherwise the browser test reports a skip; open **Demo checks** manually. No download is attempted.
+
 ## Tier 1 screening and risk scoring
 
 Use the same Python environment as the workspace. No additional packages or network access are needed. Run `python3 -m unittest tests.test_policies tests.test_cross_phase -v` (Windows: `py -3` instead of `python3`). The tests use disposable fictional exports. A prohibited column must stop the run before reporting, with a sanitized control ID. See [handling a restricted delivery](local-workspace.md#runs-intake-validation-and-the-whole-pipeline).

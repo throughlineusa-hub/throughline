@@ -47,6 +47,24 @@ class CrossPhase(unittest.TestCase):
     def gateway(self, name):
         return capabilities.Gateway(self.client(name).json)
 
+    def test_offline_quarter_matches_tier_one_and_hand_answers(self):
+        from throughline.policies import VERSION, score_risk
+        page = (capabilities.ROOT / "docs/prototypes/ask-throughline.html").read_text(encoding="utf-8")
+        rows, _ = json.JSONDecoder().raw_decode(page.split("raw = ", 1)[1])
+        self.assertEqual([sum(r["values"][-3:]) for r in rows[:2]], [6, 24])
+        self.assertEqual(rows[2]["values"][-1], round((95000 - 42600 - 14720) / 95000 * 100, 2))
+        self.assertEqual([r["score"] for r in rows], [80, 48, 16])
+        for i, row in enumerate(rows):
+            self.assertEqual(sum(row["impact"]) * row["likelihood"], row["score"])
+            stats = score_risk(row["values"], adverse="down" if i == 2 else "up")
+            self.assertTrue(stats["provisional"])
+            # Replay the archived 1.1.0 snapshot with the current scorer without relabeling history.
+            self.assertEqual(row["version"], "1.1.0")
+            self.assertEqual(stats["version"], VERSION)
+            self.assertEqual(stats["band"], "Not established")
+            for field, key in (("mean", "mean"), ("sd", "sigma"), ("z", "z")):
+                self.assertEqual(row[field], round(stats[key], 2))
+
     # ---- Phase 3 → Phase 1 -------------------------------------------------------------------
     def test_phase3_to_1_accepted_deliveries_produce_the_reviewed_reports(self):
         self.assertEqual(self.first["status"], "success", self.first)

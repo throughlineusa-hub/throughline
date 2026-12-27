@@ -2177,7 +2177,47 @@ button[aria-expanded=true].ghost {
   }
 }
 
+.review-fit, .board-tools {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.review-fit h2, .board-tools h2 { font-size: 1rem; margin-bottom: 4px }
+.review-fit p, .board-tools p, .review-fit li { font-size: .89rem }
+.work-types { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-top: 13px }
+.work-types div { border-left: 3px solid #75b8b1; padding-left: 12px }
+.work-types b { display: block; margin-bottom: 3px }
+.review-fit summary { cursor: pointer; font-weight: 650; color: var(--teal); padding: 12px 0 2px }
+.review-fit ol { padding-left: 20px; max-width: 85ch }
+.review-fit li { margin: 9px 0 }
+.board-tools .btn { text-align: center }
+.board-tools [role=alert]:not(:empty) { flex-basis: 100%; color: #93321e }
+@container canvas (max-width:720px) {
+  .work-types { grid-template-columns: 1fr; gap: 10px }
+  .review-fit, .board-tools { padding: 14px }
+}
+#board-page { display: none }
+@page { margin: 14mm }
 @media print {
+  body.board-print > :not(#board-page) { display: none !important }
+  html:has(.board-print), body.board-print { background: white; margin: 0; padding: 0 }
+  #board-page { display: block; color: #102e43; font: 10pt/1.35 Arial, sans-serif }
+  #board-page header { border-bottom: 2pt solid #102e43; padding-bottom: 9pt }
+  #board-page h1 { margin: 5pt 0; font-size: 21pt }
+  #board-page h2 { font-size: 12pt; margin: 13pt 0 4pt; color: #075952 }
+  #board-page p { margin: 4pt 0; color: #19394b }
+  #board-page table { width: 100%; border-collapse: collapse; font: inherit; font-variant-numeric: tabular-nums }
+  #board-page th, #board-page td { text-align: left; padding: 5pt 3pt; border-bottom: .6pt solid #bbcbd0 }
+  #board-page td:nth-child(-n+4) { white-space: nowrap }
+  #board-page small { display: block; font-size: 9pt; font-weight: normal }
+  #board-page footer { border-top: 1pt solid #80979e; margin-top: 12pt; padding-top: 5pt; font-size: 9pt }
+  #board-page .rating { border-left: 3pt solid; padding-left: 6pt }
+  #board-page .rating:nth-child(1) { border-color: #ad3d22 }
+  #board-page .rating:nth-child(2) { border-color: #996209 }
+  #board-page .rating:nth-child(3) { border-color: #06625c }
+  #board-page .ratings { display: grid; grid-template-columns: repeat(3,1fr); gap: 8pt; margin: 7pt 0 }
 
   .top,
   .side,
@@ -2282,10 +2322,10 @@ const items = [{
   why: ["Starting too soon could add work outside the agreed package. The hours spent are unknown.",
     "A missing entry makes authority harder to verify. It does not prove a breach."
   ],
-  short: ["Check the two requests before scheduling extra work.",
-    "Match the two gaps to the signed scope and decision log."
+  short: ["Check the two September requests before scheduling extra work.",
+    "Match the two September gaps to the signed scope and decision log."
   ],
-  rec: "Check the two outstanding requests",
+  rec: "Check the two September requests",
   steps: ["Match each request to the signed package.", "Find the written decision or ask the owner for one.",
     "Keep extra work on hold until the answer is recorded."
   ],
@@ -2301,7 +2341,7 @@ const items = [{
   direction: "2 fewer gaps since June",
   check: "Check each new request for a written decision before work begins.",
   result: "Two gaps remain in September. Actual effort and the effect on profit are unknown.",
-  plan: "An approval check was introduced in July. Follow-up on two requests remains open.",
+  plan: "An approval check was introduced in July. The two September gaps remain open. Earlier follow-up is unknown.",
   limit: "Missing: written decisions for two requests and hours spent. Missing documentation does not prove unapproved work.",
   formula: "2 missing decisions ÷ 8 extra requests = 25%. In August it was 1 of 8. Count each request once, not once per engagement.",
   quarter: "6 of 24 changes lack a decision: July 3 of 8, August 1 of 8, September 2 of 8.",
@@ -2313,7 +2353,7 @@ const items = [{
   work: "Scope & delivery",
   control: "Written changes",
   move: "2 vs 1 in August",
-  remedy: "Find both decisions",
+  remedy: "Find both September decisions",
   fmt: v => v + " of 8",
   labels: ["4 of 8", "2 of 8", "0 missing"],
   scale: 8
@@ -2551,7 +2591,7 @@ const topics = {
   other: "Question not recognized"
 };
 const questions = () => [...new Set([
-  ["priority", "time", "risk", "alternatives", "progress"][state.tab], state.q ? "board" : state.role ?
+  ["priority", "time", "risk", "alternatives", "progress", "guide"][state.tab], state.q ? "board" : state.role ?
   "cco" : "ops", ["approval", "time", "margin"][state.id], "gaps", "recommend", "math", "missing", "next",
   "guide", "risk", "improve", "simple", "why", "inaction", "discuss"
 ])];
@@ -2563,7 +2603,7 @@ function answer(k) {
     cite = d.source + " · " + period();
   const text = {
     trend: `${state.q?d.quarter:d.change} ${["April","May","June","July","August","September"].map((m,i)=>m+": "+d.fmt(R().values[i])).slice(state.q?3:0).join(" · ")}. These are monthly readings, not cumulative totals.`,
-    guide: `You are on ${tabs[state.tab]} for ${period()}. ${["Choose a name or matching map number to see the next check.","Choose a process to compare its effort and controls.","Select a risk and check the supporting record before the board review.","Choose a card to review the steps and tradeoffs.","Compare each starting point, latest reading and agreed goal."][state.tab]} The current issue is ${d.name.toLowerCase()}.`,
+    guide: `You are on ${tabs[state.tab]} for ${period()}. ${["Choose a name or matching map number to see the next check.","Choose a process to compare its effort and controls.","Select a risk and check the supporting record before the board review.","Choose a card to review the steps and tradeoffs.","Compare each starting point, latest reading and agreed goal.","Practice accounts are separate from the fictional board summary."][state.tab]} The current issue is ${d.name.toLowerCase()}.`,
     map: `Higher means more likely. Farther right means more impact. Pick a number or the matching name. ${d.name} is rated ${d.level.toLowerCase()}. ${scoring()}`,
     status: scoring(),
     simple: `${state.q?d.quarter+" ":""}${d.simple}`,
@@ -2704,8 +2744,8 @@ function usersView() {
     </form>` : ""}
     <div class="um-grid">
       <div class="um-card accent"><div class="um-kicker">Total Practice Accounts</div><div class="um-num">${PRACTICE_USERS.length}</div><div class="um-sub">&#8599; Scope-isolated demo org</div></div>
-      <div class="um-card"><div class="um-kicker">Active Verified</div><div class="um-num">${activeCount}</div><div class="um-sub">&#9679; Tier 1 deterministic sync</div></div>
-      <div class="um-card um-policy"><div><div class="um-kicker">Access Policy</div><div class="um-num" style="font-size:1.35rem;margin-top:8px">TL-GOV-006 Protocol</div><div class="um-sub" style="color:var(--muted)">Permissions stay separate from UI focus</div></div><span class="um-badge">Enforced</span></div>
+      <div class="um-card"><div class="um-kicker">Active in demo</div><div class="um-num">${activeCount}</div><div class="um-sub">Fictional practice accounts</div></div>
+      <div class="um-card um-policy"><div><div class="um-kicker">Access Policy</div><div class="um-num" style="font-size:1.35rem;margin-top:8px">TL-GOV-006 Protocol</div><div class="um-sub" style="color:var(--muted)">Permissions stay separate from UI focus</div></div><span class="um-badge">Simulated</span></div>
     </div>
     <div class="um-card">
       <div class="um-bar">
@@ -2737,12 +2777,113 @@ function usersView() {
   </section>`;
 }
 
+function reviewFit() {
+  return `<section class="review-fit">
+    <h2>Blind Spot Review · One engagement at a time</h2>
+    <p>When project volume varies, choose one decision and agree a fixed scope for that project. No monthly retainer required.</p>
+    <div class="work-types">
+      <div><b>Planned delivery</b><p>Start with the signed package. Delivery hours are unknown.</p></div>
+      <div><b>Non-core admin</b><p>${state.q ? "24 hours in Q3" : "10 hours in September"} preparing reports. Trace repeat steps separately.</p></div>
+      <div><b>Unplanned extra requests</b><p>${state.q ? "6 of 24" : "2 of 8"} lack a written decision. Pause extras until agreed. Extra hours are unknown.</p></div>
+    </div>
+    <details><summary>Readiness &amp; Export Checklist</summary>
+      <p>Fictional rehearsal only · TL-GOV-006 · No files needed for discovery or the one-hour readiness check.</p>
+      <ol>
+        <li><b>Keep OneDrive private.</b> Your reviewer reads Word agreements and PDFs in place. Compare the signed package with later requests. Never share folder links, files or logins.</li>
+        <li><b>Accept invented summaries only.</b> In a new Excel sheet use one row per engagement code, package version and month. Include cutoff, units, planned delivery, admin and extra hours, request counts and missing decisions. Count each task once. Separate corrections. Leave unknowns blank with a coded reason.</li>
+        <li><b>Exclude</b> raw PII, names, contacts, government IDs, payment and bank data, credentials, patient-level or unauthorized PHI, sensitive services, revealing small groups, notes and attachments. Never rank individuals.</li>
+        <li><b>Save values only</b> as UTF-8 CSV or XLSX with one header row. Remove formulas, hidden tabs, links, macros and metadata. Check duplicates, periods, units, row counts, totals and cutoff against the source. Hold the entire export on a mismatch or prohibited field.</li>
+        <li><b>Stop before transfer.</b> Require founder, client and end-client authority, IT verification, agreed fields, suppression, recipients, channel, retention and deletion. No email attachments or upload here.</li>
+      </ol>
+    </details></section>`;
+}
+
+// The narrative and the hand-checked fixture are versioned together. Never print
+// the current dashboard DOM: it may include a chat, filters or practice accounts.
+function boardSummary(rows) {
+  const expected = [
+    [[3,2,4,3,1,2], [4,3,4,5], 5, 80, 2.6, 1.14, -0.53],
+    [[3,4,5,6,8,10], [3,3,5,1], 4, 48, 5.2, 1.92, 2.5],
+    [[38.01,36.21,33.39,36.93,38.83,39.66], [3,1,3,1], 2, 16, 36.67, 2.09, 1.43]
+  ];
+  if (!Array.isArray(rows) || rows.length !== expected.length || !expected.every((answer, i) => {
+    const r = rows[i];
+    return r?.id === i && r.approved === true && r.verified === true && r.suppressed === false &&
+      r.provisional === true && r.version === "1.1.0" &&
+      JSON.stringify([r.values, r.impact, r.likelihood, r.score, r.mean, r.sd, r.z]) === JSON.stringify(answer);
+  })) return null;
+
+  const quarter = rows.map(r => r.values.slice(3));
+  const sum = values => values.reduce((a, b) => a + b, 0);
+  const totals = [`${sum(quarter[0])} of ${8 * quarter[0].length}`, `${sum(quarter[1])} hours`,
+    `${quarter[2][2]}% at close`];
+  return `<header>
+    <b>THROUGHLINE &nbsp; / &nbsp; FICTIONAL · Q3 2026 · CLIENT DELIVERY</b>
+    <h1>Quarterly board summary</h1>
+    <p><b>Decision requested:</b> Confirm who will locate the two missing September decisions before extra work starts. A missing entry does not prove a breach.</p>
+  </header>
+  <h2>Monthly movement and quarter close</h2>
+  <table><thead><tr><th>Measure / source</th><th>July</th><th>August</th><th>September</th><th>Q3</th></tr></thead>
+    <tbody>${rows.map((r,i) => `<tr><th scope="row">${items[i].name}<small>${items[i].source}</small></th>
+      ${quarter[i].map(v => `<td>${items[i].fmt(v)}</td>`).join("")}<td><b>${totals[i]}</b></td></tr>`).join("")}</tbody>
+  </table>
+  <p>Gaps fell in August then rose in September. Preparation rose each month. Margin rose but finished 0.34 percentage points below the 40% goal. The closing margin is not a quarterly average.</p>
+  <h2>Risk heat map · September snapshot</h2>
+  <div class="ratings">${rows.map((r,i) => `<div class="rating"><b>${items[i].name}</b>
+    <div>${r.score}/100 · ${items[i].level}</div><small>Impact ${sum(r.impact)/4}/5 · likelihood ${r.likelihood}/5</small></div>`).join("")}</div>
+  <p>Illustrative ratings = sum of four impacts × likelihood. The map shows average impact. Earlier ratings are unavailable; changes in measures do not prove risk reduction.</p>
+  <p><b>April–August baseline</b> (mean ± sample standard deviation, five prior months, provisional):
+    ${rows.map((r,i) => `${r.mean} ± ${r.sd} ${["gaps per 8","hours","margin points"][i]}`).join("; ")}.</p>
+  <h2>Decisions and open actions · review October 31, 2026</h2>
+  <p><b>${items[0].owner} · Open.</b> July check introduced. Gaps moved from 4 of 8 in June to 2 of 8; goal zero. Match both items to the signed scope. Extra hours unknown.</p>
+  <p><b>${items[1].owner} · Proposed.</b> Trace preparation by step. June: 5 hours. September: 10 hours. No time goal agreed or savings verified.</p>
+  <p><b>${items[2].owner} · Monitoring.</b> July cost review recorded. Margin rose from 33.39% in June and met the 38% expectation. Cause unknown.</p>
+  <h2>TL-GOV-006 · Control points</h2>
+  <p><b>Privacy · Limited to fictional aggregates.</b> No raw personal, payment or patient records. AI and external connections off.</p>
+  <p><b>Scoring · Pending.</b> Thresholds are client-configured. Deviation bands: Not established. Agree bands and escalation in the charter before scoring.</p>
+  <p><b>Release · Held for real use.</b> Review is simulated. Actual authority, security, independent review and recipients remain unverified. No distribution.</p>
+  <footer>Fictional · Cutoff September 30, 2026 · Delivery review v1 · Prior-window rule ${rows[0].version} · Discussion only</footer>`;
+}
+
+function exportBoard() {
+  const content = boardSummary(raw);
+  if (!content) {
+    $("board-error").textContent = "Print held. Reload a verified copy of the fictional quarter.";
+    return;
+  }
+  const page = document.createElement("article");
+  page.id = "board-page";
+  page.innerHTML = content;
+  document.body.append(page);
+  document.body.classList.add("board-print");
+  const cleanup = () => {
+    document.body.classList.remove("board-print");
+    page.remove();
+  };
+  window.addEventListener("afterprint", cleanup, {once: true});
+  try {
+    window.print();
+  } catch {
+    cleanup();
+    $("board-error").textContent = "Printing unavailable. Open the file in a browser and retry.";
+  }
+}
+
+function boardTools() {
+  return `<section class="board-tools row between wrap">
+    <div><h2>Q3 2026 · Fictional board review</h2>
+      <p>All three findings · July–September · Print or Save as PDF</p></div>
+    ${btn("board", ic("paper") + "Export Quarterly Board Summary", "btn primary")}
+    <p id="board-error" role="alert"></p></section>`;
+}
+
 function render() {
   const tab = state.tab;
   $("nav").innerHTML = tabs.map((t, i) => btn("go:" + i, ic(["grid", "bars", "shield", "bulb", "trend", "shield"][i]) + t,
     "", tab === i ? `aria-current="page"` : "")).join("");
   $$("#roles button").forEach((b, i) => b.setAttribute("aria-pressed", i === state.role));
-  $("main").innerHTML = `<p class="printonly">Client delivery · Fictional review</p>` + options() + (tab === 5 ?
+  const context = tab === 2 ? boardTools() : tab === 1 || tab === 3 ? reviewFit() : "";
+  $("main").innerHTML = `<p class="printonly">Client delivery · Fictional review</p>` + options() + context + (tab === 5 ?
       usersView() : tab === 3 ?
       plans() : tab === 4 ? progress() :
       `<div class="grid">${tab===1?`<section class="card stack"><h2>Where work gets held up</h2>${riskList(true)}<p class="small">Hours are measured by process, never by person.</p></section>`:map()}${feature()}</div>`
@@ -2830,6 +2971,7 @@ function closeChat(restore = true) {
 
 function navigate(key) {
   const [kind, arg] = key.split(":"), n = Number(arg);
+  if (kind === "board" && state.tab === 2) return exportBoard();
   if (kind === "close" || (key === "ask:open" && state.chat)) return closeChat();
   if (kind === "clear") {
     resetThread();
@@ -2852,15 +2994,15 @@ function navigate(key) {
     return
   }
   if (kind === "ufilter") {
-    userFilter = rest;
+    userFilter = arg;
     render();
     return
   }
   if (kind === "ustatus") {
-    if (rest === "cycle") {
+    if (arg === "cycle") {
       const order = ["all", "active", "pending", "inactive"];
       userStatusFilter = order[(order.indexOf(userStatusFilter) + 1) % order.length];
-    } else userStatusFilter = rest;
+    } else userStatusFilter = arg;
     render();
     return
   }
@@ -2945,7 +3087,7 @@ document.addEventListener("submit", e => {
     PRACTICE_USERS.unshift({
       init, name: name.includes("Fictional") ? name : name + " (Fictional)",
       email, group: groupVal, role: roleVal || "Analyst", scope: scopeVal || "Assigned engagements only",
-      status: "pending", last: "Invitation sent"
+      status: "pending", last: "Fictional · Nothing sent"
     });
     showProvisionForm = false;
     render();
@@ -2992,7 +3134,7 @@ if (location.search === "?checks") {
   const tap = k => document.querySelector(`[data-a="${k}"]`).click();
   const seen = s => $("main").innerText.includes(s);
   const reply = () => state.turns.at(-1).text;
-  test("5 pages and 3 named risk controls", () => $$("nav button").length === 5 && $$(".point").length === 3 && $$(
+  test("Five review pages, Users & Access and three named risks", () => $$("nav button").length === 6 && $$(".point").length === 3 && $$(
     ".point").every(b => b.getAttribute("aria-label")));
   test("Map selection and plain text select the same evidence", () => {
     tap("dot:1");
@@ -3112,6 +3254,54 @@ if (location.search === "?checks") {
   test("All visible suggested questions have a recognized intent", () => Object.entries(topics).filter(([k]) => ![
     "open", "refuse", "other"
   ].includes(k)).every(([k, t]) => classify(t) === k));
+  test("Both work views explain one engagement and offer a read-only checklist", () => {
+    closeChat(false);
+    return [1, 3].every(i => {
+      tap("go:" + i);
+      const fit = document.querySelector(".review-fit");
+      fit.querySelector("summary").click();
+      return ["Planned delivery", "Non-core admin", "Unplanned extra requests", "No monthly retainer",
+        "OneDrive", "CSV", "XLSX", "TL-GOV-006", "PHI"].every(s => fit.innerText.includes(s)) &&
+        !fit.querySelector("input,form,textarea");
+    });
+  });
+  test("Quarterly export isolates all three findings and restores the monthly view", () => {
+    tap("role:1");
+    tap("period:0");
+    tap("issue:2");
+    tap("ask:simple");
+    const print = window.print;
+    let page;
+    try {
+      window.print = () => {
+        page = $("board-page").textContent;
+        window.dispatchEvent(new Event("afterprint"));
+      };
+      tap("board");
+      return ["Fictional", "6 of 24", "24 hours", "39.66% at close", "80/100", "48/100", "16/100",
+        "TL-GOV-006", "Not established", "October 31"].every(s => page.includes(s)) &&
+        !page.includes("@") && !page.includes(topics.simple) && !$("board-page") &&
+        !document.body.classList.contains("board-print") && state.id === 2 && !state.q && state.chat;
+    } finally {
+      window.print = print;
+      closeChat(false);
+    }
+  });
+  test("Changed, incomplete or unreviewed evidence blocks printing", () => {
+    const print = window.print;
+    let calls = 0;
+    try {
+      window.print = () => calls++;
+      for (const patch of [{approved:false}, {verified:false}, {suppressed:true}, {score:99},
+        {values:[3,2,4,3,null,2]}, {values:[3,2,4,3,1,3]}]) {
+        const original = raw[0];
+        raw[0] = {...original, ...patch};
+        try { tap("board"); } finally { raw[0] = original; }
+        if (calls || !seen("Print held") || $("board-page")) return false;
+      }
+      return boardSummary(raw.slice(1)) === null;
+    } finally { window.print = print; }
+  });
   const failures = testResults.filter(x => !x[1]);
   document.title = "ThroughLine · Demo checks";
   document.body.id = "results";

@@ -1,5 +1,9 @@
 # ThroughLine | Learning log
 
+## 2026-12-27 — Which numbers can we add?
+
+**Fictional:** In the [board example](../docs/prototypes/ask-throughline-guide.md#print-and-verify), add 3, 1 and 2 missing decisions and divide by 8 + 8 + 8 requests: 6/24 = 25%. September also happens to be 25%, but covers only eight requests. A full-quarter gross margin would require all three months of revenue and direct costs. Show the September value as quarter-end instead.
+
 The dates below mark the original lessons. Practice cases were updated December 20, 2026 for small businesses, with property management examples. Use fictional records only.
 
 ## 2026-12-17 — Reading project instructions

@@ -10,7 +10,7 @@ Start with the [Blind Spot Review consulting demo](docs/phase-4.5/demo-walkthrou
 
 **[Architecture overview](architecture/00-system-overview.md) · [Policies & control points](agents/governance/policies-agent.md) · [All features and workflow](business/mvp-skeleton.md) · [KPI catalog](business/kpi-register.md) · [Running on different machines](docs/running-on-different-machines.md) · [ISM verification standard](verify.md)**
 
-**Ask ThroughLine · fictional UI prototype.** Open the [offline dashboard](docs/prototypes/ask-throughline.html) in a browser or follow the [five-minute COO and CCO walkthrough](docs/prototypes/ask-throughline-guide.md). The chat uses guided answers and a fixed example, independent of workspace accounts and live AI.
+**Ask ThroughLine · fictional UI prototype.** Open the [offline dashboard](docs/prototypes/ask-throughline.html) or follow the [five-minute COO and CCO walkthrough](docs/prototypes/ask-throughline-guide.md). Try **Operations → Readiness & Export Checklist** and **Risk & Compliance → Export Quarterly Board Summary**. Guided answers and the printable quarter use a fixed example, independent of workspace accounts and live AI.
 
 ## How the proposed architecture and service work
 

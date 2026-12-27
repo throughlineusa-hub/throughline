@@ -169,7 +169,7 @@ Every feature of this workspace is a registered capability with its own specific
 python3 -m throughline capabilities check
 ```
 
-Expect `Capability registry: OK · 38 capabilities (35 operational, 3 proposed)`. The check also runs in the documentation check, the auto-test and the release, so an unregistered route, module or command blocks a release. The capability gateway is read-only, acts as the person who is signed in and is used only in tests; no MCP server runs.
+Expect `Capability registry: OK · 40 capabilities (36 operational, 4 proposed)`. The check also runs in the documentation check, the auto-test and the release, so an unregistered route, module or command blocks a release. The capability gateway is read-only, acts as the person who is signed in and is used only in tests; no MCP server runs.
 
 ## Release new code
 

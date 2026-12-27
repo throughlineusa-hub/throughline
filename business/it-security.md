@@ -1,35 +1,32 @@
 # ThroughLine | Information security
 
-**Version:** 1.1 · **Revision date:** December 22, 2026 · **Status:** IT draft — hosting undecided
+**Version:** 1.2 · **Revision date:** December 27, 2026 · **Status:** IT draft — hosting undecided
 
 ## Before any records move
 
 > Private by default. You decide what ThroughLine may use.
 
-IT review draft. Only fictional records run on one computer. No production transfer is approved.
+Fictional only. No production transfer, certification or clearance is claimed.
 
-| Control | Current status |
+| Open decision | Evidence required before real use |
 |---|---|
-| Organization and engagement isolation | Fictional prototype only |
-| Calculation verification | Fictional prototype only |
-| Role permissions and revocation | Fictional prototype only |
-| Hosting and jurisdiction | Undecided |
-| Production encryption and key ownership | Design and verification required |
-| Live source connections | Not implemented |
-| Internal AI processing | Proposed only |
-| Client retention and deletion | Agreement and verification required |
+| Hosting and jurisdiction | Provider, regions, backup sites, vendor and subprocessor checks |
+| Secure transfer | Channel, encryption at rest and in transit, key owner and rotation |
+| Identity and access | Provider, second factor, role, isolation and revocation tests |
+| Integrity and audit | Reconcile totals, verify calculations, log access and review changes |
+| Recovery | Loss and downtime limits, tested restore |
+| Retention | Expiry, deletion proof including backups |
+| Incident response | Contacts, containment and notification drill |
 
-Confirm both firms’ authority, purpose, fields, period, storage and retention. Folder access alone is insufficient.
+Record owners, proof and dates. Stop on unverified controls.
 
 ### How is information classified?
 
-**Public:** cleared for release. **Approved business information:** private, agreed use only. **Restricted:** hold for authorization and safeguards. **Excluded:** never collect. Treat uncertain material as restricted.
+**Public:** cleared. **Approved business:** private, agreed use only. **Restricted or uncertain:** hold. **Excluded:** never collect.
 
 ### How does intake work?
 
-In the fictional exercise, a person supplies a local export. Mappings translate fields and units. A mismatch with source totals holds the delivery.
-
-Future connectors require separate review, read-only access and field limits. Never email records or credentials to the discovery address.
+Use fictional summaries. No OneDrive access. Future connectors need separate read-only approval. Exclude identifiers, payments, patient records and revealing groups. Hold mismatched totals. Never email records or credentials.
 
 ---
 
@@ -37,19 +34,25 @@ Future connectors require separate review, read-only access and field limits. Ne
 
 ### Who can see an engagement?
 
-In the fictional consulting workspace, the firm partner sees the firm's engagements. Consultants see assigned engagements only. Revocation or closure ends consultant access. Operator administrators see system checks, not client reports. Confirm these boundaries with IT before any real use.
+Fictional tests: partners see firm engagements, consultants only assigned work until revocation or closure, operators only system health. Verify production isolation separately.
 
 ### Can an AI tool act on our behalf?
 
-No AI runs the demonstration. An AI agent is software that can select permitted tools for a defined task. A written specification grants no access. Future internal AI would require separate consent, an approved offline environment, reviewed group summaries and human review. No private data goes to cloud AI.
+No. AI and MCP are off. Private AI would need separate consent, certification, tested offline isolation, verified scoped summaries and human review. No private data goes to cloud AI.
 
 ### What if something goes wrong?
 
-Hold unreliable findings and preserve earlier approved versions. For disclosure, contain access, preserve evidence and notify the client's designated contact the same day through a person. Record what was exposed and to whom. Follow the agreement and applicable incident duties.
+Hold unreliable findings. Contain disclosures and preserve evidence. A person notifies the client the same day. Record recipients and follow incident duties.
 
-### What must IT still confirm?
+### What must regulated buyers resolve?
 
-Before transfer, agree on hosting and jurisdiction, secure transfer, encryption and key ownership, identity controls, vendors, audit access, recovery objectives and testing. Set end dates for access, retention and deletion, including backups. Document how deletion will be confirmed. Obtain security review and written authorization first.
+**Investment management:** verify end-client authority, NDA and subprocessor terms. Compliance sets retention and audit duties. Confirm receipt of any required immutable archive before deletion.
+
+**Healthcare:** pre-aggregated, zero patient-level PHI only. Compliance must sign suppression limits. Any future PHI or limited data set needs a separate founder decision, applicable signed BAA or DUA and verified HIPAA safeguards first.
+
+### Who authorizes transfer?
+
+Require founder clearance, security review and written client and end-client authority for purpose, fields, period, recipients, access expiry and deletion. Verify each release independently. A folder invitation is insufficient.
 
 **Schedule a discovery call.**
 
