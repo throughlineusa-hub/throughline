@@ -44,6 +44,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-CON-012 | Outcome check demonstration | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-CON-010 | 1 (read_only) | [outcome-check-agent.md](consulting/outcome-check-agent.md) |
 | TL-CON-013 | Engagement scope | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-GOV-004 | 10 (read_only, state_changing) | [engagement-scope-agent.md](consulting/engagement-scope-agent.md) |
 | TL-GOV-006 | Policies and risk control points | governance | 5 | operational | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 8 (read_only) | [policies-agent.md](governance/policies-agent.md) |
+| TL-CON-014 | Ask ThroughLine business assistant | consulting | 5 | proposed | TL-GOV-006 | 1 (human_approval) | [throughline-assistant.md](advisory/throughline-assistant.md) |
 
 ## Used by
 
@@ -86,7 +87,8 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-CON-011 Engagement reporting:** no registered consumer (end of a workflow)
 - **TL-CON-012 Outcome check demonstration:** no registered consumer (end of a workflow)
 - **TL-CON-013 Engagement scope:** no registered consumer (end of a workflow)
-- **TL-GOV-006 Policies and risk control points:** TL-DATA-003, TL-DATA-006
+- **TL-GOV-006 Policies and risk control points:** TL-DATA-003, TL-DATA-006, TL-CON-014
+- **TL-CON-014 Ask ThroughLine business assistant:** no registered consumer (end of a workflow)
 
 ## Gateway tools (documented, not exposed)
 

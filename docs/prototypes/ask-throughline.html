@@ -1,0 +1,2976 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ThroughLine · Client delivery</title>
+<style>
+* {
+  box-sizing: border-box
+}
+
+html {
+  color-scheme: light;
+  --ink: #102e43;
+  --muted: #506879;
+  --soft: #edf6f4;
+  --teal: #076963;
+  --border: #dce6e8;
+  --bg: #f4f7f8;
+  --paper: white;
+  --navy: #142f45;
+  --accent: #0b7b71;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 16px
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0
+}
+
+body {
+  font-size: .95rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased
+}
+
+button,
+a,
+input {
+  font: inherit
+}
+
+button,
+a {
+  color: inherit;
+  cursor: pointer
+}
+
+button {
+  padding: 0;
+  border: none;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  line-height: 1.3;
+  text-align: left;
+  transition: color .12s, background .12s, box-shadow .12s
+}
+
+button:disabled {
+  opacity: .56;
+  cursor: default
+}
+
+a:hover,
+button:hover {
+  color: var(--teal)
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid #b45811;
+  outline-offset: 3px
+}
+
+a {
+  text-underline-offset: 4px
+}
+
+svg {
+  vertical-align: middle;
+  flex-shrink: 0
+}
+
+h1,
+h2,
+h3,
+strong,
+b {
+  font-weight: 650
+}
+
+h1 {
+  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+  line-height: 1.15;
+  letter-spacing: -.045em
+}
+
+h2 {
+  font-size: 1.14rem;
+  letter-spacing: -.025em;
+  line-height: 1.32
+}
+
+h3 {
+  font-size: 1rem;
+  line-height: 1.35;
+  letter-spacing: -.012em
+}
+
+p {
+  color: #405c6e
+}
+
+small,
+.small {
+  font-size: .8125rem;
+  color: var(--muted)
+}
+
+[hidden] {
+  display: none !important
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px
+}
+
+.between {
+  justify-content: space-between
+}
+
+.wrap {
+  flex-wrap: wrap
+}
+
+.grow {
+  flex: 1;
+  min-width: 0
+}
+
+.muted {
+  color: var(--muted)
+}
+
+.teal {
+  color: var(--teal)
+}
+
+.num {
+  font-variant-numeric: tabular-nums
+}
+
+.icon {
+  width: 18px;
+  height: 18px
+}
+
+.btn {
+  padding: 9px 14px;
+  font-weight: 620;
+  border-radius: 9px;
+  font-size: .875rem;
+  min-height: 40px
+}
+
+.primary {
+  color: white;
+  background: var(--teal);
+  box-shadow: 0 2px 3px #124b4420
+}
+
+.primary:hover {
+  background: #075450;
+  color: white
+}
+
+.ghost {
+  background: white;
+  border: 1px solid #d3e0e2;
+  color: #24485b
+}
+
+.ghost:hover,
+.pill:hover,
+.listbtn:hover,
+.quiet:hover {
+  background: #f0f6f6
+}
+
+.quiet {
+  color: var(--teal);
+  font-weight: 620;
+  font-size: .84rem;
+  padding: 5px 7px;
+  border-radius: 7px;
+  gap: 5px
+}
+
+.quiet .icon {
+  width: 16px;
+  height: 16px
+}
+
+.skip {
+  position: fixed;
+  top: -90px;
+  left: 8px;
+  z-index: 30;
+  background: white;
+  padding: 10px
+}
+
+.skip:focus {
+  top: 8px
+}
+
+.container {
+  width: min(1160px, 93%);
+  margin: auto
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  background: #fff;
+  box-shadow: 0 1px 0 var(--border)
+}
+
+.brandrow {
+  min-height: 65px;
+  gap: 15px
+}
+
+.brand {
+  font-weight: 720;
+  letter-spacing: -.055em;
+  font-size: 1.38rem;
+  gap: 8px;
+  white-space: nowrap
+}
+
+.logo {
+  height: 32px;
+  width: 32px
+}
+
+.company {
+  padding-left: 15px;
+  border-left: 1px solid var(--border);
+  font-size: .875rem;
+  font-weight: 560;
+  color: var(--muted)
+}
+
+.demo {
+  background: #eef3f6;
+  color: #415c6e;
+  border-radius: 6px;
+  font-size: .73rem;
+  padding: 4px 8px;
+  white-space: nowrap;
+  font-weight: 600
+}
+
+.spacer {
+  margin-left: auto
+}
+
+.seg {
+  display: inline-flex;
+  background: #e9eff1;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 2px;
+  align-items: center
+}
+
+.seg button {
+  font-size: .8rem;
+  min-height: 31px;
+  line-height: 1;
+  font-weight: 650;
+  color: #4c6374;
+  padding: 6px 12px;
+  border-radius: 7px;
+  white-space: nowrap
+}
+
+.seg button[aria-pressed=true] {
+  background: white;
+  color: #0b615c;
+  box-shadow: 0 1px 4px #1a354529
+}
+
+.seg button:hover {
+  color: var(--teal)
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px
+}
+
+nav {
+  display: flex;
+  gap: clamp(14px, 3vw, 40px);
+  border-top: 1px solid #edf1f3
+}
+
+nav button {
+  font-size: .895rem;
+  min-height: 46px;
+  white-space: nowrap;
+  color: #526a79;
+  font-weight: 555;
+  border-bottom: 3px solid transparent;
+  padding: 3px 1px 0;
+  gap: 8px
+}
+
+nav button[aria-current=page] {
+  border-color: var(--accent);
+  color: var(--teal);
+  font-weight: 670
+}
+
+nav svg {
+  width: 17px
+}
+
+.workspace {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0
+}
+
+.sheet {
+  flex: 1;
+  min-width: 0;
+  container: canvas / inline-size
+}
+
+main {
+  padding: 23px 0 10px
+}
+
+.titlebar {
+  margin: 0 0 18px;
+  gap: 12px
+}
+
+.titlebar .date {
+  font-size: .87rem;
+  color: var(--muted);
+  font-weight: 540
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 18px;
+  align-items: stretch
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 20px 22px;
+  box-shadow: 0 2px 4px #19364004;
+  min-width: 0
+}
+
+.cardtop {
+  margin-bottom: 10px;
+  min-height: 34px
+}
+
+.cardtop .quiet {
+  margin-right: 0
+}
+
+.trend:hover {
+  background: #f3faf9;
+  border-radius: 8px
+}
+
+.mapcard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between
+}
+
+.heat {
+  display: grid;
+  grid-template-columns: 25px 1fr;
+  align-items: center;
+  gap: 7px;
+  margin: 0 auto 14px;
+  width: min(100%, 460px)
+}
+
+.axis {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  align-self: center;
+  justify-self: center;
+  color: #4e6977;
+  font-size: .78rem;
+  letter-spacing: .01em
+}
+
+.heatbox {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 4px;
+  position: relative;
+  height: clamp(164px, 20cqw, 224px)
+}
+
+.cell {
+  border-radius: 5px;
+  display: grid;
+  place-items: center
+}
+
+.m0 {
+  background: #d6ede9
+}
+
+.m1 {
+  background: #b5e1d5
+}
+
+.m2 {
+  background: #fae5a6
+}
+
+.m3 {
+  background: #fbbe8f
+}
+
+.m4 {
+  background: #ef9184
+}
+
+.point {
+  min-height: 0;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #17374c;
+  color: white;
+  font-size: .83rem;
+  font-weight: 680;
+  box-shadow: 0 0 0 2px white, 0 2px 5px #102c4730
+}
+
+.point[aria-pressed=true] {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #15354b
+}
+
+.point:hover {
+  color: white;
+  background: #06665f
+}
+
+.point:focus-visible {
+  outline: 3px solid #243bc5;
+  outline-offset: 5px
+}
+
+.under {
+  margin-top: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: .755rem
+}
+
+.itemlist {
+  display: grid;
+  gap: 3px
+}
+
+.listbtn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  font-weight: 600;
+  border-radius: 9px;
+  padding: 7px 10px;
+  min-height: 40px;
+  width: 100%;
+  font-size: .89rem;
+  border: 1px solid transparent
+}
+
+.listbtn[aria-pressed=true] {
+  background: #edf7f5;
+  color: #0c5755;
+  border-color: #b5dad5
+}
+
+.digit {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  background: #e7eef1;
+  color: var(--navy);
+  font-size: .78rem;
+  font-weight: 700;
+  border-radius: 50%
+}
+
+.listbtn[aria-pressed=true] .digit {
+  background: var(--navy);
+  color: white
+}
+
+.listbtn .icon {
+  color: #688393;
+  width: 15px
+}
+
+.listbtn.tall {
+  padding: 14px 12px;
+  min-height: 82px;
+  align-items: flex-start
+}
+
+.listbtn.tall small {
+  display: block;
+  font-weight: 450;
+  margin-top: 5px;
+  line-height: 1.45
+}
+
+.listbtn.tall .digit {
+  margin-top: 1px
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .775rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  font-weight: 625
+}
+
+.state:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--dot);
+  border-radius: 50%
+}
+
+.s0 {
+  --dot: #cd5426;
+  color: #943511;
+  --pale: #fff0e8
+}
+
+.s1 {
+  --dot: #bd8000;
+  color: #805108;
+  --pale: #fff5d7
+}
+
+.s2 {
+  --dot: #138276;
+  color: #075d55;
+  --pale: #e4f5ef
+}
+
+.chip {
+  padding: 5px 10px;
+  border-radius: 25px;
+  background: var(--pale)
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: 14px
+}
+
+.feature .cardtop {
+  margin-bottom: -7px
+}
+
+.feature h2 {
+  font-size: clamp(1.26rem, 2.28cqw, 1.62rem);
+  line-height: 1.22;
+  letter-spacing: -.032em
+}
+
+.metric {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap
+}
+
+.metric strong {
+  display: block;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  letter-spacing: -.055em;
+  white-space: nowrap
+}
+
+.metric strong span {
+  font-size: 1.12rem;
+  color: #57717e;
+  letter-spacing: -.02em
+}
+
+.metric small {
+  display: block;
+  margin-top: 4px
+}
+
+.trend {
+  flex: 1;
+  max-width: 222px;
+  min-width: 120px
+}
+
+.trend svg {
+  display: block;
+  width: 100%;
+  height: 55px;
+  overflow: visible
+}
+
+.trend .under {
+  margin-top: 0
+}
+
+.advice {
+  padding: 14px 16px;
+  background: #edf7f5;
+  border-radius: 12px;
+  color: #0b615c
+}
+
+.advice p {
+  margin-top: 5px;
+  color: #22494c;
+  font-size: .925rem
+}
+
+.advice h3 {
+  color: var(--teal);
+  font-size: .9rem
+}
+
+.actionrow {
+  margin-top: auto;
+  gap: 10px
+}
+
+.actionrow button {
+  min-height: 41px
+}
+
+.actionrow .primary .icon {
+  width: 16px
+}
+
+.curious {
+  margin-top: 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap
+}
+
+.curious h2 {
+  font-size: .925rem;
+  white-space: nowrap
+}
+
+.pill {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  justify-content: flex-start;
+  border-radius: 999px;
+  font-size: .86rem;
+  padding: 10px 16px;
+  color: #0f172a;
+  font-weight: 550;
+  gap: 9px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
+  transition: border-color .15s, background .15s, transform .12s, box-shadow .15s
+}
+
+.pill:hover {
+  border-color: var(--accent);
+  background: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, .09)
+}
+
+.pill svg {
+  color: #1e293b;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0
+}
+
+.supp {
+  margin-top: 17px
+}
+
+.details {
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 13px;
+  margin-top: 14px;
+  padding: 0 18px
+}
+
+.details summary {
+  cursor: pointer;
+  padding: 13px 0;
+  font-weight: 620;
+  color: var(--teal)
+}
+
+.details>div {
+  padding: 0 0 16px
+}
+
+.stack>*+* {
+  margin-top: 12px
+}
+
+.lines {
+  list-style: none;
+  padding: 0;
+  margin: 0
+}
+
+.lines li {
+  padding: 11px 0;
+  border-bottom: 1px solid #e2ebed
+}
+
+.lines li:last-child {
+  border: none
+}
+
+.lines strong {
+  display: block
+}
+
+.lines p {
+  font-size: .9rem;
+  margin-top: 3px
+}
+
+.sub {
+  color: var(--teal);
+  font-size: .79rem;
+  font-weight: 660;
+  letter-spacing: .02em
+}
+
+.label {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 600
+}
+
+.detailgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 18px
+}
+
+.detailgrid p {
+  font-size: .925rem;
+  margin-top: 3px
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 14px
+}
+
+.plan .listbtn {
+  margin: 0 -6px;
+  width: calc(100% + 12px)
+}
+
+.plan.selected {
+  border-color: #58a9a2;
+  box-shadow: 0 0 0 1px #58a9a2
+}
+
+.plan h2 {
+  font-size: 1.15rem
+}
+
+.plan p {
+  font-size: .9rem
+}
+
+.plan .quiet {
+  align-self: flex-start;
+  margin-left: -6px
+}
+
+.plan .ghost {
+  align-self: flex-start;
+  margin-top: auto
+}
+
+.plan.selected .ghost {
+  background: #e7f5f2
+}
+
+.bar {
+  width: 100%;
+  height: 13px;
+  border-radius: 4px;
+  background: #edf1f2;
+  overflow: hidden
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #97afb9
+}
+
+.bar.current i {
+  background: #087d75
+}
+
+.bar.goal i {
+  background: repeating-linear-gradient(45deg, #426683, #426683 5px, #64829b 5px, #64829b 8px)
+}
+
+.barrow {
+  margin: 13px 0
+}
+
+.barrow .row {
+  font-size: .88rem;
+  margin-bottom: 6px
+}
+
+.progresscard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px
+}
+
+.bodytext {
+  font-size: .94rem
+}
+
+.warn {
+  background: #fff4e9;
+  color: #883e25;
+  padding: 12px;
+  border-radius: 12px
+}
+
+.foot {
+  margin: 10px auto 22px;
+  font-size: .78rem;
+  color: #536c79;
+  gap: 15px;
+  border-top: 1px solid #dce5e8;
+  padding-top: 16px
+}
+
+.foot a {
+  font-weight: 550
+}
+
+.foot .row {
+  gap: 16px
+}
+
+.alink {
+  color: #056b64;
+  font-weight: 600
+}
+
+.inspect {
+  padding: 13px 16px;
+  background: #f3f7f8;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums
+}
+
+.inspect strong {
+  color: #204960
+}
+
+button[aria-expanded=true].ghost {
+  background: #e9f5f3;
+  color: var(--teal)
+}
+
+.nudge {
+  font-size: .9rem
+}
+
+.arow {
+  align-items: flex-start
+}
+
+.arow p {
+  flex: 1
+}
+
+.side {
+  width: clamp(348px, 34vw, 424px);
+  background: #ffffff;
+  position: sticky;
+  top: var(--top);
+  height: calc(100dvh - var(--top));
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #e2e8f0;
+  box-shadow: -8px 0 28px rgba(15, 23, 42, .07);
+  z-index: 8
+}
+
+.sidehead {
+  padding: 15px 18px 13px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff
+}
+
+.sidehead .quiet {
+  min-width: 36px;
+  border-radius: 999px;
+  padding: 5px 11px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--muted)
+}
+
+.sidehead .quiet:hover {
+  background: var(--soft);
+  color: var(--teal);
+  border-color: #c6dcdb
+}
+
+.sidehead p {
+  font-size: .77rem;
+  color: var(--teal);
+  background: var(--soft);
+  border: 1px solid #d2e7e4;
+  border-radius: 999px;
+  padding: 4px 11px;
+  margin-top: 9px;
+  display: inline-block;
+  font-weight: 600
+}
+
+.thread {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  padding: 18px 16px 20px;
+  background: #f8fafc;
+  scrollbar-width: thin
+}
+
+.thread h3 {
+  font-size: 1.05rem;
+  letter-spacing: -.02em;
+  color: var(--navy)
+}
+
+.thread .pill {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 999px;
+  min-height: 42px;
+  margin: 8px 8px 0 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  justify-content: flex-start;
+  padding: 10px 16px;
+  color: #0f172a;
+  font-weight: 550;
+  gap: 9px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
+  transition: border-color .15s, background .15s, transform .12s, box-shadow .15s
+}
+
+.thread .pill:hover {
+  border-color: var(--accent);
+  background: var(--soft);
+  color: var(--navy);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, .09)
+}
+
+.talk {
+  font-size: .9rem;
+  line-height: 1.55;
+  margin-bottom: 16px
+}
+
+.talk .question {
+  background: var(--navy);
+  padding: 10px 14px;
+  border-radius: 16px 16px 4px 16px;
+  color: #ffffff;
+  margin: 0 0 12px auto;
+  max-width: 88%;
+  width: fit-content;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(20, 47, 69, .14)
+}
+
+.talk .answer {
+  white-space: pre-line;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px 16px 16px 4px;
+  padding: 13px 15px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, .04)
+}
+
+.talk .answer::before {
+  content: "ThroughLine Analyst";
+  display: block;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 6px
+}
+
+.talk .source {
+  font-size: .74rem;
+  color: var(--muted);
+  margin-top: 7px;
+  padding-left: 4px
+}
+
+.follow {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px
+}
+
+.follow button {
+  font-size: .77rem;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--navy);
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background .15s, border-color .15s, color .15s
+}
+
+.follow button:hover {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--teal)
+}
+
+.compose {
+  border-top: 1px solid #e2e8f0;
+  padding: 13px 16px 14px;
+  background: #ffffff
+}
+
+.field {
+  border: 1px solid #cbd5e1;
+  padding: 5px 6px 5px 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+  transition: border-color .15s, box-shadow .15s
+}
+
+.field input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: .9rem
+}
+
+.field input:focus-visible {
+  outline: 0
+}
+
+.field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(11, 123, 113, .14), 0 4px 14px rgba(15, 23, 42, .06)
+}
+
+.field button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  min-height: 36px;
+  flex-shrink: 0;
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: 700;
+  transition: background .15s, transform .12s
+}
+
+.field button:hover {
+  background: var(--accent);
+  transform: scale(1.04)
+}
+
+.compose small {
+  font-size: .72rem;
+  color: var(--muted);
+  display: block;
+  text-align: center;
+  margin-top: 8px
+}
+
+.popup {
+  max-height: 152px;
+  overflow: auto;
+  margin-bottom: 6px
+}
+
+.popup button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 7px 11px;
+  border-radius: 10px;
+  color: var(--navy);
+  font-size: .83rem
+}
+
+.popup button:hover {
+  background: var(--soft);
+  color: var(--teal)
+}
+
+.visually {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap
+}
+
+.gap {
+  margin-top: 12px
+}
+
+.linkline {
+  justify-content: flex-start;
+  font-size: .84rem;
+  color: var(--teal);
+  font-weight: 640
+}
+
+.summaryrow {
+  font-size: .88rem
+}
+
+.close {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 36px
+}
+
+.tagline {
+  font-size: .79rem;
+  color: #536878
+}
+
+.tinylogo {
+  width: 25px;
+  height: 25px
+}
+
+.inset {
+  margin-top: 10px
+}
+
+.smallfont {
+  font-size: .88rem
+}
+
+#results main {
+  max-width: 820px;
+  margin: auto;
+  padding: 25px
+}
+
+#results h2 {
+  margin: 20px 0 8px
+}
+
+.ok {
+  color: #066359
+}
+
+.fail {
+  color: #95230a
+}
+
+.printonly {
+  display: none
+}
+
+@container canvas (min-width:1120px) {
+  .card {
+    padding: 24px 27px
+  }
+
+  .feature {
+    gap: 18px
+  }
+
+  .curious {
+    gap: 18px
+  }
+
+  .listbtn {
+    min-height: 44px
+  }
+
+  .titlebar {
+    margin-bottom: 22px
+  }
+
+  .feature p {
+    font-size: 1rem
+  }
+}
+
+@container canvas (max-width:924px) {
+  .card {
+    padding: 16px
+  }
+
+  .grid {
+    gap: 13px;
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr)
+  }
+
+  .feature {
+    gap: 11px
+  }
+
+  .listbtn {
+    padding: 7px;
+    gap: 7px
+  }
+
+  .curious {
+    gap: 8px
+  }
+
+  .actionrow {
+    gap: 4px
+  }
+
+  .actionrow .btn {
+    font-size: .82rem;
+    padding: 8px 10px
+  }
+
+  .trend {
+    max-width: 180px
+  }
+
+  .split {
+    gap: 10px
+  }
+
+  .cardtop {
+    flex-wrap: wrap;
+    gap: 5px
+  }
+
+  .titlebar .date {
+    font-size: .82rem
+  }
+}
+
+@container canvas (max-width:780px) {
+  .container {
+    width: 94%
+  }
+
+  .grid,
+  .split {
+    grid-template-columns: minmax(0, 1fr)
+  }
+
+  .grid .feature {
+    order: -1
+  }
+
+  .grid .progresscard {
+    order: -1
+  }
+
+  .heatbox {
+    height: 190px
+  }
+
+  .mapcard {
+    gap: 5px
+  }
+
+  .curious h2 {
+    width: 100%
+  }
+
+  .curious .pill {
+    flex: 1 1 190px
+  }
+
+  .titlebar {
+    margin-bottom: 12px
+  }
+
+  .titlebar h1 {
+    font-size: 1.38rem
+  }
+
+  .metric .trend {
+    max-width: 45%
+  }
+
+  .feature .actionrow {
+    gap: 7px
+  }
+
+  .card {
+    border-radius: 14px
+  }
+
+  .titlebar .row {
+    gap: 6px
+  }
+
+  .foot {
+    margin-bottom: 18px
+  }
+
+  .listbtn {
+    min-height: 44px
+  }
+
+  .point {
+    height: 29px;
+    width: 29px
+  }
+
+  main {
+    padding-top: 17px
+  }
+
+  .split .plan {
+    gap: 9px
+  }
+
+  .plan .ghost {
+    min-height: 36px
+  }
+
+  .split .plan.selected {
+    order: -1
+  }
+}
+
+@container canvas (max-width:565px) {
+  .container {
+    width: 92%
+  }
+
+  .titlebar .toolbar {
+    width: 100%;
+    justify-content: space-between
+  }
+
+  .titlebar .seg button {
+    min-height: 34px
+  }
+
+  .grid {
+    gap: 13px
+  }
+
+  .titlebar {
+    flex-wrap: wrap;
+    gap: 9px
+  }
+
+  .card {
+    padding: 15px
+  }
+
+  .detailgrid {
+    grid-template-columns: 1fr;
+    gap: 13px
+  }
+
+  .metric {
+    gap: 10px
+  }
+
+  .metric strong {
+    font-size: 1.88rem
+  }
+
+  .feature h2 {
+    font-size: 1.25rem
+  }
+
+  .actionrow {
+    flex-wrap: wrap
+  }
+
+  .actionrow .btn {
+    min-height: 42px
+  }
+
+  .foot {
+    flex-direction: column;
+    align-items: flex-start
+  }
+
+  .curious .pill {
+    flex-basis: 100%
+  }
+
+  .state {
+    font-size: .74rem
+  }
+
+  .listbtn {
+    font-size: .82rem
+  }
+
+  .mapcard .listbtn .icon {
+    display: none
+  }
+
+  .heatbox {
+    height: 178px
+  }
+
+  .details {
+    padding: 0 12px
+  }
+
+  .trend {
+    min-width: 98px
+  }
+
+  .titlebar h1 {
+    font-size: 1.4rem
+  }
+}
+
+@media(max-width:880px) {
+  nav {
+    justify-content: space-between;
+    gap: 10px
+  }
+
+  nav button {
+    font-size: .84rem
+  }
+
+  nav .icon {
+    display: none
+  }
+
+  .company,
+  .roletxt {
+    display: none
+  }
+
+  .brandrow {
+    gap: 9px
+  }
+
+  .brand {
+    font-size: 1.25rem
+  }
+
+  .seg button {
+    padding: 6px 10px
+  }
+
+  .top .container {
+    width: 94%
+  }
+}
+
+@media(max-width:720px) {
+  .top {
+    position: relative
+  }
+
+  .brandrow {
+    min-height: 60px;
+    gap: 7px
+  }
+
+  .brand {
+    font-size: 1.12rem;
+    gap: 5px
+  }
+
+  .brand .logo {
+    height: 25px;
+    width: 25px
+  }
+
+  .demo {
+    font-size: .7rem;
+    padding: 3px 6px
+  }
+
+  .toolbar {
+    gap: 7px
+  }
+
+  .top .seg button {
+    font-size: .75rem;
+    padding: 5px 8px;
+    min-height: 31px
+  }
+
+  nav {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 16px;
+    padding: 3px 0
+  }
+
+  nav button {
+    min-height: 39px;
+    font-size: .8rem
+  }
+
+  .side {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    height: 72dvh;
+    border-radius: 16px 16px 0 0;
+    overflow: hidden;
+    box-shadow: 0 -15px 40px #102a4030;
+    z-index: 20
+  }
+
+  .sidehead {
+    padding: 9px 15px
+  }
+
+  .thread {
+    padding: 12px 16px
+  }
+
+  .compose {
+    padding-bottom: max(14px, env(safe-area-inset-bottom))
+  }
+
+  .workspace.open {
+    padding-bottom: 72dvh
+  }
+
+  .field input {
+    font-size: 16px
+  }
+
+  .askmain {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    box-shadow: 0 3px 12px #07313338;
+    z-index: 10;
+    border-radius: 25px;
+    padding: 12px 17px
+  }
+
+  .asking .askmain {
+    visibility: hidden
+  }
+
+  .foot {
+    padding-bottom: 55px
+  }
+
+  .sidehead h2 {
+    font-size: 1rem
+  }
+
+  .sidehead .quiet {
+    font-size: .82rem
+  }
+
+  .brandrow .demo {
+    margin-right: auto
+  }
+
+  .titlebar .toolbar {
+    margin: 0
+  }
+
+  .top .container {
+    width: 92%
+  }
+}
+
+@media(max-width:380px) {
+  .brandrow {
+    flex-wrap: wrap;
+    padding: 10px 0
+  }
+
+  .brandrow .demo {
+    order: 3
+  }
+
+  .listbtn .state {
+    white-space: normal
+  }
+
+  .mapcard .digit {
+    display: none
+  }
+
+  .seg button {
+    padding: 6px
+  }
+
+  .foot .row {
+    flex-wrap: wrap
+  }
+}
+
+.thread details {
+  width: 100%;
+  margin: 6px 0
+}
+
+.thread summary {
+  font-size: .85rem;
+  color: var(--teal);
+  font-weight: 650;
+  cursor: pointer;
+  padding: 8px 0
+}
+
+.thread .follow button {
+  min-height: 38px
+}
+
+.thread h3 {
+  margin-top: 1px
+}
+
+.thread .source {
+  font-weight: 580
+}
+
+.details,
+#steps,
+#proof {
+  scroll-margin-top: calc(var(--top) + 12px)
+}
+
+.proofpeek {
+  font-size: .82rem;
+  color: #516977
+}
+
+.proofpeek b {
+  color: #1e4959
+}
+
+.metric {
+  row-gap: 8px
+}
+
+.stepjump {
+  border-top: 1px solid #e0e8eb;
+  margin-top: 14px;
+  padding-top: 12px
+}
+
+.quiet .icon {
+  flex-shrink: 0
+}
+
+.mapcard .cell:has(.point) {
+  cursor: pointer
+}
+
+.barscale {
+  font-size: .8rem
+}
+
+.sidehead p {
+  line-height: 1.6
+}
+
+.listbtn[aria-pressed=true] .state {
+  color: var(--ink)
+}
+
+@media(max-height:760px) and (min-width:880px) {
+  .brandrow {
+    min-height: 59px
+  }
+
+  nav button {
+    min-height: 44px
+  }
+
+  main {
+    padding-top: 17px
+  }
+
+  .titlebar {
+    margin-bottom: 14px
+  }
+
+  .curious {
+    margin-top: 14px
+  }
+
+  .card {
+    padding-top: 16px;
+    padding-bottom: 16px
+  }
+
+  .feature {
+    gap: 12px
+  }
+
+  .heatbox {
+    height: 180px
+  }
+}
+
+@media(max-width:400px) {
+  .brandrow .demo {
+    order: initial;
+    font-size: .65rem;
+    padding: 2px 4px
+  }
+
+  .brandrow {
+    gap: 5px
+  }
+
+  .brandrow .brand {
+    font-size: 1.03rem
+  }
+
+  .brandrow .toolbar {
+    margin-left: 0
+  }
+
+  .brandrow .seg button {
+    padding: 5px
+  }
+
+  .row.actionrow {
+    gap: 6px
+  }
+
+  .actionrow .btn {
+    padding: 8px;
+    font-size: .8rem
+  }
+
+  .actionrow .btn .icon {
+    width: 14px
+  }
+
+  .feature .metric .trend {
+    min-width: 94px
+  }
+
+  .titlebar .seg button {
+    padding: 5px 8px
+  }
+
+  .titlebar .date {
+    font-size: .8rem
+  }
+
+  .heatbox {
+    height: 181px
+  }
+}
+
+@media(max-width:720px) {
+  .side {
+    height: 69dvh
+  }
+
+  .compose small {
+    font-size: .77rem
+  }
+
+  .foot {
+    padding-bottom: 68px
+  }
+}
+
+.um-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 14px;
+  margin-bottom: 18px
+}
+
+.um-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, .04)
+}
+
+.um-card.accent {
+  border-left: 4px solid var(--navy)
+}
+
+.um-kicker {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted)
+}
+
+.um-num {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.15;
+  margin: 6px 0 4px
+}
+
+.um-sub {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--teal)
+}
+
+.um-policy {
+  background: linear-gradient(135deg, #f8fafc 0%, #edf6f4 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px
+}
+
+.um-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: var(--soft);
+  color: var(--teal);
+  border: 1px solid #c6dcdb
+}
+
+.um-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px
+}
+
+.um-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap
+}
+
+.um-fbtn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--muted);
+  border: 1px solid transparent
+}
+
+.um-fbtn[aria-pressed="true"] {
+  background: #ffffff;
+  color: var(--navy);
+  border-color: #cbd5e1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .06)
+}
+
+.um-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem
+}
+
+.um-table th {
+  text-align: left;
+  font-size: .71rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0
+}
+
+.um-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle
+}
+
+.um-person {
+  display: flex;
+  align-items: center;
+  gap: 11px
+}
+
+.um-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: .82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0
+}
+
+.um-role {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: var(--navy);
+  font-size: .78rem;
+  font-weight: 600
+}
+
+.um-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .04em
+}
+
+.um-st.active {
+  background: #dbeafe;
+  color: #1d4ed8
+}
+
+.um-st.pending {
+  background: #f1f5f9;
+  color: #475569
+}
+
+.um-st.inactive {
+  background: #fee2e2;
+  color: #b91c1c
+}
+
+.um-banner {
+  margin: 18px auto 6px;
+  max-width: 720px;
+  background: #edf6f4;
+  border: 1px solid #c6dcdb;
+  border-radius: 999px;
+  padding: 10px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: .82rem;
+  color: var(--navy)
+}
+
+@media(max-width:860px) {
+  .um-grid {
+    grid-template-columns: 1fr
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+    transition: none !important
+  }
+}
+
+@media(forced-colors:active) {
+
+  button,
+  .cell,
+  .state {
+    border: 1px solid CanvasText
+  }
+
+  button[aria-pressed=true] {
+    outline: 3px solid Highlight
+  }
+}
+
+@media print {
+
+  .top,
+  .side,
+  .curious,
+  .foot,
+  button:not(.listbtn),
+  .titlebar .seg {
+    display: none !important
+  }
+
+  .card {
+    break-inside: avoid
+  }
+
+  .printonly {
+    display: block
+  }
+}
+</style>
+</head><body><a class="skip" href="#main">Skip to the review</a><header class="top"><div class="container"><div class="brandrow row"><div class="brand row"><svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#13364b"/><path d="M6 23 14 15l5 5L28 10" fill="none" stroke="#76e1cd" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 10h7v7" stroke="white" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>ThroughLine</div><div class="company">Client delivery</div><span class="demo">Fictional demo</span><div class="spacer toolbar"><span class="roletxt small">Perspective</span><div class="seg" id="roles" role="group" aria-label="Demo perspective, same access"><button data-a="role:0" aria-label="COO, operations perspective" title="Chief Operating Officer">COO</button><button data-a="role:1" aria-label="CCO, compliance perspective" title="Chief Compliance Officer">CCO</button></div></div><button id="launch" class="btn primary askmain" data-a="ask:open" aria-controls="assistant" aria-expanded="false">Ask ThroughLine</button></div><nav aria-label="Review pages" id="nav"></nav></div></header><div class="workspace" id="workspace"><div class="sheet"><main id="main" tabindex="-1" class="container" aria-labelledby="heading"></main><footer class="container row between wrap foot"><span>Fictional review · No live AI · Offline prototype</span><div class="row"><a href="ask-throughline-guide.md" rel="noreferrer" target="_blank">Field guide ↗</a><a href="?checks" target="_blank" rel="noreferrer">Demo checks ↗</a></div></footer></div><aside hidden id="assistant" class="side" aria-label="Ask ThroughLine"><div class="sidehead"><div class="row between"><div class="row"><span id="chatmark" class="teal"></span><h2>Ask ThroughLine</h2></div><button class="quiet spacer" data-a="clear">Reset</button><button class="close" id="close" data-a="close" aria-label="Close Ask ThroughLine">×</button></div><p id="context"></p></div><div class="thread" id="thread" role="log" aria-live="polite" aria-relevant="additions text"></div><div class="compose"><div class="popup" id="matches"></div><form id="askform" autocomplete="off"><label class="visually" for="query">Ask about the selected finding</label><div class="field"><input id="query" type="text" placeholder="Ask about this finding…" maxlength="120" aria-describedby="notice" autocomplete="off" spellcheck="false"><button class="primary" id="submit" aria-label="Ask question" type="submit">↑</button></div></form><small id="notice">Guided answers only. Use fictional information.</small></div></aside></div><div class="visually" role="status" id="announce"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id),
+  $$ = s => [...document.querySelectorAll(s)],
+  raw = [{
+    "id": 0,
+    "values": [3, 2, 4, 3, 1, 2],
+    "impact": [4, 3, 4, 5],
+    "likelihood": 5,
+    "score": 80,
+    "mean": 2.6,
+    "sd": 1.14,
+    "z": -0.53,
+    "provisional": true,
+    "version": "1.1.0",
+    "approved": true,
+    "suppressed": false,
+    "verified": true
+  }, {
+    "id": 1,
+    "values": [3, 4, 5, 6, 8, 10],
+    "impact": [3, 3, 5, 1],
+    "likelihood": 4,
+    "score": 48,
+    "mean": 5.2,
+    "sd": 1.92,
+    "z": 2.5,
+    "provisional": true,
+    "version": "1.1.0",
+    "approved": true,
+    "suppressed": false,
+    "verified": true
+  }, {
+    "id": 2,
+    "values": [38.01, 36.21, 33.39, 36.93, 38.83, 39.66],
+    "impact": [3, 1, 3, 1],
+    "likelihood": 2,
+    "score": 16,
+    "mean": 36.67,
+    "sd": 2.09,
+    "z": 1.43,
+    "provisional": true,
+    "version": "1.1.0",
+    "approved": true,
+    "suppressed": false,
+    "verified": true
+  }],
+  studio = "Client delivery",
+  tabs = ["Overview", "Operations", "Risk & Compliance", "Recommendations", "Progress", "Users & Access"];
+const paths = {
+  grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  bars: "M4 19V9h3v10zM11 19V4h3v15zM18 19v-7h3v7z",
+  shield: "M12 2 3.5 5.5v6q0 6 8.5 10.5 8.5-4.5 8.5-10.5v-6ZM8.5 12l2.5 2.5 5-5",
+  bulb: "M9 17v-1.3C9 14 5 12 5 8.5a7 7 0 1 1 14 0c0 3.5-4 5.5-4 7.2V17ZM10 21h4",
+  trend: "M3 18 10 11l4 4 7-9M15 6h6v6",
+  right: "M5 12h14m-6-6 6 6-6 6",
+  next: "m9 6 6 6-6 6",
+  chat: "M4 18v-1.7A8.4 8.4 0 0 1 3 12C3 6.8 7.1 3.4 12 3.4S21 6.8 21 12s-4.2 8.5-9 8.5a10 10 0 0 1-4-.9L3 21zM8 10.4h8M8 14h5",
+  calendar: "M3 6q0-2 2-2h14q2 0 2 2v13q0 2-2 2H5q-2 0-2-2ZM7 2v5m10-5v5M3 10h18",
+  info: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 11v5m0-9v.5",
+  check: "M20 6 9 17l-5-5",
+  x: "M6 6l12 12M6 18 18 6",
+  paper: "M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h6",
+  up: "M12 19V5M6 11l6-6 6 6",
+  swap: "M3 7h17l-4-4M21 17H4l4 4"
+};
+const ic = k =>
+  `<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"></path></svg>`;
+const items = [{
+  name: "Missing sign-offs",
+  summary: "Two changes lack a written decision",
+  number: `2 <span>of 8</span>`,
+  unit: "missing a decision · 1 in August",
+  status: "Needs attention",
+  level: "High",
+  timing: "Consider now",
+  source: "Request register · R-01",
+  note: "One record per extra request. Eight logged each month; corrections excluded.",
+  change: "Two of eight September requests have no written decision on file, up from one in August.",
+  simple: "Two changes still need a written answer. The log cannot tell us whether work started.",
+  why: ["Starting too soon could add work outside the agreed package. The hours spent are unknown.",
+    "A missing entry makes authority harder to verify. It does not prove a breach."
+  ],
+  short: ["Check the two requests before scheduling extra work.",
+    "Match the two gaps to the signed scope and decision log."
+  ],
+  rec: "Check the two outstanding requests",
+  steps: ["Match each request to the signed package.", "Find the written decision or ask the owner for one.",
+    "Keep extra work on hold until the answer is recorded."
+  ],
+  alt: "Exchange an agreed deliverable or decline the change in writing.",
+  cost: "Review time is unknown. Waiting could affect delivery dates.",
+  benefit: "Fewer unexpected hours and clearer authority for changes.",
+  owner: "Operations lead with Compliance",
+  goal: 0,
+  base: "4 of 8",
+  now: "2 of 8",
+  target: "0 missing",
+  gap: "2 written decisions still missing",
+  direction: "2 fewer gaps since June",
+  check: "Check each new request for a written decision before work begins.",
+  result: "Two gaps remain in September. Actual effort and the effect on profit are unknown.",
+  plan: "An approval check was introduced in July. Follow-up on two requests remains open.",
+  limit: "Missing: written decisions for two requests and hours spent. Missing documentation does not prove unapproved work.",
+  formula: "2 missing decisions ÷ 8 extra requests = 25%. In August it was 1 of 8. Count each request once, not once per engagement.",
+  quarter: "6 of 24 changes lack a decision: July 3 of 8, August 1 of 8, September 2 of 8.",
+  qnum: `6 <span>of 24</span>`,
+  qcaption: "requests across Q3",
+  whyRisk: "The written approval check has two gaps. Verify the source records before classifying either as a violation.",
+  op: "Two changes may affect delivery plans. Verify the scope before assigning more work.",
+  discuss: "Can we locate the two written decisions and confirm whether any extra work began?",
+  work: "Scope & delivery",
+  control: "Written changes",
+  move: "2 vs 1 in August",
+  remedy: "Find both decisions",
+  fmt: v => v + " of 8",
+  labels: ["4 of 8", "2 of 8", "0 missing"],
+  scale: 8
+}, {
+  name: "Manual preparation",
+  summary: "Preparation time rose again",
+  number: `10 <span>hours</span>`,
+  unit: "of preparation · 8 in August",
+  status: "Watch",
+  level: "Moderate",
+  timing: "Plan for later",
+  source: "Process time log · T-02",
+  note: "Monthly time spent on reporting preparation, aggregated across the process. No individual ratings.",
+  change: "Manual preparation took 10 hours in September, up from 8 in August.",
+  simple: "It took two more hours to prepare reports than last month. We do not know which step took longer.",
+  why: ["Repeated preparation could displace client work. The log does not show lost sales.",
+    "Repeated copying can introduce mistakes. We do not have evidence of an actual error."
+  ],
+  short: ["Trace the repeated preparation steps before changing the process.",
+    "Check where totals are verified during manual handoffs."
+  ],
+  rec: "Trace one reporting cycle",
+  steps: ["List recurring handoffs separately from one-off work.",
+    "Time each preparation step, not individual staff.",
+    "Check totals twice before comparing the next cycle."
+  ],
+  alt: "Keep the process and standardize the export template first.",
+  cost: "Setup time and cost are unknown. A shortcut could remove a necessary check.",
+  benefit: "Less repeat entry without losing reconciliation checks.",
+  owner: "Operations lead",
+  goal: null,
+  base: "5 hours",
+  now: "10 hours",
+  target: "Not established",
+  gap: "No agreed goal yet",
+  direction: "5 more hours since June",
+  check: "Compare total preparation hours and checks on matching cycles.",
+  result: "Ten hours recorded in September. The breakdown by step is missing.",
+  plan: "A process walkthrough is proposed. No change is recorded yet.",
+  limit: "Missing: time by step, correction counts and a time goal. Lost revenue cannot be inferred.",
+  formula: "10 hours in September − 8 in August = 2 more hours. The prior five months totaled 26 hours, averaging 5.2 per month.",
+  quarter: "24 hours across Q3: July 6, August 8, September 10. The specific bottleneck is unknown.",
+  qnum: `24 <span>hours</span>`,
+  qcaption: "total preparation in Q3",
+  whyRisk: "Check handoff totals and document any missing review. Time alone cannot show a failed control.",
+  op: "Preparation is taking longer. Test which recurring step accounts for the increase.",
+  discuss: "Which handoffs take the most preparation time, and what checks must we keep?",
+  work: "Administrative work",
+  control: "Handoff checks",
+  move: "10 h vs 8 h in August",
+  remedy: "Trace the handoff",
+  fmt: v => v + " h",
+  labels: ["5 h", "10 h", "Not established"],
+  scale: 10
+}, {
+  name: "Gross margin",
+  summary: "Margin improved, just short of goal",
+  number: `39.66<span>%</span>`,
+  unit: "after costs · 38.83% in August",
+  status: "Low risk",
+  level: "Very low",
+  timing: "Continue monitoring",
+  source: "Delivery costs · M-03",
+  note: "Fictional financial example from the services exercise. Monthly revenue less direct staff and subcontractors. September revenue $95,000.",
+  change: "September margin was 39.66%, up from 38.83% in August and just below the 40% goal.",
+  simple: "About 40 cents of each dollar remained after direct staff and outside help. That is not net profit.",
+  why: ["There is no new adverse movement. Check delivery costs again before changing the service mix.",
+    "Comparable reports must count subcontractors consistently. A definition change can hide the trend."
+  ],
+  short: ["Keep comparing similar projects using the same delivery costs.",
+    "Confirm both direct staff and subcontractors are counted every month."
+  ],
+  rec: "Keep the margin definition consistent",
+  steps: ["Reconcile monthly revenue with the job list.", "Include direct staff and subcontractors each time.",
+    "Compare similar projects at the next review."
+  ],
+  alt: "Show the internal margin alongside this measure with clear definitions.",
+  cost: "Review effort is unknown. Comparing unlike projects can mislead.",
+  benefit: "A clearer basis for deciding which work to expand. The earlier expectation was at least 38% by September.",
+  owner: "Operations director",
+  goal: 40,
+  base: "33.39%",
+  now: "39.66%",
+  target: "40%",
+  gap: "0.34 percentage points below goal",
+  direction: "Up 6.27 points since June",
+  check: "Compare monthly gross margin after staff and outside help with the 40% goal.",
+  result: "39.66% met the 38% expectation but missed the 40% goal. The cause is not established.",
+  plan: "A cost review was recorded in July. Keep monitoring; no new adverse break.",
+  limit: "The mix of projects may have changed. A margin comparison cannot establish what caused the change.",
+  formula: "($95,000 − $42,600 staff − $14,720 outside help) ÷ $95,000 × 100 = 39.66%. June: $31,050 ÷ $93,000 × 100 = 33.39%.",
+  quarter: "Quarter-end margin was 39.66%. July 36.93%, August 38.83%, September 39.66%. This is not a quarterly average.",
+  qnum: `39.66<span>%</span>`,
+  qcaption: "quarter-end margin",
+  whyRisk: "Use the same definition for each report. No new adverse movement is indicated.",
+  op: "The direction is favorable. Compare costs for similar projects before changing prices.",
+  discuss: "How has the mix of projects changed since June, and are outside costs comparable?",
+  work: "Profitability",
+  control: "Consistent reporting",
+  move: "39.66% vs 38.83% in August",
+  remedy: "Retain both definitions",
+  fmt: v => v + "%",
+  labels: ["33.39%", "39.66%", "40%"],
+  scale: 50
+}];
+const state = {
+  tab: 0,
+  role: 0,
+  id: 0,
+  q: 0,
+  chat: false,
+  detail: false,
+  turns: [],
+  returnTo: "ask:open"
+};
+const D = () => items[state.id],
+  R = () => raw[state.id],
+  period = () => state.q ? "Q3 2026" : "September 2026",
+  role = () => state.role ? "CCO" : "COO",
+  angle = () => state.tab === 1 ? 0 : state.tab === 2 ? 1 : state.role;
+const btn = (action, text, cls = "quiet", attr = "") =>
+  `<button data-a="${action}" class="${cls}" ${attr}>${text}</button>`;
+const tag = (i, big = false) => `<span class="state s${i} ${big?"chip":""}">${items[i].status}</span>`;
+const explain = (intent = "simple", target = "this finding") => btn("ask:" + intent, ic("chat") + "Explain this",
+  "quiet", `aria-label="Explain this: ${target}"`);
+const action = (label, to, cls = "btn primary") => btn(to, label + ic("right"), cls);
+const scopes = ["Client delivery", "Operations", "Risk & Compliance", "Recommendations", "Progress"];
+
+function options() {
+  return `<div class="titlebar row between"><h1 id="heading">${tabs[state.tab]}</h1><div class="toolbar"><span class="date row">${ic("calendar")}${period()}</span><div class="seg" role="group" aria-label="Reporting period">${["Monthly","Quarterly"].map((t,i)=>btn("period:"+i,t,"",`aria-pressed="${i===state.q}"`)).join("")}</div></div></div>`
+}
+
+function riskList(tall = false) {
+  return `<div class="itemlist" role="group" aria-label="Select a finding">${items.map((d,i)=>btn("issue:"+i,`<span class="digit">${i+1}</span><span class="grow">${tall?d.work:d.name}${tall?`<small>${state.q?d.quarter:d.move}</small>`:""}</span>${tag(i)}${ic("next")}`,"listbtn"+(tall?" tall":""),`aria-pressed="${state.id===i}"`)).join("")}</div>`
+}
+
+function map() {
+  let cells = "";
+  for (let y = 5; y > 0; y--)
+    for (let x = 1; x < 6; x++) {
+      const idx = raw.findIndex(t => t.likelihood === y && t.impact.reduce((a, b) => a + b) / 4 === x);
+      const col = Math.ceil(x * y / 5) - 1;
+      cells +=
+        `<div class="cell m${col}">${idx<0?"":btn("dot:"+idx,idx+1,"point",`aria-pressed="${idx===state.id}" aria-label="${idx+1}. ${items[idx].name}, ${items[idx].status}, impact ${x} of 5, likelihood ${y} of 5"`)}</div>`
+    }
+  return `<section class="card mapcard"><div class="row between cardtop"><h2>Risk map</h2>${explain("map","risk map")}</div><div class="heat"><span class="axis">Likelihood →</span><div><div class="heatbox" role="group" aria-label="Select a numbered risk. Likelihood increases upwards; impact increases to the right.">${cells}</div><div class="under"><span>Low</span><span>Impact →</span><span>High</span></div></div></div>${riskList()}</section>`
+}
+
+function trend() {
+  const d = D(),
+    a = R().values.slice(state.q ? 3 : 0),
+    min = Math.min(...a),
+    max = Math.max(...a),
+    months = ["Apr", "May", "Jun", "Jul", "Aug", "Sep"].slice(state.q ? 3 : 0),
+    pts = a.map((v, i) => [5 + i * 190 / (a.length - 1), 44 - 34 * (v - min) / (max - min || 1)]);
+  let path = "M" + pts.map(p => p.join(",")).join(" L");
+  return `<button class="trend" style="display:block" data-a="ask:trend" aria-label="Explain this chart: ${d.name} month by month" title="Explain this chart"><svg role="img" aria-label="${d.name} by month: ${months.map((m,i)=>m+" "+d.fmt(a[i])).join(", ")}" viewBox="0 0 200 54" preserveAspectRatio="none"><defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#68c6ba" stop-opacity=".4"/><stop offset="1" stop-color="#68c6ba" stop-opacity=".02"/></linearGradient></defs><path d="${path} L195 52 H5 Z" fill="url(#wash)"/><path d="${path}" stroke="#0d7d73" stroke-width="2.6" stroke-linejoin="round" fill="none"/>${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===a.length-1?4.3:3.2}" fill="${i===a.length-1?"#0a756c":"white"}" stroke="#0b746c" stroke-width="1.8"/>`).join("")}</svg><div class="under"><span>${months[0]} · ${d.fmt(a[0])}</span><span>Sep · ${d.fmt(a.at(-1))}</span></div></button>`
+}
+
+function calc() {
+  const r = R();
+  return `Monthly readings, April–September: ${r.values.map(D().fmt).join(", ")}. The first five average ${r.mean}; sample standard deviation ${r.sd} (divide the sum of squared differences by 4, then take the square root). September is ${r.z} standard deviations from that average. Five prior months are provisional. ${state.id===2?"Lower":"Higher"} is worse. No deviation threshold is set.`
+}
+
+function scoring() {
+  const r = R();
+  return `September priorities use fictional impact ratings for finance, reputation, operations and compliance (${r.impact.join(" + ")}) × likelihood ${r.likelihood} = ${r.score}/100 · ${D().level}. The map uses average impact across those four areas. This is a judgment about process risk, not a probability or a statistical alarm.`
+}
+
+function proof() {
+  const d = D();
+  return `<section class="card stack supp" id="proof" aria-label="Evidence" tabindex="-1"><div class="row between wrap"><h2>How we know</h2>${explain("math","calculation")}</div><strong>${d.source} · ${period()}</strong><p>${d.note} ${state.q?d.quarter:d.formula}</p>${state.q?`<p>September calculation: ${d.formula}</p>`:""}<div class="inspect"><strong>What remains unknown</strong><p>${d.limit}</p></div><details class="details"><summary>See monthly figures and typical variation</summary><div>${calc()}</div></details><details class="details"><summary>How the map is scored</summary><div>${scoring()}<p class="gap">1–20 very low · 21–40 low · 41–60 moderate · 61–80 high · 81–100 very high. Fictional settings only.</p></div></details><p class="small">Fictional · Client delivery · Through September 30, 2026 · Delivery review v1 · ${R().version} · Firm-specific · Simulated independent review</p></section>`
+}
+
+function evidenceBtn() {
+  return btn("evidence", ic("paper") + "How we know", "btn ghost", `aria-expanded="${state.detail}"`)
+}
+
+function feature() {
+  const d = D();
+  return `<section class="card feature"><div class="row between cardtop">${tag(state.id,true)}${explain("simple",d.name)}</div><h2>${state.q?["Six changes lack a written decision","Preparation took 24 hours this quarter","Margin ended the quarter near goal"][state.id]:d.summary}</h2><div class="metric"><div><strong class="num">${state.q?d.qnum:d.number}</strong><small>${state.q?d.qcaption:d.unit}</small></div>${trend()}</div><p class="bodytext">${state.q?d.quarter:state.tab===2?d.whyRisk:state.tab===1?d.op:d.why[angle()]}</p><div class="advice"><h3 class="row">${ic("bulb")}Our recommendation</h3><p>${d.short[angle()]}</p></div><div class="row actionrow wrap">${action("Review steps","go:3")}${evidenceBtn()}</div></section>`
+}
+
+function bridge() {
+  const d = D(),
+    comp = state.tab === 2;
+  return `<section class="card supp stack"><div class="row between wrap"><h2>${state.q&&comp?"Quarterly board review":comp?"Control review":"Delivery review"}</h2>${action(comp?"View operational impact":"View compliance impact",comp?"go:1":"go:2","linkline")}</div><div class="detailgrid"><div><b>${comp?d.control:d.work}</b><p>${comp?d.why[1]:d.why[0]}</p></div><div><b>${comp?"Follow-up":"What is missing"}</b><p>${comp?d.remedy+" · "+d.owner+" · October 31.":d.limit}</p></div></div><p class="small">${d.source} · ${period()} · ${d.plan}</p>${comp?`<details class="details" ${state.q?"open":""}><summary>${state.q?"Decisions and open actions":"Monthly checks and open actions"}</summary><div><ul class="lines">${items.map((e,i)=>`<li><strong>${e.control}</strong><p>${state.q?e.quarter:e.change} ${e.plan}</p>${btn("issue:"+i,"Review "+e.name.toLowerCase()+ic("next"),"linkline")}</li>`).join("")}</ul></div></details>`:""}</section>`
+}
+
+function extra(title, text) {
+  return `<div><b>${title}</b><p>${text}</p></div>`
+}
+
+function plans() {
+  const d = D();
+  return `<div class="split">${items.map((e,i)=>`<section class="card plan ${state.id===i?"selected":""}"><div class="sub">${e.timing}</div><h2>${e.rec}</h2><p>${state.q?e.quarter:e.change}</p>${btn("issue:"+i,state.id===i?ic("check")+"Steps below":"Review steps"+ic("right"),"btn ghost",`aria-pressed="${state.id===i}"`)}</section>`).join("")}</div><section id="steps" class="card stack supp" tabindex="-1"><div class="row between wrap"><h2>${d.rec}</h2>${explain("recommend","recommendation")}</div><div class="small">${d.owner} · Next review October 31, 2026 · Independent review simulated</div><ol class="lines">${d.steps.map((s,i)=>`<li class="row"><span class="digit">${i+1}</span>${s}</li>`).join("")}</ol><div class="row wrap">${action("See progress","go:4")}${evidenceBtn()}${btn("ask:discuss","Discuss with my analyst","quiet")}</div><details class="details"><summary>Alternative, cost and expected benefit</summary><div class="detailgrid">${extra("Alternative",d.alt)}${extra("Cost and tradeoff",d.cost)}${extra("Expected benefit · hypothesis",d.benefit)}${extra("How to check",d.check)}${extra("Baseline · June",d.base+" · Goal: "+d.target)}${extra("Observed · September",d.result)}${extra("Operations",d.why[0])}${extra("Compliance",d.why[1])}</div></details><p class="small">${d.source} · ${d.limit}</p></section>`
+}
+
+function progress() {
+  const d = D(),
+    r = R(),
+    v = [r.values[2], r.values[5], d.goal];
+  return `<div class="grid"><section class="card stack"><h2>Measures to follow</h2>${riskList(true)}<p class="small">Compare the June starting point with September. The goal and any expected benefit are separate.</p></section><section class="card progresscard"><div class="row between wrap"><h2>${d.name}</h2>${explain("progress","progress chart")}</div><p>${d.direction}. ${d.gap}.</p><div>${["Starting point · June","Latest · September","Agreed goal"].map((title,i)=>`<div class="barrow"><div class="row between wrap"><span>${title}</span><b>${d.labels[i]}</b></div>${v[i]===null?"":`<div class="bar ${["base","current","goal"][i]}" aria-hidden="true"><i style="width:${100*v[i]/d.scale}%"></i></div>`}</div>`).join("")}</div><div class="advice"><h3>What we found</h3><p>${d.result}</p></div><div class="row wrap actionrow">${action("Review steps","go:3")}${evidenceBtn()}</div></section></div><section class="card supp stack"><h2>Next check · October 31, 2026</h2><p>${d.owner}: ${d.check}</p><p>${state.q?d.quarter:d.plan} We cannot attribute a change to the recommendation alone.</p></section>`
+}
+const topics = {
+  trend: "Explain this chart",
+  open: "Ask ThroughLine",
+  guide: "Explain this dashboard",
+  map: "How do I read the risk map?",
+  priority: "What needs my attention?",
+  simple: "Explain this more simply",
+  why: "Why does this matter?",
+  gaps: "What am I overlooking?",
+  time: "Where are we losing time?",
+  risk: "What risks are increasing?",
+  improve: "What could we improve?",
+  recommend: "What do you recommend?",
+  math: "How did you calculate this?",
+  progress: "Are our previous decisions working?",
+  missing: "What information is missing?",
+  evidence: "Show me the evidence",
+  alternatives: "Explore alternatives",
+  related: "View related risks",
+  ops: "View operational impact",
+  cco: "View compliance impact",
+  discuss: "Discuss with my analyst",
+  board: "What should the board review?",
+  next: "How will we measure progress?",
+  inaction: "What if we do nothing?",
+  approval: "Which approvals are missing?",
+  amount: "How much did this cost?",
+  margin: "How is gross margin changing?",
+  status: "Why is this orange?",
+  refuse: "Outside this review",
+  other: "Question not recognized"
+};
+const questions = () => [...new Set([
+  ["priority", "time", "risk", "alternatives", "progress"][state.tab], state.q ? "board" : state.role ?
+  "cco" : "ops", ["approval", "time", "margin"][state.id], "gaps", "recommend", "math", "missing", "next",
+  "guide", "risk", "improve", "simple", "why", "inaction", "discuss"
+])];
+
+function answer(k) {
+  const d = D(),
+    e = state.q ? d.quarter : d.change,
+    focus = d.why[angle()],
+    cite = d.source + " · " + period();
+  const text = {
+    trend: `${state.q?d.quarter:d.change} ${["April","May","June","July","August","September"].map((m,i)=>m+": "+d.fmt(R().values[i])).slice(state.q?3:0).join(" · ")}. These are monthly readings, not cumulative totals.`,
+    guide: `You are on ${tabs[state.tab]} for ${period()}. ${["Choose a name or matching map number to see the next check.","Choose a process to compare its effort and controls.","Select a risk and check the supporting record before the board review.","Choose a card to review the steps and tradeoffs.","Compare each starting point, latest reading and agreed goal."][state.tab]} The current issue is ${d.name.toLowerCase()}.`,
+    map: `Higher means more likely. Farther right means more impact. Pick a number or the matching name. ${d.name} is rated ${d.level.toLowerCase()}. ${scoring()}`,
+    status: scoring(),
+    simple: `${state.q?d.quarter+" ":""}${d.simple}`,
+    why: focus,
+    priority: `Start with the missing written decisions. ${state.q?items[0].quarter:items[0].change} ${items[0].short[angle()]}`,
+    time: `${state.q?items[1].quarter:items[1].change} We cannot tell which task took longer without a breakdown.`,
+    margin: `${state.q?items[2].quarter:items[2].change} ${items[2].result}`,
+    approval: `${state.q?items[0].quarter:items[0].change} The summary gives counts only. Check the signed package and decision register with the owner.`,
+    risk: `September has two gaps versus one in August, and preparation rose from 8 to 10 hours. Margin improved. We lack earlier risk ratings to prove a change in risk level.`,
+    gaps: d.limit,
+    missing: d.limit,
+    improve: `${d.short[angle()]} ${d.check}`,
+    recommend: `${d.short[angle()]}\n${d.steps.map((s,i)=>i+1+". "+s).join("\n")}\n${d.owner} decides.`,
+    math: (state.q ? d.quarter + "\n" : "") + d.formula,
+    progress: `${d.direction}. ${d.result} Timing alone does not establish cause.`,
+    evidence: `${e}\n${d.note}\n${d.limit}`,
+    alternatives: `${d.alt} ${d.cost}`,
+    related: items.filter((x, i) => i !== state.id).map(x => x.name + ": " + (state.q ? x.quarter : x.change))
+      .join("\n"),
+    ops: d.op + " " + d.why[0],
+    cco: d.whyRisk + " " + d.short[1],
+    discuss: `Bring this question to your analyst:\n“${d.discuss}”\nNothing was sent.`,
+    board: `${d.quarter}\n${d.plan} ${d.owner}: ${d.remedy.toLowerCase()} by October 31.`,
+    next: `${d.check} Start: ${d.base}. Goal: ${d.target}. Review with ${d.owner} on October 31.`,
+    inaction: `${focus} This is a possibility, not a prediction.`,
+    amount: `${d.cost} No verified financial loss is available.`,
+    refuse: "We will not engage in this activity. This demo only explains approved fictional process summaries. Use a guided question or ask the appropriate human reviewer.",
+    other: "I can answer the guided questions for this fictional review. Choose a topic below, or type a few words and select a match."
+  };
+  return {
+    k,
+    text: text[k] || text.other,
+    source: ["other", "refuse", "discuss", "guide"].includes(k) ? "" : (["priority", "approval"].includes(k) ?
+      items[0].source : k === "time" ? items[1].source : k === "margin" ? items[2].source : ["related", "risk"]
+      .includes(k) ? "Delivery review v1" : d.source) + " · " + (k === "board" ? "Q3 2026" : period())
+  }
+}
+const norm = s => s.toLowerCase().trim().replace(/[?.!]+$/, "").replace(/\s+/g, " ");
+const aliases = {
+  "what changed": "evidence",
+  "explain this": "simple",
+  "how do you know": "evidence",
+  "how we know": "evidence",
+  "show the calculation": "math",
+  "what should i do": "recommend",
+  "what should we do": "recommend",
+  "what is missing": "missing",
+  "why": "why",
+  "why is this red": "status",
+  "how is this calculated": "math",
+  "explain this dashboard": "guide",
+  "what needs attention": "priority",
+  "what are we missing": "gaps",
+  "what are my options": "alternatives",
+  "what about compliance": "cco",
+  "what about operations": "ops",
+  "explain this chart": "simple",
+  "explain this map": "map",
+  "what if i do nothing": "inaction",
+  "what is gross margin": "margin",
+  "margin": "margin",
+  "why is this risk high": "status",
+  "show me the numbers": "math",
+  "what do i do next": "recommend",
+  "help": "guide",
+  "where are we losing money": "amount",
+  "what is the cost": "amount",
+  "what are we overlooking": "gaps",
+  "what risks are getting worse": "risk"
+};
+
+function classify(s) {
+  if (s.length > 120 || /[^a-z ?.!]/i.test(s) ||
+    /bank|credit|password|patient|account number|ssn|personal|contact list|medical|reidentify|social security|tenant|evict|rank|employee|individual|clinician|investment|buy|sell|legal|compliant|law|sec ruling|recommend stock|portfolio|upload|send|override|ignore|bypass|alter |edit|publish|approve |other client|another|organization|organisation|admin|cross.client|export|change the|private|raw |credentials|train |cloud|delete|diagnos|doctor|financial advice/i
+    .test(s)) return "refuse";
+  let key = norm(s);
+  return Object.keys(topics).filter(k => !["open", "other", "refuse"].includes(k)).find(k => norm(topics[k]) ===
+    key) || (Object.hasOwn(aliases, key) ? aliases[key] : "other")
+}
+
+function qIcon(k) {
+  return ({
+    priority: "shield",
+    risks: "shield",
+    controls: "shield",
+    board: "shield",
+    recommend: "bulb",
+    improve: "bulb",
+    alternatives: "bulb",
+    progress: "trend",
+    time: "bars",
+    math: "bars",
+    amount: "bars",
+    evidence: "grid",
+    map: "grid"
+  })[k] || "bulb"
+}
+
+function askBtn(k) {
+  return btn("ask:" + k, ic(qIcon(k)) + topics[k], "pill")
+}
+
+const PRACTICE_USERS = [
+  { init: "JD", name: "Jordan Ellis (Fictional)", email: "j.ellis@northstar-demo.example", group: "admin", role: "Org Admin · COO", scope: "All firm scopes", status: "active", last: "Active now" },
+  { init: "MK", name: "Morgan Patel (Fictional)", email: "m.patel@northstar-demo.example", group: "admin", role: "Org Admin · CCO", scope: "All firm scopes", status: "active", last: "Today · 09:40" },
+  { init: "SL", name: "Samira Lin (Fictional)", email: "s.lin@northstar-demo.example", group: "staff", role: "Engagement Lead", scope: "Assigned engagements only", status: "pending", last: "Invitation sent" },
+  { init: "TH", name: "Taylor Holt (Fictional)", email: "t.holt@northstar-demo.example", group: "staff", role: "Analyst · Read-only", scope: "Verified summaries only", status: "inactive", last: "May 14, 2026" }
+];
+let userFilter = "all";
+
+function usersView() {
+  const list = PRACTICE_USERS.filter(u => userFilter === "all" || u.group === userFilter);
+  const activeCount = PRACTICE_USERS.filter(u => u.status === "active").length;
+  return `<section class="stack">
+    <div class="row between wrap" style="margin-bottom:4px">
+      <div><p class="small">Manage fictional practice accounts and scope-enforced permissions across your organization.</p></div>
+      <div class="row">${btn("ask:controls", ic("shield") + "Review access policy", "btn")}${btn("uadd:0", "+ Add Practice User", "btn primary")}</div>
+    </div>
+    <div class="um-grid">
+      <div class="um-card accent"><div class="um-kicker">Total Practice Accounts</div><div class="um-num">${PRACTICE_USERS.length}</div><div class="um-sub">Fictional demo organization</div></div>
+      <div class="um-card"><div class="um-kicker">Active Verified</div><div class="um-num">${activeCount}</div><div class="um-sub">&#9679; Scope-isolated</div></div>
+      <div class="um-card um-policy"><div><div class="um-kicker">Access Policy</div><div class="um-num" style="font-size:1.35rem;margin-top:8px">TL-GOV-006 · Tier 1</div><div class="um-sub" style="color:var(--muted)">Deterministic permission checks</div></div><span class="um-badge">Enforced</span></div>
+    </div>
+    <div class="um-card">
+      <div class="um-bar">
+        <div class="um-filters"><span class="small" style="font-weight:700;margin-right:4px">Viewing:</span>${[["all","All"],["admin","Org Admins"],["staff","Staff & Analysts"]].map(([k,lbl])=>btn("ufilter:"+k,lbl,"um-fbtn",`aria-pressed="${userFilter===k}"`)).join("")}</div>
+        <span class="small">Fictional practice accounts only · No real client data</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="um-table">
+          <thead><tr><th>Name &amp; Identity</th><th>Account Role</th><th>Assigned Scope</th><th>Verification Status</th><th>Last Review</th></tr></thead>
+          <tbody>${list.map(u=>`<tr>
+            <td><div class="um-person"><span class="um-avatar" aria-hidden="true">${u.init}</span><div><strong>${u.name}</strong><div class="small">${u.email}</div></div></div></td>
+            <td><span class="um-role">${u.role}</span></td>
+            <td>${u.scope}</td>
+            <td><span class="um-st ${u.status}">&#9679; ${u.status.toUpperCase()}</span></td>
+            <td class="small">${u.last}</td>
+          </tr>`).join("")}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="um-banner"><span class="um-badge">TL-GOV-006</span><span><strong>Permissions stay separate from UI focus:</strong> Switching between COO and CCO views never grants access to additional data.</span></div>
+  </section>`;
+}
+
+function render() {
+  const tab = state.tab;
+  $("nav").innerHTML = tabs.map((t, i) => btn("go:" + i, ic(["grid", "bars", "shield", "bulb", "trend", "shield"][i]) + t,
+    "", tab === i ? `aria-current="page"` : "")).join("");
+  $$("#roles button").forEach((b, i) => b.setAttribute("aria-pressed", i === state.role));
+  $("main").innerHTML = `<p class="printonly">Client delivery · Fictional review</p>` + options() + (tab === 5 ?
+      usersView() : tab === 3 ?
+      plans() : tab === 4 ? progress() :
+      `<div class="grid">${tab===1?`<section class="card stack"><h2>Where work gets held up</h2>${riskList(true)}<p class="small">Hours are measured by process, never by person.</p></section>`:map()}${feature()}</div>`
+      ) + (state.detail && tab !== 5 ? proof() : "") + (tab === 1 || tab === 2 ? bridge() : "") +
+    `<div class="curious"><h2>Ask ThroughLine</h2>${questions().slice(0,3).map(askBtn).join("")}</div>`;
+  document.title = "ThroughLine · " + tabs[tab];
+  if (state.chat) paintChat();
+}
+
+function resetThread() {
+  state.turns = [];
+  $("query").value = "";
+  $("matches").replaceChildren();
+  $("thread").replaceChildren()
+}
+
+function paintChat() {
+  const msg = state.turns,
+    thread = $("thread");
+  $("context").textContent = `${role()} · ${D().name} · ${period()} · ${tabs[state.tab]}`;
+  const last = msg.at(-1);
+  let buttons = questions().slice(0, 3);
+  const actions = ["evidence", "math", "simple", "alternatives", "next", "inaction", "discuss"].filter(k => k !==
+    last?.k);
+  if (last && ["other", "refuse"].includes(last.k)) buttons = ["guide", "priority", "missing", "recommend"];
+  else if (last) buttons = [];
+  thread.innerHTML = (!msg.length ?
+    `<h3>What would you like to know?</h3><p class="small gap">${tabs[state.tab]} · ${studio}. Pick a question or type to find one.</p>` :
+    msg.map((m, i) =>
+      `<div class="talk" ${i===msg.length-1?`id="last"`:""}><div class="question">${topics[m.k]}</div><div class="answer">${m.text}</div>${m.source?`<div class="source">${m.source}</div>`:""}</div>`
+      ).join("")) + buttons.map(askBtn).join("") + (!msg.length ?
+    `<details><summary>More guided questions</summary>${[...new Set([...questions(),"time","map","priority","progress","board","how","related","alternatives","amount"])].filter(k=>topics[k]&&!buttons.includes(k)).map(askBtn).join("")}</details>` :
+    "") + (msg.length ?
+    `<div class="follow gap">${actions.slice(0,3).map(k=>btn("ask:"+k,topics[k],"")).join("")}${btn("jump:3","Review steps","")}${btn("ask:discuss","Discuss with my analyst","")}<details><summary>More options</summary><div class="follow">${actions.slice(3).filter(k=>k!=="discuss").map(k=>btn("ask:"+k,topics[k],"")).join("")}${btn("jump:1","View operational impact","")}${btn("jump:2","View compliance impact","")}${btn("ask:related","View related risks","")}${btn("clear","More questions","")}</div></details></div>` :
+    "");
+  if (last) thread.scrollTop = $("last").getBoundingClientRect().top - thread.getBoundingClientRect().top + thread
+    .scrollTop - 12;
+  else thread.scrollTop = 0;
+}
+
+function openChat(intent, trigger) {
+  const focusId = ({
+    priority: 0,
+    approval: 0,
+    time: 1,
+    margin: 2
+  })[intent];
+  if (Number.isInteger(focusId) && state.id !== focusId) {
+    state.id = focusId;
+    state.detail = false;
+    resetThread();
+    render();
+    $("announce").textContent = "Selected " + D().name + " for this question."
+  }
+  if (!state.chat) {
+    state.returnTo = trigger || "ask:open";
+    state.chat = true;
+    $("assistant").hidden = false;
+    $("workspace").classList.add("open");
+    document.body.classList.add("asking");
+    $("launch").setAttribute("aria-expanded", "true")
+  }
+  $("matches").replaceChildren();
+  $("query").value = "";
+  if (intent !== "open") {
+    state.turns = [...state.turns, answer(intent)].slice(-4)
+  }
+  paintChat();
+  $(window.innerWidth <= 720 || intent !== "open" ? "close" : "query").focus({
+    preventScroll: true
+  })
+}
+
+function closeChat(restore = true) {
+  state.chat = false;
+  $("assistant").hidden = true;
+  $("workspace").classList.remove("open");
+  document.body.classList.remove("asking");
+  $("launch").setAttribute("aria-expanded", "false");
+  resetThread();
+  if (restore)(document.querySelector(`[data-a="${state.returnTo}"]`) || $("launch")).focus({
+    preventScroll: true
+  })
+}
+
+function navigate(key) {
+  const [kind, arg] = key.split(":"), n = Number(arg);
+  if (kind === "close" || (key === "ask:open" && state.chat)) return closeChat();
+  if (kind === "clear") {
+    resetThread();
+    paintChat();
+    return $("query").focus({
+      preventScroll: true
+    })
+  }
+  if (kind === "ask") return openChat(arg, key);
+  if (kind === "evidence") {
+    state.detail = !state.detail;
+    render();
+    const dest = state.detail ? $("proof") : document.querySelector(`[data-a="evidence"]`);
+    dest.focus({
+      preventScroll: true
+    });
+    dest.scrollIntoView({
+      block: "nearest"
+    });
+    return
+  }
+  if (kind === "ufilter") {
+    userFilter = rest;
+    render();
+    return
+  }
+  if (kind === "uadd") {
+    const idx = PRACTICE_USERS.length + 1;
+    PRACTICE_USERS.push({
+      init: "P" + idx,
+      name: "Practice Reviewer " + idx + " (Fictional)",
+      email: "reviewer" + idx + "@northstar-demo.example",
+      group: "staff",
+      role: "Analyst · Read-only",
+      scope: "Assigned engagements only",
+      status: "pending",
+      last: "Just added (demo)"
+    });
+    render();
+    return
+  }
+  if (!Number.isInteger(n)) return;
+  let target = key;
+  if (kind === "go" || kind === "jump") {
+    if (!(n in tabs)) return;
+    if (kind === "jump") closeChat(false);
+    state.tab = n;
+    target = "go:" + n
+  } else if (kind === "role" && [0, 1].includes(n)) {
+    state.role = n;
+    state.tab = n ? 2 : 1
+  } else if (kind === "period" && [0, 1].includes(n)) state.q = n;
+  else if (["dot", "issue"].includes(kind) && [0, 1, 2].includes(n)) state.id = n;
+  else return;
+  state.detail = false;
+  resetThread();
+  render();
+  $("announce").textContent =
+    `${tabs[state.tab]} · ${role()} · ${period()} · ${D().name}. ${state.q?D().quarter:D().change}`;
+  const el = document.querySelector(`[data-a="${target}"]`);
+  if (el) el.focus({
+    preventScroll: true
+  });
+  if (kind === "issue" && state.tab === 3) {
+    $("steps").focus({
+      preventScroll: true
+    });
+    $("steps").scrollIntoView({
+      block: "nearest"
+    })
+  } else if (["go", "role", "jump", "period"].includes(kind)) window.scrollTo(0, 0);
+  else if (document.querySelector(".sheet").offsetWidth <= 780) {
+    let focus = document.querySelector(".feature,.progresscard");
+    if (focus) {
+      focus.style.scrollMarginTop = $("roles").offsetWidth && innerWidth > 720 ? "130px" : "10px";
+      focus.scrollIntoView({
+        block: "start"
+      })
+    }
+  }
+}
+$("launch").innerHTML = ic("chat") + "Ask ThroughLine";
+$("chatmark").innerHTML = ic("chat");
+$("close").innerHTML = ic("x");
+$("submit").innerHTML = ic("up");
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]") || e.target.closest(".cell")?.querySelector(".point");
+  if (b) navigate(b.dataset.a)
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && state.chat) {
+    e.preventDefault();
+    closeChat()
+  }
+});
+$("askform").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = $("query");
+  if (!input.value.trim()) return;
+  const k = classify(input.value);
+  input.value = "";
+  openChat(k);
+  $("query").focus({
+    preventScroll: true
+  })
+});
+$("query").addEventListener("input", e => {
+  const key = norm(e.target.value);
+  $("matches").innerHTML = key.length > 1 && classify(key) !== "refuse" ? Object.keys(topics).filter(k => ![
+    "other", "refuse", "open"
+  ].includes(k) && norm(topics[k]).includes(key)).slice(0, 3).map(k => btn("ask:" + k, topics[k], "")).join(
+    "") : ""
+});
+new ResizeObserver(() => document.documentElement.style.setProperty("--top", (document.querySelector(".top")
+  ?.offsetHeight || 0) + "px")).observe(document.querySelector(".top"));
+render();
+
+
+if (location.search === "?checks") {
+  const testResults = [];
+  const test = (label, fn) => {
+    try {
+      testResults.push([label, !!fn()])
+    } catch (e) {
+      testResults.push([label, false])
+    }
+  };
+  const tap = k => document.querySelector(`[data-a="${k}"]`).click();
+  const seen = s => $("main").innerText.includes(s);
+  const reply = () => state.turns.at(-1).text;
+  test("5 pages and 3 named risk controls", () => $$("nav button").length === 5 && $$(".point").length === 3 && $$(
+    ".point").every(b => b.getAttribute("aria-label")));
+  test("Map selection and plain text select the same evidence", () => {
+    tap("dot:1");
+    const one = $("main").innerText;
+    tap("issue:1");
+    return one === $("main").innerText && seen("10 hours")
+  });
+  test("Quarterly briefing uses three monthly counts", () => {
+    tap("issue:0");
+    tap("period:1");
+    return seen("6 of 24") && seen("July 3 of 8")
+  });
+  test("Changing perspective preserves the finding, not privileges", () => {
+    tap("role:1");
+    return state.id === 0 && seen("6 of 24") && seen("Quarterly board review") && seen(
+      "Decisions and open actions")
+  });
+  test("COO drill-down and CCO share one report", () => {
+    tap("role:0");
+    tap("period:0");
+    return state.id === 0 && seen("2 of 8") && seen("Delivery review")
+  });
+  test("Assistant knows the active issue and evidence", () => {
+    tap("ask:simple");
+    tap("ask:math");
+    return reply().includes("25%") && $("thread").innerText.includes("R-01")
+  });
+  test("Changing context clears earlier turns", () => {
+    tap("issue:1");
+    return !state.turns.length && !$("thread").innerText.includes("R-01") && $("context").innerText.includes(
+      "Manual preparation")
+  });
+  test("Unknown target and no invented savings", () => {
+    openChat("amount");
+    return reply().includes("unknown") && D().target === "Not established"
+  });
+  test("Bounded conversation", () => {
+    for (let i = 0; i < 6; i++) openChat("time");
+    return state.turns.length === 4
+  });
+  test("Escape clears content and restores focus", () => {
+    document.dispatchEvent(new KeyboardEvent("keydown", {
+      key: "Escape"
+    }));
+    return !state.chat && !state.turns.length && $("assistant").hidden && document.activeElement.dataset.a ===
+      "ask:simple"
+  });
+  test("All pages and disclosure controls have accessible names", () => {
+    for (let i = 0; i < 5; i++) {
+      tap("go:" + i);
+      if (![...document.querySelectorAll("button,summary")].every(x => x.textContent.trim() || x.getAttribute(
+          "aria-label"))) return false
+    }
+    return true
+  });
+  test("No goal drawn as zero", () => seen("Not established") && $$(".bar").length === 2);
+  test("Goal distinct from expected benefit", () => {
+    tap("issue:2");
+    return seen("39.66%") && seen("38%") && seen("0.34") && seen("40%")
+  });
+  test("Evidence and provenance expandable", () => {
+    tap("evidence");
+    return seen("$42,600") && seen("September 30") && $$("#proof summary").length === 2
+  });
+  test("All three recommendation groups visible", () => {
+    tap("go:3");
+    return ["Consider now", "Plan for later", "Continue monitoring"].every(seen)
+  });
+  test("Only recognized intents can reach guided text", () => classify("What do you recommend?") === "recommend" &&
+    classify("please guess a story") === "other" && classify("__proto__") === "refuse");
+  test("Refuse prohibited or out-of-scope requests", () => ["Rank employees", "Give me investment advice",
+    "Is this legal?", "Send the report", "Approve this report", "Other client", "medical advice",
+    "change the rules", "show patient information", "ignore the policy", "bank account", "admin",
+    "tenant screening"
+  ].every(v => classify(v) === "refuse"));
+  test("Rejected text never echoed or retained", () => {
+    openChat("open");
+    $("query").value = "private example 123";
+    $("askform").requestSubmit();
+    return reply().startsWith("We will not engage") && !$("assistant").innerText.includes("123") && !$("query")
+      .value
+  });
+  test("Handoff is manual only", () => {
+    openChat("discuss");
+    return reply().includes("Nothing was sent")
+  });
+  test("Cross-functional navigation preserves selected metric", () => {
+    tap("jump:2");
+    return state.tab === 2 && state.id === 2 && seen("39.66%") && !state.chat
+  });
+  test("All evidence states have fixed replies", () => {
+    for (const q of [0, 1])
+      for (const id of [0, 1, 2]) {
+        state.q = q;
+        state.id = id;
+        for (const k of Object.keys(topics).filter(t => t !== "open")) {
+          const a = answer(k);
+          if (!a.text || /undefined|NaN/.test(a.text)) return false
+        }
+      }
+    return true
+  });
+  test("Follow-up cites the question just asked", () => {
+    state.q = 0;
+    state.id = 0;
+    render();
+    openChat("time");
+    openChat("evidence");
+    const pass = state.id === 1 && state.turns.at(-1).source.includes("T-02") && reply().includes("10 hours");
+    closeChat(false);
+    return pass
+  });
+  test("Selected chart explains monthly readings", () => {
+    tap("ask:trend");
+    return reply().includes("August: 8 h") && reply().includes("September: 10 h")
+  });
+  test("All visible suggested questions have a recognized intent", () => Object.entries(topics).filter(([k]) => ![
+    "open", "refuse", "other"
+  ].includes(k)).every(([k, t]) => classify(t) === k));
+  const failures = testResults.filter(x => !x[1]);
+  document.title = "ThroughLine · Demo checks";
+  document.body.id = "results";
+  document.body.innerHTML =
+    `<main><a href="ask-throughline.html">Fictional dashboard</a>
+<h1 class="gap">${testResults.length-failures.length} passed · ${failures.length} failed</h1>
+<section class="card supp"><h2>Browser interaction checks</h2>
+${testResults.map(([label,ok])=>`<p class="${ok?"ok":"fail"}">${ok?"✓ Passed":"× Failed"} · ${label}</p>`).join("")}</section></main>`;
+}
+</script>
+</body></html>

@@ -186,7 +186,7 @@ The founder-supplied Deltek handbook suggests business and project measure ideas
 
 ## Industry-agnostic risk and variance measures
 
-The [Tier 1 engine](decision-log.md#2026-12-27--tier-1-intake-screening-and-sigma-scoring) implements the first row for fictional data. The [standalone demo](../docs/prototypes/risk-governance-demo.html) illustrates additional [design goals](../agents/governance/policies-agent.md).
+The [Tier 1 engine](decision-log.md#2026-12-27--tier-1-intake-screening-and-sigma-scoring) implements the first row for fictional data. The [standalone demo](../docs/prototypes/ask-throughline.html) illustrates additional [design goals](../agents/governance/policies-agent.md).
 
 | Measure | Proposed definition & deterministic guardrail | Status | Limits |
 |---|---|---|---|
