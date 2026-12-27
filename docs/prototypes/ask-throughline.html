@@ -1873,6 +1873,202 @@ button[aria-expanded=true].ghost {
   }
 }
 
+.um-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 14px;
+  margin-bottom: 18px
+}
+
+.um-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, .04)
+}
+
+.um-card.accent {
+  border-left: 4px solid var(--navy)
+}
+
+.um-kicker {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted)
+}
+
+.um-num {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.15;
+  margin: 6px 0 4px
+}
+
+.um-sub {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--teal)
+}
+
+.um-policy {
+  background: linear-gradient(135deg, #f8fafc 0%, #edf6f4 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px
+}
+
+.um-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: var(--soft);
+  color: var(--teal);
+  border: 1px solid #c6dcdb
+}
+
+.um-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px
+}
+
+.um-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap
+}
+
+.um-fbtn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--muted);
+  border: 1px solid transparent
+}
+
+.um-fbtn[aria-pressed="true"] {
+  background: #ffffff;
+  color: var(--navy);
+  border-color: #cbd5e1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .06)
+}
+
+.um-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem
+}
+
+.um-table th {
+  text-align: left;
+  font-size: .71rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0
+}
+
+.um-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle
+}
+
+.um-person {
+  display: flex;
+  align-items: center;
+  gap: 11px
+}
+
+.um-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: .82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0
+}
+
+.um-role {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: var(--navy);
+  font-size: .78rem;
+  font-weight: 600
+}
+
+.um-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .04em
+}
+
+.um-st.active {
+  background: #dbeafe;
+  color: #1d4ed8
+}
+
+.um-st.pending {
+  background: #f1f5f9;
+  color: #475569
+}
+
+.um-st.inactive {
+  background: #fee2e2;
+  color: #b91c1c
+}
+
+.um-banner {
+  margin: 18px auto 6px;
+  max-width: 720px;
+  background: #edf6f4;
+  border: 1px solid #c6dcdb;
+  border-radius: 999px;
+  padding: 10px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: .82rem;
+  color: var(--navy)
+}
+
+@media(max-width:860px) {
+  .um-grid {
+    grid-template-columns: 1fr
+  }
+}
+
 @media(prefers-reduced-motion:reduce) {
   * {
     transition: none !important
@@ -1962,7 +2158,7 @@ const $ = id => document.getElementById(id),
     "verified": true
   }],
   studio = "Client delivery",
-  tabs = ["Overview", "Operations", "Risk & Compliance", "Recommendations", "Progress"];
+  tabs = ["Overview", "Operations", "Risk & Compliance", "Recommendations", "Progress", "Users & Access"];
 const paths = {
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   bars: "M4 19V9h3v10zM11 19V4h3v15zM18 19v-7h3v7z",
@@ -2381,15 +2577,59 @@ function askBtn(k) {
   return btn("ask:" + k, ic(qIcon(k)) + topics[k], "pill")
 }
 
+const PRACTICE_USERS = [
+  { init: "JD", name: "Jordan Ellis (Fictional)", email: "j.ellis@northstar-demo.example", group: "admin", role: "Org Admin · COO", scope: "All firm scopes", status: "active", last: "Active now" },
+  { init: "MK", name: "Morgan Patel (Fictional)", email: "m.patel@northstar-demo.example", group: "admin", role: "Org Admin · CCO", scope: "All firm scopes", status: "active", last: "Today · 09:40" },
+  { init: "SL", name: "Samira Lin (Fictional)", email: "s.lin@northstar-demo.example", group: "staff", role: "Engagement Lead", scope: "Assigned engagements only", status: "pending", last: "Invitation sent" },
+  { init: "TH", name: "Taylor Holt (Fictional)", email: "t.holt@northstar-demo.example", group: "staff", role: "Analyst · Read-only", scope: "Verified summaries only", status: "inactive", last: "May 14, 2026" }
+];
+let userFilter = "all";
+
+function usersView() {
+  const list = PRACTICE_USERS.filter(u => userFilter === "all" || u.group === userFilter);
+  const activeCount = PRACTICE_USERS.filter(u => u.status === "active").length;
+  return `<section class="stack">
+    <div class="row between wrap" style="margin-bottom:4px">
+      <div><p class="small">Manage fictional practice accounts and scope-enforced permissions across your organization.</p></div>
+      <div class="row">${btn("ask:controls", ic("shield") + "Review access policy", "btn")}${btn("uadd:0", "+ Add Practice User", "btn primary")}</div>
+    </div>
+    <div class="um-grid">
+      <div class="um-card accent"><div class="um-kicker">Total Practice Accounts</div><div class="um-num">${PRACTICE_USERS.length}</div><div class="um-sub">Fictional demo organization</div></div>
+      <div class="um-card"><div class="um-kicker">Active Verified</div><div class="um-num">${activeCount}</div><div class="um-sub">&#9679; Scope-isolated</div></div>
+      <div class="um-card um-policy"><div><div class="um-kicker">Access Policy</div><div class="um-num" style="font-size:1.35rem;margin-top:8px">TL-GOV-006 · Tier 1</div><div class="um-sub" style="color:var(--muted)">Deterministic permission checks</div></div><span class="um-badge">Enforced</span></div>
+    </div>
+    <div class="um-card">
+      <div class="um-bar">
+        <div class="um-filters"><span class="small" style="font-weight:700;margin-right:4px">Viewing:</span>${[["all","All"],["admin","Org Admins"],["staff","Staff & Analysts"]].map(([k,lbl])=>btn("ufilter:"+k,lbl,"um-fbtn",`aria-pressed="${userFilter===k}"`)).join("")}</div>
+        <span class="small">Fictional practice accounts only · No real client data</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="um-table">
+          <thead><tr><th>Name &amp; Identity</th><th>Account Role</th><th>Assigned Scope</th><th>Verification Status</th><th>Last Review</th></tr></thead>
+          <tbody>${list.map(u=>`<tr>
+            <td><div class="um-person"><span class="um-avatar" aria-hidden="true">${u.init}</span><div><strong>${u.name}</strong><div class="small">${u.email}</div></div></div></td>
+            <td><span class="um-role">${u.role}</span></td>
+            <td>${u.scope}</td>
+            <td><span class="um-st ${u.status}">&#9679; ${u.status.toUpperCase()}</span></td>
+            <td class="small">${u.last}</td>
+          </tr>`).join("")}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="um-banner"><span class="um-badge">TL-GOV-006</span><span><strong>Permissions stay separate from UI focus:</strong> Switching between COO and CCO views never grants access to additional data.</span></div>
+  </section>`;
+}
+
 function render() {
   const tab = state.tab;
-  $("nav").innerHTML = tabs.map((t, i) => btn("go:" + i, ic(["grid", "bars", "shield", "bulb", "trend"][i]) + t,
+  $("nav").innerHTML = tabs.map((t, i) => btn("go:" + i, ic(["grid", "bars", "shield", "bulb", "trend", "shield"][i]) + t,
     "", tab === i ? `aria-current="page"` : "")).join("");
   $$("#roles button").forEach((b, i) => b.setAttribute("aria-pressed", i === state.role));
-  $("main").innerHTML = `<p class="printonly">Client delivery · Fictional review</p>` + options() + (tab === 3 ?
+  $("main").innerHTML = `<p class="printonly">Client delivery · Fictional review</p>` + options() + (tab === 5 ?
+      usersView() : tab === 3 ?
       plans() : tab === 4 ? progress() :
       `<div class="grid">${tab===1?`<section class="card stack"><h2>Where work gets held up</h2>${riskList(true)}<p class="small">Hours are measured by process, never by person.</p></section>`:map()}${feature()}</div>`
-      ) + (state.detail ? proof() : "") + (tab === 1 || tab === 2 ? bridge() : "") +
+      ) + (state.detail && tab !== 5 ? proof() : "") + (tab === 1 || tab === 2 ? bridge() : "") +
     `<div class="curious"><h2>Ask ThroughLine</h2>${questions().slice(0,3).map(askBtn).join("")}</div>`;
   document.title = "ThroughLine · " + tabs[tab];
   if (state.chat) paintChat();
@@ -2492,6 +2732,26 @@ function navigate(key) {
     dest.scrollIntoView({
       block: "nearest"
     });
+    return
+  }
+  if (kind === "ufilter") {
+    userFilter = rest;
+    render();
+    return
+  }
+  if (kind === "uadd") {
+    const idx = PRACTICE_USERS.length + 1;
+    PRACTICE_USERS.push({
+      init: "P" + idx,
+      name: "Practice Reviewer " + idx + " (Fictional)",
+      email: "reviewer" + idx + "@northstar-demo.example",
+      group: "staff",
+      role: "Analyst · Read-only",
+      scope: "Assigned engagements only",
+      status: "pending",
+      last: "Just added (demo)"
+    });
+    render();
     return
   }
   if (!Number.isInteger(n)) return;
