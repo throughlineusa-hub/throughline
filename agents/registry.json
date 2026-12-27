@@ -1,5 +1,5 @@
 {
-  "registry_version": "2026-12-22.2",
+  "registry_version": "2026-12-26.1",
   "interface_versions": [
     "1"
   ],
@@ -2445,6 +2445,50 @@
         "status": "documented, not exposed"
       },
       "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-GOV-006",
+      "name": "Policies and risk control points",
+      "category": "governance",
+      "phase": "5",
+      "status": "proposed",
+      "spec": "agents/governance/policies-agent.md",
+      "description": "Defines and enforces ThroughLine's industry-agnostic risk taxonomy, seven-stage system lifecycle checkpoints, explicit 'We will not engage in this activity' refusal control points, MCP-only data boundaries, and isolated public regulatory reference rules.",
+      "implementation": [],
+      "operations": [
+        {
+          "name": "proposed",
+          "kind": "human_approval",
+          "entry": "none yet",
+          "roles": [
+            "org_admin",
+            "org_analyst"
+          ]
+        }
+      ],
+      "inputs": [
+        "see spec"
+      ],
+      "outputs": [
+        "see spec"
+      ],
+      "depends_on": [
+        "TL-GOV-001",
+        "TL-GOV-002",
+        "TL-GOV-004"
+      ],
+      "backtests": "Required before it can be turned on.",
+      "tests": [],
+      "limitations": [
+        "Proposed specification only; deterministic enforcement code and live MCP gateway integration are not built yet."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "not exposed"
+      },
+      "human_approval": "Founder approves global refusal control points; client compliance approves engagement thresholds; analyst approves client releases.",
       "retirement": "active"
     }
   ]
