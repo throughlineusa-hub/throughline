@@ -2456,7 +2456,7 @@
       "phase": "5",
       "status": "operational",
       "spec": "agents/governance/policies-agent.md",
-      "description": "Screens fictional intake before staging, enforces the 11 refusal control points and lifecycle gate, validates public regulatory URLs, logs sanitized policy verdicts, and computes exact prior-window σ, 5-tier ERM scores, and illustrative CIS Risk-Reduction ROI.",
+      "description": "Screens fictional intake before staging, enforces the 11 refusal control points and lifecycle gate, validates public regulatory URLs, logs sanitized policy verdicts, and computes exact prior-window \u03c3, 5-tier ERM scores, and illustrative CIS Risk-Reduction ROI.",
       "implementation": [
         "throughline/policies.py",
         "throughline/risk_engine.py"
@@ -2466,56 +2466,73 @@
           "name": "screen_intake",
           "kind": "read_only",
           "entry": "internal policies.screen_intake",
-          "roles": ["org_admin", "local_operator"]
+          "roles": [
+            "org_admin",
+            "local_operator"
+          ]
         },
         {
           "name": "score_risk",
           "kind": "read_only",
           "entry": "internal policies.score_risk",
-          "roles": ["local_operator"]
+          "roles": [
+            "local_operator"
+          ]
         },
         {
           "name": "evaluate_policy_gate",
           "kind": "read_only",
           "entry": "internal policies.evaluate_policy_gate",
-          "roles": ["local_operator"]
+          "roles": [
+            "local_operator"
+          ]
         },
         {
           "name": "evaluate_risk_packet",
           "kind": "read_only",
           "entry": "internal risk_engine.evaluate_risk_packet",
-          "roles": ["local_operator"]
+          "roles": [
+            "local_operator"
+          ]
         },
         {
           "name": "list_control_points",
           "kind": "read_only",
           "entry": "CLI policies controls",
-          "roles": ["local_operator"]
+          "roles": [
+            "local_operator"
+          ]
         },
         {
           "name": "export_control_charter",
           "kind": "read_only",
           "entry": "CLI policies charter",
-          "roles": ["local_operator"]
+          "roles": [
+            "local_operator"
+          ]
         },
         {
           "name": "validate_public_regulatory_url",
           "kind": "read_only",
           "entry": "CLI policies check-url",
-          "roles": ["local_operator"]
+          "roles": [
+            "local_operator"
+          ]
         },
         {
           "name": "run_tier1_policy_and_risk_demo",
           "kind": "read_only",
           "entry": "CLI policies demo",
-          "roles": ["local_operator"]
+          "roles": [
+            "local_operator"
+          ]
         }
       ],
       "inputs": [
         "Decoded fictional export and trusted field mapping, lifecycle policy gate envelope, public https:// URL, or verified ordered series, ERM ratings, and illustrative ROI inputs"
       ],
       "outputs": [
-        "Sanitized allow/hold/deny verdict, Control-Point Charter, append-only policy_audit record, or read-only prior-window σ, ERM score, and illustrative ROI"
+        "Sanitized allow/hold/deny verdict, Control-Point Charter, append-only policy_audit record, or read-only prior-window \u03c3, ERM score, and illustrative ROI"
       ],
       "depends_on": [
         "TL-GOV-001",
@@ -2536,6 +2553,48 @@
         "status": "not exposed"
       },
       "human_approval": "Founder approves global refusal control points; client compliance approves engagement thresholds; analyst approves client releases.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-CON-014",
+      "name": "Ask ThroughLine business assistant",
+      "category": "consulting",
+      "phase": "5",
+      "status": "proposed",
+      "spec": "agents/advisory/throughline-assistant.md",
+      "description": "Proposed governed plain-English business assistant (TEACH ME, GUIDE ME, ADVISE ME) over verified Tier 1 summaries.",
+      "implementation": [],
+      "operations": [
+        {
+          "name": "proposed",
+          "kind": "human_approval",
+          "entry": "none yet",
+          "roles": [
+            "org_admin",
+            "employee"
+          ]
+        }
+      ],
+      "inputs": [
+        "see spec"
+      ],
+      "outputs": [
+        "see spec"
+      ],
+      "depends_on": [
+        "TL-GOV-006"
+      ],
+      "backtests": "Required before it can be turned on.",
+      "tests": [],
+      "limitations": [
+        "Proposed; offline fictional prototype only, no live AI or MCP exposure."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "not exposed"
+      },
+      "human_approval": "Analyst verifies AI-assisted explanations before client release; founder approves live AI or MCP activation.",
       "retirement": "active"
     }
   ]
