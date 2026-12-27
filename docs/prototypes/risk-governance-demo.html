@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ThroughLine — Executive Decision &amp; Risk Workspace</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    /* Executive Light Theme (100% offline-safe, zero external CDN dependencies) */
     :root {
       --background: #F8FAFC;
       --card: #FFFFFF;
@@ -14,11 +14,224 @@
       --border: #E2E8F0;
       --primary: #1D4ED8;
       --primary-foreground: #FFFFFF;
-      --success: #16A34A;
-      --warning: #D97706;
-      --error: #DC2626;
+      --success: #15803D;
+      --warning: #B45309;
+      --error: #B91C1C;
     }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+    h1, h2, h3, h4, p, ul, ol { margin: 0; }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: transparent; border: 0; }
+    table { border-color: inherit; text-indent: 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.92em;
+      background-color: rgba(15, 23, 42, 0.05);
+      padding: 0.08rem 0.3rem;
+      border-radius: 0.25rem;
+    }
+    a { color: var(--primary); }
+
+    /* Layout & Display */
+    .hidden { display: none; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .shrink-0 { flex-shrink: 0; }
+    .align-top { vertical-align: top; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .cursor-pointer { cursor: pointer; }
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .list-disc { list-style-type: disc; }
+    .border-collapse { border-collapse: collapse; }
+
+    /* Sizing */
+    .w-full { width: 100%; }
+    .w-2\.5 { width: 0.625rem; }
+    .w-20 { width: 5rem; }
+    .w-28 { width: 7rem; }
+    .w-32 { width: 8rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-5 { height: 1.25rem; }
+    .h-auto { height: auto; }
+    .h-full { height: 100%; }
+    .min-h-screen { min-height: 100vh; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[680px\] { min-width: 680px; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-4xl { max-width: 56rem; }
+    .max-w-5xl { max-width: 64rem; }
+
+    /* Grid */
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* Gaps & Spacing */
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+    .gap-6 { gap: 1.5rem; }
+
+    .m-0 { margin: 0; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mb-0\.5 { margin-bottom: 0.125rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+
+    .p-0 { padding: 0; }
+    .p-0\.5 { padding: 0.125rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .pt-0\.5 { padding-top: 0.125rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-1\.5 { padding-top: 0.375rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-4 { padding-bottom: 1rem; }
+    .pl-4 { padding-left: 1rem; }
+
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+
+    /* Borders & Dividers */
+    .border { border: 1px solid var(--border); }
+    .border-2 { border: 2px solid var(--border); }
+    .border-t { border-top: 1px solid var(--border); }
+    .border-b { border-bottom: 1px solid var(--border); }
+    .border-r { border-right: 1px solid var(--border); }
+    .last\:border-r-0:last-child { border-right-width: 0; }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+    .border-\[var\(--success\)\] { border-color: var(--success); }
+    .border-\[var\(--error\)\] { border-color: var(--error); }
+    .border-\[var\(--error\)\]\/60 { border-color: rgba(185, 28, 28, 0.6); }
+
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--border); }
+    .divide-\[var\(--border\)\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--border); }
+
+    .rounded { border-radius: 0.25rem; }
+    .rounded-sm { border-radius: 0.125rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* Colors & Surfaces */
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--background\)\]\/40 { background-color: rgba(248, 250, 252, 0.55); }
+    .hover\:bg-\[var\(--background\)\]\/60:hover { background-color: rgba(248, 250, 252, 0.75); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[\#DC2626\]\/80 { background-color: rgba(220, 38, 38, 0.8); }
+    .bg-\[\#F59E0B\]\/80 { background-color: rgba(245, 158, 11, 0.8); }
+    .bg-\[\#2563EB\]\/85 { background-color: rgba(37, 99, 235, 0.85); }
+
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary\)\] { color: var(--primary); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--success\)\] { color: var(--success); }
+    .text-\[var\(--error\)\] { color: var(--error); }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+
+    /* Typography */
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .font-normal { font-weight: 400; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    .uppercase { text-transform: uppercase; }
+    .underline { text-decoration: underline; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .leading-snug { line-height: 1.375; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .opacity-60 { opacity: 0.6; }
+    .transition-all { transition: all 0.2s ease; }
+    .duration-200 { transition-duration: 200ms; }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:items-end { align-items: flex-end; }
+      .sm\:w-64 { width: 16rem; }
+      .sm\:w-auto { width: auto; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+      .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-6 { grid-column: span 6 / span 6; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+    }
+
     .spectrum-bar {
       height: 4px;
       background: linear-gradient(90deg, #9d174d 0%, #2563eb 40%, #0ea5e9 75%, #d97706 100%);
@@ -311,7 +524,7 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold">Extra Requests Beyond What the Client Bought</h2>
+            <h2 id="scopeHeading" class="text-base font-bold">Extra Requests Beyond What the Client Bought</h2>
             <p class="text-[var(--muted-foreground)]">Extra asks stay <strong>Not agreed yet</strong> until a person decides to approve a written change or decline.</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -394,14 +607,21 @@
   <script>
     const $ = id => document.getElementById(id);
 
-    function calcStats(arr) {
-      const n = arr.length;
-      const mean = arr.reduce((a, b) => a + b, 0) / n;
-      const variance = arr.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1);
+    // Baseline-excluded statistics: computes mean & sample SD on PRIOR periods only (M1..M5),
+    // then tests the latest period (M6) against that baseline so a spike never dilutes its own baseline.
+    function calcBaselineStats(arr, adverse = "up") {
+      const latest = arr[arr.length - 1];
+      const base = arr.slice(0, -1);
+      const n = base.length;
+      const mean = base.reduce((a, b) => a + b, 0) / n;
+      const variance = n > 1 ? base.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1) : 0;
       const sd = Math.sqrt(variance);
-      const latest = arr[n - 1];
-      const z = sd === 0 ? 0 : (latest - mean) / sd;
-      return { mean, variance, sd, z, latest };
+      const diff = latest - mean;
+      const isFlat = sd === 0;
+      const z = isFlat ? null : diff / sd;
+      const adverseZ = z === null ? null : (adverse === "down" ? -z : z);
+      const isAdverseShift = adverse === "down" ? diff < 0 : diff > 0;
+      return { mean, variance, sd, z, adverseZ, latest, n, isFlat, diff, isAdverseShift, adverse };
     }
 
     function tierInfo(score) {
@@ -417,6 +637,8 @@
         monthlyHeadline: "1 question needs an immediate board answer: how much risk do we have on this sector?",
         quarterlyHeadline: "Quarterly check: did leadership actions bring our sector risk back inside comfort bounds?",
         impactQuick: "Sector share: 41% → 24%",
+        scopeHeading: "Extra Requests Beyond What the Client Bought",
+        nonCoreLabel: "6 hrs/mo non-core",
         rubric: [
           ["Financial", ">25% drawdown / >$2M", "$500K–$2M loss", "$100K–$500K drag", "$25K–$100K", "<$25K"],
           ["Reputation", "Major board/SEC trust loss", "Client escalation", "Localized concern", "Minor friction", "No impact"],
@@ -426,9 +648,9 @@
         risks: [
           {
             title: "How much risk do we have on this sector?",
-            shortMonthly: "Very High — 41% sits in one sector (usual average ~29%), well outside normal swings.",
-            shortQuarterly: "Low — brought down from 41% to 24%, back inside your agreed comfort band.",
-            type: "Firm-specific (Unsystematic)", unit: "%",
+            shortMonthly: "Very High — 41% sits in one sector vs. your prior 5-month average of 26.8%, well outside normal swings.",
+            shortQuarterly: "Low — brought down from 41% to 24%, safely below prior baseline volatility.",
+            type: "Firm-specific (Unsystematic)", unit: "%", adverse: "up",
             monthly: [22, 24, 25, 29, 34, 41], quarterly: [23, 25, 29, 31, 28, 24],
             impacts: [5, 4, 4, 4], mLik: 5, qLik: 2,
             why: "Single-sector exposure climbed three months straight. Possible explanation (hypothesis): concentrated inflows plus market appreciation. A board check confirms whether this concentration matches your risk comfort.",
@@ -437,9 +659,9 @@
           },
           {
             title: "Are interest rates & market swings raising our risk?",
-            shortMonthly: "High — market-wide sensitivity crept upward over 6 months.",
-            shortQuarterly: "Moderate — elevated but steady across the quarter.",
-            type: "Market-wide (Systematic)", unit: "%",
+            shortMonthly: "High — market-wide sensitivity rose to 21% vs. prior 5-month average of 13.8%.",
+            shortQuarterly: "Moderate — elevated at 18% but steadier across the quarter.",
+            type: "Market-wide (Systematic)", unit: "%", adverse: "up",
             monthly: [11, 12, 13, 15, 18, 21], quarterly: [12, 13, 14, 16, 17, 18],
             impacts: [4, 3, 3, 3], mLik: 4, qLik: 3,
             why: "Because this is market-wide risk, diversification alone won't remove it — worth monitoring alongside bond duration and macro rate releases.",
@@ -450,18 +672,18 @@
             title: "Are we exposing client data in AI or OneDrive?",
             shortMonthly: "Moderate — team uses AI for research, but needs a written client-data guardrail.",
             shortQuarterly: "Low — written control charter closed 3 of 4 policy gaps.",
-            type: "Firm-specific (Unsystematic)", unit: " gaps",
+            type: "Firm-specific (Unsystematic)", unit: " gaps", adverse: "up",
             monthly: [1, 2, 2, 3, 4, 4], quarterly: [2, 3, 4, 3, 2, 1],
             impacts: [3, 4, 3, 4], mLik: 3, qLik: 2,
             why: "Shared OneDrive folders mix Word, PDF, and Excel files. Putting clear 'We will not engage' privacy rules in writing protects clients and speeds compliance sign-off.",
-            actions: ["Share ThroughLine's separate Privacy & Policies Foundation sheet with Compliance", "Keep public research AI strictly separate from client financials"],
-            reg: "SEC Reg S-P & AI governance reference (sec.gov)"
+            actions: ["Share ThroughLine's separate Privacy & Policies Foundation sheet with Compliance", "Confirm 4th-party NDA flow-down & SEC Rule 204-2 archive handover before intake"],
+            reg: "SEC Reg S-P, Rule 204-2 Books & Records, & AI governance reference (sec.gov)"
           },
           {
             title: "Are starter-package clients asking for unpaid extras?",
             shortMonthly: "Low — starter-package buyers asked for premium forecasts without written changes.",
             shortQuarterly: "Very Low — signed kickoff exclusions cut unagreed extras down to 1.",
-            type: "Firm-specific (Unsystematic)", unit: " extras",
+            type: "Firm-specific (Unsystematic)", unit: " extras", adverse: "up",
             monthly: [1, 1, 2, 2, 3, 4], quarterly: [2, 3, 3, 2, 1, 1],
             impacts: [3, 2, 3, 1], mLik: 3, qLik: 2,
             why: "Unagreed extras quietly drain partner hours away from winning new clients.",
@@ -469,7 +691,12 @@
             reg: "Internal engagement scope policy"
           }
         ],
-        fwCur: ["One sector reached 41% — outside normal variance.", "Client files arrive via OneDrive (Word, PDF, Excel) with unmeasured prep time.", "Impact is currently judged informally by repeat projects."],
+        reqs: [
+          { id: 1, title: "Build next-quarter sector forecast model", note: "Outside Core Review (fits Tier B)", hrs: "2.5 hrs", status: "Not agreed yet" },
+          { id: 2, title: "Add monthly board risk heat maps", note: "Outside Core Review (fits Tier C)", hrs: "2.0 hrs", status: "Not agreed yet" },
+          { id: 3, title: "Refresh firm website pages (non-core)", note: "Displaces business development time", hrs: "Unknown", status: "Declined" }
+        ],
+        fwCur: ["One sector reached 41% — far above prior 5-month baseline (26.8%).", "Client files arrive via OneDrive (Word, PDF, Excel) with unmeasured prep time.", "Impact is currently judged informally by repeat projects."],
         fwDes: ["Exposure stays inside board-agreed comfort bounds.", "Clear kickoff boundaries stop unpaid scope creep.", "Monthly checks roll cleanly into quarterly board updates."],
         fwChecks: [
           { id: "c1", label: "Keep client financials out of public cloud AI", on: true },
@@ -485,6 +712,8 @@
         monthlyHeadline: "Top question to answer: why is profit margin dropping while sales are growing?",
         quarterlyHeadline: "Quarterly check: did signed kickoff boundaries restore our profit margin?",
         impactQuick: "Gross margin: 45% → 53%",
+        scopeHeading: "Extra Requests Beyond What the Client Bought",
+        nonCoreLabel: "6 hrs/mo non-core",
         rubric: [
           ["Financial", ">15% margin drop", "8–15% margin drop", "3–8% drift", "1–3% drift", "Stable"],
           ["Reputation", "Anchor client loss", "Multiple escalations", "Scope friction", "Minor note", "No impact"],
@@ -494,9 +723,9 @@
         risks: [
           {
             title: "Why is profit margin dropping while sales grow?",
-            shortMonthly: "High — gross margin slid from 56% to 45% across 3 months.",
-            shortQuarterly: "Low — margin recovered to 53% after formalizing extra-request sign-off.",
-            type: "Firm-specific (Unsystematic)", unit: "%",
+            shortMonthly: "High — gross margin fell to 45% vs. prior 5-month average of 53.2% (adverse downward drop).",
+            shortQuarterly: "Low — margin recovered to 53% (favorable upward move, not an adverse risk).",
+            type: "Firm-specific (Unsystematic)", unit: "%", adverse: "down",
             monthly: [56, 55, 54, 52, 49, 45], quarterly: [55, 54, 51, 49, 51, 53],
             impacts: [5, 3, 4, 2], mLik: 5, qLik: 2,
             why: "Revenue rose, yet margin compressed sharply. Possible explanation (hypothesis): lower-package clients received unbilled forecast work.",
@@ -505,9 +734,9 @@
           },
           {
             title: "How much sales time are non-core tasks taking?",
-            shortMonthly: "Moderate — website edits and manual spreadsheet prep took ~10 hrs this month.",
+            shortMonthly: "Moderate — website edits and manual spreadsheet prep took ~10 hrs vs. prior 5.2 hr average.",
             shortQuarterly: "Low — reduced back to 4 hrs/mo with repeatable intake checks.",
-            type: "Firm-specific (Unsystematic)", unit: " hrs",
+            type: "Firm-specific (Unsystematic)", unit: " hrs", adverse: "up",
             monthly: [3, 4, 5, 6, 8, 10], quarterly: [4, 5, 7, 6, 5, 4],
             impacts: [4, 2, 4, 1], mLik: 4, qLik: 2,
             why: "At a young firm with uneven workload, non-core chores directly displace winning new business.",
@@ -518,7 +747,7 @@
             title: "Is softer client spending slowing our pipeline?",
             shortMonthly: "Low — broader small-business advisory spending softened slightly.",
             shortQuarterly: "Low — steady; lightweight entry reviews reduce buyer hesitation.",
-            type: "Market-wide (Systematic)", unit: " idx",
+            type: "Market-wide (Systematic)", unit: " idx", adverse: "up",
             monthly: [2, 2, 3, 3, 4, 4], quarterly: [2, 3, 3, 4, 4, 3],
             impacts: [3, 1, 3, 1], mLik: 3, qLik: 3,
             why: "External demand cycles are market-wide; keeping a fixed-scope entry review lowers buyer friction.",
@@ -526,7 +755,11 @@
             reg: "Census Small Business Pulse (census.gov)"
           }
         ],
-        fwCur: ["Margin slipped from 56% to 45% despite higher revenue.", "No documented current-to-desired framework yet.", "Non-core work takes hours away from business development."],
+        reqs: [
+          { id: 11, title: "Add full client pricing strategy deck", note: "Outside Core Review (fits Tier B)", hrs: "3.5 hrs", status: "Not agreed yet" },
+          { id: 12, title: "Update consulting firm website layout (non-core)", note: "Displaces business development time", hrs: "4.0 hrs", status: "Declined" }
+        ],
+        fwCur: ["Margin slipped to 45% vs. prior 5-month baseline (53.2%) despite higher revenue.", "No documented current-to-desired framework yet.", "Non-core work takes hours away from business development."],
         fwDes: ["Healthy >52% margin protected by signed kickoff exclusions.", "Reusable client-isolated framework ready for bigger accounts."],
         fwChecks: [
           { id: "c1", label: "Keep client financials out of public cloud AI", on: true },
@@ -541,6 +774,8 @@
         monthlyHeadline: "Top workflow question: where are patients waiting longest to get an appointment?",
         quarterlyHeadline: "Quarterly check: did scheduling adjustments cut booking wait times (with zero PHI)?",
         impactQuick: "Booking wait: 19d → 12d",
+        scopeHeading: "Operational Workflow Requests (Zero-PHI Scope Check)",
+        nonCoreLabel: "Zero-PHI Path A",
         rubric: [
           ["Financial", "Major grant penalty", "High no-show loss", "Moderate overrun", "Minor variance", "Minimal"],
           ["Reputation", "Public compliance issue", "Formal complaints", "Local wait friction", "Minor note", "No impact"],
@@ -550,9 +785,9 @@
         risks: [
           {
             title: "Where are patients waiting longest to book?",
-            shortMonthly: "Moderate — average wait rose to 19 days (usual ~11 days), using weekly clinic totals only.",
+            shortMonthly: "Moderate — average wait rose to 19 days vs. prior 5-month average of 11.8 days (weekly clinic totals only).",
             shortQuarterly: "Low — wait times improved to 12 days after scheduling adjustments.",
-            type: "Process-specific (Zero-PHI)", unit: " days",
+            type: "Process-specific (Zero-PHI)", unit: " days", adverse: "up",
             monthly: [9, 10, 11, 13, 16, 19], quarterly: [10, 12, 15, 17, 14, 12],
             impacts: [3, 4, 5, 3], mLik: 4, qLik: 2,
             why: "Measures operational handoffs (Book → Check-in → Follow-up) using pre-aggregated clinic counts only — zero patient names, charts, or clinician rankings.",
@@ -561,17 +796,21 @@
           },
           {
             title: "Are small clinic groups safely hidden for privacy?",
-            shortMonthly: "Very Low — 1 small specialty cell (<11 visits) was hidden automatically.",
-            shortQuarterly: "Very Low — 100% of exports stayed fully de-identified (zero PHI).",
-            type: "Privacy Control", unit: " cells",
-            monthly: [0, 0, 1, 0, 0, 0], quarterly: [0, 0, 0, 0, 0, 0],
+            shortMonthly: "Very Low — 1 small specialty cell (<11 visits) was hidden automatically (flat 0 baseline).",
+            shortQuarterly: "Very Low — 100% of exports stayed flat at 0 PHI leaks.",
+            type: "Privacy Control", unit: " cells", adverse: "up",
+            monthly: [0, 0, 0, 0, 0, 1], quarterly: [0, 0, 0, 0, 0, 0],
             impacts: [2, 4, 2, 5], mLik: 1, qLik: 1,
             why: "When a clinic group is too small, ThroughLine hides it automatically instead of showing a zero or risking patient identification.",
             actions: ["Keep 42 CFR Part 2 clinics excluded completely", "Zero AI active in Phase 1 review"],
             reg: "HHS Safe Harbor de-identification guidance (hhs.gov)"
           }
         ],
-        fwCur: ["Booking wait reached 19 days in one fictional clinic rollup.", "Phase 1 accepts zero patient-level PHI — weekly totals only."],
+        reqs: [
+          { id: 21, title: "Add weekly check-in wait rollup by clinic (pre-aggregated)", note: "Fits Zero-PHI Path A (Compliance review required)", hrs: "1.5 hrs", status: "Not agreed yet" },
+          { id: 22, title: "Include individual patient visit dates & MRNs", note: "Blocked by CP-PRIV-003 (Requires BAA & HIPAA hosting)", hrs: "Unknown", status: "Declined" }
+        ],
+        fwCur: ["Booking wait reached 19 days vs. prior 5-month baseline (11.8 days) in one fictional clinic rollup.", "Phase 1 accepts zero patient-level PHI — weekly totals only."],
         fwDes: ["Smoother patient visit handoffs without moving any PHI.", "100% Compliance-approved small-cell protection."],
         fwChecks: [
           { id: "c1", label: "Zero patient PHI or Part 2 records without BAA", on: true },
@@ -597,12 +836,12 @@
       });
     });
 
-    // ---------- Clean Visual Trend SVG ----------
-    function cleanTrendSvg(values, unit) {
-      const st = calcStats(values);
+    // ---------- Clean Visual Trend SVG (Prior Baseline ±1σ Shaded, Latest Tested Against It) ----------
+    function cleanTrendSvg(values, unit, adverse) {
+      const st = calcBaselineStats(values, adverse);
       const w = 460, h = 155, padL = 18, padR = 18, padT = 18, padB = 28;
-      const minV = Math.min(...values, st.mean - 1.5 * st.sd);
-      const maxV = Math.max(...values, st.mean + 1.5 * st.sd);
+      const minV = Math.min(...values, st.mean - 1.5 * Math.max(st.sd, 0.5));
+      const maxV = Math.max(...values, st.mean + 1.5 * Math.max(st.sd, 0.5));
       const span = Math.max(maxV - minV, 1);
       const x = i => padL + (i / (values.length - 1)) * (w - padL - padR);
       const y = v => padT + (1 - (v - minV) / span) * (h - padT - padB);
@@ -612,14 +851,19 @@
       const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
       const labels = ["M1", "M2", "M3", "M4", "M5", "Latest"];
 
-      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto" role="img" aria-label="Trend compared to normal range">
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto" role="img" aria-label="Latest month compared against prior baseline range">
         <rect x="${padL}" y="${topNorm}" width="${w - padL - padR}" height="${Math.max(4, botNorm - topNorm)}" rx="4" fill="#22C55E" fill-opacity="0.14" />
-        <text x="${padL + 6}" y="${topNorm + 14}" font-size="12" fill="#16A34A" font-weight="600">Normal range (typical ups &amp; downs)</text>
+        <text x="${padL + 6}" y="${Math.min(h - padB - 6, topNorm + 14)}" font-size="12" fill="#16A34A" font-weight="600">Prior baseline normal range (M1–M5 ±1σ)</text>
         <polyline fill="none" stroke="#2563EB" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
         ${values.map((v, i) => {
-          const z = st.sd === 0 ? 0 : Math.abs((v - st.mean) / st.sd);
-          const col = z >= 1.8 ? "#DC2626" : z >= 1.0 ? "#F59E0B" : "#2563EB";
           const isLast = i === values.length - 1;
+          let col = "#2563EB";
+          if (isLast) {
+            if (st.isFlat) col = st.diff !== 0 && st.isAdverseShift ? "#F59E0B" : "#16A34A";
+            else if (st.adverseZ >= 2.0) col = "#DC2626";
+            else if (st.adverseZ >= 1.0) col = "#F59E0B";
+            else col = "#16A34A";
+          }
           return `<circle cx="${x(i)}" cy="${y(v)}" r="${isLast ? 6 : 4}" fill="${col}" stroke="#FFFFFF" stroke-width="1.8" />
                   <text x="${x(i)}" y="${h - 6}" text-anchor="middle" font-size="12" fill="currentColor" opacity="${isLast ? '0.95' : '0.6'}" font-weight="${isLast ? '700' : '400'}">${labels[i]}</text>`;
         }).join("")}
@@ -657,23 +901,31 @@
 
       const r = p.risks[selIdx];
       const series = cadence === "monthly" ? r.monthly : r.quarterly;
-      const st = calcStats(series);
+      const st = calcBaselineStats(series, r.adverse);
       const lik = cadence === "monthly" ? r.mLik : r.qLik;
       const sumImp = r.impacts.reduce((a, b) => a + b, 0);
       const score = sumImp * lik;
       const t = tierInfo(score);
       const directAnswer = cadence === "monthly" ? r.shortMonthly : r.shortQuarterly;
-      const zAbs = Math.abs(st.z);
-      const zPlain = zAbs >= 2
-        ? "Rare spike (far outside normal swings)"
-        : zAbs >= 1
-        ? "Noticeable drift (outside typical range)"
-        : "Within normal monthly ups & downs";
+
+      let zDisplay, zPlain;
+      if (st.isFlat) {
+        zDisplay = st.diff === 0 ? "0.00σ" : "Flat shift";
+        zPlain = st.diff === 0 ? "Flat at baseline (no change)" : "Shift from flat baseline (σ = 0)";
+      } else {
+        zDisplay = `${st.z >= 0 ? "+" : ""}${st.z.toFixed(2)}σ`;
+        if (st.adverseZ >= 2) zPlain = "Rare adverse spike (>2σ from prior baseline)";
+        else if (st.adverseZ >= 1) zPlain = "Adverse drift (1–2σ from prior baseline)";
+        else if (st.adverseZ < -0.5) zPlain = "Favorable move (better than prior baseline)";
+        else zPlain = "Within normal prior ups & downs";
+      }
+
+      const dirText = r.adverse === "down" ? "Lower is worse (adverse down)" : "Higher is worse (adverse up)";
 
       $("briefingPane").innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <div class="text-xs text-[var(--muted-foreground)]">${r.type}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${r.type} · ${dirText}</div>
             <h3 class="text-base sm:text-lg font-bold mt-0.5">${r.title}</h3>
           </div>
           <span class="px-3 py-1 rounded-full text-xs font-bold ${t.pill}">${t.label} Risk</span>
@@ -685,7 +937,7 @@
         </div>
 
         <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-          ${cleanTrendSvg(series, r.unit)}
+          ${cleanTrendSvg(series, r.unit, r.adverse)}
         </div>
 
         <div class="space-y-3 text-xs">
@@ -712,33 +964,32 @@
               <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
                 <div class="text-[var(--muted-foreground)]">Latest Month</div>
                 <div class="font-mono font-bold text-sm mt-0.5">${st.latest}${r.unit}</div>
-                <div class="text-[var(--muted-foreground)] mt-0.5">Most recent reading</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Tested against baseline</div>
               </div>
               <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <div class="text-[var(--muted-foreground)]">6-Mo Average (μ)</div>
+                <div class="text-[var(--muted-foreground)]">Prior Avg (μ)</div>
                 <div class="font-mono font-bold text-sm mt-0.5">${st.mean.toFixed(1)}${r.unit}</div>
-                <div class="text-[var(--muted-foreground)] mt-0.5">Your usual baseline</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">M1–M5 baseline (n=5)</div>
               </div>
               <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
                 <div class="text-[var(--muted-foreground)]">Typical Swing (σ)</div>
                 <div class="font-mono font-bold text-sm mt-0.5">±${st.sd.toFixed(2)}</div>
-                <div class="text-[var(--muted-foreground)] mt-0.5">Normal ups &amp; downs</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Prior baseline spread</div>
               </div>
               <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
                 <div class="text-[var(--muted-foreground)]">How Unusual (z)</div>
-                <div class="font-mono font-bold text-sm mt-0.5">${st.z >= 0 ? "+" : ""}${st.z.toFixed(2)}σ</div>
+                <div class="font-mono font-bold text-sm mt-0.5">${zDisplay}</div>
                 <div class="text-[var(--muted-foreground)] mt-0.5">${zPlain}</div>
               </div>
             </div>
 
-            <!-- Plain-English Stats Guide for Non-Technical Readers -->
             <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
               <div class="font-bold">What These Numbers Mean (Plain English)</div>
               <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)] leading-relaxed">
-                <li><strong>Typical Swing / Standard Deviation (σ):</strong> Shows how much this number normally bounces up and down from month to month. A small σ means steady and predictable; a larger σ means choppier swings.</li>
-                <li><strong>How Unusual / Z-Score (z):</strong> Measures how many "typical swings" the latest month is away from your average. Under <strong>1σ</strong> is normal; <strong>1σ to 2σ</strong> means it is drifting; above <strong>2σ</strong> is unusually far from normal and deserves a closer look.</li>
-                <li><strong>Variance (σ² = ${st.variance.toFixed(2)}):</strong> The step used to calculate Typical Swing (σ) — it captures overall volatility across the 6 months.</li>
-                <li><strong>Risk Score (${score} / 100):</strong> Combines how serious a hit would be across 4 areas (Financial ${r.impacts[0]} + Reputation ${r.impacts[1]} + Operations ${r.impacts[2]} + Compliance ${r.impacts[3]} = <strong>${sumImp}</strong>) multiplied by how likely it is (<strong>${lik}</strong> out of 5). Calculated by locked Tier 1 code so AI can never alter it.</li>
+                <li><strong>Baseline-Excluded Average (μ) &amp; Typical Swing (σ):</strong> Computed strictly on the <em>prior 5 months (M1–M5)</em>—excluding the latest month—so a sudden spike never hides inside its own baseline. <em>Note: 5 prior periods is provisional for this demo; production guidance recommends ≥ 6 baseline periods.</em></li>
+                <li><strong>How Unusual / Z-Score (z):</strong> Measures how many "typical swings" the latest month moved from your prior average, respecting direction (<strong>${dirText}</strong>, so favorable moves never trigger red alerts). If the prior baseline is completely flat (σ = 0), ThroughLine reports a flat-baseline shift instead of dividing by zero.</li>
+                <li><strong>Sample Variance (σ² = ${st.variance.toFixed(2)}):</strong> The step used to calculate Typical Swing (σ, denominator <code>n − 1</code>).</li>
+                <li><strong>Risk Score (${score} / 100):</strong> Combines how serious a hit would be across 4 areas (Financial ${r.impacts[0]} + Reputation ${r.impacts[1]} + Operations ${r.impacts[2]} + Compliance ${r.impacts[3]} = <strong>${sumImp}</strong>) multiplied by how likely it is (<strong>${lik}</strong> out of 5). Locked in Tier 1 code so AI can never alter it.</li>
               </ul>
             </div>
 
@@ -772,7 +1023,7 @@
       renderOverview();
     });
 
-    // ---------- Tab 2: Fixed "Is a Fix Worth It?" (Synced Inputs + Visual Bar Comparison) ----------
+    // ---------- Tab 2: Fixed "Is a Fix Worth It?" ----------
     const usd = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString();
 
     function bindPair(numId, rngId) {
@@ -849,7 +1100,6 @@
           <p class="text-xs text-[var(--muted-foreground)]">${subline}</p>
         </div>
 
-        <!-- Visual Comparison Bars: Do Nothing vs. With Fix -->
         <div class="space-y-3 pt-2 border-t border-[var(--border)] text-xs">
           <div class="font-bold">Annual Cost Comparison (Shorter Bar Is Better)</div>
 
@@ -917,7 +1167,7 @@
       });
     });
 
-    // Variance Tester inside Drawer
+    // Variance Tester inside Drawer (also baseline-excluded!)
     let sdVals = [22, 24, 25, 29, 34, 41];
     function renderSdTester() {
       $("sdInputs").innerHTML = sdVals.map((v, i) => `
@@ -932,22 +1182,23 @@
       updateSdLine();
     }
     function updateSdLine() {
-      const st = calcStats(sdVals);
-      const status = Math.abs(st.z) >= 2 ? "Outside comfort band (High Alert)" : Math.abs(st.z) >= 1 ? "Drifting (Watch closely)" : "Normal range";
-      $("sdSummaryLine").textContent = `Average: ${st.mean.toFixed(1)} · Typical swing (σ): ±${st.sd.toFixed(2)} · Latest point is ${st.z >= 0 ? "+" : ""}${st.z.toFixed(2)}σ away → ${status}`;
+      const st = calcBaselineStats(sdVals, "up");
+      if (st.isFlat) {
+        $("sdSummaryLine").textContent = `Prior 5-mo average: ${st.mean.toFixed(1)} (flat baseline, σ = 0) · Latest (${st.latest}) → ${st.diff === 0 ? "No change" : "Shift from flat baseline"}`;
+        return;
+      }
+      const status = st.adverseZ >= 2 ? "Rare spike (>2σ above prior baseline)" : st.adverseZ >= 1 ? "Drifting upward (1–2σ above prior baseline)" : "Normal range (or below baseline)";
+      $("sdSummaryLine").textContent = `Prior 5-mo average: ${st.mean.toFixed(1)} · Typical swing (σ): ±${st.sd.toFixed(2)} · Latest (${st.latest}) is ${st.z >= 0 ? "+" : ""}${st.z.toFixed(2)}σ away → ${status}`;
     }
 
-    // ---------- Tab 3: Scope & Progress ----------
-    const reqs = [
-      { id: 1, title: "Build next-quarter forecast model", note: "Outside Core Review (fits Tier B)", hrs: "2.5 hrs", status: "Not agreed yet" },
-      { id: 2, title: "Add monthly board risk heat maps", note: "Outside Core Review (fits Tier C)", hrs: "2.0 hrs", status: "Not agreed yet" },
-      { id: 3, title: "Refresh firm website pages (non-core)", note: "Displaces business development time", hrs: "Unknown", status: "Declined" }
-    ];
-
+    // ---------- Tab 3: Profile-Synced Scope & Progress ----------
     function renderScope() {
+      const p = DATA[profKey];
+      const reqs = p.reqs;
       const pending = reqs.filter(r => r.status === "Not agreed yet").length;
-      $("scopeSummaryStat").textContent = `${pending} extra asks waiting · 6 hrs/mo non-core`;
-      $("impactQuickStat").textContent = DATA[profKey].impactQuick;
+      $("scopeHeading").textContent = p.scopeHeading;
+      $("scopeSummaryStat").textContent = `${pending} requests waiting · ${p.nonCoreLabel}`;
+      $("impactQuickStat").textContent = p.impactQuick;
 
       $("requestsList").innerHTML = reqs.map(r => `
         <div class="py-3 flex flex-wrap items-center justify-between gap-3">
@@ -967,12 +1218,11 @@
 
       document.querySelectorAll(".r-act").forEach(b => {
         b.addEventListener("click", () => {
-          const item = reqs.find(x => x.id === +b.dataset.id);
+          const item = p.reqs.find(x => x.id === +b.dataset.id);
           if (item) { item.status = b.dataset.s; renderScope(); }
         });
       });
 
-      const p = DATA[profKey];
       $("fwCur").innerHTML = p.fwCur.map(x => `<li>${x}</li>`).join("");
       $("fwDes").innerHTML = p.fwDes.map(x => `<li>${x}</li>`).join("");
       $("fwChecks").innerHTML = p.fwChecks.map((c, i) => `
@@ -1000,11 +1250,25 @@
     }
 
     $("btnAddExtra").addEventListener("click", () => {
-      reqs.unshift({ id: Date.now(), title: "Extra: Add custom pricing & forecast workbook", note: "Outside Core Review (fits Tier B)", hrs: "3.0 hrs", status: "Not agreed yet" });
+      const p = DATA[profKey];
+      const extraTitle = profKey === "hc"
+        ? "Extra: Add clinic-level no-show aggregate trend (zero-PHI)"
+        : "Extra: Add custom pricing & forecast workbook";
+      const extraNote = profKey === "hc"
+        ? "Outside initial Phase 1 question (Requires Compliance review)"
+        : "Outside Core Review (fits Tier B)";
+      p.reqs.unshift({ id: Date.now(), title: extraTitle, note: extraNote, hrs: "3.0 hrs", status: "Not agreed yet" });
       renderScope();
     });
     $("btnAddNonCore").addEventListener("click", () => {
-      reqs.unshift({ id: Date.now(), title: "Non-core: Update client website copy", note: "Outside analytics scope (displaces BD)", hrs: "Unknown", status: "Not agreed yet" });
+      const p = DATA[profKey];
+      const ncTitle = profKey === "hc"
+        ? "Blocked: Add individual patient phone numbers for outreach"
+        : "Non-core: Update client website copy";
+      const ncNote = profKey === "hc"
+        ? "Violates CP-PRIV-003 (Zero-PHI Path A)"
+        : "Outside analytics scope (displaces BD)";
+      p.reqs.unshift({ id: Date.now(), title: ncTitle, note: ncNote, hrs: "Unknown", status: "Not agreed yet" });
       renderScope();
     });
     $("btnAgentSign").addEventListener("click", () => {

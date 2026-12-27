@@ -1,24 +1,26 @@
 # ThroughLine | MCP readiness
 
-**Version:** 1.0 · **Revision date:** December 21, 2026 · **Status:** Interface readiness for a fictional prototype, not certified MCP interoperability · **Authority:** [Phase 3.5 decision](../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture)
+**Version:** 1.1 · **Revision date:** December 26, 2026 · **Status:** Interface readiness for a fictional prototype, not certified MCP interoperability · **Authority:** [Phase 3.5 decision](../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture) and [AI-native governance foundation](../business/decision-log.md#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance)
 
-The Model Context Protocol (MCP) is a standard way for an AI application to discover and call tools. This document describes how a future, separately approved adapter could reach ThroughLine. **Nothing here is active:** no MCP server is installed, configured or started, no tool is exposed, and no AI executes.
+The Model Context Protocol (MCP) is a standard way for an AI application to discover and call tools. This document describes how a future, separately approved adapter could reach ThroughLine. **Nothing here is active:** no MCP server is installed, configured or started, no tool is exposed, and no runtime AI executes.
 
 ## Proposed architecture
 
 ```
-future MCP client (approved local AI coordinator)
-        │  MCP tool call
-future MCP adapter  ── signed in as a person, like the browser
+future MCP client (approved local Tier 2 runtime agent with registered agent_id)
+        │  MCP tool call (verified scoped summaries only — never raw files)
+future MCP adapter  ── signed in as a person + agent_id, like the browser
         │  request envelope (agent-communication.md)
+TL-GOV-006 policy gate (governance/policies-agent.md)  ── enforces CP-* refusals & scope
+        │  policy-cleared request
 capabilities.Gateway  ── validates, refuses identity fields, dedupes, bounds depth, audits
         │  GET on an existing route, with that person's session
-workspace server  ── checks session, role and scopes on every request
+workspace server  ── checks session, role and engagement scopes on every request
         │
-business logic (deterministic Python and reviewed SQL)
+Tier 1 deterministic core (locked Python and reviewed SQL — never overturned by AI)
 ```
 
-The adapter would hold a session for one person, exactly as the browser does. It never receives database files, source credentials or the accounts file.
+The adapter would hold a session for one signed-in person paired with a registered `agent_id`, exactly as the browser authenticates a user. It never receives database files, source credentials, prohibited PII/payment/PHI fields, or the accounts file. Approved public regulatory fetches (such as `https://www.sec.gov/`) run on a completely separate outbound public-only adapter with zero access to client MCP payloads.
 
 ## Discovery and naming
 
