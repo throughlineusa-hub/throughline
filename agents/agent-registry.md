@@ -44,7 +44,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-CON-012 | Outcome check demonstration | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-CON-010 | 1 (read_only) | [outcome-check-agent.md](consulting/outcome-check-agent.md) |
 | TL-CON-013 | Engagement scope | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-GOV-004 | 10 (read_only, state_changing) | [engagement-scope-agent.md](consulting/engagement-scope-agent.md) |
 | TL-GOV-006 | Policies and risk control points | governance | 5 | operational | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 8 (read_only) | [policies-agent.md](governance/policies-agent.md) |
-| TL-CON-014 | Ask ThroughLine business assistant | consulting | 5 | proposed | TL-GOV-006 | 1 (human_approval) | [throughline-assistant.md](advisory/throughline-assistant.md) |
+| TL-CON-014 | Ask ThroughLine business assistant | consulting | 5 | proposed | TL-ANL-004, TL-GOV-006 | 1 (human_approval) | [throughline-assistant.md](advisory/throughline-assistant.md) |
 
 ## Used by
 
@@ -58,7 +58,7 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-ANL-001 Reporting:** TL-ANL-002, TL-ANL-004, TL-ANL-006, TL-ORC-002, TL-CON-001, TL-CON-009
 - **TL-ANL-002 KPI monitoring:** TL-ANL-003, TL-ANL-005, TL-ORC-001, TL-DATA-006
 - **TL-ANL-003 Alert management:** TL-ANL-004, TL-OPS-001, TL-CON-001
-- **TL-ANL-004 Finding verification:** TL-CON-001
+- **TL-ANL-004 Finding verification:** TL-CON-001, TL-CON-014
 - **TL-ANL-005 Independent validation:** no registered consumer (end of a workflow)
 - **TL-ANL-006 Property dashboard:** no registered consumer (end of a workflow)
 - **TL-ORC-001 Run orchestration:** no registered consumer (end of a workflow)

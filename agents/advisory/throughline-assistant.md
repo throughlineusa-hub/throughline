@@ -55,6 +55,7 @@ Make ThroughLine's verified operational, financial, and risk intelligence access
 
 ## Dependencies
 
+- `TL-ANL-004` ([Finding verification](../analytics/verification-agent.md)) so every explained number traces to verified history.
 - `TL-GOV-006` ([Policies & risk control-points agent](../governance/policies-agent.md)) for hard refusal control points and privacy boundaries.
 - Tier 1 deterministic calculation and permission engine (`throughline/risk_engine.py`, `throughline/policies.py`, `throughline/services.py`).
 

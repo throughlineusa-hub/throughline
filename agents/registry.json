@@ -2582,6 +2582,7 @@
         "see spec"
       ],
       "depends_on": [
+        "TL-ANL-004",
         "TL-GOV-006"
       ],
       "backtests": "Required before it can be turned on.",
