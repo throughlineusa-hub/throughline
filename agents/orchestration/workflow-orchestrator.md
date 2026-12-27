@@ -88,6 +88,8 @@ The roles listed with each operation above, enforced on the server for every req
 
 ## Validation Requirements
 
+Record the [Tier 1 policy](../governance/policies-agent.md) version with the run. A control-point refusal stops processing before reporting or monitoring, even when earlier cutoffs exist. Keep rejected fields and values out of issue reports.
+
 Stage records must form the expected sequence; a stage starts only after its prerequisite succeeded.
 
 ## Backtest Requirements

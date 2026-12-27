@@ -52,6 +52,8 @@ def read(data):
         if total > MAX_EXPANDED:
             raise WorkbookError("the workbook is too large to read safely")
         names = set(archive.namelist())
+        if len(names) != len(archive.infolist()):
+            raise WorkbookError("duplicate workbook parts are not allowed")
         if "xl/workbook.xml" not in names:
             raise WorkbookError("not a valid .xlsx workbook")
         if any(n.endswith(".bin") and "vbaProject" in n for n in names):
@@ -65,6 +67,8 @@ def read(data):
             links = {r.get("Id"): r.get("Target") for r in _xml(archive, "xl/_rels/workbook.xml.rels")}
             sheets = {}
             for sheet in book.find("m:sheets", NS):
+                if sheet.get("name") in sheets:
+                    raise WorkbookError("duplicate sheets are not allowed")
                 target = links[sheet.get(f"{{{NS['r']}}}id")].lstrip("/")
                 path = target if target.startswith("xl/") else "xl/" + target
                 rows = []
@@ -72,6 +76,9 @@ def read(data):
                     values = {}
                     for cell in row.findall("m:c", NS):
                         kind, ref = cell.get("t"), cell.get("r")
+                        column = _column(ref)
+                        if column in values or column >= 16384 or cell.find("m:f", NS) is not None:
+                            raise WorkbookError("duplicate or invalid columns and formulas are not allowed")
                         if kind == "inlineStr":
                             value = "".join(t.text or "" for t in cell.iter(f"{{{NS['m']}}}t"))
                         else:
@@ -87,7 +94,7 @@ def read(data):
                                 value = "TRUE" if text == "1" else "FALSE"
                             else:
                                 value = float(text)
-                        values[_column(ref)] = value
+                        values[column] = value
                     width = max(values) + 1 if values else 0
                     rows.append([values.get(i) for i in range(width)])
                 sheets[sheet.get("name")] = rows

@@ -87,8 +87,7 @@ def summary(where):
     for c in cuts:
         checks += [{"cutoff": c, "rule": k["rule"], "kind": k["kind"], "title": k["title"]} for k in services.checks(where, c)]
     held = sorted(p.name for p in (where / intake.FOLDER / "quarantine").iterdir()) if (where / intake.FOLDER / "quarantine").is_dir() else []
-    waiting = sorted(p.name for p in (where / intake.FOLDER / "incoming").iterdir()
-                     if p.name != ".DS_Store") if (where / intake.FOLDER / "incoming").is_dir() else []
+    waiting = intake.pending_labels(where)
     return {"datasets": services.datasets(where), "cutoffs": cuts, "checks": checks, "held": held, "waiting": waiting,
             "runs": [{k: r[k] for k in ("id", "started_at", "status", "message", "duration_ms")} | {
                 "backtests": [b["status"] for b in r["backtests"]]} for r in services.history(where, 5)]}

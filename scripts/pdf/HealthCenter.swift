@@ -19,7 +19,7 @@ final class HealthCenter: Report {
         fit(438, 419, text(b[7], left, 419, width, 12.2, 17))
         box(left, 449, width, 0.8, rule)
         fit(496, 464, text(heading(b[8]), left, 464, width, 21, 27, ink, serif))
-        fit(630, 505, points(b[9], 505, 11))
+        fit(634, 500, points(b[9], 500, 8))
         box(left, 643, width, 0.8, rule)
         fit(682, 656, text(heading(b[10]), left, 656, width, 17, 22, teal, bold))
         fit(720, 684, text(b[11], left, 684, width, 12.5, 17))

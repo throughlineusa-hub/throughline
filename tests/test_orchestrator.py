@@ -53,7 +53,7 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(first["status"], "success", first)
         self.assertEqual([s["status"] for s in first["stages"]], ["pass"] * 5 + ["skipped"])
         self.assertEqual(first["cutoffs"], ["2026-09-21", "2026-09-28", "2026-10-05"])
-        self.assertEqual(set(first["versions"]), {"code", "mapping", "rules", "engine", "fictional_batch"})
+        self.assertEqual(set(first["versions"]), {"code", "mapping", "rules", "engine", "policy", "fictional_batch"})
         self.assertEqual(first["new_alerts"], 6)
         metrics = json.loads((self.folder / "history" / "2026-10-05" / "metrics.json").read_text())
         r01 = max((r for r in metrics["intervals"] if (r["scope"], r["urgency"], r["stage"]) ==

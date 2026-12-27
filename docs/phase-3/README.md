@@ -48,7 +48,7 @@ python3 -m throughline run
 Copy one practice delivery into a new folder inside `intake/incoming/`. In the FixDesk file, rename the `Priority` column to `Urgency`. Run the pipeline.
 
 - [ ] Expect **Delivery held** and **Held, nothing loaded**, with the reason "required column missing: Priority" and what to fix ([screenshot](held-delivery.png)).
-- [ ] The files move to `intake/quarantine/` with a `WHY-HELD.md` note. The reports and alerts are unchanged.
+- [ ] Only the `WHY-HELD.md` note goes to `intake/quarantine/` for this unrecognized layout. Remove the restricted source from `incoming/` before retrying. The reports and alerts are unchanged.
 - [ ] Other reasons you can try: an unknown code such as "Arrived"; an amount in euros; a blank occupancy count; a file cut short (the "Rows:" count disagrees); two different versions of the same work-order step; a later export that changes an earlier week; a delivery sent before the week before it; an empty or oversized file.
 - [ ] Record review or correction minutes for a delivery in the **Deliveries** table. They are kept per delivery and step, never per person, and are shown separately from processing time.
 

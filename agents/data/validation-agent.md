@@ -50,7 +50,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 
 ## Dependencies
 
-- **Upstream:** [TL-DATA-002 Client mapping](mapping-agent.md)
+- **Upstream:** [TL-DATA-002 Client mapping](mapping-agent.md) and [TL-GOV-006 Intake screening](../governance/policies-agent.md). Screen decoded fields and metadata before selecting mapped columns.
 - **Downstream (used by):** [TL-DATA-001 Intake](intake-agent.md), [TL-ORC-001 Run orchestration](../orchestration/workflow-orchestrator.md), [TL-DATA-006 Services engagement records](services-ledger-agent.md)
 
 ## Authorized Tools

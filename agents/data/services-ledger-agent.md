@@ -49,7 +49,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 
 ## Dependencies
 
-- **Upstream:** [TL-DATA-001 Intake](intake-agent.md), [TL-DATA-002 Client mapping](mapping-agent.md), [TL-DATA-003 Validation and quarantine](validation-agent.md), [TL-ANL-002 KPI monitoring](../analytics/monitoring-agent.md), [TL-CON-007 Methodology templates](../consulting/method-agent.md)
+- **Upstream:** [TL-DATA-001 Intake](intake-agent.md), [TL-DATA-002 Client mapping](mapping-agent.md), [TL-DATA-003 Validation and quarantine](validation-agent.md), [TL-ANL-002 KPI monitoring](../analytics/monitoring-agent.md), [TL-CON-007 Methodology templates](../consulting/method-agent.md), [TL-GOV-006](../governance/policies-agent.md) for the internal `margin_risk` comparison over a rebuilt check.
 - **Downstream (used by):** [TL-CON-011 Engagement reporting](../consulting/engagement-report-agent.md), [TL-CON-012 Outcome check demonstration](../consulting/outcome-check-agent.md), [TL-CON-013 Engagement scope](../consulting/engagement-scope-agent.md)
 
 ## Authorized Tools

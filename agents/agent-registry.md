@@ -1,6 +1,6 @@
 # ThroughLine | Capability registry
 
-**Registry version:** 2026-12-26.1 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
+**Registry version:** 2026-12-27.1 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
 
 Documentation only. This file never grants runtime permission; the server enforces access on every request.
 
@@ -8,7 +8,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 |---|---|---|---|---|---|---|---|
 | TL-DATA-001 | Intake | data | 3 | operational | TL-DATA-002, TL-DATA-003 | 2 (read_only, state_changing) | [intake-agent.md](data/intake-agent.md) |
 | TL-DATA-002 | Client mapping | data | 3 | operational | none (entry point) | 1 (read_only) | [mapping-agent.md](data/mapping-agent.md) |
-| TL-DATA-003 | Validation and quarantine | data | 3 | operational | TL-DATA-002 | 1 (read_only) | [validation-agent.md](data/validation-agent.md) |
+| TL-DATA-003 | Validation and quarantine | data | 3 | operational | TL-DATA-002, TL-GOV-006 | 1 (read_only) | [validation-agent.md](data/validation-agent.md) |
 | TL-DATA-004 | Delivery loading | data | 1 | operational | none (entry point) | 3 (read_only, state_changing) | [ingestion-agent.md](data/ingestion-agent.md) |
 | TL-DATA-005 | Reporting history | data | 1 | operational | TL-DATA-004 | 4 (read_only, state_changing) | [history-agent.md](data/history-agent.md) |
 | TL-ANL-001 | Reporting | analytics | 1 | operational | TL-DATA-005 | 1 (read_only) | [reporting-agent.md](analytics/reporting-agent.md) |
@@ -33,7 +33,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-CON-004 | Outcome measurement | consulting | 5 | proposed | TL-CON-003, TL-DATA-005 | 1 (human_approval) | [outcome-agent.md](consulting/outcome-agent.md) |
 | TL-CON-005 | Value and cost tracking | consulting | 5 | proposed | TL-CON-004 | 1 (human_approval) | [roi-agent.md](consulting/roi-agent.md) |
 | TL-CON-006 | Report review and approval | consulting | 4 | operational | TL-CON-001 | 2 (human_approval, state_changing) | [report-review-agent.md](consulting/report-review-agent.md) |
-| TL-DATA-006 | Services engagement records | data | 4.5 | operational | TL-DATA-001, TL-DATA-002, TL-DATA-003, TL-ANL-002, TL-CON-007 | 2 (read_only, state_changing) | [services-ledger-agent.md](data/services-ledger-agent.md) |
+| TL-DATA-006 | Services engagement records | data | 4.5 | operational | TL-DATA-001, TL-DATA-002, TL-DATA-003, TL-ANL-002, TL-GOV-006, TL-CON-007 | 2 (read_only, state_changing) | [services-ledger-agent.md](data/services-ledger-agent.md) |
 | TL-GOV-004 | Engagement access | governance | 4.5 | operational | TL-GOV-001 | 5 (administrative, read_only, state_changing) | [engagement-access-agent.md](governance/engagement-access-agent.md) |
 | TL-GOV-005 | Corrections and disclosure incidents | governance | 4.5 | operational | TL-CON-001, TL-CON-006, TL-GOV-001 | 4 (read_only, state_changing) | [corrections-agent.md](governance/corrections-agent.md) |
 | TL-CON-007 | Methodology templates | consulting | 4.5 | operational | none (entry point) | 1 (read_only) | [method-agent.md](consulting/method-agent.md) |
@@ -43,7 +43,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-CON-011 | Engagement reporting | consulting | 4.5 | operational | TL-DATA-006, TL-CON-001, TL-CON-007, TL-CON-009 | 1 (read_only) | [engagement-report-agent.md](consulting/engagement-report-agent.md) |
 | TL-CON-012 | Outcome check demonstration | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-CON-010 | 1 (read_only) | [outcome-check-agent.md](consulting/outcome-check-agent.md) |
 | TL-CON-013 | Engagement scope | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-GOV-004 | 10 (read_only, state_changing) | [engagement-scope-agent.md](consulting/engagement-scope-agent.md) |
-| TL-GOV-006 | Policies and risk control points | governance | 5 | proposed | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 1 (human_approval) | [policies-agent.md](governance/policies-agent.md) |
+| TL-GOV-006 | Policies and risk control points | governance | 5 | operational | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 2 (read_only) | [policies-agent.md](governance/policies-agent.md) |
 
 ## Used by
 
@@ -86,7 +86,7 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-CON-011 Engagement reporting:** no registered consumer (end of a workflow)
 - **TL-CON-012 Outcome check demonstration:** no registered consumer (end of a workflow)
 - **TL-CON-013 Engagement scope:** no registered consumer (end of a workflow)
-- **TL-GOV-006 Policies and risk control points:** no registered consumer (end of a workflow)
+- **TL-GOV-006 Policies and risk control points:** TL-DATA-003, TL-DATA-006
 
 ## Gateway tools (documented, not exposed)
 

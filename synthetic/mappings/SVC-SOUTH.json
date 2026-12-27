@@ -2,7 +2,7 @@
   "note": "Fictional client mapping for Fictional Studio LLC, a client of the fictional consulting firm. Translation only, in a different layout from SVC-NORTH: an income statement with ISO months, a semicolon project export and plain decimal amounts. ThroughLine's KPI definitions live in the methodology template and its rule settings in synthetic/services/rules.json, never here.",
   "client": "SVC-SOUTH",
   "profile": "services",
-  "version": "2026-12-21-v1",
+  "version": "2026-12-27-v2",
   "timezone": "America/Chicago",
   "lines": {"Design projects": "DES", "Care plans": "CAR"},
   "sources": {
@@ -31,6 +31,7 @@
       "format": "csv",
       "delimiter": ";",
       "encoding": "utf-8",
+      "job_pattern": "[A-Z]{3}/[0-9]{4}-[0-9]{2}",
       "columns": {
         "job": ["Project ID"],
         "line": ["Line"],

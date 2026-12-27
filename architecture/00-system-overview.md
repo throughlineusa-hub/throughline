@@ -1,6 +1,6 @@
 # ThroughLine — System architecture overview
 
-**Status:** Proposed industry-agnostic, foundationally AI-native and lifecycle-driven architecture for ThroughLine's business analytics, risk governance, and advisory service. Active commercial focus is micro and small management consulting and professional services firms (including firms advising regulated sectors such as investment management), plus one approved single-organization exception for Family Health Center of Worcester (where a dedicated Health Center Profile is planned). The retired property-management exercise is retained strictly as an offline fictional test fixture. The [hybrid model](../business/decision-log.md#2026-12-20--hybrid-model) separates external public-reference tools from internal client analysis. The [policies agent specification](../agents/governance/policies-agent.md) (`TL-GOV-006`, proposed) defines explicit refusal control points, and the [feature guide](../business/mvp-skeleton.md) separates these design requirements from what runs today.
+**Status:** Proposed industry-agnostic, foundationally AI-native and lifecycle-driven architecture for ThroughLine's business analytics, risk governance, and advisory service. Active commercial focus is micro and small management consulting and professional services firms (including firms advising regulated sectors such as investment management), plus one approved single-organization exception for Family Health Center of Worcester (where a dedicated Health Center Profile is planned). The retired property-management exercise is retained strictly as an offline fictional test fixture. The [hybrid model](../business/decision-log.md#2026-12-20--hybrid-model) separates external public-reference tools from internal client analysis. The [policies agent specification](../agents/governance/policies-agent.md) (`TL-GOV-006`) defines explicit refusal control points, and the [feature guide](../business/mvp-skeleton.md) separates these design requirements from what runs today.
 
 The [Technical Background & AI Architecture report](../business/technical-background.md) details trust boundaries, environments, and verification checks. The [KPI register](../business/kpi-register.md) defines provisional calculation rules, and the [machine guide](../docs/running-on-different-machines.md) covers the offline prototype that runs today.
 
@@ -70,6 +70,8 @@ ThroughLine organizes every capability, dataset, model, and client engagement in
 | 15. Onboarding & cross-industry portability | Which deterministic modules, risk templates, and policy tests carry over cleanly when onboarding a new industry profile or client system? |
 
 ## Prototype check for what runs today
+
+- **[Tier 1 screening and scoring](../agents/governance/policies-agent.md):** Both fictional intake profiles screen original fields before selecting columns. Restricted deliveries stay at the input boundary. A read-only comparison can use a verified engagement check without updating its report. Wider governance integrations remain proposed.
 
 Today's working software runs **locally and offline on fictional data only** with **zero live AI agents and no active MCP server**:
 

@@ -1,17 +1,17 @@
 # ThroughLine | Policies and risk control-points agent
 
-**Version:** 1.0 · **Revision date:** December 26, 2026 · **Status:** Proposed governance specification (not yet registered in `agents/registry.json` or live in production) · **Canonical repo path (when synced):** `agents/governance/policies-agent.md` · **Authority:** [2026-12-26 founder decision](../../business/decision-log.md#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance) building on the [agent rule](../../agent-rule.md), [verification standard](../../verify.md), and [hybrid model](../../business/decision-log.md#2026-12-20--hybrid-model).
+**Version:** 1.1 · **Revision date:** December 27, 2026 · **Status:** Operational for [fictional Tier 1 intake screening and sigma scoring](../../business/decision-log.md#2026-12-27--tier-1-intake-screening-and-sigma-scoring) only. The wider lifecycle below is the [governance design](../../business/decision-log.md#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance), not a claim of production enforcement.
 
 ## Identity
 
 - Agent ID: TL-GOV-006
 - Capability ID: TL-GOV-006
-- Version: 1.0.0 · interface 1
-- Originating phase: Phase 5 / AI-Native Governance Foundation (Proposed)
+- Version: 1.1.0 · interface 1
+- Originating phase: Phase 5 / Governance Foundation
 - Responsible role: ThroughLine Governance & Risk Lead (Founder / Compliance Reviewer)
-- Status: Proposed
-- Implementation reference: Pending (`throughline/policies.py` and deterministic policy gate inside `throughline/capabilities.py` and `TL-ORC-001`)
-- Last verified: Not yet implemented; specification reviewed December 26, 2026
+- Status: Operational (Tier 1 subset)
+- Implementation reference: [policies.py](../../throughline/policies.py), called by [intake](../../throughline/intake.py) and [services](../../throughline/services.py)
+- Last verified: See the December 27 change record and local auto-test report for the tested revision.
 - Business authority: Founder direction (December 26, 2026 — AI-native two-tier architecture, industry-agnostic risk modeling, lifecycle governance, and explicit control points), informed by discovery feedback from a consulting firm Chief Compliance Officer; [hybrid model](../../business/decision-log.md#2026-12-20--hybrid-model); [Phase 3.5 decision](../../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture)
 
 This is a ThroughLine governance specification under the [agent rule](../../agent-rule.md) and [agent standard](../agent-standard.md). Written rules describe required controls; deterministic code enforces them on every request, and no runtime AI agent can override or bypass them.
@@ -94,6 +94,8 @@ Every ThroughLine capability, dataset, risk rule, visualization, and agent opera
 
 ## Activation Conditions
 
+**Current boundary:** The existing local admin run or fictional CLI invokes screening on property and services deliveries. The internal scorer takes an ordered series from a single verified scope, newest observation last. Neither operation grants access; no HTTP, agent identity or MCP tool is added. Later gates below remain design requirements.
+
 - **Pre-intake gate:** Before any client export or aggregated feed enters storage.
 - **Pre-MCP gate:** On every MCP tool call between a runtime AI agent and deterministic capabilities.
 - **Pre-external-fetch gate:** Before any public regulatory fetch (e.g., `https://www.sec.gov/`) leaves the outbound public adapter.
@@ -117,11 +119,11 @@ Unknown or missing policy parameters stay `Unknown` or `Not established` and fai
 ## Dependencies
 
 - **Upstream:** [TL-GOV-001 Accounts and access control](access-control-agent.md), [TL-GOV-002 Capability registry and gateway](registry-agent.md), [TL-GOV-004 Engagement access](engagement-access-agent.md)
-- **Downstream (intended consumers when built):** [TL-DATA-001 Intake](../data/intake-agent.md), [TL-DATA-003 Validation and quarantine](../data/validation-agent.md), [TL-ORC-001 Run orchestration](../orchestration/workflow-orchestrator.md), [TL-CON-001 Management reporting](../consulting/management-report-agent.md), [TL-CON-008 Decision briefing](../consulting/briefing-agent.md), and all future Tier 2 runtime AI agents (data organization, MCP inference, blind-spot observation, and visualization/heat-map drafting).
+- **Downstream:** [TL-DATA-003 Validation](../data/validation-agent.md) through [intake](../data/intake-agent.md) and [run orchestration](../orchestration/workflow-orchestrator.md); [TL-DATA-006 Services](../data/services-ledger-agent.md) for read-only scoring. Report, briefing and Tier 2 integrations are future work.
 
 ## Authorized Tools
 
-*Status: Proposed (`human_approval` until built and registered).*
+Internal only: `screen_intake` evaluates decoded cells against trusted mappings before projection; `score_risk` returns the baseline size, provisional flag, mean, sample spread, signed z, adverse direction, rule provenance, status and band. The following HTTP tools remain proposed:
 
 - `evaluate_policy_gate` · read only · proposed internal gate `POST /api/policies/evaluate` (internal service call only) · roles: `org_admin`, `analyst`, `operator_admin` (via signed-in session; no raw client rows to operators)
 - `list_control_points` · read only · proposed `GET /api/policies/controls` · roles: `org_admin`, `analyst`, `consultant`, `operator_admin`
@@ -180,6 +182,8 @@ When implemented as part of automated intake, orchestration, or governance runs,
 
 ## Evidence and Audit Trail
 
+In the local exercise, the run records the policy version. A restricted source stays in `incoming` for removal; the existing append-only intake database keeps a fingerprint and sanitized decision, and quarantine gets only a reason and fix. A repeat is screened again and remains blocked. Pending intake blocks backup. The scorer returns evidence references via `services.margin_risk` without writing a new finding. The full audit design below applies to future integrations.
+
 Append-only, sanitized policy log recording timestamp, lifecycle stage, organization/engagement ID, initiating user session, `agent_id` (if invoked by an agent), Control ID evaluated, policy version, verdict (`allow`/`hold`/`deny`), and source/regulatory citation metadata. Never log rejected sensitive values (such as a blocked credit card string or PII field).
 
 ## Communication Protocol
@@ -202,7 +206,9 @@ Policy checks must execute deterministically in milliseconds per intake/MCP call
 
 ## Testing
 
-Planned tests (when implemented):
+Current: `tests/test_policies.py` checks hand answers, adverse and favorable changes, missing and flat windows, and sanitized refusals. `tests/test_cross_phase.py` checks orchestration, persistence and verified engagement evidence. Auto-test exercises a deliberately prohibited delivery and an independent score. Run within existing file and row limits; one pass per decoded table, no external cost or automatic retries. A corrected source restarts validation. These pure checks add no automated job; existing three-backtest gates remain mandatory.
+
+Future tests for the rest of the design:
 - `tests/test_policies.py` — unit tests for every `CP-*` refusal rule, fail-closed behavior, prohibited-data quarantine, allowlisted `sec.gov` fetch hygiene, and threshold/standard-deviation provenance.
 - `tests/test_cross_phase.py` — end-to-end tests proving a policy hold blocks intake, MCP exposure, visualization drafting, and report release across phases without mutating prior history.
 
@@ -219,7 +225,7 @@ Proposed governance gate sitting **in front of** `capabilities.Gateway` ([MCP re
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. Policy catalog versions are immutable once applied to a verified run or approved monthly/quarterly report; raising a policy version never silently rewrites earlier verdicts or historical board packages.
+Version 1.1.0, interface 1. Policy catalog versions are immutable once applied to a verified run or approved monthly/quarterly report; raising a policy version never silently rewrites earlier verdicts or historical board packages.
 
 ## Continuous Improvement
 
@@ -231,6 +237,6 @@ Global refusal control points (`CP-*`) may never be silently deleted. Retiring o
 
 ## Known Limitations
 
-- Specification only (`Proposed`); deterministic enforcement code and MCP gateway integration are not yet built.
+- Only the fictional mapped CSV/XLSX intake and read-only scoring are built. Field and pattern checks cannot certify arbitrary documents as de-identified. No live source authority, health profile, gateway enforcement, automated board reporting or release gate is implemented here.
 - Public regulatory reference retrieval (e.g., `https://www.sec.gov/`) is proposed only and cannot substitute for qualified legal or regulatory counsel.
 - Industry-specific compliance profiles (such as the planned Health Center Profile or an investment-management consulting configuration) require separate validation and client compliance sign-off before handling live records.

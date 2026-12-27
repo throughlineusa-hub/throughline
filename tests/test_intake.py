@@ -146,8 +146,10 @@ class QuarantineTests(unittest.TestCase):
         drop(self.incoming, DAY, change=wreck)
         outcome, = intake.process(self.folder, "FICTIONAL")
         messages = " ".join(p["message"] for p in self.held(outcome, "unknown_code"))
-        for text in ("Arrived", "Harbour View", "not in US dollars", "blank occupancy count (a blank is unknown, not zero)"):
+        for text in ("unknown activity", "unknown property", "not in US dollars", "blank occupancy count (a blank is unknown, not zero)"):
             self.assertIn(text, messages)
+        for value in ("Arrived", "Harbour View"):
+            self.assertNotIn(value, messages)
 
     def test_duplicates_exact_are_counted_conflicting_are_held(self):
         def conflict(files):

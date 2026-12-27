@@ -1,7 +1,7 @@
 {
   "note": "Fictional client mapping for the Fictional Property Group's three export systems. Translation only: file names, columns, codes, date formats, time zone and units. Business rules (KPI definitions, monitoring thresholds, small-group limits) live in the KPI register and monitoring-rules.json, never here.",
   "client": "FICTIONAL",
-  "version": "2026-12-21-v1",
+  "version": "2026-12-27-v2",
   "timezone": "America/New_York",
   "properties": {
     "Harbor View Apartments": "R01",
@@ -18,6 +18,7 @@
       "format": "csv",
       "delimiter": ",",
       "encoding": "utf-8-sig",
+      "title": "FixDesk Work Order Activity",
       "exported_line": {"prefix": "Exported:", "format": "%m/%d/%Y %I:%M %p"},
       "footer": {"prefix": "Rows:"},
       "columns": {
@@ -43,6 +44,7 @@
       "file": "leasing*.xlsx",
       "format": "xlsx",
       "data_through": {"sheet": "About", "label": "Data through"},
+      "metadata": [["Leasing office export"], ["Prepared by", "Fictional practice data"]],
       "sheets": {
         "properties": {"sheet": "Properties", "columns": {"property": ["Property"], "portfolio": ["Type"], "basis": ["Measured by"], "stock": ["Units or sq ft"]}},
         "occupancy": {"sheet": "Occupancy", "columns": {"month": ["Month"], "property": ["Property"], "occupied": ["Occupied"], "vacant": ["Vacant"], "unknown": ["Status unknown"]}},

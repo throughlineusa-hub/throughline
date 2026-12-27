@@ -18,7 +18,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import alerts, automation, delivery, history, intake, monitoring, results, services
+from . import alerts, automation, delivery, history, intake, monitoring, policies, results, services
 
 DB = "orchestrator.sqlite"
 LOCK = "orchestrator.lock"
@@ -109,7 +109,7 @@ def _connect(folder):
 def versions(firm):
     from . import keepalive
     mapping = intake.load_mapping(firm)
-    return {"code": keepalive.code_version(), "mapping": mapping["version"],
+    return {"code": keepalive.code_version(), "mapping": mapping["version"], "policy": policies.VERSION,
             "rules": monitoring.load_rules()["version"], "engine": monitoring.ENGINE,
             "fictional_batch": next(iter(delivery.cutoffs().values()))["fictional_batch"]}
 
@@ -191,6 +191,9 @@ def _execute(folder, firm, run_id, lock, report_dir, resumed):
             words = [f"{n} {s}" for s, n in tally.items() if n]
             stage(2, "validate", "held" if tally["quarantined"] else "pass", (time.monotonic() - t) * 1000,
                   ", ".join(words) + "." if words else "Nothing to validate.")
+            if any(p["code"].startswith("CP-") for o in outcomes for p in o["problems"]):
+                return finish("held", "Intake policy stopped the run before reporting.",
+                              "Remove the restricted delivery from incoming and correct it at the source.")
             if services.is_engagement(folder):  # Phase 4.5 services configuration
                 return _engagement_stages(folder, run_id, stage, finish, tally)
             # 3-4. Three backtests, then reporting, for every cutoff that has arrived in order.
@@ -356,8 +359,7 @@ def summary(folder, limit=30):
         produced = [d["cutoff"] for d in by_run.get(run_row["id"], []) if d["status"] == "accepted"]
         run_row["links"] = {"reports": sorted(c for c in produced if c in run_row["cutoffs"]),
                             "alerts": run_row["monitoring_run"] is not None}
-    data["incoming"] = sorted(p.name for p in (folder / intake.FOLDER / "incoming").iterdir()
-                              if p.name != ".DS_Store") if (folder / intake.FOLDER / "incoming").is_dir() else []
+    data["incoming"] = intake.pending_labels(folder)
     return data
 
 

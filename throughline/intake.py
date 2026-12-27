@@ -28,7 +28,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import automation, database, delivery, history, results, sample, xlsx
+from . import automation, database, delivery, history, policies, results, sample, xlsx
 
 MAPPINGS = database.ROOT / "synthetic" / "mappings"
 FOLDER = "intake"
@@ -83,6 +83,14 @@ class Problems:
 
     def __bool__(self):
         return bool(self.items)
+
+    def restricted(self):
+        """These failures leave fields or source content that could not be cleared."""
+        return any(p["code"].startswith("CP-") or p["code"] in {
+            "unexpected_entry", "unexpected_file", "duplicate_file", "too_large", "too_many_rows",
+            "encoding", "unreadable", "missing_column", "missing_sheet", "month_header", "unknown_code",
+            "invalid_value",
+        } for p in self.items)
 
 
 def _listed(values):
@@ -148,23 +156,27 @@ def check_mapping(mapping):
 def _fingerprint(files):
     digest = hashlib.sha256()
     for path in sorted(files, key=lambda p: p.name):
-        digest.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).hexdigest().encode() + b"\0")
+        checksum = hashlib.sha256()
+        with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                checksum.update(block)
+        digest.update(path.name.encode() + b"\0" + checksum.hexdigest().encode() + b"\0")
     return digest.hexdigest()
 
 
 def _find(folder, mapping, problems):
-    entries = [p for p in sorted(folder.iterdir()) if p.name not in (".DS_Store", "WHY-HELD.md")]
+    entries = [p for p in sorted(folder.iterdir()) if p.name != ".DS_Store"]
     found, inventory = {}, []
     for path in entries:
         if path.is_symlink() or not path.is_file():
-            problems.add("unexpected_entry", f"'{path.name}' is not a regular file.", "Remove links and sub-folders.")
+            problems.add("unexpected_entry", "An entry is not a regular file.", "Remove links and sub-folders.")
             continue
         size = path.stat().st_size
         inventory.append({"name": path.name, "bytes": size,
                           "sha256": hashlib.sha256(path.read_bytes()).hexdigest() if size <= LIMITS["max_file_bytes"] else None})
         kinds = [k for k, s in mapping["sources"].items() if fnmatch.fnmatch(path.name.lower(), s["file"])]
         if not kinds:
-            problems.add("unexpected_file", f"'{path.name}' does not match any export this client sends.",
+            problems.add("unexpected_file", "A file does not match any approved export.",
                          "Remove it, or ask ThroughLine to add the export to the client mapping.")
             continue
         if kinds[0] in found:
@@ -172,10 +184,10 @@ def _find(folder, mapping, problems):
                          "Keep one file of each kind per delivery.")
             continue
         if size == 0:
-            problems.add("empty_file", f"'{path.name}' is empty.", "Export the file again; it has no content.")
+            problems.add("empty_file", "An export is empty.", "Export the file again; it has no content.")
             continue
         if size > LIMITS["max_file_bytes"]:
-            problems.add("too_large", f"'{path.name}' is {size / 1048576:.0f} MB, above the "
+            problems.add("too_large", f"An export is {size / 1048576:.0f} MB, above the "
                                       f"{LIMITS['max_file_bytes'] // 1048576} MB limit for one export.",
                          "Check that the export covers only this client's properties and period.")
             continue
@@ -193,7 +205,7 @@ def _decode(path, source, problems):
     try:
         return path.read_bytes().decode(source.get("encoding", "utf-8-sig"))
     except UnicodeDecodeError:
-        problems.add("encoding", f"'{path.name}' is not saved as UTF-8 text.",
+        problems.add("encoding", "An export is not saved as UTF-8 text.",
                      "Export again as CSV UTF-8, or ask ThroughLine to record the client's encoding in the mapping.")
         return None
 
@@ -218,6 +230,59 @@ def _header(rows, columns):
     return index, positions, missing
 
 
+def _screen_table(rows, index, positions, source):
+    """Check the actual columns before projection loses extra or duplicate fields."""
+    if not rows:
+        return
+    aliases = {name for names in source["columns"].values() for name in names}
+    header = rows[index]
+    policies.require(policies.screen_cells(header))
+    # A renamed required field is already held by the mapper (missing_column).
+    if len(positions) < len(source["columns"]):
+        for row in rows:
+            policies.require(policies.screen_cells(row))
+        return
+    policies.require(policies.screen_intake(header, rows[index + 1:], allowed_fields=aliases))
+    if len(set(positions.values())) != len(header):
+        raise policies.Refusal(policies.UNMAPPED)
+    for row in rows[:index]:
+        policies.require(policies.screen_cells(row))
+        if not any(row) or row == [source.get("title")]:
+            continue
+        exported = source.get("exported_line")
+        if exported and len(row) == 1 and str(row[0]).startswith(exported["prefix"]):
+            try:
+                datetime.strptime(row[0][len(exported["prefix"]):].strip(), exported["format"])
+                continue
+            except ValueError:
+                pass
+        raise policies.Refusal(policies.UNMAPPED)
+
+
+def _screen_workbook(sheets, source):
+    """No extra tabs or arbitrary notes, including on the export's date sheet."""
+    metadata = source["data_through"]
+    allowed = {s["sheet"] for s in source.get("sheets", {}).values()} | {metadata["sheet"]}
+    if "sheet" in source:
+        allowed.add(source["sheet"])
+    policies.require(policies.screen_cells(sheets))
+    if set(sheets) - allowed:
+        raise policies.Refusal(policies.UNMAPPED)
+    for row in sheets.get(metadata["sheet"], []):
+        policies.require(policies.screen_cells(row))
+        if not row or row in source.get("metadata", []):
+            continue
+        if len(row) != 2 or row[0] != metadata["label"]:
+            raise policies.Refusal(policies.UNMAPPED)
+        if "format" in metadata:
+            try:
+                datetime.strptime(str(row[1]), metadata["format"])
+            except ValueError:
+                raise policies.Refusal(policies.UNMAPPED) from None
+        elif type(row[1]) not in (int, float):
+            raise policies.Refusal(policies.UNMAPPED)
+
+
 def _csv(path, source, problems, label):
     text = _decode(path, source, problems)
     if text is None:
@@ -225,13 +290,14 @@ def _csv(path, source, problems, label):
     try:
         rows = list(csv.reader(io.StringIO(text), delimiter=source["delimiter"], strict=True))
     except csv.Error:
-        problems.add("unreadable", f"'{path.name}' could not be read as {label} CSV.", "Export the file again.")
+        problems.add("unreadable", f"Could not read {label} CSV.", "Export the file again.")
         return None
     if len(rows) > LIMITS["max_rows"]:
-        problems.add("too_many_rows", f"'{path.name}' has more than {LIMITS['max_rows']:,} rows.",
+        problems.add("too_many_rows", f"An export has more than {LIMITS['max_rows']:,} rows.",
                      "Check the export's date range and property filter.")
         return None
     index, positions, missing = _header(rows, source["columns"])
+    _screen_table(rows, index, positions, source)
     if missing:
         problems.add("missing_column", f"{label}: required column{'s' if len(missing) > 1 else ''} missing: "
                                        f"{', '.join(missing)}.",
@@ -245,8 +311,14 @@ def _csv(path, source, problems, label):
             continue
         prefix = source.get("footer", {}).get("prefix")
         if prefix and row[0].startswith(prefix):
+            if len(row) != 1 or not row[0][len(prefix):].strip().isdigit():
+                raise policies.Refusal(policies.UNMAPPED)
             meta["footer"] = (number, row[0][len(prefix):].strip())
             continue
+        if "job" in positions and positions["job"] < len(row):
+            job = row[positions["job"]].strip()
+            if job and not re.fullmatch(source["job_pattern"], job):
+                raise policies.Refusal(policies.UNMAPPED)
         body.append((number, {f: (row[p].strip() if p < len(row) else "") for f, p in positions.items()}))
     return meta, body
 
@@ -258,6 +330,7 @@ def _sheet(sheets, spec, label, problems):
                      "Export the full workbook, including every sheet.")
         return None
     index, positions, missing = _header(rows, spec["columns"])
+    _screen_table(rows, index, positions, spec)
     if missing:
         problems.add("missing_column", f"{label}, '{spec['sheet']}' sheet: required column"
                                        f"{'s' if len(missing) > 1 else ''} missing: {', '.join(missing)}.",
@@ -392,7 +465,7 @@ def _work_orders(path, mapping, problems, out):
         if values["activity"] == "created":
             created.setdefault(key, moment)
     for field, found in unknown.items():
-        problems.add("unknown_code", f"{label}: unknown {field} code{'s' if len(found) > 1 else ''}: {_listed(found)}.",
+        problems.add("unknown_code", f"{label}: {len(found)} unknown {field} code(s).",
                      f"Correct the {field} in the export, or ask ThroughLine to add the code to the client mapping.")
     for what, lines in invalid.items():
         problems.add("invalid_value", f"{label}: invalid {what} on {_lines(lines)}.",
@@ -448,6 +521,7 @@ def _leasing(path, mapping, problems, out):
     except xlsx.WorkbookError as exc:
         problems.add("unreadable", f"{label}: {exc}.", "Save the workbook again as .xlsx (not .xlsm or .xls).")
         return None
+    _screen_workbook(sheets, source)
     through = None
     for row in sheets.get(source["data_through"]["sheet"], []):
         if row and row[0] == source["data_through"]["label"] and len(row) > 1:
@@ -545,7 +619,7 @@ def _leasing(path, mapping, problems, out):
         if scope and measure:
             cycles[scope, month, measure, days] += 1
     for field, found in unknown.items():
-        problems.add("unknown_code", f"{label}: unknown {field}{'s' if len(found) > 1 else ''}: {_listed(found)}.",
+        problems.add("unknown_code", f"{label}: {len(found)} unknown {field} code(s).",
                      f"Correct the {field} in the workbook, or ask ThroughLine to add it to the client mapping.")
     for what, lines in invalid.items():
         problems.add("invalid_value", f"{label}: invalid {what} on {_lines(lines)}.",
@@ -594,7 +668,7 @@ def _rent(path, mapping, problems, out):
             continue
         rows[scope, month] = amounts
     if unknown:
-        problems.add("unknown_code", f"{label}: unknown propert{'ies' if len(unknown) > 1 else 'y'}: {_listed(unknown)}.",
+        problems.add("unknown_code", f"{label}: {len(unknown)} unknown property code(s).",
                      "Correct the property name, or ask ThroughLine to add it to the client mapping.")
     if units:
         problems.add("units", f"{label}: amounts on {_lines(units)} are not in US dollars and cents.",
@@ -793,6 +867,8 @@ def _why(problems, name):
     lines = [f"# Why '{name}' was held", "",
              "Nothing from this delivery was loaded. Fix each item, then place the corrected files in the "
              "intake folder as a new delivery.", ""]
+    if name == "Restricted delivery":
+        lines += ["Remove the restricted source folder from incoming before retrying or backing up.", ""]
     for p in problems:
         lines += [f"- **{p['message']}**", f"  What to fix: {p['fix']}"]
     return "\n".join(lines) + "\n"
@@ -849,6 +925,36 @@ def profile(mapping):
     return _Property
 
 
+def pending_labels(folder):
+    """Source names are untrusted: show only the number of deliveries waiting."""
+    incoming = folder / FOLDER / "incoming"
+    if not incoming.is_dir() or incoming.is_symlink():
+        return []
+    count = sum(p.name != ".DS_Store" for p in incoming.iterdir())
+    return [f"Delivery {i + 1}" for i in range(count)]
+
+
+def _candidate(entry, mapping, kind):
+    started = time.monotonic()
+    if entry.is_symlink() or not entry.is_dir():
+        problems = Problems()
+        problems.add("unexpected_entry", "An entry is not a delivery folder.",
+                     "Put each delivery's files in their own folder inside the intake folder.")
+        return entry, hashlib.sha256(entry.name.encode()).hexdigest(), kind.Mapped(), problems, [], started
+    files = [p for p in entry.iterdir() if p.name != ".DS_Store"]
+    fingerprint = _fingerprint([p for p in files if p.is_file() and not p.is_symlink()])
+    try:
+        policies.require(policies.screen_cells([entry.name, *(p.name for p in files)]))
+        out, problems, inventory = kind.map_delivery(entry, mapping)
+    except policies.Refusal as exc:
+        # Discard any partial mapping and diagnostics from other files.
+        out, problems, inventory = kind.Mapped(), Problems(), []
+        rule = exc.decision
+        problems.add(rule.control, rule.message, rule.fix)
+        problems.items[0].update(verdict=rule.verdict, stage=rule.stage, version=rule.version)
+    return entry, fingerprint, out, problems, inventory, started
+
+
 def process(folder, firm, run_id=None):
     """Decide every delivery waiting in the intake folder. Returns one outcome per delivery."""
     mapping = load_mapping(firm)
@@ -856,33 +962,27 @@ def process(folder, firm, run_id=None):
     paths = _paths(folder)
     resume(folder)
     waiting = [p for p in sorted(paths["incoming"].iterdir()) if p.name != ".DS_Store"]
-    candidates = []
-    with closing(_connect(folder)) as db:
-        for entry in waiting:
-            started = time.monotonic()
-            if entry.is_symlink() or not entry.is_dir():
-                candidates.append((entry, None, None, None, None, started))
-                continue
-            files = [p for p in entry.iterdir() if p.name not in (".DS_Store", "WHY-HELD.md")]
-            fingerprint = _fingerprint([p for p in files if p.is_file() and not p.is_symlink()])
-            if db.execute("SELECT 1 FROM deliveries WHERE fingerprint=? AND status<>'repeat'", (fingerprint,)).fetchone():
-                # The same files were decided before: never translate or load them twice.
-                candidates.append((entry, fingerprint, kind.Mapped(), Problems(), [], started))
-                continue
-            out, problems, inventory = kind.map_delivery(entry, mapping)
-            candidates.append((entry, fingerprint, out, problems, inventory, started))
+    # Even a known fingerprint must pass today's policy before archiving the source.
+    candidates = [_candidate(entry, mapping, kind) for entry in waiting]
     # Earlier cutoffs first, so a week's delivery can follow the one before it in the same run.
     candidates.sort(key=lambda c: (c[2].cutoff or "9999") if c[2] else "9999")
     outcomes = []
     with closing(_connect(folder)) as db:
         for entry, fingerprint, out, problems, inventory, started in candidates:
-            if fingerprint is None:
-                problems = Problems()
-                problems.add("unexpected_entry", f"'{entry.name}' is not a delivery folder.",
-                             "Put each delivery's files in their own folder inside the intake folder.")
-                out, inventory, fingerprint = kind.Mapped(), [], hashlib.sha256(entry.name.encode()).hexdigest()
+            # Do not copy rejected or unscreenable material into the workspace archive.
+            # Leave the original in place for source-side removal, even on a retry.
+            blocked = problems.restricted()
+            name = entry.name
+            if blocked:
+                name = "Restricted delivery"
+                fingerprint = hashlib.sha256(f"held:{policies.VERSION}:{fingerprint}".encode()).hexdigest()
+                inventory, out = [], kind.Mapped()
             earlier = db.execute("SELECT id, status FROM deliveries WHERE fingerprint=? AND status<>'repeat'",
-                                 (fingerprint,)).fetchone()
+                                  (fingerprint,)).fetchone()
+            if blocked and earlier:
+                outcomes.append({"id": earlier["id"], "name": name, "cutoff": None, "status": "quarantined",
+                                 "problems": problems.items, "notes": [], "processing_ms": 0, "repeat_of": earlier["id"]})
+                continue
             if earlier:
                 status, decision = "repeat", None
             elif problems:
@@ -909,19 +1009,23 @@ def process(folder, firm, run_id=None):
                 """INSERT INTO deliveries (received_at, name, fingerprint, cutoff, status, problems, notes, files,
                                            mapping_version, run_id, processing_ms, repeat_of)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (_now(), entry.name, fingerprint, out.cutoff, status, json.dumps(problems.items),
+                (_now(), name, fingerprint, out.cutoff, status, json.dumps(problems.items),
                  json.dumps(out.notes), json.dumps(inventory), mapping["version"], run_id, elapsed,
                  earlier["id"] if earlier else None)).lastrowid
             if staged is not None:
                 (folder / "inbox").mkdir(exist_ok=True)
                 staged.replace(folder / "inbox" / out.cutoff)
             if status == "quarantined":
-                destination = _move(entry, paths["quarantine"], number, entry.name)
+                if blocked:
+                    destination = paths["quarantine"] / f"{number:04d} {name}"
+                    destination.mkdir()
+                else:
+                    destination = _move(entry, paths["quarantine"], number, name)
                 if destination.is_dir():
-                    (destination / "WHY-HELD.md").write_text(_why(problems.items, entry.name), encoding="utf-8")
+                    (destination / "WHY-HELD.md").write_text(_why(problems.items, name), encoding="utf-8")
             else:
                 _move(entry, paths["received"], number, entry.name)
-            outcomes.append({"id": number, "name": entry.name, "cutoff": out.cutoff, "status": status,
+            outcomes.append({"id": number, "name": name, "cutoff": out.cutoff, "status": status,
                              "problems": problems.items, "notes": out.notes, "processing_ms": elapsed,
                              "repeat_of": earlier["id"] if earlier else None})
     return outcomes

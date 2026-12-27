@@ -2,7 +2,7 @@
   "note": "Fictional client mapping for Fictional Services Co., a client of the fictional consulting firm. Translation only: file names, sheets, account names, service names, columns, date formats and money format, plus a description of the client's own gross-profit definition. ThroughLine's KPI definitions live in the methodology template and its rule settings in synthetic/services/rules.json, never here.",
   "client": "SVC-NORTH",
   "profile": "services",
-  "version": "2026-12-21-v1",
+  "version": "2026-12-27-v2",
   "timezone": "America/New_York",
   "lines": {"Retainer support": "RET", "Project work": "PRJ", "Training": "TRN"},
   "sources": {
@@ -12,6 +12,8 @@
       "format": "xlsx",
       "sheet": "P&L",
       "account_header": "Account",
+      "title": "Fictional Services Co. — Profit and loss (fictional)",
+      "metadata": [["Basis", "Accrual"], ["Note", "Subcontractors are booked below gross profit in this company's chart of accounts."]],
       "month_header": "%b %Y",
       "data_through": {"sheet": "Notes", "label": "Prepared through", "format": "%m/%d/%Y"},
       "accounts": {
@@ -33,6 +35,8 @@
       "format": "csv",
       "delimiter": ",",
       "encoding": "utf-8-sig",
+      "title": "Billing system job export (fictional)",
+      "job_pattern": "[A-Z]{3}-[0-9]{4}-[0-9]{2}",
       "footer": {"prefix": "Total jobs:"},
       "columns": {
         "job": ["Job", "Job #"],

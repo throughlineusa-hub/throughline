@@ -285,3 +285,7 @@ The founder [asked for packages, coverage and hours](../business/decision-log.md
 
 1. **Richard:** Before the next interview, open **Packages** and pick the three lines you are least sure about. Ask about those.
 2. **Lloyd:** In [the package tests](../tests/test_packages.py), find the case that changes the packages after a page is signed. What stays the same?
+
+## 2026-12-27 — Why the latest period stays out of the baseline
+
+**Fictional:** Earlier values 9, 10 and 11 average 10. The squared differences total 2; divide by 2 and take the square root to get σ = 1. Today's 8 is two standard deviations below average. Including it in the average would conceal part of the drop. In the [demo check](../docs/running-on-different-machines.md#tier-1-screening-and-risk-scoring), change `down` to `up`: z stays −2 but the move is now favorable. A color is a review prompt, not a cause.

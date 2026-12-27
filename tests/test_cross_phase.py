@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from throughline import (accounts, alerts, assessments, autotest, backup, briefing, capabilities, config, database,
-                         delivery, engagements, history, intake, messy, orchestrator, pipeline, reports, verification)
+                         delivery, engagements, history, intake, messy, orchestrator, pipeline, reports, services, verification)
 from throughline.server import Workspace
 
 from tests.test_intake import drop, edit_csv
@@ -271,6 +271,19 @@ class Phase45(unittest.TestCase):
         self.assertEqual({d["status"] for d in run["deliveries"]}, {"accepted"})
         self.assertEqual([k["key"] for k in run["stages"]], [k for k, _ in orchestrator.STAGES])
 
+    def test_sigma_uses_only_the_verified_window_and_preserves_the_original(self):
+        cutoff = "2026-07-01"
+        original = services.checks(self.north, cutoff)
+        score = services.margin_risk(self.north, cutoff)
+        self.assertEqual(score["periods"], ["2026-03", "2026-04", "2026-05", "2026-06"])
+        self.assertEqual((score["current"], score["n"], score["adverse"]), (33.39, 3, "down"))
+        self.assertLess(score["z"], 0)
+        self.assertEqual(score["band"], "Not established")
+        self.assertEqual(score["evidence_digest"], original[0]["digest"])
+        self.assertEqual(services.checks(self.north, cutoff), original)
+        with self.assertRaisesRegex(services.LedgerError, "Not enough verified periods"):
+            services.margin_risk(self.north, "2026-04-01")
+
     def test_phase1_to_4_evidence_is_unchanged_by_engagements(self):
         self.assertEqual(state(self.folder), self.before)
         again = reports.generate(self.folder, FIRM, alerts.KNOWN_CUTOFF, ["R01", "R02"])
@@ -317,6 +330,20 @@ class BrokenDependencies(unittest.TestCase):
         self.assertEqual([s["status"] for s in result["stages"][2:5]], ["skipped"] * 3)
         self.assertFalse((self.folder / history.DB).exists())
         self.assertFalse((self.folder / alerts.ALERTS).exists())
+
+    def test_unmapped_patient_column_blocks_load_issue_leaks_and_backup(self):
+        incoming = self.folder / "intake/incoming"
+        drop(incoming, "2026-09-21", change=lambda f: edit_csv(
+            f, "rent", lambda t: t.replace("Rent received", "Rent received;Patient Name")))
+        issues = self.root / "issues"
+        result = orchestrator.run(self.folder, FIRM, "screen", report_dir=issues)
+        self.assertEqual(result["status"], "held")
+        self.assertEqual([s["status"] for s in result["stages"][2:5]], ["skipped"] * 3)
+        self.assertFalse((self.folder / history.DB).exists())
+        self.assertIn("CP-PRIV-003", next(issues.rglob("*.json")).read_text())
+        self.assertNotIn("Patient Name", json.dumps(orchestrator.summary(self.folder)))
+        with self.assertRaisesRegex(ValueError, "restricted"):
+            backup.create(self.folder, self.root)
 
     def test_a_broken_report_stops_monitoring_and_keeps_history(self):
         messy.prepare(self.folder / "intake" / "incoming")

@@ -30,7 +30,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import automation, database, methods, monitoring, services_sample, xlsx
+from . import automation, database, methods, monitoring, policies, services_sample, xlsx
 
 PROFILE = "services"
 LEDGER = "ledger.sqlite"
@@ -196,28 +196,36 @@ def _ledger(path, mapping, problems, out):
     try:
         sheets = xlsx.read(path.read_bytes())
     except xlsx.WorkbookError as exc:
-        problems.add("unreadable", f"'{path.name}': {exc}.", "Export the workbook again as .xlsx.")
+        problems.add("unreadable", f"{label}: {exc}.", "Export the workbook again as .xlsx.")
         return None
+    intake._screen_workbook(sheets, spec)
     rows = sheets.get(spec["sheet"])
     if rows is None:
         problems.add("missing_sheet", f"{label}: the '{spec['sheet']}' sheet is missing.",
                      "Export the full workbook, including every sheet.")
         return None
+    for row in rows:
+        policies.require(policies.screen_cells(row))
     header = next((i for i, r in enumerate(rows[:25]) if r and str(r[0] or "").strip() == spec["account_header"]), None)
     if header is None:
         problems.add("missing_column", f"{label}: no '{spec['account_header']}' column was found.",
                      "Export the P&L with accounts down the side and months across the top.")
         return None
+    if any(row and row != [spec.get("title")] for row in rows[:header]):
+        raise policies.Refusal(policies.UNMAPPED)
+    for row in rows[header + 1:]:
+        if row and (row[0] not in spec["accounts"] or len(row) > len(rows[header])):
+            raise policies.Refusal(policies.UNMAPPED)
     months, bad = [], []
     for cell in rows[header][1:]:
         if cell in (None, ""):
-            continue
+            raise policies.Refusal(policies.UNMAPPED)
         try:
             months.append(datetime.strptime(str(cell).strip(), spec["month_header"]).date().isoformat()[:7])
         except ValueError:
             bad.append(str(cell))
     if bad or not months:
-        problems.add("month_header", f"{label}: month headings not recognized: {intake._listed(bad) or 'none found'}.",
+        problems.add("month_header", f"{label}: month headings missing or not recognized.",
                      "Export one column per month, or ask ThroughLine to record the new heading format in the mapping.")
         return None
     expected = []
@@ -231,18 +239,17 @@ def _ledger(path, mapping, problems, out):
                      "Export every month in order with no gaps.")
         return None
     accounts = spec["accounts"]
-    unknown, blanks, invalid = set(), [], []
+    blanks, invalid = [], []
     totals = {}
     pl = {}
     for row in rows[header + 1:]:
         name = str(row[0]).strip() if row and row[0] not in (None, "") else ""
         if not name:
             continue
-        if name not in accounts:
-            unknown.add(name)
-            continue
         target = accounts[name]
         if target["category"] == "ignore":
+            if any(isinstance(value, str) for value in row[1:]):
+                raise policies.Refusal(policies.UNMAPPED)
             continue
         for i, month in enumerate(months):
             value = row[i + 1] if i + 1 < len(row) else None
@@ -259,9 +266,6 @@ def _ledger(path, mapping, problems, out):
             else:
                 key = (month, target["category"], target.get("line", ""))
                 pl[key] = pl.get(key, 0) + cents
-    if unknown:
-        problems.add("unknown_account", f"{label}: unknown account{'s' if len(unknown) > 1 else ''}: {intake._listed(unknown)}.",
-                     "Ask ThroughLine to add the account to the client mapping, saying which category it belongs to.")
     if blanks:
         problems.add("blank_amount", f"{label}: blank amounts for {intake._listed(blanks)}. A blank is never treated as zero.",
                      "Enter the amount, or 0.00 if the account truly had nothing that month, and export again.")
@@ -339,7 +343,7 @@ def _jobs(path, mapping, problems):
         problems.add("row_count", f"{label}: the export says {meta['footer'][1]} jobs but has {len(body)}.",
                      "Export the whole job list again.")
     if unknown:
-        problems.add("unknown_code", f"{label}: unknown service{'s' if len(unknown) > 1 else ''}: {intake._listed(unknown)}.",
+        problems.add("unknown_code", f"{label}: {len(unknown)} unknown service code(s).",
                      "Correct the service name, or ask ThroughLine to add it to the client mapping.")
     if blanks:
         problems.add("blank_amount", f"{label}: blank amounts on {intake._lines(blanks)}. A blank is never treated as zero.",
@@ -734,6 +738,24 @@ def proof(folder, cutoff, key):
     if key not in rebuilt or _digest(rebuilt[key]) != found["digest"]:
         raise ChangedEvidence("the recorded check does not match a rebuild from the verified records")
     return {"matches": True, "digest": found["digest"], "body": found["body"], "engine": found["engine"]}
+
+
+def margin_risk(folder, cutoff, *, bands=None):
+    """Read-only sigma comparison over the verified check's own baseline window."""
+    check = next((c for c in checks(folder, cutoff) if c["rule"] == "services.gross_margin"), None)
+    if check is None:
+        raise LookupError("No recorded gross margin check at this cutoff.")
+    evidence = proof(folder, cutoff, check["key"])
+    rule = next(r for r in load_rules(check["rules_version"])["rules"] if r["id"] == check["rule"])
+    size = rule["params"]["baseline_months"] + 1
+    window = evidence["body"].get("series", [])[-size:]
+    values = [p["value"] if p["status"] == "known" else None for p in window]
+    if len(values) != size:
+        raise LedgerError("Not enough verified periods for this baseline window.")
+    score = policies.score_risk(values, adverse=rule["adverse"], bands=bands)
+    return {**score, "cutoff": cutoff, "periods": [p["period"] for p in window],
+            "kpi": rule["kpi"], "unit": rule["unit"], "rules_version": check["rules_version"],
+            "evidence_digest": evidence["digest"]}
 
 
 # ---- the whole step, with three backtests -----------------------------------------------------------

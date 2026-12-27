@@ -75,7 +75,7 @@ def _backtests(settings):
         if (live / "history.sqlite").is_file():
             copy = Path(temp) / "live-copy"
             shutil.copytree(live, copy, ignore=shutil.ignore_patterns("*.lock", "accounts.sqlite", "practice-logins.md",
-                                                                       "uptime", "issues", "*-journal", "*-wal", "*-shm"))
+                                                                       "incoming", "uptime", "issues", "*-journal", "*-wal", "*-shm"))
             done = automation.run(copy, "Release check", monitor=True)
             watch = done.get("monitoring") or {}
             passed = [b for b in done.get("backtests", []) if b["status"] == "pass"]

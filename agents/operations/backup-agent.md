@@ -78,6 +78,8 @@ The roles listed with each operation above, enforced on the server for every req
 
 ## Validation Requirements
 
+Refuse backup before copying while any local intake folder has pending or [restricted material](../governance/policies-agent.md). Resolve intake and remove restricted sources first.
+
 Manifest fingerprints and database integrity checks.
 
 ## Backtest Requirements

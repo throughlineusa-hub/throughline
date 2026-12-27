@@ -184,13 +184,13 @@ The founder-supplied Deltek handbook suggests business and project measure ideas
 | Overall profitability | Net profit ÷ revenue × 100 for the firm, reconciled to the ledger. | Later | Internal. |
 | Client satisfaction or reference | Clients consenting to be referenced ÷ clients asked. | Later | No names without consent. |
 
-## Industry-agnostic risk and variance measures (proposed)
+## Industry-agnostic risk and variance measures
 
-Authorized as design direction in the [December 26, 2026 founder decision](decision-log.md#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance) and governed by [policies-agent.md](../agents/governance/policies-agent.md) (`TL-GOV-006`). Status: **Later** (demonstrated with fictional data only in [risk-governance-demo.html](../docs/prototypes/risk-governance-demo.html)).
+The [Tier 1 engine](decision-log.md#2026-12-27--tier-1-intake-screening-and-sigma-scoring) implements the first row for fictional data. The [standalone demo](../docs/prototypes/risk-governance-demo.html) illustrates additional [design goals](../agents/governance/policies-agent.md).
 
 | Measure | Proposed definition & deterministic guardrail | Status | Limits |
 |---|---|---|---|
-| Baseline-excluded sample standard deviation (`σ`) and z-score (`z`) | Compute Baseline Mean (`μ`) and Sample Std Dev (`σ`, denominator `n − 1`) strictly on the **prior baseline periods excluding the period under review**. `z = (Current − Baseline μ) ÷ Baseline σ`. Apply an explicit **adverse-direction** flag (`up` or `down`) so favorable moves never trigger risk alerts. | Later | Mark baselines with `< 6` prior periods provisional. If `Baseline σ = 0` (flat baseline), never divide by zero; report `Shift from flat baseline` or `Flat at baseline`. |
+| Baseline-excluded sample standard deviation (`σ`) and z-score (`z`) | Compute mean (`μ`) and sample spread (`σ`, denominator `n − 1`) on prior periods only. `z = (current − μ) ÷ σ`. Compare `z` for adverse `up` or `−z` for adverse `down` with inclusive, versioned thresholds. | Fictional, read-only | Under six prior periods is provisional. Under two, missing, withheld or nonfinite: no score. For zero spread report `Shift from flat baseline` or `Flat at baseline`, without a z-score or color. Bands are `Not established` unless specified. |
 | 5-tier ERM Risk Score (`1–100`) | `Impact Sum (Financial + Reputation + Mission/Operations + Compliance, each 1–5) × Likelihood (1–5)`, tagged **Systematic** (market-wide) vs. **Unsystematic** (firm/process-specific) and mapped to Very Low (`1–20`) through Very High (`81–100`). | Later | Live thresholds are strictly client/board-configured (`Not established` until agreed); `±1σ` / `±2σ` bands are a fictional demo template only. |
 | Illustrative Risk-Reduction ROI (pre-decision control comparison) | `ALE = SLE × ARO`; `Expected Avoided Loss = ALE × Mitigation %`; `Risk-Reduction ROI = ((Expected Avoided Loss − Cost of Control) ÷ Cost of Control) × 100`. | Later | Pre-decision estimate only, separate from verified post-hoc ROI above. Always label illustrative, never promise a return, and report `Unknown` if cost is zero or any input is missing. |
 

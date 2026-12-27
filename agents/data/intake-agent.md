@@ -22,7 +22,7 @@ A client sends exports in whatever shape its systems produce. Intake makes sure 
 
 - Watch only the organization's own `intake/incoming` folder.
 - Fingerprint every delivery (SHA-256 of its files) and record it once in `intake.sqlite`.
-- Stage an accepted delivery and write it to `inbox/<cutoff>`; move a held one to `intake/quarantine/` with `WHY-HELD.md`.
+- Stage an accepted delivery and write it to `inbox/<cutoff>`. For a [restricted delivery](../governance/policies-agent.md), write only a sanitized `WHY-HELD.md` to `intake/quarantine/` and leave the source for removal. Move other held deliveries to quarantine with their note.
 - Record processing time by step, never by person.
 
 ## Out-of-Scope Responsibilities
@@ -77,7 +77,7 @@ The roles listed with each operation above, enforced on the server for every req
 
 1. Take the run lock from TL-ORC-001.
 2. List new files in `incoming`; group them by cutoff.
-3. Fingerprint; a fingerprint already recorded is a duplicate and changes nothing.
+3. Fingerprint; re-screen even a repeat under the current policy. A restricted retry stays held.
 4. Hand each delivery to TL-DATA-002 then TL-DATA-003.
 5. Accepted: stage, then write to the inbox in date order. Held: quarantine with reasons and fixes.
 6. Return counts of new, duplicate and held deliveries.

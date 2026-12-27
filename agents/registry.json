@@ -1,5 +1,5 @@
 {
-  "registry_version": "2026-12-26.1",
+  "registry_version": "2026-12-27.1",
   "interface_versions": [
     "1"
   ],
@@ -155,7 +155,8 @@
         "WHY-HELD.md in intake/quarantine"
       ],
       "depends_on": [
-        "TL-DATA-002"
+        "TL-DATA-002",
+        "TL-GOV-006"
       ],
       "backtests": "Runs inside TL-ORC-001.",
       "tests": [
@@ -1794,6 +1795,7 @@
         "TL-DATA-002",
         "TL-DATA-003",
         "TL-ANL-002",
+        "TL-GOV-006",
         "TL-CON-007"
       ],
       "backtests": "Three backtests in disposable copies before any live write: empty ledger, today's ledger, repeat with hand-worked answers.",
@@ -2452,38 +2454,46 @@
       "name": "Policies and risk control points",
       "category": "governance",
       "phase": "5",
-      "status": "proposed",
+      "status": "operational",
       "spec": "agents/governance/policies-agent.md",
-      "description": "Defines and enforces ThroughLine's industry-agnostic risk taxonomy, seven-stage system lifecycle checkpoints, explicit 'We will not engage in this activity' refusal control points, MCP-only data boundaries, and isolated public regulatory reference rules.",
-      "implementation": [],
+      "description": "Screens fictional intake before staging and measures adverse deviation from prior verified periods.",
+      "implementation": [
+        "throughline/policies.py"
+      ],
       "operations": [
         {
-          "name": "proposed",
-          "kind": "human_approval",
-          "entry": "none yet",
-          "roles": [
-            "org_admin",
-            "org_analyst"
-          ]
+          "name": "screen_intake",
+          "kind": "read_only",
+          "entry": "internal policies.screen_intake",
+          "roles": ["org_admin", "local_operator"]
+        },
+        {
+          "name": "score_risk",
+          "kind": "read_only",
+          "entry": "internal policies.score_risk",
+          "roles": ["local_operator"]
         }
       ],
       "inputs": [
-        "see spec"
+        "Decoded fictional export and trusted field mapping, or verified ordered series and versioned bands"
       ],
       "outputs": [
-        "see spec"
+        "Sanitized verdict or read-only baseline and adverse score"
       ],
       "depends_on": [
         "TL-GOV-001",
         "TL-GOV-002",
         "TL-GOV-004"
       ],
-      "backtests": "Required before it can be turned on.",
-      "tests": [],
-      "limitations": [
-        "Proposed specification only; deterministic enforcement code and live MCP gateway integration are not built yet."
+      "backtests": "Pure checks; existing three-backtest gates still precede every automated load.",
+      "tests": [
+        "tests/test_policies.py",
+        "tests/test_cross_phase.py"
       ],
-      "version": "1.0.0",
+      "limitations": [
+        "Fictional intake and scoring only; live governance, MCP and public adapters remain proposed."
+      ],
+      "version": "1.1.0",
       "interface_version": "1",
       "mcp": {
         "status": "not exposed"

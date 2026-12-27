@@ -110,7 +110,8 @@ def _copy(folder, target):
     for name in recovery.FOLDERS:
         shutil.copytree(folder / name, target / name, ignore=shutil.ignore_patterns("*.sqlite*", "*.lock", "tmp*"))
     if (folder / "intake").is_dir():
-        shutil.copytree(folder / "intake", target / "intake", ignore=shutil.ignore_patterns("*.sqlite*", "*.lock", "tmp*"))
+        shutil.copytree(folder / "intake", target / "intake",
+                        ignore=shutil.ignore_patterns("incoming", "*.sqlite*", "*.lock", "tmp*"))
     for name in REPORTS:
         shutil.copy2(folder / name, target / name)
     for name in _databases(folder):
@@ -121,7 +122,8 @@ def _copy(folder, target):
         shutil.copy2(where / services.MARKER, place / services.MARKER)
         for name in ("intake", "inbox"):
             if (where / name).is_dir():
-                shutil.copytree(where / name, place / name, ignore=shutil.ignore_patterns("*.sqlite*", "*.lock", "tmp*"))
+                shutil.copytree(where / name, place / name,
+                                ignore=shutil.ignore_patterns("incoming", "*.sqlite*", "*.lock", "tmp*"))
         for name in ENGAGEMENT_DATABASES:
             if (where / name).is_file():
                 _copy_database(where / name, place / name)
@@ -164,6 +166,10 @@ def create(folder, destination, now=None):
     try:
         # Holding the workflow lock keeps reporting and monitoring from writing during the copy.
         with closing(automation.claim(folder)):
+            for where in (folder, *_engagements(folder)):
+                incoming = where / "intake" / "incoming"
+                if incoming.is_dir() and any(p.name != ".DS_Store" for p in incoming.iterdir()):
+                    raise ValueError("Process pending intake and remove restricted source deliveries before backup.")
             before = _state(folder)
             _copy(folder, target)
             after = _state(folder)

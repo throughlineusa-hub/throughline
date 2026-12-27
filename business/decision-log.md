@@ -2,6 +2,14 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-27 — Tier 1 intake screening and sigma scoring
+
+**Owner and basis:** ThroughLine founder, requesting the Python engine, automated tests and GitHub save. This authorizes the first implementation of [TL-GOV-006](../agents/governance/policies-agent.md) under the [two-tier decision](#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance).
+
+**Decision:** Screen local fictional intake before staging, hold the entire delivery on prohibited fields or patterns, and record sanitized reasons. Test the [prior-window sample deviation](kpi-register.md#industry-agnostic-risk-and-variance-measures) against hand answers and verified fictional summaries. Use explicit adverse direction and versioned bands; no assumed thresholds.
+
+**Limits and review:** This slice only. Revisit before expanding profiles, setting live thresholds, exposing tools or adding reporting automation. No client records, external services, live MCP, AI or production rollout.
+
 ## 2026-12-26 — Foundational AI-native two-tier architecture, risk policies agent, and lifecycle governance
 
 **Owner:** ThroughLine founder. **Basis:** Architectural direction aligning ThroughLine with governed AI-native multi-agent design, informed by provisional discovery interviews with a consulting firm's COO and Chief Compliance Officer (noting package-expectation mismatch, non-core time drain, uneven workloads, lack of a standardized current-to-desired framework, OneDrive Word/PDF/Excel prep, informal impact measurement, pro-AI regulatory posture in investment management, risk heat maps, monthly/quarterly board reporting, and explicit refusal control points). Discovery inputs guide design; they do not establish broad market demand or measured outcomes.

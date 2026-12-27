@@ -1,6 +1,6 @@
 # ThroughLine | Technical Background & AI Architecture
 
-**Version:** 0.19 · **Revision date:** December 26, 2026 · **Status:** For IT reviewers
+**Version:** 0.20 · **Revision date:** December 27, 2026 · **Status:** For IT reviewers
 
 This document describes ThroughLine’s data flows, trust boundaries, controls and failure handling for IT and security reviewers.
 
@@ -10,15 +10,15 @@ It assumes working knowledge of relational data, access control and release mana
 
 Treat each section as a proposed design unless the text describes the fictional demonstration.
 
-**What runs today.** A web server bound to the loopback interface, with separate database files per organization and per engagement. Salted scrypt password hashes, optional time-based one-time codes, a 15-minute lockout after five failed sign-ins, and HttpOnly, SameSite=Strict session cookies. File intake, reconciliation, rules-based monitoring and versioned reports run on demand.
+**What runs today.** A loopback server with separate databases per organization and engagement. Salted scrypt hashes, optional one-time codes, 15-minute lockout after five failures and HttpOnly, SameSite=Strict cookies. On-demand intake, reconciliation, monitoring and versioned reports. TL-GOV-006 screens fictional exports before staging and scores deviations against prior periods only.
 
-**What is proposed.** Read-only source connectors, deterministic `TL-GOV-006` refusal control points ([policies-agent.md](../agents/governance/policies-agent.md)), certified Tier 2 MCP-bounded local runtime agents (data organization, blind-spot observations, and visualization drafting), isolated outbound public regulatory/macroeconomic reference fetches (e.g., `https://www.sec.gov/`), separate environments and a hosted client workspace. None is active.
+**What is proposed.** Read-only source connectors, wider policy gates, certified local Tier 2 agents restricted to scoped MCP data, isolated public reference retrieval, separate environments and a hosted workspace. None is active.
 
 **What is undecided.** Hosting and jurisdiction, encryption and key ownership, identity provider, subprocessors, recovery objectives and retention periods. The IT security draft tracks these decisions.
 
 ### Processing boundary
 
-The hybrid model separates external public work from internal client analysis. Outbound cloud/web requests (including allowlisted public regulatory references) may carry zero client records, prompts or drafts. Internal records stay on approved local infrastructure. Locked Tier 1 deterministic code produces every number and enforces all policy gates—no AI agent can overturn hard-coded logic or infer outside scoped MCP payloads. An analyst approves each release, and the workflow completes without AI.
+Only cleared public material may leave the local environment for external work. Client records, internal prompts and drafts stay local. Tier 1 code controls calculations and policy checks. AI cannot override them. An analyst approves each release, and the workflow can finish without AI.
 
 ---
 

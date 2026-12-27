@@ -681,7 +681,7 @@ def intake_run_check(settings):
     from contextlib import closing
     from dataclasses import replace
     from tempfile import TemporaryDirectory
-    from . import alerts, history, messy, orchestrator, pipeline
+    from . import alerts, history, messy, orchestrator, pipeline, policies
 
     def snapshot(folder):
         return {"reports": {p.relative_to(folder): p.read_bytes() for p in (folder / "history").rglob("*") if p.is_file()},
@@ -707,6 +707,10 @@ def intake_run_check(settings):
                 if name.startswith("fixdesk"):
                     data = data.replace(b",Priority,", b",Urgency,")
                 (broken / name).write_bytes(data)
+            restricted = broken.parent / "restricted"
+            restricted.mkdir()
+            for name, data in messy.files("2026-09-21").items():
+                (restricted / name).write_bytes(data.replace(b"Rent received", b"Rent received;Credit Card Number"))
             held = orchestrator.run(folder, "FICTIONAL", "Auto-test", report_dir=issues)
             reasons = [p["code"] for d in orchestrator.summary(folder)["deliveries"] for p in d["problems"]]
             if held["status"] != "held" or "missing_column" not in reasons or snapshot(folder) != before:
@@ -724,6 +728,12 @@ def intake_run_check(settings):
                 status, runs = admin.json("/api/runs")
                 if status != 200 or len(runs["runs"]) != 3 or not runs["runs"][2]["links"]["reports"]:
                     return "fail", f"the admin's Runs tab did not list the runs and their reports ({status})", ""
+                text = json.dumps(runs)
+                if "CP-PRIV-001" not in text or "Credit Card Number" in text:
+                    return "fail", "TL-GOV-006 did not return a sanitized refusal", ""
+                score = policies.score_risk([9, 10, 11, 8], adverse="down", bands=policies.FICTIONAL_BANDS)
+                if (score["sigma"], score["z"], score["band"]) != (1, -2, "Red"):
+                    return "fail", "TL-GOV-006 did not reproduce the prior-window score", ""
                 worker.sign_in(RENTAL, server.logins[RENTAL])
                 if [worker.json("/api/runs")[0], worker.json("/api/runs", method="POST")[0]] != [403, 403]:
                     return "fail", "an employee reached the Runs tab", ""
@@ -741,7 +751,8 @@ def intake_run_check(settings):
                 server.close()
             return "pass", (f"3 messy deliveries gave the worked answers ({first['new_alerts']} alerts, "
                             f"{first['duration_ms'] / 1000:.1f} s); a repeat added nothing; a renamed column was held with "
-                            "nothing loaded; a second run was refused; only the firm's admin saw its runs"), ""
+                            "nothing loaded; TL-GOV-006 blocked a payment column and matched −2σ; "
+                            "a second run was refused; only the firm's admin saw its runs"), ""
     return ("Intake and runs: messy exports, held delivery, repeat, one run at a time",
             "python3 -m unittest tests.test_intake tests.test_orchestrator", run)
 
