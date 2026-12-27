@@ -706,20 +706,31 @@ main {
 }
 
 .pill {
-  background: #fff;
-  border: 1px solid #d5e2e4;
-  justify-content: space-between;
-  border-radius: 24px;
-  font-size: .825rem;
-  padding: 8px 13px;
-  color: #224858;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  justify-content: flex-start;
+  border-radius: 999px;
+  font-size: .86rem;
+  padding: 10px 16px;
+  color: #0f172a;
   font-weight: 550;
-  gap: 8px
+  gap: 9px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
+  transition: border-color .15s, background .15s, transform .12s, box-shadow .15s
+}
+
+.pill:hover {
+  border-color: var(--accent);
+  background: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, .09)
 }
 
 .pill svg {
-  color: var(--accent);
-  width: 15px
+  color: #1e293b;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0
 }
 
 .supp {
@@ -1005,24 +1016,28 @@ button[aria-expanded=true].ghost {
 }
 
 .thread .pill {
-  width: 100%;
-  border-radius: 12px;
-  min-height: 41px;
-  margin-top: 8px;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 999px;
+  min-height: 42px;
+  margin: 8px 8px 0 0;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   justify-content: flex-start;
-  padding: 9px 13px;
-  font-weight: 500;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
-  transition: border-color .15s, background .15s, transform .12s
+  padding: 10px 16px;
+  color: #0f172a;
+  font-weight: 550;
+  gap: 9px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
+  transition: border-color .15s, background .15s, transform .12s, box-shadow .15s
 }
 
 .thread .pill:hover {
   border-color: var(--accent);
   background: var(--soft);
   color: var(--navy);
-  transform: translateY(-1px)
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, .09)
 }
 
 .talk {
@@ -2344,8 +2359,26 @@ function classify(s) {
     key) || (Object.hasOwn(aliases, key) ? aliases[key] : "other")
 }
 
+function qIcon(k) {
+  return ({
+    priority: "shield",
+    risks: "shield",
+    controls: "shield",
+    board: "shield",
+    recommend: "bulb",
+    improve: "bulb",
+    alternatives: "bulb",
+    progress: "trend",
+    time: "bars",
+    math: "bars",
+    amount: "bars",
+    evidence: "grid",
+    map: "grid"
+  })[k] || "bulb"
+}
+
 function askBtn(k) {
-  return btn("ask:" + k, topics[k] + ic("next"), "pill")
+  return btn("ask:" + k, ic(qIcon(k)) + topics[k], "pill")
 }
 
 function render() {
@@ -2374,7 +2407,7 @@ function paintChat() {
     thread = $("thread");
   $("context").textContent = `${role()} · ${D().name} · ${period()} · ${tabs[state.tab]}`;
   const last = msg.at(-1);
-  let buttons = questions().slice(0, 6);
+  let buttons = questions().slice(0, 3);
   const actions = ["evidence", "math", "simple", "alternatives", "next", "inaction", "discuss"].filter(k => k !==
     last?.k);
   if (last && ["other", "refuse"].includes(last.k)) buttons = ["guide", "priority", "missing", "recommend"];
