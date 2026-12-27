@@ -1245,6 +1245,14 @@
           ]
         },
         {
+          "name": "set_responsibilities",
+          "kind": "administrative",
+          "entry": "PUT /api/org/responsibilities",
+          "roles": [
+            "org_admin"
+          ]
+        },
+        {
           "name": "add_member",
           "kind": "administrative",
           "entry": "POST /api/org/members",
@@ -2459,9 +2467,22 @@
       "description": "Screens fictional intake before staging, enforces the 11 refusal control points and lifecycle gate, validates public regulatory URLs, logs sanitized policy verdicts, and computes exact prior-window σ, 5-tier ERM scores, and illustrative CIS Risk-Reduction ROI.",
       "implementation": [
         "throughline/policies.py",
-        "throughline/risk_engine.py"
+        "throughline/risk_engine.py",
+        "throughline/web/advisor.js"
       ],
       "operations": [
+        {
+          "name": "advisor_workspace",
+          "kind": "read_only",
+          "entry": "GET /api/advisor/workspace",
+          "roles": ["org_admin", "org_analyst", "org_consultant"]
+        },
+        {
+          "name": "policies_controls",
+          "kind": "read_only",
+          "entry": "GET /api/policies/controls",
+          "roles": ["org_admin", "org_analyst", "org_consultant", "employee", "operator_admin"]
+        },
         {
           "name": "screen_intake",
           "kind": "read_only",
@@ -2528,9 +2549,9 @@
         "tests/test_cross_phase.py"
       ],
       "limitations": [
-        "Fictional local Tier 1 screening, lifecycle checks, and scoring only; live HTTP routes, MCP exposure, and outbound regulatory fetching remain proposed."
+        "Fictional local Tier 1 screening, lifecycle checks, scoring, and local read-only advisor/controls routes only; write policy routes, MCP exposure, and outbound regulatory fetching remain proposed."
       ],
-      "version": "1.2.0",
+      "version": "1.3.0",
       "interface_version": "1",
       "mcp": {
         "status": "not exposed"

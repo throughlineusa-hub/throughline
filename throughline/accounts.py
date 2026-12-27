@@ -27,6 +27,8 @@ from datetime import datetime, timedelta, timezone
 
 VERSION = 3  # 2: adds the organization-scoped analyst role (Phase 4); 3: consultants and engagements (Phase 4.5)
 ROLES = ("admin", "employee", "analyst", "consultant")
+RESPONSIBILITIES = ("ceo", "coo", "cco", "cfo")
+DEFAULT_RESPONSIBILITIES = {"admin": ("ceo", "coo", "cco", "cfo"), "consultant": ("coo",), "analyst": ("cco",), "employee": ()}
 INCIDENT_EVENTS = ("contained", "client_informed", "closed")
 MAX_FAILURES = 5
 LOCK_MINUTES = 15
@@ -164,6 +166,15 @@ CREATE TRIGGER incidents_stay BEFORE DELETE ON incidents BEGIN SELECT RAISE(ABOR
 CREATE TRIGGER incident_events_keep BEFORE UPDATE ON incident_events BEGIN SELECT RAISE(ABORT, 'incident records are append-only'); END;
 CREATE TRIGGER incident_events_stay BEFORE DELETE ON incident_events BEGIN SELECT RAISE(ABORT, 'incident records are append-only'); END;
 """
+RESPONSIBILITIES_SCHEMA = """
+CREATE TABLE IF NOT EXISTS user_responsibilities (
+    user_id TEXT NOT NULL,
+    org_id TEXT NOT NULL,
+    responsibility TEXT NOT NULL CHECK (responsibility IN ('ceo', 'coo', 'cco', 'cfo')),
+    PRIMARY KEY (user_id, responsibility),
+    FOREIGN KEY (user_id, org_id) REFERENCES users (id, org_id) ON DELETE CASCADE
+);
+"""
 
 
 class AccountError(Exception):
@@ -254,11 +265,13 @@ class Store:
                 self._migrate_to_3()
         with self._db() as db:
             if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table'").fetchone():
-                db.executescript(SCHEMA + ENGAGEMENTS)
+                db.executescript(SCHEMA + ENGAGEMENTS + RESPONSIBILITIES_SCHEMA)
                 db.execute(f"PRAGMA user_version = {VERSION}")
                 self.path.chmod(0o600)
             elif db.execute("PRAGMA user_version").fetchone()[0] != VERSION:
                 raise ValueError("unexpected accounts database version")
+            else:
+                db.executescript(RESPONSIBILITIES_SCHEMA)
 
     def _migrate_to_2(self):
         """Allow the analyst role (Phase 4)."""
@@ -349,11 +362,20 @@ class Store:
             scopes = [r[0] for r in db.execute(
                 "SELECT scope FROM assignments WHERE user_id = ? AND org_id = ? ORDER BY scope", (user_id, row["org_id"]))]
             engagements = self._granted(db, user_id) if row["role"] == "consultant" else []
+            stored_resp = [r[0] for r in db.execute(
+                "SELECT responsibility FROM user_responsibilities WHERE user_id = ? AND org_id = ?", (user_id, row["org_id"]))]
+            if row["operator"]:
+                responsibilities = []
+            elif stored_resp:
+                responsibilities = [r for r in RESPONSIBILITIES if r in stored_resp]
+            else:
+                responsibilities = list(DEFAULT_RESPONSIBILITIES.get(row["role"], ()))
             revision = self._revision(db, user_id)
         return {
             "revision": revision,
             "id": row["id"], "username": row["username"], "name": row["display_name"], "role": row["role"],
-            "org": row["org_id"], "scopes": scopes, "engagements": engagements, "must_change": bool(row["must_change"]),
+            "org": row["org_id"], "scopes": scopes, "engagements": engagements, "responsibilities": responsibilities,
+            "must_change": bool(row["must_change"]),
             "two_step": bool(row["totp_enabled"]), "disabled": bool(row["disabled"]),
             "organization": {"id": row["org_id"], "name": row["org_name"], "operator": bool(row["operator"]),
                              "firm": row["firm"], "data_folder": row["data_folder"]},
@@ -537,6 +559,31 @@ class Store:
             self._audit(db, actor, org, "assignments_changed", user_id, {"scopes": scopes})
         return self.user(user_id)
 
+    def set_responsibilities(self, actor, org_id, user_id, responsibilities):
+        """Set one or more executive responsibilities (ceo, coo, cco, cfo) for a member in org_id."""
+        if not isinstance(responsibilities, list) or not responsibilities:
+            raise AccountError(400, "choose at least one responsibility: " + ", ".join(RESPONSIBILITIES))
+        cleaned = []
+        for r in responsibilities:
+            code = str(r or "").strip().lower()
+            if code not in RESPONSIBILITIES:
+                raise AccountError(400, f"unknown responsibility '{r}'; choose from: {', '.join(RESPONSIBILITIES)}")
+            if code not in cleaned:
+                cleaned.append(code)
+        ordered = [r for r in RESPONSIBILITIES if r in cleaned]
+        with self._db() as db:
+            row = db.execute("SELECT u.org_id, o.operator FROM users u JOIN organizations o ON o.id = u.org_id WHERE u.id = ?",
+                             (user_id,)).fetchone()
+            if not row or row["org_id"] != org_id:
+                raise AccountError(404, "no such member in your organization")
+            if row["operator"]:
+                raise AccountError(400, "operator accounts do not hold client responsibilities")
+            db.execute("DELETE FROM user_responsibilities WHERE user_id = ? AND org_id = ?", (user_id, org_id))
+            db.executemany("INSERT INTO user_responsibilities VALUES (?, ?, ?)",
+                           [(user_id, org_id, code) for code in ordered])
+            self._audit(db, actor, org_id, "responsibilities_changed", user_id, {"responsibilities": ordered})
+        return self.user(user_id)
+
     def reset_sign_in(self, actor, user_id):
         password = temporary_password()
         with self._db() as db:
@@ -590,6 +637,9 @@ class Store:
                             hash_password(password), int(must_change), _iso(self._now())))
                 db.executemany("INSERT INTO assignments VALUES (?, ?, ?)",
                                [(member["id"], org["id"], s) for s in member["scopes"]])
+                if not operator and member.get("responsibilities"):
+                    db.executemany("INSERT INTO user_responsibilities VALUES (?, ?, ?)",
+                                   [(member["id"], org["id"], r) for r in member["responsibilities"] if r in RESPONSIBILITIES])
                 logins.append((org["name"], member["username"], member["role"], password))
             for client in org.get("clients", []):
                 db.execute("INSERT INTO clients VALUES (?, ?, ?, ?)", (org["id"], client["id"], client["name"], _iso(self._now())))

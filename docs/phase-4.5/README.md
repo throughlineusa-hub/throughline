@@ -179,7 +179,7 @@ Fictional records on one computer. No live connection, AI, hosting, notification
 | 8 | Package contents confirmed by interviews | Customer-reported need | All ten lines are our assumption. Ask: which packages do you offer, what does each leave out, and who tells the client? Then update the file |
 | 9 | AI agent | Founder idea, not a customer need yet | Ask in the next interview: which repeated step would you hand to an AI agent, which never, and what would you check? Building one needs a founder decision |
 | 10 | Cost of extra requests in money | Open | Needs an hourly rate approved by the founder |
-| 11 | Workload view per consultant | On hold | Needs more interview information. It would also need a decision, because ThroughLine does not rank or measure individual staff |
+| 11 | Workload view per consultant | Excluded (per person) · Category-only view built | ThroughLine does not rank or measure individual staff. On [December 27, 2026](../../business/decision-log.md#2026-12-27--five-tab-role-personalized-workspace-fictional-workload-view-and-offline-prototype-replacement), the founder approved a fictional **operational-category** workload view (never by person) for the **Operations** tab |
 
 ## Tested environment
 

@@ -24,7 +24,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-OPS-003 | Release | operations | 3 | operational | TL-OPS-002, TL-GOV-003, TL-ORC-002 | 1 (administrative) | [release-agent.md](operations/release-agent.md) |
 | TL-OPS-004 | Availability keep-alive | operations | 0 | operational | TL-OPS-003, TL-OPS-005 | 2 (administrative, read_only) | [availability-agent.md](operations/availability-agent.md) |
 | TL-OPS-005 | Local hosting | operations | 0 | operational | TL-GOV-001 | 3 (administrative, read_only) | [hosting-agent.md](operations/hosting-agent.md) |
-| TL-GOV-001 | Accounts and access control | governance | 0 | operational | none (entry point) | 18 (administrative, read_only, state_changing) | [access-control-agent.md](governance/access-control-agent.md) |
+| TL-GOV-001 | Accounts and access control | governance | 0 | operational | none (entry point) | 19 (administrative, read_only, state_changing) | [access-control-agent.md](governance/access-control-agent.md) |
 | TL-GOV-002 | Capability registry and gateway | governance | 3.5 | operational | TL-GOV-001 | 2 (read_only) | [registry-agent.md](governance/registry-agent.md) |
 | TL-GOV-003 | Documentation consistency | governance | 0 | operational | TL-GOV-002 | 1 (read_only) | [documentation-agent.md](governance/documentation-agent.md) |
 | TL-CON-001 | Management reporting | consulting | 4 | operational | TL-ANL-004, TL-ANL-003, TL-ANL-001 | 4 (read_only, state_changing) | [management-report-agent.md](consulting/management-report-agent.md) |
@@ -43,7 +43,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-CON-011 | Engagement reporting | consulting | 4.5 | operational | TL-DATA-006, TL-CON-001, TL-CON-007, TL-CON-009 | 1 (read_only) | [engagement-report-agent.md](consulting/engagement-report-agent.md) |
 | TL-CON-012 | Outcome check demonstration | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-CON-010 | 1 (read_only) | [outcome-check-agent.md](consulting/outcome-check-agent.md) |
 | TL-CON-013 | Engagement scope | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-GOV-004 | 10 (read_only, state_changing) | [engagement-scope-agent.md](consulting/engagement-scope-agent.md) |
-| TL-GOV-006 | Policies and risk control points | governance | 5 | operational | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 8 (read_only) | [policies-agent.md](governance/policies-agent.md) |
+| TL-GOV-006 | Policies and risk control points | governance | 5 | operational | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 10 (read_only) | [policies-agent.md](governance/policies-agent.md) |
 
 ## Used by
 

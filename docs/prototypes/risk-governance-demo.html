@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ThroughLine — Visual Executive &amp; Operational Dashboard</title>
+  <title>ThroughLine — Your Company Workspace (Fictional Preview)</title>
   <style>
     /* Executive Light Theme (WCAG AA/AAA contrast, 100% offline-safe, zero CDN) */
     :root {
       --background: #F8FAFC;
       --card: #FFFFFF;
       --foreground: #0F172A;
-      --muted-foreground: #334155;
+      --muted-foreground: #475569;
       --border: #CBD5E1;
       --primary: #1D4ED8;
       --primary-foreground: #FFFFFF;
@@ -28,7 +28,8 @@
       color: var(--foreground);
     }
     h1, h2, h3, h4, p, ul, ol { margin: 0; }
-    ol { list-style: none; padding: 0; }
+    ul { list-style: none; padding: 0; }
+    ol.list-decimal { list-style-type: decimal; }
     button, input, select { font: inherit; color: inherit; }
     button { background: transparent; border: 0; }
     table { border-color: inherit; text-indent: 0; }
@@ -41,91 +42,60 @@
     }
     a { color: var(--primary); }
 
-    /* Screen-reader utility */
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border-width: 0;
-    }
-
     /* Layout & Display */
     .hidden { display: none; }
-    .block { display: block; }
     .inline-block { display: inline-block; }
     .flex { display: flex; }
-    .flex-1 { flex: 1 1 0%; }
     .inline-flex { display: inline-flex; }
     .grid { display: grid; }
-    .flex-col { flex-direction: column; }
     .flex-wrap { flex-wrap: wrap; }
     .items-center { align-items: center; }
     .items-start { align-items: flex-start; }
     .items-baseline { align-items: baseline; }
-    .items-stretch { align-items: stretch; }
+    .justify-center { justify-content: center; }
     .justify-between { justify-content: space-between; }
     .shrink-0 { flex-shrink: 0; }
-    .align-top { vertical-align: top; }
-    .align-middle { vertical-align: middle; }
     .overflow-hidden { overflow: hidden; }
     .overflow-x-auto { overflow-x: auto; }
     .whitespace-nowrap { white-space: nowrap; }
     .cursor-pointer { cursor: pointer; }
     .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-    .list-disc { list-style-type: disc; }
     .border-collapse { border-collapse: collapse; }
+    .list-decimal { list-style-type: decimal; }
 
     /* Sizing */
     .w-full { width: 100%; }
-    .w-2\.5 { width: 0.625rem; }
-    .w-14 { width: 3.5rem; }
-    .w-16 { width: 4rem; }
-    .w-20 { width: 5rem; }
-    .w-24 { width: 6rem; }
-    .w-28 { width: 7rem; }
-    .w-32 { width: 8rem; }
-    .h-2 { height: 0.5rem; }
-    .h-2\.5 { height: 0.625rem; }
-    .h-3\.5 { height: 0.875rem; }
+    .w-3 { width: 0.75rem; }
+    .w-5 { width: 1.25rem; }
+    .h-3 { height: 0.75rem; }
     .h-4 { height: 1rem; }
     .h-5 { height: 1.25rem; }
     .h-auto { height: auto; }
     .h-full { height: 100%; }
     .min-h-screen { min-height: 100vh; }
     .min-w-0 { min-width: 0; }
-    .min-w-\[540px\] { min-width: 540px; }
-    .min-w-\[680px\] { min-width: 680px; }
-    .max-w-2xl { max-width: 42rem; }
-    .max-w-4xl { max-width: 56rem; }
-    .max-w-5xl { max-width: 64rem; }
-    .max-w-7xl { max-width: 80rem; }
+    .min-w-\[520px\] { min-width: 520px; }
+    .min-w-\[560px\] { min-width: 560px; }
+    .max-w-6xl { max-width: 72rem; }
 
     /* Grid */
     .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
     /* Gaps & Spacing */
-    .gap-1 { gap: 0.25rem; }
     .gap-1\.5 { gap: 0.375rem; }
     .gap-2 { gap: 0.5rem; }
     .gap-2\.5 { gap: 0.625rem; }
     .gap-3 { gap: 0.75rem; }
     .gap-4 { gap: 1rem; }
     .gap-5 { gap: 1.25rem; }
-    .gap-6 { gap: 1.5rem; }
 
     .m-0 { margin: 0; }
     .mx-auto { margin-left: auto; margin-right: auto; }
+    .-mb-px { margin-bottom: -1px; }
     .mt-0\.5 { margin-top: 0.125rem; }
-    .mb-0\.5 { margin-bottom: 0.125rem; }
     .mb-1 { margin-bottom: 0.25rem; }
-    .mr-1 { margin-right: 0.25rem; }
+    .mr-1\.5 { margin-right: 0.375rem; }
 
     .p-0 { padding: 0; }
     .p-0\.5 { padding: 0.125rem; }
@@ -135,34 +105,25 @@
     .p-3\.5 { padding: 0.875rem; }
     .p-4 { padding: 1rem; }
     .p-5 { padding: 1.25rem; }
-    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
     .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
     .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
     .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
     .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
     .px-4 { padding-left: 1rem; padding-right: 1rem; }
-    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
     .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
     .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
     .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
     .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
     .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
     .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
-    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-    .pt-0\.5 { padding-top: 0.125rem; }
     .pt-1 { padding-top: 0.25rem; }
-    .pt-1\.5 { padding-top: 0.375rem; }
     .pt-2 { padding-top: 0.5rem; }
     .pt-3 { padding-top: 0.75rem; }
-    .pt-4 { padding-top: 1rem; }
-    .pb-1 { padding-bottom: 0.25rem; }
-    .pb-3 { padding-bottom: 0.75rem; }
     .pb-4 { padding-bottom: 1rem; }
-    .pl-4 { padding-left: 1rem; }
+    .pl-3 { padding-left: 0.75rem; }
+    .pl-5 { padding-left: 1.25rem; }
+    .pr-3 { padding-right: 0.75rem; }
 
-    .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
     .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
     .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
     .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
@@ -171,55 +132,43 @@
     .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
     .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
     .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
-    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
 
     /* Borders & Dividers */
     .border { border: 1px solid var(--border); }
-    .border-2 { border: 2px solid var(--border); }
     .border-t { border-top: 1px solid var(--border); }
     .border-b { border-bottom: 1px solid var(--border); }
-    .border-r { border-right: 1px solid var(--border); }
-    .last\:border-r-0:last-child { border-right-width: 0; }
     .border-\[var\(--border\)\] { border-color: var(--border); }
     .border-\[var\(--primary\)\] { border-color: var(--primary); }
-    .border-\[var\(--success\)\] { border-color: var(--success); }
-    .border-\[var\(--error\)\] { border-color: var(--error); }
-    .border-\[var\(--error\)\]\/60 { border-color: rgba(185, 28, 28, 0.6); }
+    .hover\:border-\[var\(--primary\)\]:hover { border-color: var(--primary); }
 
     .divide-y > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--border); }
     .divide-\[var\(--border\)\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--border); }
 
-    .rounded { border-radius: 0.25rem; }
-    .rounded-sm { border-radius: 0.125rem; }
     .rounded-md { border-radius: 0.375rem; }
     .rounded-lg { border-radius: 0.5rem; }
     .rounded-xl { border-radius: 0.75rem; }
     .rounded-full { border-radius: 9999px; }
 
-    /* Colors & Surfaces */
+    /* Surfaces & Text Colors */
     .bg-\[var\(--background\)\] { background-color: var(--background); }
     .bg-\[var\(--card\)\] { background-color: var(--card); }
     .bg-\[var\(--primary\)\] { background-color: var(--primary); }
-    .bg-\[\#B91C1C\]\/85 { background-color: rgba(185, 28, 28, 0.85); }
-    .bg-\[\#D97706\]\/85 { background-color: rgba(217, 119, 6, 0.85); }
-    .bg-\[\#1D4ED8\]\/85 { background-color: rgba(29, 78, 216, 0.85); }
+    .bg-\[var\(--foreground\)\] { background-color: var(--foreground); }
 
+    .text-\[var\(--background\)\] { color: var(--background); }
     .text-\[var\(--foreground\)\] { color: var(--foreground); }
     .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
     .text-\[var\(--primary\)\] { color: var(--primary); }
     .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
     .text-\[var\(--success\)\] { color: var(--success); }
-    .text-\[var\(--error\)\] { color: var(--error); }
-    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
 
     /* Typography */
-    .text-xs { font-size: 0.75rem; line-height: 1.1rem; }
+    .text-xs { font-size: 0.75rem; line-height: 1.15rem; }
     .text-sm { font-size: 0.875rem; line-height: 1.35rem; }
     .text-base { font-size: 1rem; line-height: 1.5rem; }
     .text-lg { font-size: 1.125rem; line-height: 1.65rem; }
     .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
     .text-2xl { font-size: 1.5rem; line-height: 2rem; }
-    .font-normal { font-weight: 400; }
     .font-medium { font-weight: 500; }
     .font-semibold { font-weight: 600; }
     .font-bold { font-weight: 700; }
@@ -228,62 +177,77 @@
     .uppercase { text-transform: uppercase; }
     .underline { text-decoration: underline; }
     .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
     .tracking-wider { letter-spacing: 0.05em; }
-    .tracking-widest { letter-spacing: 0.1em; }
     .leading-snug { line-height: 1.375; }
     .leading-relaxed { line-height: 1.6; }
     .text-left { text-align: left; }
     .text-center { text-align: center; }
     .text-right { text-align: right; }
-    .opacity-75 { opacity: 0.75; }
 
     /* Responsive Breakpoints */
     @media (min-width: 640px) {
       .sm\:p-5 { padding: 1.25rem; }
       .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:gap-7 { gap: 1.75rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.35rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
       .sm\:text-lg { font-size: 1.125rem; line-height: 1.7rem; }
-      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
       .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .sm\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     }
     @media (min-width: 768px) {
-      .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-      .md\:col-span-5 { grid-column: span 5 / span 5; }
-      .md\:col-span-7 { grid-column: span 7 / span 7; }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (min-width: 1024px) {
       .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .lg\:grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
       .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-      .lg\:col-span-4 { grid-column: span 4 / span 4; }
       .lg\:col-span-5 { grid-column: span 5 / span 5; }
-      .lg\:col-span-6 { grid-column: span 6 / span 6; }
       .lg\:col-span-7 { grid-column: span 7 / span 7; }
-      .lg\:col-span-8 { grid-column: span 8 / span 8; }
     }
 
     html { font-size: 16px; }
     html.large-text { font-size: 19px; }
 
-    .spectrum-bar {
-      height: 4px;
-      background: linear-gradient(90deg, #9d174d 0%, #2563eb 40%, #0ea5e9 75%, #d97706 100%);
+    .brand-bar {
+      height: 3px;
+      background: linear-gradient(90deg, #1d4ed8 0%, #0ea5e9 55%, #d97706 100%);
     }
 
-    /* WCAG AA high-contrast status pills (paired with symbols + text) */
-    .tier-5 { background-color: #B91C1C; color: #FFFFFF; }
-    .tier-4 { background-color: #D97706; color: #FFFFFF; }
-    .tier-3 { background-color: #FDE047; color: #0F172A; }
-    .tier-2 { background-color: #BBF7D0; color: #0F172A; }
-    .tier-1 { background-color: #BAE6FD; color: #0F172A; }
+    /* High-contrast status pills (always paired with symbols/text) */
+    .st-red    { background-color: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .st-orange { background-color: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
+    .st-yellow { background-color: #FEF9C3; color: #854D0E; border: 1px solid #FDE047; }
+    .st-green  { background-color: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .st-blue   { background-color: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
 
-    .accent-5 { border-left: 4px solid #B91C1C; }
-    .accent-4 { border-left: 4px solid #D97706; }
-    .accent-3 { border-left: 4px solid #CA8A04; }
-    .accent-2 { border-left: 4px solid #15803D; }
-    .accent-1 { border-left: 4px solid #0284C7; }
+    .nav-tab {
+      position: relative;
+      padding-bottom: 0.7rem;
+      color: var(--muted-foreground);
+      font-weight: 600;
+      border-bottom: 3px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--foreground); }
+    .nav-tab[aria-selected="true"] {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .seg-btn[aria-pressed="true"],
+    .chip-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    .q-btn { transition: border-color 0.12s ease, background-color 0.12s ease; }
+    .q-btn:hover { border-color: var(--primary); }
+
+    .hm-pin { cursor: pointer; transition: transform 0.12s ease; transform-box: fill-box; transform-origin: center; }
+    .hm-pin:hover { transform: scale(1.16); }
 
     :focus-visible {
       outline: 3px solid var(--primary);
@@ -294,7 +258,7 @@
       left: -9999px;
       top: 0.5rem;
       z-index: 50;
-      padding: 0.6rem 1rem;
+      padding: 0.5rem 1rem;
       border-radius: 0.5rem;
       font-weight: 700;
       background-color: var(--primary);
@@ -302,298 +266,413 @@
     }
     .skip-link:focus { left: 0.75rem; }
 
-    .risk-card { transition: border-color 0.12s ease, background-color 0.12s ease; }
-    .risk-card[aria-pressed="true"] {
-      outline: 2px solid var(--primary);
-      outline-offset: 1px;
-    }
-    .seg-btn[aria-pressed="true"],
-    .preset-btn[aria-pressed="true"] {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
-      border-color: var(--primary);
-    }
-    .hm-dot { cursor: pointer; transition: transform 0.12s ease; transform-box: fill-box; transform-origin: center; }
-    .hm-dot:hover { transform: scale(1.18); }
-
-    details > summary { list-style: none; }
-    details > summary::-webkit-details-marker { display: none; }
-    details[open] .chev { transform: rotate(90deg); }
-    .chev { display: inline-block; transition: transform 0.15s ease; }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
-    }
-    @media print {
-      .no-print { display: none !important; }
     }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-0">
-  <a href="#main-content" class="skip-link">Skip to main dashboard</a>
-  <div class="spectrum-bar w-full" aria-hidden="true"></div>
+  <a href="#main-workspace" class="skip-link">Skip to workspace</a>
+  <div class="brand-bar w-full" aria-hidden="true"></div>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4 min-w-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-5 min-w-0">
 
-    <!-- Compact Accessible Header -->
-    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-      <div class="space-y-0.5 min-w-0">
+    <!-- Clean, Human Top Bar (No industry dropdown, no technical jargon, no AI buzzwords) -->
+    <header class="space-y-3 border-b border-[var(--border)]">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-base font-extrabold tracking-wide text-[var(--primary)]">ThroughLine</span>
+          <span class="text-xs text-[var(--muted-foreground)]">·</span>
+          <span class="text-sm font-semibold">Your Company</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">June 2026 · Fictional Preview</span>
+        </div>
+
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-sm font-extrabold tracking-widest uppercase text-[var(--primary)]">ThroughLine</span>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--muted-foreground)]">Fictional Visual Demo</span>
+          <!-- Responsibility / Starting View Selector (demonstrates multi-role without separate accounts) -->
+          <div class="flex items-center gap-1.5">
+            <label for="roleSelect" class="text-xs font-medium text-[var(--muted-foreground)]">Responsibility:</label>
+            <select id="roleSelect" class="text-xs sm:text-sm bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 font-semibold cursor-pointer">
+              <option value="ceo">CEO — Business Overview</option>
+              <option value="coo">COO — Operations</option>
+              <option value="cco">CCO — Risk &amp; Compliance</option>
+              <option value="cfo">CFO — Financial Focus</option>
+              <option value="coocco">COO + CCO (Combined Role)</option>
+            </select>
+          </div>
+
+          <button id="btnTextSize" type="button" class="seg-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-bold cursor-pointer" aria-pressed="false" title="Increase text size across the workspace">
+            A+
+          </button>
+
+          <button id="btnRemember" type="button" class="seg-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold cursor-pointer" aria-pressed="true" title="Remember your last responsibility view and tab">
+            ★ Remember view
+          </button>
         </div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-snug">One-Page Visual Decision Dashboard</h1>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 no-print">
-        <div class="flex items-center gap-1.5">
-          <label for="profileSelect" class="text-xs font-semibold text-[var(--muted-foreground)]">Client View:</label>
-          <select id="profileSelect" class="text-sm bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2 font-semibold cursor-pointer">
-            <option value="im">Investment Management</option>
-            <option value="svc">Small Consulting Firm</option>
-            <option value="hc">Health Center (Zero-PHI)</option>
-          </select>
-        </div>
-
-        <div role="group" aria-label="Reporting timeframe" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--card)] text-sm">
-          <button id="cadMonthly" type="button" class="seg-btn px-3 py-1.5 rounded-md font-semibold cursor-pointer" aria-pressed="true">Monthly</button>
-          <button id="cadQuarterly" type="button" class="seg-btn px-3 py-1.5 rounded-md font-semibold cursor-pointer" aria-pressed="false">Quarterly</button>
-        </div>
-
-        <button id="btnTextSize" type="button" class="seg-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-sm font-bold cursor-pointer" aria-pressed="false">
-          A+ Larger Text
-        </button>
-      </div>
+      <!-- Five Primary Tabs -->
+      <nav aria-label="Primary sections" role="tablist" class="flex items-center gap-5 sm:gap-7 overflow-x-auto whitespace-nowrap -mb-px">
+        <button type="button" role="tab" class="nav-tab text-sm cursor-pointer" data-tab="overview" aria-selected="true">Overview</button>
+        <button type="button" role="tab" class="nav-tab text-sm cursor-pointer" data-tab="operations" aria-selected="false">Operations</button>
+        <button type="button" role="tab" class="nav-tab text-sm cursor-pointer" data-tab="risk" aria-selected="false">Risk &amp; Compliance</button>
+        <button type="button" role="tab" class="nav-tab text-sm cursor-pointer" data-tab="recommendations" aria-selected="false">Recommendations</button>
+        <button type="button" role="tab" class="nav-tab text-sm cursor-pointer" data-tab="progress" aria-selected="false">Progress</button>
+      </nav>
     </header>
 
-    <main id="main-content" class="space-y-4">
+    <!-- Quiet Role Personalization Strip (Permissions set by organization, never self-granted) -->
+    <div id="roleBanner" class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+      <div id="roleBannerText" class="text-[var(--muted-foreground)]"></div>
+      <button id="btnRoleMatrix" type="button" class="text-[var(--primary)] font-semibold underline cursor-pointer shrink-0">View role focus matrix</button>
+    </div>
 
-      <!-- ====================================================================== -->
-      <!-- BAND 1: TACTICAL RISK DASHBOARD (MONTHLY INTERIM / QUARTERLY BOARD)    -->
-      <!-- ====================================================================== -->
-      <section aria-labelledby="sec1-heading" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]" id="headlineKicker">1 · Tactical Monthly Interim Dashboard</div>
-            <h2 id="sec1-heading" class="text-base sm:text-lg font-bold leading-snug">—</h2>
-          </div>
-          <span class="text-xs text-[var(--muted-foreground)]">Click any dot on the risk map or any question below to drill in.</span>
+    <!-- Collapsible Role Focus Matrix (Section 2) -->
+    <section id="roleMatrixDrawer" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 text-xs" aria-label="Responsibility starting views">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="font-bold text-sm">Starting Views by Responsibility</div>
+          <p class="text-[var(--muted-foreground)]">Suggested starting focus — actual access is always enforced by your organization's approved permissions. Multi-role leaders need only one account.</p>
+        </div>
+        <button id="btnCloseMatrix" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] font-semibold cursor-pointer">Close</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left min-w-[520px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-1.5 pr-3">Area</th>
+              <th class="py-1.5 px-3 text-center">CEO</th>
+              <th class="py-1.5 px-3 text-center">COO</th>
+              <th class="py-1.5 px-3 text-center">CCO</th>
+              <th class="py-1.5 px-3 text-center">CFO</th>
+            </tr>
+          </thead>
+          <tbody id="roleMatrixBody" class="divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+      <div class="text-[var(--muted-foreground)]">★ Primary focus · ✓ Relevant view · ◐ Selected information</div>
+    </section>
+
+    <main id="main-workspace" class="space-y-5">
+
+      <!-- ================================================================== -->
+      <!-- TAB 1: OVERVIEW — THE PERSONAL BUSINESS ADVISOR                    -->
+      <!-- ================================================================== -->
+      <section id="tab-overview" class="tab-panel space-y-5" role="tabpanel">
+        <!-- 3 Calm Status Tiles -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" class="ov-stat text-left p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer space-y-1" data-idx="0">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full inline-block" style="background:#EA580C" aria-hidden="true"></span>
+              <span class="text-2xl font-extrabold">1</span>
+            </div>
+            <div class="text-sm font-bold">Needs attention</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Profit margin shifted outside normal swings</div>
+          </button>
+
+          <button type="button" class="ov-stat text-left p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer space-y-1" data-idx="1">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full inline-block" style="background:#CA8A04" aria-hidden="true"></span>
+              <span class="text-2xl font-extrabold">1</span>
+            </div>
+            <div class="text-sm font-bold">Keep an eye on</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Administrative &amp; unplanned hours</div>
+          </button>
+
+          <button type="button" class="ov-stat text-left p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer space-y-1" data-idx="2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full inline-block" style="background:#2563EB" aria-hidden="true"></span>
+              <span class="text-2xl font-extrabold">1</span>
+            </div>
+            <div class="text-sm font-bold">Low risk</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Client demand within normal range</div>
+          </button>
         </div>
 
-        <!-- Tactical KPI Visual Strip (4 Visual Micro-Charts) -->
-        <div id="tacticalKpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-live="polite"></div>
-
-        <!-- Tactical 2-Column Workspace: Left = 5x5 Heatmap + Question Cards, Right = Trend + 4-Area Impact Bars + Action -->
+        <!-- Two-Column Executive Advisor: Risk Map + Plain-English Briefing -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <!-- Left (5 cols): Interactive 5x5 Risk Map + Question Selector with Sparklines -->
-          <div class="lg:col-span-5 space-y-3">
-            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold">Tactical 5×5 Risk Map</span>
-                <span class="text-[var(--muted-foreground)]">Impact vs. Likelihood</span>
+          <!-- Left: Clean 5x5 Risk Map -->
+          <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-bold">Risk map</h2>
+              <div class="flex items-center gap-2 text-xs">
+                <button id="btnExplainOvMap" type="button" class="text-[var(--primary)] font-semibold underline cursor-pointer">Explain this</button>
+                <button id="btnExampleOvMap" type="button" class="text-[var(--muted-foreground)] font-semibold underline cursor-pointer">Show example</button>
               </div>
-              <div id="heatmapBox"></div>
             </div>
 
-            <div class="space-y-2" role="region" aria-label="Tactical questions">
-              <div id="riskCardsList" class="space-y-2"></div>
-            </div>
+            <div id="ovMapHelp" class="hidden p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+
+            <div id="ovHeatmap"></div>
+
+            <!-- Numbered Legend (select without needing to understand the chart) -->
+            <div id="ovLegend" class="space-y-1.5 pt-1"></div>
           </div>
 
-          <!-- Right (7 cols): Live Answer + Dual Visuals (Trend ±1σ + 4-Area Impact Bars) + Next Steps -->
-          <div id="briefingPane" class="lg:col-span-7 bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-3.5 min-w-0" aria-live="polite"></div>
+          <!-- Right: Plain-English Briefing Card -->
+          <div id="ovDetailCard" class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 min-w-0" aria-live="polite"></div>
+        </div>
+
+        <!-- Bottom Guided Exploration Questions -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="text-sm font-bold">What would you like to explore?</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-sm">
+            <button type="button" class="q-btn text-left p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold cursor-pointer" data-jump="operations" data-focus="workload">Where are we losing time? →</button>
+            <button type="button" class="q-btn text-left p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold cursor-pointer" data-jump="risk" data-focus="all">What risks are increasing? →</button>
+            <button type="button" class="q-btn text-left p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold cursor-pointer" data-jump="recommendations" data-focus="now">Where can we improve? →</button>
+            <button type="button" class="q-btn text-left p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold cursor-pointer" data-jump="progress" data-focus="0">Are our changes working? →</button>
+          </div>
         </div>
       </section>
 
-      <!-- ====================================================================== -->
-      <!-- BAND 2: COST VS RISK DASHBOARD (LEFT) + OPERATIONAL SCOPE (RIGHT)      -->
-      <!-- ====================================================================== -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- ================================================================== -->
+      <!-- TAB 2: OPERATIONS — THE COO'S PRIMARY WORKSPACE                    -->
+      <!-- ================================================================== -->
+      <section id="tab-operations" class="tab-panel hidden space-y-4" role="tabpanel">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Operations view focus">
+            <button type="button" class="chip-btn ops-lens px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-lens="workload" aria-pressed="true">Workload</button>
+            <button type="button" class="chip-btn ops-lens px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-lens="profitability" aria-pressed="false">Profitability</button>
+            <button type="button" class="chip-btn ops-lens px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-lens="efficiency" aria-pressed="false">Efficiency</button>
+            <button type="button" class="chip-btn ops-lens px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-lens="delivery" aria-pressed="false">Client Delivery</button>
+          </div>
 
-        <!-- LEFT (6 cols): 2. COST VS. RISK — FINANCIAL DASHBOARD VIEW -->
-        <section aria-labelledby="sec2-heading" class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5 min-w-0">
-          <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs">
+            <label for="opsPeriod" class="text-[var(--muted-foreground)] font-medium">Period:</label>
+            <select id="opsPeriod" class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 font-semibold cursor-pointer">
+              <option value="month">June 2026 (Monthly)</option>
+              <option value="quarter">Q2 2026 (Quarterly)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Primary Visual Operations Card (switches cleanly by lens) -->
+        <div id="opsVisualCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3" aria-live="polite"></div>
+
+        <!-- Two-Column Operational Risks & Recommended Improvements -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold">Operational risks</h3>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold st-orange">3 active</span>
+            </div>
+            <ul class="space-y-2 text-sm">
+              <li class="flex items-start justify-between gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div><div class="font-semibold">Scope changes</div><div class="text-xs text-[var(--muted-foreground)]">3 extra requests completed outside signed packages</div></div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold st-orange shrink-0">High</span>
+              </li>
+              <li class="flex items-start justify-between gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div><div class="font-semibold">Delivery delays</div><div class="text-xs text-[var(--muted-foreground)]">Manual prep across mixed Word, PDF &amp; Excel folders</div></div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold st-yellow shrink-0">Watch</span>
+              </li>
+              <li class="flex items-start justify-between gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div><div class="font-semibold">Approval gaps</div><div class="text-xs text-[var(--muted-foreground)]">2 of 6 comparable engagements lacked written change sign-off</div></div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold st-orange shrink-0">High</span>
+              </li>
+            </ul>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" class="q-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold cursor-pointer" data-jump="risk" data-focus="operational">View risk map</button>
+              <button id="btnCooToCco" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">View compliance impact →</button>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold">Recommended improvements</h3>
+              <span class="text-xs text-[var(--muted-foreground)]">Shared verified evidence</span>
+            </div>
+            <ul class="space-y-2 text-sm">
+              <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="font-semibold">Review package boundaries before starting extra work</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Protects delivery capacity and business development hours.</div>
+              </li>
+              <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="font-semibold">Standardize client file intake checklists</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Reduces manual back-and-forth on shared OneDrive folders.</div>
+              </li>
+              <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="font-semibold">Record a written decision before assigning scope additions</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Aligns Operations and Compliance on the exact same scope record.</div>
+              </li>
+            </ul>
+            <div class="pt-1">
+              <button type="button" class="q-btn px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] text-xs font-semibold cursor-pointer" data-jump="recommendations" data-focus="now">Explore recommendations →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared COO/CCO Cross-Functional Finding Card (Section 6) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">2 · Cost vs. Risk Financial Dashboard</div>
-              <h2 id="sec2-heading" class="text-base sm:text-lg font-bold">Is a Fix Worth the Cost?</h2>
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Shared finding · Operations view</div>
+              <h3 class="text-sm sm:text-base font-bold">Additional client requests are being completed without documented approval</h3>
             </div>
-            <div class="flex flex-wrap gap-1.5 text-xs" role="group" aria-label="Example presets">
-              <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-semibold" data-p="cis" aria-pressed="true">Phishing</button>
-              <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-semibold" data-p="conc" aria-pressed="false">Sector Limit</button>
-              <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-semibold" data-p="scope" aria-pressed="false">Scope Check</button>
-            </div>
+            <button type="button" class="coo-to-cco px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] text-xs font-bold cursor-pointer">View compliance impact →</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Primary concern</div><div class="font-bold mt-0.5">Unplanned work &amp; profitability</div></div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Relevant evidence</div><div class="font-bold mt-0.5">Additional hours &amp; delivery costs</div></div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Recommended action</div><div class="font-bold mt-0.5">Review scope before assigning work</div></div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Progress measure</div><div class="font-bold mt-0.5">Unplanned hours per engagement</div></div>
+          </div>
+        </div>
+
+        <!-- 7 Guided Questions for the COO -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div class="text-sm font-bold">Guided questions for Operations</div>
+          <div id="cooQuestions" class="flex flex-wrap gap-2"></div>
+          <div id="cooAnswerBox" class="hidden p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm space-y-2" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- TAB 3: RISK & COMPLIANCE — THE CCO'S PRIMARY WORKSPACE             -->
+      <!-- ================================================================== -->
+      <section id="tab-risk" class="tab-panel hidden space-y-4" role="tabpanel">
+        <!-- Controls Row: Categories + Monthly/Quarterly + Plain English vs Detailed -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Risk category filter">
+            <button type="button" class="chip-btn rc-cat px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-cat="all" aria-pressed="true">All risks</button>
+            <button type="button" class="chip-btn rc-cat px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-cat="financial" aria-pressed="false">Financial</button>
+            <button type="button" class="chip-btn rc-cat px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-cat="operational" aria-pressed="false">Operational</button>
+            <button type="button" class="chip-btn rc-cat px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-cat="compliance" aria-pressed="false">Compliance</button>
+            <button type="button" class="chip-btn rc-cat px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-cat="reputation" aria-pressed="false">Reputation</button>
           </div>
 
-          <!-- Financial Dashboard Visuals: ROI Gauge + KPI Tiles + Live Stacked Savings SVG -->
-          <div id="roiDashboardPane" class="space-y-3" aria-live="polite"></div>
-
-          <!-- Compact 2x2 Synced Interactive Controls -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <label for="numSle" class="text-xs font-bold">1. Cost per incident</label>
-                <div class="flex items-center gap-1">
-                  <span class="text-xs text-[var(--muted-foreground)]" aria-hidden="true">$</span>
-                  <input id="numSle" type="number" min="0" max="2000000" step="500" value="35000" aria-label="Cost per incident in dollars" class="w-24 px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-right font-bold text-sm" />
-                </div>
-              </div>
-              <input id="rngSle" type="range" min="1000" max="500000" step="500" value="35000" aria-label="Slide cost per incident" class="w-full accent-[var(--primary)]" />
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div role="group" aria-label="Reporting cadence" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--card)]">
+              <button id="rcMonthly" type="button" class="seg-btn px-2.5 py-1 rounded-md font-semibold cursor-pointer" aria-pressed="true">Monthly</button>
+              <button id="rcQuarterly" type="button" class="seg-btn px-2.5 py-1 rounded-md font-semibold cursor-pointer" aria-pressed="false">Quarterly</button>
             </div>
-
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <label for="numAro" class="text-xs font-bold">2. Times per year</label>
-                <div class="flex items-center gap-1">
-                  <input id="numAro" type="number" min="0" max="50" step="0.5" value="5" aria-label="Expected times per year" class="w-16 px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-right font-bold text-sm" />
-                  <span class="text-xs text-[var(--muted-foreground)]">/yr</span>
-                </div>
-              </div>
-              <input id="rngAro" type="range" min="0.5" max="12" step="0.5" value="5" aria-label="Slide expected times per year" class="w-full accent-[var(--primary)]" />
-            </div>
-
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <label for="numRed" class="text-xs font-bold">3. Risk cut by fix</label>
-                <div class="flex items-center gap-1">
-                  <input id="numRed" type="number" min="0" max="100" step="5" value="60" aria-label="Percent risk reduced by fix" class="w-16 px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-right font-bold text-sm" />
-                  <span class="text-xs text-[var(--muted-foreground)]">%</span>
-                </div>
-              </div>
-              <input id="rngRed" type="range" min="0" max="100" step="5" value="60" aria-label="Slide percent risk reduced" class="w-full accent-[var(--primary)]" />
-            </div>
-
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <label for="numCost" class="text-xs font-bold">4. Cost of the fix</label>
-                <div class="flex items-center gap-1">
-                  <span class="text-xs text-[var(--muted-foreground)]" aria-hidden="true">$</span>
-                  <input id="numCost" type="number" min="0" max="1000000" step="500" value="25000" aria-label="Cost to implement the fix in dollars" class="w-24 px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-right font-bold text-sm" />
-                </div>
-              </div>
-              <input id="rngCost" type="range" min="0" max="150000" step="500" value="25000" aria-label="Slide cost of the fix" class="w-full accent-[var(--primary)]" />
+            <div role="group" aria-label="Explanation depth" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--card)]">
+              <button id="rcPlain" type="button" class="seg-btn px-2.5 py-1 rounded-md font-semibold cursor-pointer" aria-pressed="true">Plain English</button>
+              <button id="rcDetailed" type="button" class="seg-btn px-2.5 py-1 rounded-md font-semibold cursor-pointer" aria-pressed="false">Detailed analysis</button>
             </div>
           </div>
+        </div>
 
-          <!-- Optional Plain-English Math & Variance Tester -->
-          <details class="border border-[var(--border)] rounded-lg overflow-hidden text-sm">
-            <summary class="px-3.5 py-2.5 cursor-pointer flex items-center justify-between bg-[var(--background)] font-semibold text-xs">
-              <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]" aria-hidden="true">▸</span> Plain-English Math &amp; Typical Swing (σ) Tester</span>
-              <span class="text-[var(--muted-foreground)] font-normal">Optional details</span>
-            </summary>
-            <div class="p-3.5 space-y-3 border-t border-[var(--border)] text-xs">
-              <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)] leading-relaxed">
-                <li><strong>Annual Risk (ALE):</strong> Cost per hit × expected times per year.</li>
-                <li><strong>Loss Avoided:</strong> Annual Risk × % risk cut by the fix.</li>
-                <li><strong>Risk-Reduction ROI:</strong> (Loss Avoided − Fix Cost) ÷ Fix Cost. Setting Fix Cost to <code>$0</code> reports <code>Unknown</code>.</li>
-              </ul>
-              <div id="roiExactMath" class="font-mono p-2 rounded bg-[var(--background)] border border-[var(--border)]"></div>
-              <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
-                <div class="font-bold">Try Typical Swing (Standard Deviation σ)</div>
-                <p class="text-[var(--muted-foreground)]">Edit the 6 monthly numbers. Months 1–5 set your normal wobble; Month 6 is tested against them.</p>
-                <div id="sdInputs" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
-                <div id="sdSummaryLine" class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-semibold"></div>
-              </div>
+        <!-- Risk Map + Selected Risk Briefing -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold">Risk map</h2>
+              <button id="btnExplainRcMap" type="button" class="text-xs text-[var(--primary)] font-semibold underline cursor-pointer">Explain this map</button>
             </div>
-          </details>
-        </section>
+            <div id="rcMapHelp" class="hidden p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Each dot places a risk by how likely it is (bottom to top) and how serious the business impact would be (left to right). Green is comfortable; yellow is worth watching; orange and red need leadership action. Click any dot or item below to inspect it.
+            </div>
+            <div id="rcHeatmap"></div>
+            <div id="rcList" class="space-y-1.5 pt-1"></div>
+          </div>
 
-        <!-- RIGHT (6 cols): 3. SCOPE, PLAN & IMPACT — OPERATIONAL & ANALYTICAL DASHBOARD -->
-        <section aria-labelledby="sec3-heading" class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5 min-w-0">
-          <div class="flex flex-wrap items-start justify-between gap-2">
+          <div id="rcDetailCard" class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 min-w-0" aria-live="polite"></div>
+        </div>
+
+        <!-- Control Points Panel -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">3 · Operational &amp; Analytical Tracker</div>
-              <h2 id="sec3-heading" class="text-base sm:text-lg font-bold">Scope, Plan &amp; Measured Impact</h2>
+              <h3 class="text-base font-bold">Control points</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Hard boundaries enforced before data intake, analysis, and report release.</p>
             </div>
-            <div class="flex flex-wrap gap-1.5 text-xs">
-              <button id="btnAddExtra" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold cursor-pointer">+ Extra Ask</button>
-              <button id="btnAddNonCore" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer">+ Non-Core</button>
+            <button id="btnToggleControls" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold cursor-pointer">Review all controls</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold st-green">✓</span>
+              <span class="font-medium">Data handling checks completed</span>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold st-orange">!</span>
+              <span class="font-medium">Written approvals require review</span>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold st-green">✓</span>
+              <span class="font-medium">Report review recorded</span>
             </div>
           </div>
 
-          <!-- Operational & Analytical Visual Row: Hours Donut + Baseline-to-Outcome Gap Chart -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-live="polite">
-            <div id="scopeDonutCard" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]"></div>
-            <div id="impactGapCard" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]"></div>
+          <div id="allControlsDrawer" class="hidden pt-2 border-t border-[var(--border)] space-y-2 text-xs">
+            <div class="font-bold">"We will not engage in this activity" — 11 Global Control Commitments</div>
+            <div id="allControlsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
-          <!-- Operational Request Queue with Visual Hour Bars -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold">Incoming Requests Queue</span>
-              <span id="scopeSummaryStat" class="text-[var(--muted-foreground)] font-semibold">—</span>
+          <!-- Governance Reports Strip -->
+          <div class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" class="rc-rep-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-rep="monthly">Monthly report</button>
+            <button type="button" class="rc-rep-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-rep="quarterly">Quarterly board report</button>
+            <button type="button" class="rc-rep-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-rep="history">Risk history</button>
+          </div>
+          <div id="rcReportPreview" class="hidden p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5" aria-live="polite"></div>
+        </div>
+
+        <!-- 7 Guided Questions for the CCO -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div class="text-sm font-bold">Guided questions for Risk &amp; Compliance</div>
+          <div id="ccoQuestions" class="flex flex-wrap gap-2"></div>
+          <div id="ccoAnswerBox" class="hidden p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm space-y-2" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- TAB 4: RECOMMENDATIONS — YOUR ANALYST INSIDE THE PLATFORM          -->
+      <!-- ================================================================== -->
+      <section id="tab-recommendations" class="tab-panel hidden space-y-4" role="tabpanel">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Recommendations</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Independently reviewed options backed by verified evidence. Your team always retains the decision.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs" role="group" aria-label="Recommendation priority">
+            <button type="button" class="chip-btn rec-cat px-3 py-1.5 rounded-full font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-rcat="all" aria-pressed="true">All (4)</button>
+            <button type="button" class="chip-btn rec-cat px-3 py-1.5 rounded-full font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-rcat="now" aria-pressed="false">Consider now (2)</button>
+            <button type="button" class="chip-btn rec-cat px-3 py-1.5 rounded-full font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-rcat="later" aria-pressed="false">Plan for later (1)</button>
+            <button type="button" class="chip-btn rec-cat px-3 py-1.5 rounded-full font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-rcat="monitor" aria-pressed="false">Continue monitoring (1)</button>
+          </div>
+        </div>
+
+        <div id="recsContainer" class="space-y-4"></div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- TAB 5: PROGRESS — DEMONSTRATING THE VALUE OF DECISIONS             -->
+      <!-- ================================================================== -->
+      <section id="tab-progress" class="tab-panel hidden space-y-4" role="tabpanel">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold">Progress — Are our changes working?</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Separates completing an action from actually improving an outcome. Select any row to inspect the full decision history.</p>
             </div>
-            <div id="requestsList" class="divide-y divide-[var(--border)] text-sm border border-[var(--border)] rounded-xl px-3 bg-[var(--background)]" aria-live="polite"></div>
+            <span class="text-xs text-[var(--muted-foreground)]">Illustrative fictional goals only</span>
           </div>
 
-          <!-- Analytical Plan Filter: Guardrails + Visual Pass/Blocked Matrix -->
-          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-bold text-sm">Analytical Plan: Guardrails &amp; Option Fit</span>
-              <span id="guardrailBadge" class="px-2 py-0.5 rounded-full font-bold tier-2">—</span>
-            </div>
-            <div id="fwChecks" class="flex flex-wrap gap-3"></div>
-            <div id="fwOpts" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse min-w-[560px]">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)] text-left">
+                  <th class="py-2 pr-3">Business area</th>
+                  <th class="py-2 px-3">Before</th>
+                  <th class="py-2 px-3">Current</th>
+                  <th class="py-2 px-3">Goal</th>
+                  <th class="py-2 px-3">Status</th>
+                  <th class="py-2 pl-3 text-right">Details</th>
+                </tr>
+              </thead>
+              <tbody id="progressTableBody" class="divide-y divide-[var(--border)]"></tbody>
+            </table>
           </div>
+        </div>
 
-          <!-- Optional Reference Drawer: Packages, Sign-Off & Full 5-Tier Scorecard -->
-          <details class="border border-[var(--border)] rounded-lg overflow-hidden text-sm">
-            <summary class="px-3.5 py-2.5 cursor-pointer flex items-center justify-between bg-[var(--background)] font-semibold text-xs">
-              <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]" aria-hidden="true">▸</span> Packages, Human Sign-Off &amp; 5-Tier Risk Scorecard</span>
-              <span class="text-[var(--muted-foreground)] font-normal">Reference</span>
-            </summary>
-            <div class="p-3.5 space-y-3 border-t border-[var(--border)] text-xs">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div class="p-2.5 rounded-lg border-2 border-[var(--primary)] bg-[var(--background)]">
-                  <div class="font-bold">Tier A · Core Review</div>
-                  <p class="text-[var(--muted-foreground)] mt-0.5">Baseline review &amp; 1-page brief. Excludes forecasts &amp; website tasks.</p>
-                </div>
-                <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-                  <div class="font-bold">Tier B · Forecast &amp; ROI</div>
-                  <p class="text-[var(--muted-foreground)] mt-0.5">Adds scenario forecasts, ROI ranking, and baseline-vs-outcome tracking.</p>
-                </div>
-                <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-                  <div class="font-bold">Tier C · Board Governance</div>
-                  <p class="text-[var(--muted-foreground)] mt-0.5">Monthly variance checks, quarterly packets &amp; public regulatory updates.</p>
-                </div>
-              </div>
+        <!-- 7-Part Decision & Outcome Detail Record (Section 8) -->
+        <div id="progressDetailCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4" aria-live="polite"></div>
+      </section>
 
-              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div class="font-bold">Sign-Off: <span id="signStatus">Draft v1.0 (Needs Human)</span></div>
-                  <div id="signMsg" class="text-[var(--muted-foreground)] mt-0.5">Approved reports stay locked; edits open a new version.</div>
-                </div>
-                <div class="flex flex-wrap gap-1.5">
-                  <button id="btnAgentSign" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--error)] text-[var(--error)] font-semibold cursor-pointer">Test: AI Approves</button>
-                  <button id="btnHumanSign" type="button" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Human Approves</button>
-                </div>
-              </div>
-
-              <div class="overflow-x-auto">
-                <table class="w-full text-xs border-collapse min-w-[540px]">
-                  <caption class="sr-only">5-Tier Risk Scorecard Reference</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col" class="py-1.5 px-2 text-left font-bold border-b border-r border-[var(--border)] bg-[var(--background)]">Area</th>
-                      <th scope="col" class="py-1.5 px-2 text-center font-bold tier-5 border-b border-r border-[var(--border)]">5 · Very High</th>
-                      <th scope="col" class="py-1.5 px-2 text-center font-bold tier-4 border-b border-r border-[var(--border)]">4 · High</th>
-                      <th scope="col" class="py-1.5 px-2 text-center font-bold tier-3 border-b border-r border-[var(--border)]">3 · Moderate</th>
-                      <th scope="col" class="py-1.5 px-2 text-center font-bold tier-2 border-b border-r border-[var(--border)]">2 · Low</th>
-                      <th scope="col" class="py-1.5 px-2 text-center font-bold tier-1 border-b border-[var(--border)]">1 · Very Low</th>
-                    </tr>
-                  </thead>
-                  <tbody id="fullScorecardBody" class="divide-y divide-[var(--border)] align-top"></tbody>
-                </table>
-              </div>
-            </div>
-          </details>
-        </section>
-
-      </div>
     </main>
 
-    <!-- Quiet Foundation Footer Strip -->
-    <footer class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pb-3">
-      <span>Built on ThroughLine's deterministic foundation (<a id="linkPolicies" href="./privacy-and-policies.html" class="underline text-[var(--primary)] font-semibold">Privacy &amp; Policies Foundation · TL-GOV-006</a>) · Fictional demo only.</span>
+    <footer class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pb-4">
+      <span>One organization. Different responsibilities. Shared evidence. · <a href="./privacy-and-policies.html" class="underline text-[var(--primary)] font-semibold">Privacy &amp; Policies Foundation</a> · Fictional preview.</span>
       <span>Richard Casimir &amp; Lloyd Walter · throughlineusa@gmail.com</span>
     </footer>
   </div>
@@ -601,937 +680,830 @@
   <script>
     const $ = id => document.getElementById(id);
 
-    // Baseline-excluded statistics: computes mean & sample SD on PRIOR periods only (M1..M5),
-    // then tests the latest period (M6) against that baseline so a spike never dilutes its own baseline.
-    function calcBaselineStats(arr, adverse = "up") {
-      const latest = arr[arr.length - 1];
-      const base = arr.slice(0, -1);
-      const n = base.length;
-      const mean = base.reduce((a, b) => a + b, 0) / n;
-      const variance = n > 1 ? base.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1) : 0;
-      const sd = Math.sqrt(variance);
-      const diff = latest - mean;
-      const isFlat = sd === 0;
-      const z = isFlat ? null : diff / sd;
-      const adverseZ = z === null ? null : (adverse === "down" ? -z : z);
-      const isAdverseShift = adverse === "down" ? diff < 0 : diff > 0;
-      return { mean, variance, sd, z, adverseZ, latest, n, isFlat, diff, isAdverseShift, adverse };
-    }
-
-    function tierInfo(score) {
-      if (score >= 81) return { lvl: 5, sym: "▲", color: "#B91C1C", label: "Very High", pill: "tier-5", accent: "accent-5", action: "Escalate to leadership & board now; assign an owner and plan." };
-      if (score >= 61) return { lvl: 4, sym: "▲", color: "#D97706", label: "High", pill: "tier-4", accent: "accent-4", action: "Prioritize mitigation; track monthly and review at the quarterly board." };
-      if (score >= 41) return { lvl: 3, sym: "●", color: "#CA8A04", label: "Moderate", pill: "tier-3", accent: "accent-3", action: "Watch closely next month; agree on trigger levels before it climbs." };
-      if (score >= 21) return { lvl: 2, sym: "✓", color: "#15803D", label: "Low", pill: "tier-2", accent: "accent-2", action: "No urgent change needed; review on your regular schedule." };
-      return { lvl: 1, sym: "✓", color: "#0284C7", label: "Very Low", pill: "tier-1", accent: "accent-1", action: "Within comfort zone; no action indicated." };
-    }
-
-    const DATA = {
-      im: {
-        monthlyHeadline: "1 question needs an immediate board answer: how much risk do we have on this sector?",
-        quarterlyHeadline: "Quarterly check: did leadership actions bring our sector risk back inside comfort bounds?",
-        scopeHeading: "Scope, Plan & Measured Impact",
-        coreHours: 16,
-        impactMetric: { name: "Single-Sector Exposure", unit: "%", before: 41, after: 24, target: 25, max: 50, lowerBetter: true },
-        rubric: [
-          ["Financial", ">25% / >$2M", "$500K–$2M", "$100K–$500K", "$25K–$100K", "<$25K"],
-          ["Reputation", "Board/SEC loss", "Client issue", "Local concern", "Minor friction", "None"],
-          ["Operations", "Mandate hit", "Major shift", "Adjustments", "Minor rework", "Smooth"],
-          ["Compliance", "NDA/reg breach", "Policy breach", "Audit note", "Doc gap", "Aligned"]
-        ],
-        risks: [
-          {
-            code: "Q1", title: "How much risk do we have on this sector?",
-            shortMonthly: "41% sits in one sector vs. prior 5-mo avg of 26.8%.",
-            shortQuarterly: "Brought down from 41% to 24%, back inside comfort.",
-            type: "Firm-specific", unit: "%", adverse: "up",
-            monthly: [22, 24, 25, 29, 34, 41], quarterly: [23, 25, 29, 31, 28, 24],
-            impacts: [5, 4, 4, 4], mLik: 5, qLik: 2,
-            why: "Single-sector exposure climbed three months straight. Possible explanation (hypothesis): concentrated inflows plus market gains.",
-            actions: ["Put on this month's agenda with an owner", "Check rebalancing cost in Financial Dashboard below", "Confirm progress at quarterly board"],
-            reg: "SEC Form ADV & fiduciary disclosure overview (sec.gov) · FRED rate volatility"
-          },
-          {
-            code: "Q2", title: "Are interest rates & market swings raising our risk?",
-            shortMonthly: "Market sensitivity rose to 21% vs. prior 5-mo avg of 13.8%.",
-            shortQuarterly: "Elevated at 18% but steadier across the quarter.",
-            type: "Market-wide", unit: "%", adverse: "up",
-            monthly: [11, 12, 13, 15, 18, 21], quarterly: [12, 13, 14, 16, 17, 18],
-            impacts: [4, 3, 3, 3], mLik: 4, qLik: 3,
-            why: "Market-wide risk won't disappear through diversification alone — monitor alongside bond duration and rate releases.",
-            actions: ["Track duration alongside monthly FRED rate updates", "Confirm board comfort band before next quarter"],
-            reg: "FRED Treasury spread & BLS inflation data (fred.stlouisfed.org, bls.gov)"
-          },
-          {
-            code: "Q3", title: "Are we exposing client data in AI or OneDrive?",
-            shortMonthly: "Team uses AI for research; needs a written client-data guardrail.",
-            shortQuarterly: "Written control charter closed 3 of 4 policy gaps.",
-            type: "Firm-specific", unit: " gaps", adverse: "up",
-            monthly: [1, 2, 2, 3, 4, 4], quarterly: [2, 3, 4, 3, 2, 1],
-            impacts: [3, 4, 3, 4], mLik: 3, qLik: 2,
-            why: "Shared OneDrive folders mix Word, PDF, and Excel files. Written privacy rules protect clients and speed compliance sign-off.",
-            actions: ["Share Privacy & Policies Foundation sheet with Compliance", "Confirm 4th-party NDA flow-down & SEC Rule 204-2 archive handover"],
-            reg: "SEC Reg S-P, Rule 204-2 Books & Records, & AI governance reference (sec.gov)"
-          },
-          {
-            code: "Q4", title: "Are starter-package clients asking for unpaid extras?",
-            shortMonthly: "Starter buyers asked for premium forecasts without written changes.",
-            shortQuarterly: "Signed kickoff exclusions cut unagreed extras down to 1.",
-            type: "Firm-specific", unit: " extras", adverse: "up",
-            monthly: [1, 1, 2, 2, 3, 4], quarterly: [2, 3, 3, 2, 1, 1],
-            impacts: [3, 2, 3, 1], mLik: 3, qLik: 2,
-            why: "Unagreed extras quietly drain partner hours away from winning new clients.",
-            actions: ["Review exclusions side-by-side at kickoff", "Require a quick written OK before extra work"],
-            reg: "Internal engagement scope policy"
-          }
-        ],
-        reqs: [
-          { id: 1, title: "Next-quarter sector forecast model", cat: "extra", note: "Outside Core Review (Tier B)", hrsNum: 2.5, hrs: "2.5h", status: "Not agreed yet" },
-          { id: 2, title: "Monthly board risk heat maps", cat: "extra", note: "Outside Core Review (Tier C)", hrsNum: 2.0, hrs: "2.0h", status: "Not agreed yet" },
-          { id: 3, title: "Refresh firm website pages", cat: "noncore", note: "Non-core · takes BD time", hrsNum: 4.0, hrs: "4.0h est", status: "Declined" }
-        ],
-        fwChecks: [
-          { id: "c1", label: "Keep financials out of cloud AI", on: true },
-          { id: "c2", label: "Never rank individual staff", on: true }
-        ],
-        fwOpts: [
-          { title: "Monthly Check + Board Brief", desc: "Locked math + human review.", block: [] },
-          { title: "Paste Financials in Cloud AI", desc: "Ruled out by privacy rule.", block: ["c1"] },
-          { title: "Manager Risk Leaderboard", desc: "Ruled out — never rank people.", block: ["c2"] }
-        ]
-      },
-      svc: {
-        monthlyHeadline: "Top question: why is profit margin dropping while sales are growing?",
-        quarterlyHeadline: "Quarterly check: did signed kickoff boundaries restore our profit margin?",
-        scopeHeading: "Scope, Plan & Measured Impact",
-        coreHours: 14,
-        impactMetric: { name: "Engagement Gross Margin", unit: "%", before: 45, after: 53, target: 52, max: 70, lowerBetter: false },
-        rubric: [
-          ["Financial", ">15% drop", "8–15% drop", "3–8% drift", "1–3% drift", "Stable"],
-          ["Reputation", "Anchor loss", "Escalations", "Scope friction", "Minor note", "None"],
-          ["Operations", "BD stalled", ">10h rework", "4–10h non-core", "Minor delay", "Smooth"],
-          ["Compliance", "NDA breach", "Client mix-up", "Unsigned scope", "Folder tidy", "Isolated"]
-        ],
-        risks: [
-          {
-            code: "Q1", title: "Why is profit margin dropping while sales grow?",
-            shortMonthly: "Gross margin fell to 45% vs. prior 5-mo avg of 53.2%.",
-            shortQuarterly: "Margin recovered to 53% (favorable upward move).",
-            type: "Firm-specific", unit: "%", adverse: "down",
-            monthly: [56, 55, 54, 52, 49, 45], quarterly: [55, 54, 51, 49, 51, 53],
-            impacts: [5, 3, 4, 2], mLik: 5, qLik: 2,
-            why: "Revenue rose, yet margin compressed sharply. Possible explanation (hypothesis): lower-package clients received unbilled forecast work.",
-            actions: ["Compare purchased package vs. delivered requests", "Log unplanned hours by request (never by person)", "Use written change approvals before extra work"],
-            reg: "BLS professional services cost benchmark (bls.gov)"
-          },
-          {
-            code: "Q2", title: "How much sales time are non-core tasks taking?",
-            shortMonthly: "Website edits & manual prep took ~10 hrs vs. prior 5.2h avg.",
-            shortQuarterly: "Reduced back to 4 hrs/mo with repeatable intake checks.",
-            type: "Firm-specific", unit: " hrs", adverse: "up",
-            monthly: [3, 4, 5, 6, 8, 10], quarterly: [4, 5, 7, 6, 5, 4],
-            impacts: [4, 2, 4, 1], mLik: 4, qLik: 2,
-            why: "At a young firm with uneven workload, non-core chores directly displace winning new business.",
-            actions: ["Separate repeatable prep from website chores", "Use per-engagement reviews instead of rigid retainers"],
-            reg: "Internal founder capacity tracking"
-          },
-          {
-            code: "Q3", title: "Is softer client spending slowing our pipeline?",
-            shortMonthly: "Broader small-business advisory spending softened slightly.",
-            shortQuarterly: "Steady; lightweight entry reviews reduce buyer hesitation.",
-            type: "Market-wide", unit: " idx", adverse: "up",
-            monthly: [2, 2, 3, 3, 4, 4], quarterly: [2, 3, 3, 4, 4, 3],
-            impacts: [3, 1, 3, 1], mLik: 3, qLik: 3,
-            why: "External demand cycles are market-wide; keeping a fixed-scope entry review lowers buyer friction.",
-            actions: ["Lead with a focused per-engagement Blind Spot Review"],
-            reg: "Census Small Business Pulse (census.gov)"
-          }
-        ],
-        reqs: [
-          { id: 11, title: "Full client pricing strategy deck", cat: "extra", note: "Outside Core Review (Tier B)", hrsNum: 3.5, hrs: "3.5h", status: "Not agreed yet" },
-          { id: 12, title: "Update consulting website layout", cat: "noncore", note: "Non-core · takes BD time", hrsNum: 4.0, hrs: "4.0h", status: "Declined" }
-        ],
-        fwChecks: [
-          { id: "c1", label: "Keep financials out of cloud AI", on: true },
-          { id: "c2", label: "Never track hours punitively by person", on: true }
-        ],
-        fwOpts: [
-          { title: "Per-Engagement Review + Exclusions", desc: "Fits uneven workload & protects BD.", block: [] },
-          { title: "Paste Client P&Ls in Public AI", desc: "Ruled out by privacy rule.", block: ["c1"] }
-        ]
-      },
-      hc: {
-        monthlyHeadline: "Top workflow question: where are patients waiting longest to get an appointment?",
-        quarterlyHeadline: "Quarterly check: did scheduling adjustments cut booking wait times (zero PHI)?",
-        scopeHeading: "Workflow Requests & Access Impact (Zero-PHI)",
-        coreHours: 12,
-        impactMetric: { name: "Average Booking Wait", unit: "d", before: 19, after: 12, target: 14, max: 25, lowerBetter: true },
-        rubric: [
-          ["Financial", "Grant penalty", "No-show loss", "Mod. overrun", "Minor var.", "Minimal"],
-          ["Reputation", "Public breach", "Complaints", "Wait friction", "Minor note", "None"],
-          ["Operations", "Access slowed", ">2-wk spike", "Handoff lag", "Minor delay", "Smooth"],
-          ["Compliance", "PHI / Part 2", "Pre-BAA pull", "Small cell", "Doc update", "Zero-PHI OK"]
-        ],
-        risks: [
-          {
-            code: "Q1", title: "Where are patients waiting longest to book?",
-            shortMonthly: "Average wait rose to 19 days vs. prior 5-mo avg of 11.8 days.",
-            shortQuarterly: "Wait times improved to 12 days after scheduling updates.",
-            type: "Process (Zero-PHI)", unit: " days", adverse: "up",
-            monthly: [9, 10, 11, 13, 16, 19], quarterly: [10, 12, 15, 17, 14, 12],
-            impacts: [3, 4, 5, 3], mLik: 4, qLik: 2,
-            why: "Measures operational handoffs (Book → Check-in → Follow-up) using pre-aggregated clinic counts only — zero patient names or provider rankings.",
-            actions: ["Review scheduling intake slots with clinic operations", "Keep small-cell suppression (<11 visits) active"],
-            reg: "HRSA operational access metrics reference (hrsa.gov)"
-          },
-          {
-            code: "Q2", title: "Are small clinic groups safely hidden for privacy?",
-            shortMonthly: "1 small specialty cell (<11 visits) was hidden automatically.",
-            shortQuarterly: "100% of exports stayed flat at 0 PHI leaks.",
-            type: "Privacy Control", unit: " cells", adverse: "up",
-            monthly: [0, 0, 0, 0, 0, 1], quarterly: [0, 0, 0, 0, 0, 0],
-            impacts: [2, 4, 2, 5], mLik: 1, qLik: 1,
-            why: "When a clinic group is too small, ThroughLine hides it automatically instead of showing a zero or risking identification.",
-            actions: ["Keep 42 CFR Part 2 clinics excluded completely", "Zero AI active in Phase 1 review"],
-            reg: "HHS Safe Harbor de-identification guidance (hhs.gov)"
-          }
-        ],
-        reqs: [
-          { id: 21, title: "Weekly check-in wait rollup by clinic", cat: "extra", note: "Zero-PHI Path A (Compliance review)", hrsNum: 1.5, hrs: "1.5h", status: "Not agreed yet" },
-          { id: 22, title: "Individual patient visit dates & MRNs", cat: "noncore", note: "Blocked by CP-PRIV-003 (Needs BAA)", hrsNum: 0, hrs: "Blocked", status: "Declined" }
-        ],
-        fwChecks: [
-          { id: "c1", label: "Zero patient PHI / Part 2 without BAA", on: true },
-          { id: "c2", label: "Never evaluate clinical care or staff", on: true }
-        ],
-        fwOpts: [
-          { title: "Path A: Weekly Clinic Totals Only", desc: "Answers wait questions with zero PHI.", block: [] },
-          { title: "Pull Raw EHR Patient Charts Now", desc: "Blocked until BAA & HIPAA host exist.", block: ["c1"] }
-        ]
-      }
+    // ---- Role Definitions & Matrix (Section 2) ----
+    const ROLES = {
+      ceo:    { label: "CEO", startTab: "overview",   note: "Starting in Overview — focused on business health, quarterly board updates, and key recommendations." },
+      coo:    { label: "COO", startTab: "operations", note: "Starting in Operations — focused on profitability, time allocation, bottlenecks, and client delivery." },
+      cco:    { label: "CCO", startTab: "risk",       note: "Starting in Risk & Compliance — focused on risk heat map, control points, and monthly/quarterly governance." },
+      cfo:    { label: "CFO", startTab: "overview",   note: "Starting in Overview (Financial focus) — focused on margin variance, financial risk, and measured ROI." },
+      coocco: { label: "COO + CCO", startTab: "operations", note: "Combined responsibility active (one account) — switch freely between Operations and Risk & Compliance on shared evidence." }
     };
 
-    let profKey = "im";
-    let cadence = "monthly";
-    let selIdx = 0;
+    const ROLE_MATRIX = [
+      ["Business overview",         "★", "✓", "✓", "✓"],
+      ["Operational performance",   "✓", "★", "✓", "✓"],
+      ["Financial performance",     "✓", "✓", "◐", "★"],
+      ["Risk heat map",             "✓", "✓", "★", "✓"],
+      ["Compliance controls",       "✓", "✓", "★", "◐"],
+      ["Process bottlenecks",       "✓", "★", "✓", "◐"],
+      ["Monthly risk monitoring",   "✓", "✓", "★", "✓"],
+      ["Quarterly board reporting", "★", "✓", "★", "✓"],
+      ["Recommendations",           "✓", "✓", "✓", "✓"],
+      ["Progress tracking",         "✓", "✓", "✓", "✓"]
+    ];
 
-    $("btnTextSize").addEventListener("click", () => {
-      const on = document.documentElement.classList.toggle("large-text");
-      $("btnTextSize").setAttribute("aria-pressed", String(on));
-      $("btnTextSize").textContent = on ? "A- Standard Text" : "A+ Larger Text";
-    });
+    // ---- Overview Data (Section 3) ----
+    const OVERVIEW_ITEMS = [
+      {
+        num: "1", title: "Profit margin", badge: "🟠 Needs attention", badgeCls: "st-orange",
+        imp: 4, lik: 5, color: "#EA580C",
+        changed: "53.2% → 45.0%",
+        changedDetail: "Down 8.2 points compared with your prior 5-month baseline average (53.2%).",
+        rec: "Review work completed outside agreed packages.",
+        recJumpId: "rec-requests",
+        whyMatters: "When extra work is absorbed quietly into lower-priced packages, revenue can look healthy while real profitability and team capacity shrink.",
+        howWeKnow: "Computed deterministically from verified monthly ledger summaries (Jan–Jun 2026, fictional). Prior 5-month baseline mean = 53.2%, sample spread σ = ±2.77 points, June = 45.0% (−2.96σ adverse drop). A before-and-after shift alone does not prove cause; check scope records to confirm.",
+        series: [56, 55, 54, 52, 49, 45]
+      },
+      {
+        num: "2", title: "Administrative work", badge: "🟡 Keep an eye on", badgeCls: "st-yellow",
+        imp: 3, lik: 4, color: "#CA8A04",
+        changed: "5.2 hrs → 10.0 hrs / mo",
+        changedDetail: "Non-core administration and file preparation nearly doubled compared with earlier months.",
+        rec: "Standardize client file intake and separate non-core website tasks from client delivery.",
+        recJumpId: "rec-intake",
+        whyMatters: "Hours spent manually reorganizing mixed folders or editing website pages come directly out of winning new clients.",
+        howWeKnow: "Aggregated by process step (never by individual staff member) from fictional engagement activity logs (Jan–Jun 2026). Prior 5-month baseline = 5.2 hrs/mo, σ = ±1.92 hrs, June = 10.0 hrs (+2.50σ). Unknown unlogged hours are kept separate from zero.",
+        series: [3, 4, 5, 6, 8, 10]
+      },
+      {
+        num: "3", title: "Client demand", badge: "🔵 Low risk", badgeCls: "st-blue",
+        imp: 2, lik: 3, color: "#2563EB",
+        changed: "Steady pipeline index",
+        changedDetail: "Broader small-business advisory spending softened slightly, but remains within normal seasonal movement.",
+        rec: "Keep entry-level reviews tightly scoped so new clients can start easily.",
+        recJumpId: "rec-demand",
+        whyMatters: "External demand cycles are market-wide; keeping your starting offer clear helps protect pipeline without discounting.",
+        howWeKnow: "Compared against public macro reference context (Census Small Business Pulse, reference only — zero client data sent externally). Within ±1σ of prior baseline.",
+        series: [2, 2, 3, 3, 4, 4]
+      }
+    ];
 
-    // ---------- Mini Inline Sparkline SVG ----------
-    function sparkSvg(vals, strokeColor) {
-      const w = 68, h = 22, pad = 3;
-      const min = Math.min(...vals), max = Math.max(...vals);
-      const span = Math.max(max - min, 1);
-      const pts = vals.map((v, i) => {
-        const x = pad + (i / (vals.length - 1)) * (w - 2 * pad);
-        const y = pad + (1 - (v - min) / span) * (h - 2 * pad);
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(" ");
-      const last = pts.split(" ").pop().split(",");
-      return `<svg viewBox="0 0 ${w} ${h}" width="68" height="22" class="shrink-0" aria-hidden="true">
-        <polyline fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
-        <circle cx="${last[0]}" cy="${last[1]}" r="2.8" fill="${strokeColor}" />
-      </svg>`;
+    // ---- Risk & Compliance Data (Section 5 & 6) ----
+    const RC_ITEMS = [
+      {
+        num: "1", cat: "compliance", title: "Missing approvals",
+        monthly: { imp: 4, lik: 5, badge: "🟠 High priority", cls: "st-orange", color: "#EA580C", z: "+2.45σ", score: "80/100" },
+        quarterly: { imp: 3, lik: 3, badge: "🟡 Improving", cls: "st-yellow", color: "#CA8A04", z: "+0.80σ", score: "42/100" },
+        plainFound: "Some additional client requests lack documented approval. This change is unusually large compared with prior months.",
+        plainLimit: "Outside your fictional review target (60% documented approvals vs. 100% goal).",
+        detailFound: "3 additional requests occurred across 6 comparable engagements; 2 engagements had no written change record before work began. Baseline-excluded prior mean = 1.0 undocumented/mo, σ = ±0.82 (n=5 provisional).",
+        detailLimit: "Thresholds use Fictional Demo Template v1 (±1σ Yellow / ±2σ Red). Live client thresholds stay 'Not established' until agreed with Compliance.",
+        sharedWithOps: true,
+        recId: "rec-requests"
+      },
+      {
+        num: "2", cat: "financial", title: "Profit margin compression",
+        monthly: { imp: 4, lik: 4, badge: "🟠 High priority", cls: "st-orange", color: "#EA580C", z: "−2.96σ (adverse)", score: "70/100" },
+        quarterly: { imp: 2, lik: 2, badge: "🟢 Back on goal", cls: "st-green", color: "#15803D", z: "+0.42σ (favorable)", score: "24/100" },
+        plainFound: "Profit margin dropped more than usual even while sales grew.",
+        plainLimit: "Below the illustrative 52% gross margin goal (45.0% in June).",
+        detailFound: "Exact Decimal(prec=40) prior window [56, 55, 54, 52, 49]: μ = 53.2%, σ = 2.77%, current = 45.0%, adverse_z = +2.96σ. Explicit direction: adverse='down'.",
+        detailLimit: "Verified ledger summaries only; subcontractor costs included consistently across every month.",
+        sharedWithOps: true,
+        recId: "rec-requests"
+      },
+      {
+        num: "3", cat: "operational", title: "Unstandardized OneDrive intake",
+        monthly: { imp: 3, lik: 4, badge: "🟡 Keep an eye on", cls: "st-yellow", color: "#CA8A04", z: "+1.75σ", score: "52/100" },
+        quarterly: { imp: 2, lik: 2, badge: "🟢 Stabilized", cls: "st-green", color: "#15803D", z: "−0.30σ", score: "26/100" },
+        plainFound: "Mixed Word, PDF, and Excel files needed extra manual checks, and one delivery lacked a matching total.",
+        plainLimit: "Incomplete deliveries are held automatically rather than guessing missing numbers.",
+        detailFound: "Intake screen held 1 of 4 fictional deliveries due to missing control total; 0 prohibited payment/PII/PHI fields bypassed CP-PRIV-001/002/003.",
+        detailLimit: "Unknown values remain Unknown (never converted to zero); prior verified reports remain untouched on hold.",
+        sharedWithOps: false,
+        recId: "rec-intake"
+      },
+      {
+        num: "4", cat: "reputation", title: "Expectation mismatch on starter packages",
+        monthly: { imp: 3, lik: 3, badge: "🟡 Keep an eye on", cls: "st-yellow", color: "#CA8A04", z: "+1.10σ", score: "39/100" },
+        quarterly: { imp: 2, lik: 2, badge: "🔵 Low risk", cls: "st-blue", color: "#2563EB", z: "−0.20σ", score: "20/100" },
+        plainFound: "Clients purchasing entry packages expected premium deliverables that were not included.",
+        plainLimit: "Reviewed alongside signed kickoff exclusions before delivery starts.",
+        detailFound: "Tracked by request count and package coverage mapping (never ranking consultants). Signed kickoff pages reduced misunderstandings in Q2.",
+        detailLimit: "Client expectation themes come from fictional demo records; actual client expectations must be verified per engagement.",
+        sharedWithOps: true,
+        recId: "rec-requests"
+      }
+    ];
+
+    const CONTROL_COMMITMENTS = [
+      ["CP-PRIV-001", "No credit cards, bank accounts, routing numbers, or source passwords."],
+      ["CP-PRIV-002", "No SSNs, government IDs, personal home addresses, or raw contact lists."],
+      ["CP-PRIV-003", "No patient PHI or 42 CFR Part 2 records without a separate BAA & verified HIPAA controls."],
+      ["CP-CODE-001", "Locked calculations, baselines, and permissions can never be altered by automation or AI."],
+      ["CP-MCP-001",  "Future assistants read only verified, scoped workspace summaries — never raw databases."],
+      ["CP-AI-001",   "Private client records are never sent to external public cloud AI endpoints."],
+      ["CP-AI-002",   "Client records are never used to train or fine-tune shared AI models."],
+      ["CP-DEC-001",  "Never rank individual employees or issue legal, SEC, clinical, or investment rulings."],
+      ["CP-PUB-001",  "Every report requires human analyst verification and explicit approval before release."],
+      ["CP-AUTH-001", "End-client financials require confirmed NDA/subprocessor authority or anonymized summaries."],
+      ["CP-RET-001",  "Regulated books-and-records archive handover is confirmed before deleting working copies."]
+    ];
+
+    // ---- Recommendations Data (Section 7) ----
+    const RECS = [
+      {
+        id: "rec-requests", cat: "now", catLabel: "Consider now", badgeCls: "st-orange",
+        title: "Review additional client requests",
+        relevantTo: "Operations · Risk & Compliance",
+        found: "Three additional requests occurred across six comparable engagements. Two engagements were affected.",
+        why: "Unplanned work may affect profitability, delivery capacity and agreed responsibilities.",
+        steps: [
+          "Confirm the original agreement before accepting additional requests.",
+          "Record whether the request is included, a correction or additional work.",
+          "Obtain a written decision before starting additional work."
+        ],
+        benefit: "Potentially fewer misunderstandings and less unplanned work. This would need to be measured.",
+        measure: "Compare additional requests, documented approvals and absorbed hours over comparable periods.",
+        options: [
+          { name: "Option A — Signed 1-page kickoff boundary + change log", pros: "Low setup time; aligns COO and CCO immediately on the same record.", tradeoff: "Requires 10 minutes at kickoff to walk through exclusions." },
+          { name: "Option B — Bundled buffer hours in starter package", pros: "Smoother for minor ad-hoc questions.", tradeoff: "Still needs a hard cap or margin erosion continues." }
+        ],
+        evidence: "Verified fictional engagement tracker (Jan–Jun 2026): 3 extra requests across 6 engagements, 2 without written approval prior to work, 4.5 absorbed hours recorded by request (never by person). Limitation: fictional data; actual baseline hours must be recorded per engagement."
+      },
+      {
+        id: "rec-intake", cat: "now", catLabel: "Consider now", badgeCls: "st-orange",
+        title: "Standardize client file intake before analysis",
+        relevantTo: "Operations · Risk & Compliance",
+        found: "Client files arrive across shared OneDrive folders as mixed Word, PDF, and Excel files, with one delivery missing a reconciling control total.",
+        why: "Manual file sorting consumes time that could go toward client advisory or business development, and incomplete totals risk flawed findings.",
+        steps: [
+          "Give each new client a short checklist naming the exact Excel summaries needed.",
+          "Check control totals and prohibited personal/payment fields before staging.",
+          "Hold incomplete deliveries automatically and notify the client with one plain-language fix."
+        ],
+        benefit: "Potentially less manual preparation time and fewer rework loops. This would need to be measured.",
+        measure: "Track preparation hours per engagement and percentage of deliveries passing intake on the first try.",
+        options: [
+          { name: "Option A — Pre-kickoff file checklist + automated screening", pros: "Stops missing totals and prohibited columns before storage.", tradeoff: "Client needs a brief walkthrough on first export." },
+          { name: "Option B — Manual analyst cleanup on every delivery", pros: "No client behavior change needed.", tradeoff: "Expensive to scale and harder to audit." }
+        ],
+        evidence: "Fictional intake log: 1 of 4 deliveries held for missing total; 10 hrs/mo administrative prep in June vs. 5.2 hrs/mo prior baseline. Limitation: manual prep time varies by client accounting software."
+      },
+      {
+        id: "rec-framework", cat: "later", catLabel: "Plan for later", badgeCls: "st-yellow",
+        title: "Document a repeatable current-to-desired engagement template",
+        relevantTo: "Operations · CEO",
+        found: "Recommendations currently rely on informal experience and repeat business as the main indicator of success.",
+        why: "As the firm takes on larger clients, a consistent baseline-to-goal structure makes value easier to explain and defend.",
+        steps: [
+          "Capture each engagement's starting baseline, client-stated goal, and agreed measure in one standard template.",
+          "Keep reusable templates completely free of prior client data.",
+          "Schedule a follow-up check date before closing the engagement."
+        ],
+        benefit: "Potentially clearer client reporting and repeatable proof of impact. This would need to be measured.",
+        measure: "Percentage of engagements with a recorded baseline, goal, and follow-up review date.",
+        options: [
+          { name: "Option A — 1-page Progress record per engagement", pros: "Lightweight; works alongside existing Word/Excel deliverables.", tradeoff: "Requires recording goals upfront at kickoff." }
+        ],
+        evidence: "Based on fictional advisory workflow template aligned with verified ledger outputs."
+      },
+      {
+        id: "rec-demand", cat: "monitor", catLabel: "Continue monitoring", badgeCls: "st-blue",
+        title: "Watch external small-business advisory spending trends",
+        relevantTo: "Overview · CFO",
+        found: "Broader client spending softened modestly, staying inside normal seasonal variation.",
+        why: "External demand is outside the firm's direct control; early visibility helps plan workload without overreacting.",
+        steps: [
+          "Review public macroeconomic indicators once per quarter alongside pipeline conversion.",
+          "Keep fixed-scope entry reviews easy for new clients to approve."
+        ],
+        benefit: "Potentially steadier capacity planning across uneven quarters. This would need to be measured.",
+        measure: "Quarterly proposal conversion rate and average starting engagement cycle time.",
+        options: [
+          { name: "Keep on quarterly watch list", pros: "Zero extra effort while indicator stays in green band.", tradeoff: "Revisit sooner if two consecutive months drift above baseline." }
+        ],
+        evidence: "Public macro reference (Census Small Business Pulse — reference only, zero client data sent). Within ±1σ normal range."
+      }
+    ];
+
+    // ---- Progress Data (Section 8) ----
+    const PROGRESS_ROWS = [
+      {
+        area: "Gross margin", before: "45%", current: "53%", goal: "52%", status: "Goal met", pill: "st-green", icon: "🟢",
+        bNum: 45, cNum: 53, gNum: 52, max: 65,
+        started: "Gross margin fell from a 53.2% prior baseline down to 45.0% in June while top-line revenue grew.",
+        recommended: "Compare purchased packages against delivered work and require written decisions before starting extra requests.",
+        decided: "Leadership adopted a 1-page signed kickoff boundary and weekly scope review before assigning extras.",
+        implemented: "Applied on 4 new engagements; excluded forecast requests were routed through written change approvals.",
+        changed: "Verified engagement gross margin moved from 45% to 53%, exceeding the illustrative 52% goal.",
+        uncertain: "A before-and-after change alone does not prove cause — seasonal client mix and lower subcontractor rates may also have contributed.",
+        reviewAgain: "September 30, 2026 (Q3 board review)"
+      },
+      {
+        area: "Administrative work", before: "10 hrs", current: "4 hrs", goal: "5 hrs", status: "Goal met", pill: "st-green", icon: "🟢",
+        bNum: 10, cNum: 4, gNum: 5, max: 12,
+        started: "Non-core administration and manual folder prep rose to 10 hours/month, displacing business development.",
+        recommended: "Standardize the client Excel intake checklist and separate non-core website work from engagement delivery.",
+        decided: "COO approved a standard intake checklist and paused ad-hoc website edits during active client reviews.",
+        implemented: "Sent the 1-page checklist to clients 5 days before kickoff and ran automated pre-intake screening.",
+        changed: "Recorded administrative prep fell from 10 hrs/mo to 4 hrs/mo (below the illustrative 5 hr goal).",
+        uncertain: "Two smaller engagements had simpler accounting exports than average; re-check on a multi-entity client.",
+        reviewAgain: "August 31, 2026 (monthly operations review)"
+      },
+      {
+        area: "Additional requests", before: "6", current: "3", goal: "2", status: "Improving", pill: "st-yellow", icon: "🟡",
+        bNum: 6, cNum: 3, gNum: 2, max: 8,
+        started: "Six unagreed additional requests appeared across comparable engagements in the baseline quarter.",
+        recommended: "Walk through package inclusions and exclusions side-by-side at kickoff before work begins.",
+        decided: "Partners added a 10-minute kickoff boundary review to every new engagement.",
+        implemented: "Completed on 5 of 6 active engagements; one legacy retainer has not been renewed under the new template yet.",
+        changed: "Unagreed extra requests dropped from 6 to 3 — moving in the right direction, 1 above the illustrative goal of 2.",
+        uncertain: "Legacy engagements still follow prior verbal expectations until renewal.",
+        reviewAgain: "July 31, 2026 (next monthly check)"
+      },
+      {
+        area: "Documented approvals", before: "60%", current: "80%", goal: "100%", status: "Improving", pill: "st-yellow", icon: "🟡",
+        bNum: 60, cNum: 80, gNum: 100, max: 100,
+        started: "Only 60% of scope additions had a written client approval recorded before work started.",
+        recommended: "Establish one shared change-approval record used by both Operations and Compliance.",
+        decided: "COO and CCO jointly approved a mandatory written confirmation step for every out-of-scope request.",
+        implemented: "Rolled out across all new requests; 4 of 5 recent additions carry complete written sign-off.",
+        changed: "Documented approval rate rose from 60% to 80%, still 20 points shy of the 100% governance goal.",
+        uncertain: "One urgent verbal request was started before email confirmation arrived; process reminder needed.",
+        reviewAgain: "July 15, 2026 (monthly compliance check)"
+      }
+    ];
+
+    // ---- Guided Questions for COO & CCO ----
+    const COO_QS = [
+      { q: "Where are we losing time?", a: "Administration (10 hrs) and unplanned scope work (6 hrs) together consume 25% of total monthly capacity — directly squeezing Business Development down to 4 hrs.", jump: null },
+      { q: "Which processes are slowing us down?", a: "Sorting mixed Word, PDF, and Excel files from shared OneDrive folders caused 1 held delivery and the majority of manual prep time.", jump: { tab: "recommendations", id: "rec-intake" } },
+      { q: "Are we delivering more than we agreed to?", a: "Yes — 3 additional requests occurred across 6 comparable engagements, with 2 lacking written approval beforehand.", jump: { tab: "recommendations", id: "rec-requests" } },
+      { q: "Which services are becoming less profitable?", a: "Starter-package reviews absorbed unbilled forecast work, pulling gross margin from 53.2% down to 45.0% in June.", jump: { tab: "overview", idx: 0 } },
+      { q: "What work could be simplified?", a: "Standardizing client Excel checklists upfront and separating non-core website tasks cut admin prep from 10 hrs to 4 hrs in our fictional Progress view.", jump: { tab: "progress", idx: 1 } },
+      { q: "Are any operational changes creating compliance risks?", a: "Starting extra client requests on verbal approval creates contractual & authorization exposure for Compliance. Click 'View compliance impact' to inspect the shared CCO record.", jump: { tab: "risk", idx: 0 } },
+      { q: "Are our improvements working?", a: "Two measures met their illustrative goals (Gross margin 53%, Admin work 4 hrs) and two are improving (Additional requests 3, Documented approvals 80%).", jump: { tab: "progress", idx: 0 } }
+    ];
+
+    const CCO_QS = [
+      { q: "What are our biggest risks?", a: "Missing documented approvals on scope additions (High priority) and profit margin compression (High priority).", jump: null },
+      { q: "Which risks are getting worse?", a: "In the June monthly check, undocumented scope approvals and margin compression both drifted more than 2 standard deviations from their prior 5-month baseline.", jump: null },
+      { q: "Which controls require attention?", a: "Written approvals require review (80% documented vs. 100% goal). Data handling checks (CP-PRIV-001/002/003) and report reviews (CP-PUB-001) passed.", jump: null },
+      { q: "What information is missing?", a: "One fictional delivery lacked a reconciling control total and was held safely; live client risk thresholds also remain 'Not established' until signed off.", jump: null },
+      { q: "Are we operating within our agreed risk limits?", a: "No live client limits are set yet (demo uses Fictional Demo Template ±1σ/±2σ). Two items sit outside the demo comfort range this month.", jump: null },
+      { q: "What should leadership review?", a: "Approve a shared written change-control rule for extra requests and confirm formal risk threshold bands before Q3.", jump: { tab: "recommendations", id: "rec-requests" } },
+      { q: "What has changed since our last board meeting?", a: "Switch to 'Quarterly' above: documented approvals improved from 60% to 80%, and margin recovered from 45% to 53%.", jump: { tab: "progress", idx: 3 } }
+    ];
+
+    // ---- App State (with Remember My View) ----
+    let state = {
+      role: "ceo",
+      tab: "overview",
+      remember: true,
+      ovIdx: 0,
+      opsLens: "workload",
+      opsPeriod: "month",
+      rcCat: "all",
+      rcCadence: "monthly",
+      rcMode: "plain",
+      rcIdx: 0,
+      recCat: "all",
+      progIdx: 0
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("throughline_view_v1") || "null");
+      if (saved && saved.remember) state = { ...state, ...saved };
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        if (state.remember) localStorage.setItem("throughline_view_v1", JSON.stringify({ role: state.role, tab: state.tab, remember: true, rcMode: state.rcMode }));
+        else localStorage.removeItem("throughline_view_v1");
+      } catch (_) {}
     }
 
-    // ---------- Interactive 5x5 Tactical Heatmap SVG ----------
-    function renderHeatmapSvg(risks) {
-      const w = 340, h = 162, padL = 36, padR = 12, padT = 10, padB = 26;
-      const cw = (w - padL - padR) / 5;
-      const ch = (h - padT - padB) / 5;
-
-      const cellFill = (lik, imp) => {
-        const sc = lik * imp * 4;
-        if (sc >= 81) return "rgba(185,28,28,0.22)";
-        if (sc >= 61) return "rgba(217,119,6,0.22)";
-        if (sc >= 41) return "rgba(250,204,21,0.24)";
-        if (sc >= 21) return "rgba(22,163,74,0.16)";
-        return "rgba(2,132,199,0.13)";
-      };
-
+    // ---- Shared 5x5 Calm Risk Map SVG ----
+    function buildRiskMapSvg(items, selectedIdx, pinClass) {
+      const w = 310, h = 230, padL = 32, padR = 10, padT = 10, padB = 26;
+      const cw = (w - padL - padR) / 5, ch = (h - padT - padB) / 5;
+      const colors = [
+        ["#BBF7D0", "#BBF7D0", "#BBF7D0", "#FEF08A", "#FEF08A"], // lik 1 (bottom)
+        ["#BBF7D0", "#BBF7D0", "#FEF08A", "#FEF08A", "#FDBA74"], // lik 2
+        ["#BBF7D0", "#FEF08A", "#FEF08A", "#FDBA74", "#FDBA74"], // lik 3
+        ["#BBF7D0", "#FEF08A", "#FDBA74", "#FDBA74", "#FCA5A5"], // lik 4
+        ["#FEF08A", "#FEF08A", "#FDBA74", "#FDBA74", "#FCA5A5"]  // lik 5 (top)
+      ];
       let cells = "";
       for (let lik = 1; lik <= 5; lik++) {
         for (let imp = 1; imp <= 5; imp++) {
           const x = padL + (imp - 1) * cw;
           const y = padT + (5 - lik) * ch;
-          cells += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${cellFill(lik, imp)}" stroke="var(--border)" stroke-width="0.7" />`;
+          cells += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cw - 2).toFixed(1)}" height="${(ch - 2).toFixed(1)}" rx="5" fill="${colors[lik - 1][imp - 1]}" />`;
         }
       }
-
-      // Plot each question dot at (avgImpact, likelihood)
-      const dots = risks.map((r, i) => {
-        const lik = cadence === "monthly" ? r.mLik : r.qLik;
-        const avgImp = r.impacts.reduce((a, b) => a + b, 0) / 4; // 1..5
-        const score = r.impacts.reduce((a, b) => a + b, 0) * lik;
-        const t = tierInfo(score);
-        // Slight jitter if overlapping
-        const cx = padL + ((avgImp - 0.5) / 5) * (w - padL - padR) + (i % 2 === 0 ? -4 : 4);
-        const cy = padT + ((5.5 - lik) / 5) * (h - padT - padB);
-        const isSel = i === selIdx;
-        return `<g class="hm-dot" data-i="${i}" role="button" tabindex="0" aria-label="Select ${r.code}: ${r.title} (${t.label}, score ${score})">
-          ${isSel ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="13.5" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-dasharray="3 2" />` : ""}
-          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="10" fill="${t.color}" stroke="#FFFFFF" stroke-width="1.8" />
-          <text x="${cx.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">${r.code}</text>
+      const pins = items.map((it, i) => {
+        const cx = padL + (it.imp - 0.5) * cw - 1;
+        const cy = padT + (5.5 - it.lik) * ch - 1;
+        const sel = i === selectedIdx;
+        return `<g class="hm-pin ${pinClass}" data-i="${i}" role="button" tabindex="0" aria-label="Select item ${it.num}: ${it.title}">
+          ${sel ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="15" fill="none" stroke="#1D4ED8" stroke-width="2.5" />` : ""}
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11.5" fill="#0F172A" stroke="#FFFFFF" stroke-width="2" />
+          <text x="${cx.toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">${it.num}</text>
         </g>`;
       }).join("");
 
-      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto" role="img" aria-label="5 by 5 tactical risk map plotting questions by impact and likelihood">
-        <title>Tactical 5x5 Risk Map</title>
-        <desc>Interactive risk matrix plotting each client question from Low (bottom-left) to Very High (top-right).</desc>
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto" role="img" aria-label="5 by 5 risk map showing likelihood versus impact">
+        <title>Risk Map</title>
         ${cells}
-        <text x="${padL + (w - padL - padR) / 2}" y="${h - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--muted-foreground)">Impact Severity (1 Low → 5 Severe)</text>
-        <text x="12" y="${padT + (h - padT - padB) / 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--muted-foreground)" transform="rotate(-90 12 ${padT + (h - padT - padB) / 2})">Likelihood</text>
-        ${dots}
+        <text x="${padL + (w - padL - padR) / 2}" y="${h - 6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--muted-foreground)">Business impact (Lower → Higher)</text>
+        <text x="11" y="${padT + (h - padT - padB) / 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--muted-foreground)" transform="rotate(-90 11 ${padT + (h - padT - padB) / 2})">Likelihood</text>
+        ${pins}
       </svg>`;
     }
 
-    // ---------- Trend + Prior Baseline ±1σ Band SVG ----------
-    function cleanTrendSvg(values, unit, adverse, titleText) {
-      const st = calcBaselineStats(values, adverse);
-      const w = 360, h = 148, padL = 16, padR = 16, padT = 18, padB = 26;
-      const minV = Math.min(...values, st.mean - 1.5 * Math.max(st.sd, 0.5));
-      const maxV = Math.max(...values, st.mean + 1.5 * Math.max(st.sd, 0.5));
-      const span = Math.max(maxV - minV, 1);
-      const x = i => padL + (i / (values.length - 1)) * (w - padL - padR);
-      const y = v => padT + (1 - (v - minV) / span) * (h - padT - padB);
-
-      const topNorm = Math.max(padT, y(st.mean + st.sd));
-      const botNorm = Math.min(h - padB, y(st.mean - st.sd));
-      const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-      const labels = ["M1", "M2", "M3", "M4", "M5", "Latest"];
-
-      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto" role="img" aria-label="${titleText}: prior 5-month average ${st.mean.toFixed(1)}${unit}, latest ${st.latest}${unit}">
-        <title>${titleText} Trend</title>
-        <desc>Monthly values: ${values.map((v, i) => labels[i] + " " + v + unit).join(", ")}. Green band is prior M1-M5 ±1σ.</desc>
-        <rect x="${padL}" y="${topNorm}" width="${w - padL - padR}" height="${Math.max(4, botNorm - topNorm)}" rx="4" fill="#15803D" fill-opacity="0.14" />
-        <line x1="${padL}" y1="${y(st.mean).toFixed(1)}" x2="${w - padR}" y2="${y(st.mean).toFixed(1)}" stroke="#15803D" stroke-width="1" stroke-dasharray="4 3" opacity="0.7" />
-        <text x="${padL + 4}" y="${Math.min(h - padB - 5, topNorm + 12)}" font-size="10.5" fill="#15803D" font-weight="700">Normal prior range (M1–M5 ±1σ)</text>
-        <polyline fill="none" stroke="#1D4ED8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
-        ${values.map((v, i) => {
-          const isLast = i === values.length - 1;
-          let col = "#1D4ED8";
-          if (isLast) {
-            if (st.isFlat) col = st.diff !== 0 && st.isAdverseShift ? "#D97706" : "#15803D";
-            else if (st.adverseZ >= 2.0) col = "#B91C1C";
-            else if (st.adverseZ >= 1.0) col = "#D97706";
-            else col = "#15803D";
-          }
-          return `<circle cx="${x(i)}" cy="${y(v)}" r="${isLast ? 5.8 : 3.8}" fill="${col}" stroke="#FFFFFF" stroke-width="1.6" />
-                  <text x="${x(i)}" y="${h - 6}" text-anchor="middle" font-size="11" fill="currentColor" opacity="${isLast ? '1' : '0.72'}" font-weight="${isLast ? '700' : '500'}">${labels[i]}</text>`;
-        }).join("")}
+    function miniSparkSvg(vals, strokeCol) {
+      const w = 180, h = 44, p = 6;
+      const min = Math.min(...vals), max = Math.max(...vals), span = Math.max(max - min, 1);
+      const pts = vals.map((v, i) => `${(p + (i / (vals.length - 1)) * (w - 2 * p)).toFixed(1)},${(p + (1 - (v - min) / span) * (h - 2 * p)).toFixed(1)}`).join(" ");
+      const last = pts.split(" ").pop().split(",");
+      return `<svg viewBox="0 0 ${w} ${h}" width="180" height="44" aria-hidden="true">
+        <polyline fill="none" stroke="${strokeCol}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+        <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="${strokeCol}" stroke="#FFFFFF" stroke-width="1.5" />
       </svg>`;
     }
 
-    // ---------- 4-Area Impact Breakdown Horizontal Bar Chart SVG ----------
-    function impactBarsSvg(impacts, lik, score) {
-      const names = ["Financial", "Reputation", "Operations", "Compliance"];
-      const barCol = v => v >= 5 ? "#B91C1C" : v >= 4 ? "#D97706" : v >= 3 ? "#CA8A04" : "#15803D";
-      return `<div class="space-y-2 text-xs">
-        <div class="flex items-center justify-between">
-          <span class="font-bold">4-Area Impact Breakdown</span>
-          <span class="font-mono font-bold text-[var(--primary)]">${score}/100</span>
-        </div>
-        ${names.map((nm, idx) => {
-          const v = impacts[idx];
-          const pct = (v / 5) * 100;
-          return `<div class="space-y-0.5">
-            <div class="flex justify-between">
-              <span class="text-[var(--muted-foreground)] font-medium">${nm}</span>
-              <span class="font-mono font-bold">${v}/5</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
-              <div class="h-full rounded-full" style="width:${pct}%;background-color:${barCol(v)};"></div>
-            </div>
-          </div>`;
-        }).join("")}
-        <div class="pt-1 border-t border-[var(--border)] flex justify-between text-[var(--muted-foreground)]">
-          <span>Likelihood factor</span>
-          <span class="font-mono font-bold text-[var(--foreground)]">× ${lik} / 5</span>
-        </div>
-      </div>`;
+    // ---- Navigation & Role Rendering ----
+    function switchTab(tabName) {
+      state.tab = tabName;
+      document.querySelectorAll(".nav-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === tabName)));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== `tab-${tabName}`));
+      saveState();
     }
 
-    // ---------- Band 1: Tactical Dashboard Render ----------
-    function renderOverview() {
-      const p = DATA[profKey];
-      if (selIdx >= p.risks.length) selIdx = 0;
-
-      $("headlineKicker").textContent = cadence === "monthly" ? "1 · Tactical Monthly Interim Dashboard" : "1 · Quarterly Board Progress Dashboard";
-      $("sec1-heading").textContent = cadence === "monthly" ? p.monthlyHeadline : p.quarterlyHeadline;
-
-      // Compute summary metrics across all questions for Tactical KPI Strip
-      const enriched = p.risks.map(r => {
-        const series = cadence === "monthly" ? r.monthly : r.quarterly;
-        const lik = cadence === "monthly" ? r.mLik : r.qLik;
-        const score = r.impacts.reduce((a, b) => a + b, 0) * lik;
-        const st = calcBaselineStats(series, r.adverse);
-        return { r, series, lik, score, st, t: tierInfo(score) };
-      });
-
-      const topRisk = [...enriched].sort((a, b) => b.score - a.score)[0];
-      const maxSwing = [...enriched].sort((a, b) => (b.st.adverseZ ?? -99) - (a.st.adverseZ ?? -99))[0];
-      const highCnt = enriched.filter(x => x.score >= 61).length;
-      const modCnt = enriched.filter(x => x.score >= 41 && x.score < 61).length;
-      const lowCnt = enriched.filter(x => x.score < 41).length;
-      const totalQ = enriched.length;
-      const firmCnt = enriched.filter(x => !x.r.type.includes("Market")).length;
-      const firmPct = Math.round((firmCnt / totalQ) * 100);
-
-      $("tacticalKpiStrip").innerHTML = `
-        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-[var(--muted-foreground)] font-semibold">Peak Risk Score</span>
-            <span class="px-2 py-0.5 rounded-full font-bold ${topRisk.t.pill}">${topRisk.t.sym} ${topRisk.t.label}</span>
-          </div>
-          <div class="flex items-baseline justify-between">
-            <span class="text-xl font-extrabold font-mono">${topRisk.score}<span class="text-xs font-normal text-[var(--muted-foreground)]">/100</span></span>
-            <span class="text-xs font-semibold text-[var(--muted-foreground)]">${topRisk.r.code}</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
-            <div class="h-full rounded-full" style="width:${topRisk.score}%;background-color:${topRisk.t.color};"></div>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-[var(--muted-foreground)] font-semibold">Biggest Swing (σ)</span>
-            <span class="font-mono font-bold text-[var(--primary)]">${maxSwing.r.code}</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-xl font-extrabold font-mono">${maxSwing.st.isFlat ? "Flat" : (maxSwing.st.z >= 0 ? "+" : "") + maxSwing.st.z.toFixed(2) + "σ"}</span>
-            ${sparkSvg(maxSwing.series, maxSwing.t.color)}
-          </div>
-          <div class="text-xs text-[var(--muted-foreground)]">vs. prior M1–M5 baseline</div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-[var(--muted-foreground)] font-semibold">Risk Distribution</span>
-            <span class="font-mono font-bold">${totalQ} tracked</span>
-          </div>
-          <div class="w-full h-3.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden flex">
-            ${highCnt ? `<div style="width:${(highCnt / totalQ) * 100}%;background-color:#B91C1C;" title="${highCnt} High/Very High"></div>` : ""}
-            ${modCnt ? `<div style="width:${(modCnt / totalQ) * 100}%;background-color:#FACC15;" title="${modCnt} Moderate"></div>` : ""}
-            ${lowCnt ? `<div style="width:${(lowCnt / totalQ) * 100}%;background-color:#15803D;" title="${lowCnt} Low/Very Low"></div>` : ""}
-          </div>
-          <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-            <span>▲ ${highCnt} High</span>
-            <span>● ${modCnt} Watch</span>
-            <span>✓ ${lowCnt} OK</span>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-[var(--muted-foreground)] font-semibold">Controllable Share</span>
-            <span class="font-mono font-bold">${firmPct}%</span>
-          </div>
-          <div class="w-full h-3.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden flex">
-            <div style="width:${firmPct}%;background-color:#1D4ED8;" title="Firm-specific / Process"></div>
-            <div style="width:${100 - firmPct}%;background-color:#94A3B8;" title="Market-wide"></div>
-          </div>
-          <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-            <span>Firm/Process (${firmCnt})</span>
-            <span>Market (${totalQ - firmCnt})</span>
-          </div>
-        </div>
-      `;
-
-      // Interactive 5x5 Heatmap
-      $("heatmapBox").innerHTML = renderHeatmapSvg(p.risks);
-      document.querySelectorAll(".hm-dot").forEach(dot => {
-        const pick = () => { selIdx = +dot.dataset.i; renderOverview(); };
-        dot.addEventListener("click", pick);
-        dot.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
-      });
-
-      // Question Cards with inline sparklines
-      $("riskCardsList").innerHTML = enriched.map(({ r, series, t }, i) => {
-        const blurb = cadence === "monthly" ? r.shortMonthly : r.shortQuarterly;
-        return `<button type="button" class="risk-card w-full text-left bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 space-y-1 cursor-pointer ${t.accent}" data-i="${i}" aria-pressed="${i === selIdx}">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-xs leading-snug"><span class="font-mono text-[var(--primary)] mr-1">${r.code}</span>${r.title}</span>
-            <span class="px-2 py-0.5 rounded-full text-xs font-bold shrink-0 ${t.pill}">${t.sym} ${t.label}</span>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs text-[var(--muted-foreground)] leading-snug">${blurb}</span>
-            ${sparkSvg(series, t.color)}
-          </div>
-        </button>`;
-      }).join("");
-
-      document.querySelectorAll(".risk-card").forEach(el => {
-        el.addEventListener("click", () => { selIdx = +el.dataset.i; renderOverview(); });
-      });
-
-      // Selected Question Tactical Briefing Pane
-      const { r, series, lik, score, st, t } = enriched[selIdx];
-      const sumImp = r.impacts.reduce((a, b) => a + b, 0);
-      const directAnswer = cadence === "monthly" ? r.shortMonthly : r.shortQuarterly;
-
-      let zDisplay, zPlain;
-      if (st.isFlat) {
-        zDisplay = st.diff === 0 ? "0.00σ" : "Flat shift";
-        zPlain = st.diff === 0 ? "Flat at baseline" : "Shift from flat 0 baseline";
-      } else {
-        zDisplay = `${st.z >= 0 ? "+" : ""}${st.z.toFixed(2)}σ`;
-        if (st.adverseZ >= 2) zPlain = "Rare adverse spike (>2σ)";
-        else if (st.adverseZ >= 1) zPlain = "Adverse drift (1–2σ)";
-        else if (st.adverseZ < -0.5) zPlain = "Favorable improvement";
-        else zPlain = "Normal ups & downs";
-      }
-      const dirText = r.adverse === "down" ? "Lower is worse" : "Higher is worse";
-
-      $("briefingPane").innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <div class="text-xs font-medium text-[var(--muted-foreground)]">${r.code} · ${r.type} · ${dirText}</div>
-            <h3 class="text-base font-bold mt-0.5">${r.title}</h3>
-          </div>
-          <span class="px-3 py-1 rounded-full text-xs font-bold ${t.pill}">${t.sym} ${t.label} (${score}/100)</span>
-        </div>
-
-        <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] ${t.accent}">
-          <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase tracking-wider">Tactical Answer</div>
-          <div class="text-sm font-bold mt-0.5 leading-snug">${directAnswer}</div>
-        </div>
-
-        <!-- Dual Visual Panel: Trend ±1σ Chart + 4-Area Impact Bars -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-          <div class="md:col-span-7 p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            ${cleanTrendSvg(series, r.unit, r.adverse, r.title)}
-          </div>
-          <div class="md:col-span-5 p-3 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            ${impactBarsSvg(r.impacts, lik, score)}
-          </div>
-        </div>
-
-        <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1.5 text-xs">
-          <div class="font-bold text-[var(--primary)]">Next Tactical Decision</div>
-          <p class="font-semibold leading-snug">${t.action}</p>
-          <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
-            ${r.actions.map(a => `<li>${a}</li>`).join("")}
-          </ul>
-        </div>
-
-        <details class="border border-[var(--border)] rounded-lg overflow-hidden text-xs bg-[var(--card)]">
-          <summary class="px-3.5 py-2.5 cursor-pointer flex items-center justify-between font-semibold">
-            <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]" aria-hidden="true">▸</span> Plain-English Numbers &amp; Public Source</span>
-            <span class="font-mono text-[var(--muted-foreground)]">${zDisplay} · ${zPlain}</span>
-          </summary>
-          <div class="p-3.5 space-y-2.5 border-t border-[var(--border)]">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-              <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <div class="text-[var(--muted-foreground)]">Latest</div>
-                <div class="font-mono font-bold text-sm mt-0.5">${st.latest}${r.unit}</div>
-              </div>
-              <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <div class="text-[var(--muted-foreground)]">Prior Avg (μ)</div>
-                <div class="font-mono font-bold text-sm mt-0.5">${st.mean.toFixed(1)}${r.unit}</div>
-              </div>
-              <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <div class="text-[var(--muted-foreground)]">Swing (σ)</div>
-                <div class="font-mono font-bold text-sm mt-0.5">±${st.sd.toFixed(2)}</div>
-              </div>
-              <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <div class="text-[var(--muted-foreground)]">Unusual (z)</div>
-                <div class="font-mono font-bold text-sm mt-0.5">${zDisplay}</div>
-              </div>
-            </div>
-            <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)] leading-relaxed">
-              <li><strong>Hypothesis (for human review):</strong> ${r.why}</li>
-              <li><strong>Baseline-Excluded μ &amp; σ:</strong> Computed strictly on M1–M5 (excluding Latest; 5 periods is provisional, production recommends ≥6). Sample variance σ² = ${st.variance.toFixed(2)}.</li>
-              <li><strong>Score Formula:</strong> (${r.impacts.join(" + ")} = ${sumImp}) × Likelihood ${lik} = ${score}/100. Locked in deterministic code.</li>
-              <li><strong>Public Source:</strong> ${r.reg} — 0 bytes of client data sent; reference only, not legal or investment advice.</li>
-            </ul>
-          </div>
-        </details>
-      `;
-
-      $("fullScorecardBody").innerHTML = p.rubric.map(row => `
+    function renderRoleBanner() {
+      const r = ROLES[state.role];
+      $("roleSelect").value = state.role;
+      $("roleBannerText").innerHTML = `<strong class="text-[var(--foreground)]">${r.label} view:</strong> ${r.note}`;
+      $("roleMatrixBody").innerHTML = ROLE_MATRIX.map(row => `
         <tr>
-          <td class="py-1.5 px-2 font-bold bg-[var(--background)] border-r border-[var(--border)]">${row[0]}</td>
-          ${row.slice(1).map(c => `<td class="py-1.5 px-2 border-r last:border-r-0 border-[var(--border)]">${c}</td>`).join("")}
+          <td class="py-1.5 pr-3 font-medium">${row[0]}</td>
+          ${row.slice(1).map(c => `<td class="py-1.5 px-3 text-center font-bold ${c === '★' ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${c}</td>`).join("")}
         </tr>
       `).join("");
     }
 
-    $("cadMonthly").addEventListener("click", () => {
-      cadence = "monthly";
-      $("cadMonthly").setAttribute("aria-pressed", "true");
-      $("cadQuarterly").setAttribute("aria-pressed", "false");
-      renderOverview();
-    });
-    $("cadQuarterly").addEventListener("click", () => {
-      cadence = "quarterly";
-      $("cadQuarterly").setAttribute("aria-pressed", "true");
-      $("cadMonthly").setAttribute("aria-pressed", "false");
-      renderOverview();
-    });
-
-    // ---------- Band 2 Left: Cost vs. Risk Financial Dashboard ----------
-    const usd = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString();
-
-    function roiGaugeSvg(roiPct, unknown) {
-      // Semicircle gauge from -100% (left) to +300% (right)
-      const clamped = unknown ? 0 : Math.max(-100, Math.min(300, roiPct));
-      const frac = unknown ? 0.5 : (clamped + 100) / 400; // 0..1
-      const angle = Math.PI * (1 - frac); // PI (left) to 0 (right)
-      const cx = 70, cy = 62, r = 46;
-      const nx = cx + (r - 6) * Math.cos(angle);
-      const ny = cy - (r - 6) * Math.sin(angle);
-      return `<svg viewBox="0 0 140 74" class="w-full h-auto" role="img" aria-label="ROI gauge showing ${unknown ? "Unknown" : Math.round(roiPct) + " percent"}">
-        <title>Risk-Reduction ROI Gauge</title>
-        <path d="M 24 62 A 46 46 0 0 1 56 18" fill="none" stroke="#B91C1C" stroke-width="10" stroke-linecap="butt" />
-        <path d="M 57 18 A 46 46 0 0 1 84 18" fill="none" stroke="#FACC15" stroke-width="10" stroke-linecap="butt" />
-        <path d="M 85 18 A 46 46 0 0 1 116 62" fill="none" stroke="#15803D" stroke-width="10" stroke-linecap="butt" />
-        <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--foreground)" stroke-width="3" stroke-linecap="round" />
-        <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--foreground)" />
-        <text x="20" y="72" font-size="9" fill="var(--muted-foreground)">-100%</text>
-        <text x="103" y="72" font-size="9" fill="var(--muted-foreground)">+300%</text>
-      </svg>`;
-    }
-
-    function bindPair(numId, rngId) {
-      const numEl = $(numId), rngEl = $(rngId);
-      numEl.addEventListener("input", () => {
-        const v = parseFloat(numEl.value);
-        if (!isNaN(v)) rngEl.value = Math.min(Math.max(v, +rngEl.min), +rngEl.max);
-        updateRoi();
+    // ---- Render Tab 1: Overview ----
+    function renderOverview() {
+      $("ovHeatmap").innerHTML = buildRiskMapSvg(OVERVIEW_ITEMS, state.ovIdx, "ov-pin");
+      document.querySelectorAll(".ov-pin").forEach(el => {
+        const pick = () => { state.ovIdx = +el.dataset.i; renderOverview(); };
+        el.addEventListener("click", pick);
+        el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
       });
-      rngEl.addEventListener("input", () => {
-        numEl.value = rngEl.value;
-        updateRoi();
-      });
-    }
-    bindPair("numSle", "rngSle");
-    bindPair("numAro", "rngAro");
-    bindPair("numRed", "rngRed");
-    bindPair("numCost", "rngCost");
 
-    function updateRoi() {
-      const sle = Math.max(0, parseFloat($("numSle").value) || 0);
-      const aro = Math.max(0, parseFloat($("numAro").value) || 0);
-      const red = Math.min(100, Math.max(0, parseFloat($("numRed").value) || 0));
-      const cost = Math.max(0, parseFloat($("numCost").value) || 0);
+      $("ovLegend").innerHTML = OVERVIEW_ITEMS.map((it, i) => `
+        <button type="button" class="ov-leg w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-left text-xs cursor-pointer ${i === state.ovIdx ? 'border-[var(--primary)] bg-[var(--background)] font-bold' : 'border-[var(--border)] bg-[var(--card)]'}" data-i="${i}">
+          <span><span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[var(--foreground)] text-[var(--background)] font-bold mr-1.5">${it.num}</span>${it.title}</span>
+          <span class="px-2 py-0.5 rounded-full font-semibold ${it.badgeCls}">${it.badge}</span>
+        </button>
+      `).join("");
+      document.querySelectorAll(".ov-leg").forEach(b => b.addEventListener("click", () => { state.ovIdx = +b.dataset.i; renderOverview(); }));
 
-      const ale = sle * aro;
-      const avoided = ale * (red / 100);
-      const remainingRisk = ale - avoided;
-      const totalWithFix = remainingRisk + cost;
-      const netSavings = avoided - cost;
-
-      const maxBar = Math.max(ale, totalWithFix, 1);
-      const doNothingPct = Math.round((ale / maxBar) * 100);
-      const remPct = Math.round((remainingRisk / maxBar) * 100);
-      const costPct = Math.max(cost > 0 ? 4 : 0, Math.round((cost / maxBar) * 100));
-
-      let badgeCls, badgeText, roiDisplay, roiVal = 0, perDollar = "—";
-      const unknown = cost <= 0;
-      if (unknown) {
-        badgeCls = "border border-[var(--border)] text-[var(--muted-foreground)]";
-        badgeText = "● Unknown";
-        roiDisplay = "Unknown";
-      } else {
-        roiVal = (netSavings / cost) * 100;
-        roiDisplay = `${roiVal >= 0 ? "+" : ""}${Math.round(roiVal)}%`;
-        perDollar = `$${(avoided / cost).toFixed(1)} per $1`;
-        if (netSavings > 0 && roiVal >= 50) { badgeCls = "tier-2"; badgeText = "✓ Worth Doing"; }
-        else if (netSavings >= 0) { badgeCls = "tier-3"; badgeText = "● Close Call"; }
-        else { badgeCls = "tier-5"; badgeText = "▲ Over Cost"; }
-      }
-
-      $("roiDashboardPane").innerHTML = `
-        <!-- 3-Tile Financial Dashboard Strip -->
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-          <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col items-center justify-between">
-            <div class="text-xs font-semibold text-[var(--muted-foreground)]">ROI Gauge</div>
-            <div class="w-28">${roiGaugeSvg(roiVal, unknown)}</div>
-            <div class="font-mono font-extrabold text-sm">${roiDisplay}</div>
+      const it = OVERVIEW_ITEMS[state.ovIdx];
+      $("ovDetailCard").innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="text-xs text-[var(--muted-foreground)] font-medium">Selected item #${it.num}</div>
+            <h2 class="text-xl font-bold mt-0.5">${it.title}</h2>
           </div>
-
-          <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between">
-            <div class="text-xs font-semibold text-[var(--muted-foreground)]">Net Savings / Yr</div>
-            <div class="font-mono font-extrabold text-lg ${netSavings >= 0 && !unknown ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${unknown ? "Unknown" : usd(netSavings)}</div>
-            <div><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badgeCls}">${badgeText}</span></div>
-          </div>
-
-          <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between">
-            <div class="text-xs font-semibold text-[var(--muted-foreground)]">Loss Avoided</div>
-            <div class="font-mono font-extrabold text-lg text-[var(--primary)]">${usd(avoided)}</div>
-            <div class="text-xs font-semibold text-[var(--muted-foreground)]">${perDollar}</div>
-          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold ${it.badgeCls}">${it.badge}</span>
         </div>
 
-        <!-- Visual Comparison Chart: Do Nothing vs With Fix -->
-        <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="font-bold">Annual Cost Visual (Shorter Bar Wins)</span>
-            <span class="text-[var(--muted-foreground)]">Illustrative estimate</span>
-          </div>
-
+        <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-1">
-            <div class="flex justify-between">
-              <span class="font-semibold">Do Nothing (Annual Risk)</span>
-              <span class="font-mono font-bold">${usd(ale)}/yr</span>
-            </div>
-            <div class="w-full h-5 rounded-md bg-[var(--card)] border border-[var(--border)] overflow-hidden">
-              <div class="h-full bg-[#B91C1C]/85" style="width:${doNothingPct}%"></div>
-            </div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">What changed</div>
+            <div class="text-2xl font-extrabold tracking-tight">${it.changed}</div>
+            <p class="text-xs text-[var(--muted-foreground)]">${it.changedDetail}</p>
           </div>
+          ${miniSparkSvg(it.series, it.color)}
+        </div>
 
-          <div class="space-y-1">
-            <div class="flex justify-between">
-              <span class="font-semibold">With Fix (Remaining Risk + Fix Cost)</span>
-              <span class="font-mono font-bold">${usd(totalWithFix)}/yr</span>
-            </div>
-            <div class="w-full h-5 rounded-md bg-[var(--card)] border border-[var(--border)] overflow-hidden flex">
-              <div class="h-full bg-[#D97706]/85" style="width:${remPct}%" title="Remaining Risk"></div>
-              <div class="h-full bg-[#1D4ED8]/85" style="width:${Math.min(100 - remPct, costPct)}%" title="Fix Cost"></div>
-            </div>
-            <div class="flex flex-wrap justify-between gap-2 text-[var(--muted-foreground)] pt-0.5">
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#D97706]/85 inline-block" aria-hidden="true"></span>Remaining: ${usd(remainingRisk)}</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#1D4ED8]/85 inline-block" aria-hidden="true"></span>Fix cost: ${usd(cost)}</span>
-            </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Our recommendation</div>
+          <p class="text-base font-semibold leading-snug">${it.rec}</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="btnOvSeeSteps" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold cursor-pointer">See recommended steps</button>
+          <button id="btnOvHowWeKnow" type="button" class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold cursor-pointer">How we know</button>
+          <button id="btnOvWhyMatters" type="button" class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold cursor-pointer">Why does this matter?</button>
+        </div>
+
+        <div id="ovExtraBox" class="hidden p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+      `;
+
+      $("btnOvSeeSteps").addEventListener("click", () => {
+        state.recCat = "all";
+        switchTab("recommendations");
+        renderRecommendations(it.recJumpId);
+      });
+      $("btnOvHowWeKnow").addEventListener("click", () => {
+        const box = $("ovExtraBox");
+        box.classList.remove("hidden");
+        box.innerHTML = `<div class="font-bold text-[var(--foreground)] mb-1">How we know (verified evidence &amp; limitations)</div><p>${it.howWeKnow}</p>`;
+      });
+      $("btnOvWhyMatters").addEventListener("click", () => {
+        const box = $("ovExtraBox");
+        box.classList.remove("hidden");
+        box.innerHTML = `<div class="font-bold text-[var(--foreground)] mb-1">Why this matters</div><p>${it.whyMatters}</p>`;
+      });
+    }
+
+    // ---- Render Tab 2: Operations ----
+    function renderOperations() {
+      document.querySelectorAll(".ops-lens").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lens === state.opsLens)));
+      const isQ = state.opsPeriod === "quarter";
+
+      const views = {
+        workload: {
+          title: "Where is your time going?",
+          sub: isQ ? "Q2 2026 fictional rollup (process steps only — never individual staff tracking)." : "June 2026 fictional snapshot (process steps only — never individual staff tracking).",
+          bars: isQ
+            ? [["Client delivery", 124, 65, "#1D4ED8"], ["Administration", 24, 13, "#64748B"], ["Unplanned work", 18, 9, "#EA580C"], ["Business development", 24, 13, "#15803D"]]
+            : [["Client delivery", 40, 62, "#1D4ED8"], ["Administration", 10, 16, "#64748B"], ["Unplanned work", 6, 9, "#EA580C"], ["Business development", 8, 13, "#15803D"]],
+          explain: "Time is grouped strictly by work category (never by individual employee) so leadership can see when administrative chores or unplanned client extras crowd out business development."
+        },
+        profitability: {
+          title: "Which engagements are holding margin?",
+          sub: isQ ? "Q2 recovery after kickoff boundaries were introduced." : "June gross margin dropped despite steady sales growth.",
+          bars: isQ
+            ? [["Advisory Retainers", 58, 82, "#15803D"], ["Diagnostic Reviews", 53, 76, "#1D4ED8"], ["Starter Packages", 49, 70, "#CA8A04"]]
+            : [["Advisory Retainers", 56, 80, "#15803D"], ["Diagnostic Reviews", 51, 73, "#1D4ED8"], ["Starter Packages (extras absorbed)", 38, 54, "#EA580C"]],
+          explain: "Compares gross margin across engagement tiers using consistent cost definitions (including subcontractors) so hidden margin compression surfaces early."
+        },
+        efficiency: {
+          title: "Where do handoffs slow down?",
+          sub: "Average fictional days per stage from client file arrival to reviewed briefing.",
+          bars: [["File collection & cleanup", 4.5, 75, "#EA580C"], ["Verified modeling", 1.0, 18, "#1D4ED8"], ["Analyst review", 1.2, 22, "#15803D"], ["Client kickoff alignment", 1.5, 28, "#64748B"]],
+          explain: "Measures operational process steps — not people — showing that unstandardized OneDrive files cause most delivery lag."
+        },
+        delivery: {
+          title: "Are we delivering inside agreed packages?",
+          sub: "Fictional count of agreed vs. extra requests across 6 comparable engagements.",
+          bars: [["Included deliverables completed", 18, 86, "#15803D"], ["Extra requests — written approval", 4, 24, "#1D4ED8"], ["Extra requests — no written approval", 2, 16, "#EA580C"]],
+          explain: "Separates included package work from out-of-scope asks so neither your team nor the client is surprised at closeout."
+        }
+      };
+
+      const v = views[state.opsLens];
+      const unit = state.opsLens === "workload" ? " hrs" : state.opsLens === "profitability" ? "%" : state.opsLens === "efficiency" ? " days" : " items";
+
+      $("opsVisualCard").innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">${v.title}</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">${v.sub}</p>
           </div>
+          <button id="btnExplainOps" type="button" class="text-xs text-[var(--primary)] font-semibold underline cursor-pointer">Explain this</button>
+        </div>
+        <div id="opsExplainBox" class="hidden p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">${v.explain}</div>
+        <div class="space-y-3 pt-1">
+          ${v.bars.map(([lbl, val, pct, col]) => `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs sm:text-sm">
+                <span class="font-semibold">${lbl}</span>
+                <span class="font-mono font-bold">${val}${unit}</span>
+              </div>
+              <div class="w-full h-4 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${pct}%;background-color:${col};"></div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      $("btnExplainOps").addEventListener("click", () => $("opsExplainBox").classList.toggle("hidden"));
+
+      $("cooQuestions").innerHTML = COO_QS.map((item, i) => `
+        <button type="button" class="coo-q q-btn px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-xs font-semibold cursor-pointer" data-i="${i}">${item.q}</button>
+      `).join("");
+      document.querySelectorAll(".coo-q").forEach(b => {
+        b.addEventListener("click", () => {
+          const item = COO_QS[+b.dataset.i];
+          const box = $("cooAnswerBox");
+          box.classList.remove("hidden");
+          box.innerHTML = `<div class="font-bold">${item.q}</div><p class="text-[var(--muted-foreground)]">${item.a}</p>` +
+            (item.jump ? `<button id="btnCooJump" type="button" class="text-xs font-bold text-[var(--primary)] underline cursor-pointer">Go directly to this evidence →</button>` : "");
+          if (item.jump) {
+            $("btnCooJump").addEventListener("click", () => {
+              if (item.jump.tab === "recommendations") { switchTab("recommendations"); renderRecommendations(item.jump.id); }
+              else if (item.jump.tab === "overview") { state.ovIdx = item.jump.idx; switchTab("overview"); renderOverview(); }
+              else if (item.jump.tab === "progress") { state.progIdx = item.jump.idx; switchTab("progress"); renderProgress(); }
+              else if (item.jump.tab === "risk") { state.rcCat = "all"; state.rcIdx = item.jump.idx; switchTab("risk"); renderRisk(); }
+            });
+          }
+        });
+      });
+    }
+
+    // ---- Render Tab 3: Risk & Compliance ----
+    function renderRisk() {
+      document.querySelectorAll(".rc-cat").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cat === state.rcCat)));
+      $("rcMonthly").setAttribute("aria-pressed", String(state.rcCadence === "monthly"));
+      $("rcQuarterly").setAttribute("aria-pressed", String(state.rcCadence === "quarterly"));
+      $("rcPlain").setAttribute("aria-pressed", String(state.rcMode === "plain"));
+      $("rcDetailed").setAttribute("aria-pressed", String(state.rcMode === "detailed"));
+
+      const filtered = state.rcCat === "all" ? RC_ITEMS : RC_ITEMS.filter(x => x.cat === state.rcCat);
+      if (state.rcIdx >= filtered.length) state.rcIdx = 0;
+
+      const mapItems = filtered.map(x => {
+        const snap = x[state.rcCadence];
+        return { num: x.num, title: x.title, imp: snap.imp, lik: snap.lik };
+      });
+      $("rcHeatmap").innerHTML = buildRiskMapSvg(mapItems, state.rcIdx, "rc-pin");
+      document.querySelectorAll(".rc-pin").forEach(el => {
+        const pick = () => { state.rcIdx = +el.dataset.i; renderRisk(); };
+        el.addEventListener("click", pick);
+        el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      });
+
+      $("rcList").innerHTML = filtered.map((x, i) => {
+        const snap = x[state.rcCadence];
+        return `<button type="button" class="rc-pick w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-left text-xs cursor-pointer ${i === state.rcIdx ? 'border-[var(--primary)] bg-[var(--background)] font-bold' : 'border-[var(--border)] bg-[var(--card)]'}" data-i="${i}">
+          <span><span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[var(--foreground)] text-[var(--background)] font-bold mr-1.5">${x.num}</span>${x.title}</span>
+          <span class="px-2 py-0.5 rounded-full font-semibold ${snap.cls}">${snap.badge}</span>
+        </button>`;
+      }).join("");
+      document.querySelectorAll(".rc-pick").forEach(b => b.addEventListener("click", () => { state.rcIdx = +b.dataset.i; renderRisk(); }));
+
+      const cur = filtered[state.rcIdx];
+      const snap = cur[state.rcCadence];
+      const detailed = state.rcMode === "detailed";
+
+      $("rcDetailCard").innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="text-xs text-[var(--muted-foreground)] font-medium uppercase tracking-wider">${cur.cat} · ${state.rcCadence === "monthly" ? "Monthly monitoring" : "Quarterly board view"}</div>
+            <h3 class="text-xl font-bold mt-0.5">${cur.title}</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold ${snap.cls}">${snap.badge}</span>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${detailed ? "Detailed analysis & baseline calculation" : "What we found"}</div>
+          <p class="text-sm font-medium leading-relaxed">${detailed ? cur.detailFound : cur.plainFound}</p>
+          <p class="text-xs text-[var(--muted-foreground)]">${detailed ? cur.detailLimit : cur.plainLimit}</p>
+          ${detailed ? `
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border)] text-center text-xs">
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Deviation</div><div class="font-mono font-bold mt-0.5">${snap.z}</div></div>
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Risk Score</div><div class="font-mono font-bold mt-0.5">${snap.score}</div></div>
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Evidence</div><div class="font-semibold text-[var(--success)] mt-0.5">Locked Tier 1</div></div>
+            </div>` : ""}
+        </div>
+
+        ${cur.sharedWithOps ? `
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div><strong class="text-[var(--foreground)]">Shared finding with Operations:</strong> Same verified numbers, viewed through Compliance's authorization &amp; governance lens.</div>
+            <button id="btnCcoToCoo" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-bold cursor-pointer shrink-0">View operational impact →</button>
+          </div>` : ""}
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnRcRec" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold cursor-pointer">Review recommendations</button>
+          <button id="btnRcSwitchMode" type="button" class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold cursor-pointer">${detailed ? "Switch to Plain English" : "Show more detail (σ & baseline)"}</button>
         </div>
       `;
 
-      $("roiExactMath").textContent = unknown
-        ? `ALE = ${usd(sle)} × ${aro} = ${usd(ale)} · Cost = $0 → ROI = Unknown`
-        : `ALE ${usd(ale)} · Avoided ${usd(avoided)} · ROI = (${usd(avoided)} − ${usd(cost)}) ÷ ${usd(cost)} = ${roiVal.toFixed(1)}%`;
-    }
-
-    const PRESETS = {
-      cis: [35000, 5, 60, 25000],
-      conc: [400000, 0.5, 50, 18000],
-      scope: [4500, 8, 65, 4000]
-    };
-    document.querySelectorAll(".preset-btn").forEach(b => {
-      b.addEventListener("click", () => {
-        document.querySelectorAll(".preset-btn").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-        const [s, a, r, c] = PRESETS[b.dataset.p];
-        $("numSle").value = s; $("rngSle").value = Math.min(s, 500000);
-        $("numAro").value = a; $("rngAro").value = Math.min(a, 12);
-        $("numRed").value = r; $("rngRed").value = r;
-        $("numCost").value = c; $("rngCost").value = Math.min(c, 150000);
-        updateRoi();
-      });
-    });
-
-    // Variance Tester inside Drawer
-    let sdVals = [22, 24, 25, 29, 34, 41];
-    function renderSdTester() {
-      $("sdInputs").innerHTML = sdVals.map((v, i) => `
-        <input type="number" value="${v}" data-i="${i}" class="sd-num px-2 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-center w-full text-xs" aria-label="Month ${i + 1}" />
-      `).join("");
-      document.querySelectorAll(".sd-num").forEach(inp => {
-        inp.addEventListener("input", () => {
-          sdVals[+inp.dataset.i] = parseFloat(inp.value) || 0;
-          updateSdLine();
-        });
-      });
-      updateSdLine();
-    }
-    function updateSdLine() {
-      const st = calcBaselineStats(sdVals, "up");
-      if (st.isFlat) {
-        $("sdSummaryLine").textContent = `Prior avg: ${st.mean.toFixed(1)} (flat σ=0) · Latest ${st.latest} → ${st.diff === 0 ? "No change" : "Flat-baseline shift"}`;
-        return;
+      $("btnRcRec").addEventListener("click", () => { switchTab("recommendations"); renderRecommendations(cur.recId); });
+      $("btnRcSwitchMode").addEventListener("click", () => { state.rcMode = detailed ? "plain" : "detailed"; saveState(); renderRisk(); });
+      if ($("btnCcoToCoo")) {
+        $("btnCcoToCoo").addEventListener("click", () => { state.opsLens = "delivery"; switchTab("operations"); renderOperations(); });
       }
-      const status = st.adverseZ >= 2 ? "Rare spike (>2σ)" : st.adverseZ >= 1 ? "Drifting up (1–2σ)" : "Normal range";
-      $("sdSummaryLine").textContent = `Prior avg: ${st.mean.toFixed(1)} · Swing σ: ±${st.sd.toFixed(2)} · Latest (${st.latest}) = ${st.z >= 0 ? "+" : ""}${st.z.toFixed(2)}σ → ${status}`;
-    }
 
-    // ---------- Band 2 Right: Operational & Analytical Scope Dashboard ----------
-    function renderScopeDonutSvg(coreH, openExtraH, approvedH, declinedH) {
-      const total = Math.max(coreH + openExtraH + approvedH + declinedH, 1);
-      const r = 28, c = 2 * Math.PI * r;
-      const segs = [
-        { val: coreH, col: "#1D4ED8", lbl: "Core" },
-        { val: openExtraH, col: "#D97706", lbl: "Waiting" },
-        { val: approvedH, col: "#15803D", lbl: "Approved" },
-        { val: declinedH, col: "#94A3B8", lbl: "Declined" }
-      ];
-      let offset = 0;
-      const rings = segs.filter(s => s.val > 0).map(s => {
-        const dash = (s.val / total) * c;
-        const el = `<circle cx="38" cy="38" r="${r}" fill="none" stroke="${s.col}" stroke-width="11" stroke-dasharray="${dash.toFixed(1)} ${(c - dash).toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 38 38)" />`;
-        offset += dash;
-        return el;
-      }).join("");
-      return `<div class="flex items-center gap-3 text-xs">
-        <svg viewBox="0 0 76 76" width="76" height="76" class="shrink-0" role="img" aria-label="Scope hours breakdown donut chart">
-          <title>Scope Hours Breakdown</title>
-          <circle cx="38" cy="38" r="${r}" fill="none" stroke="var(--border)" stroke-width="11" />
-          ${rings}
-          <text x="38" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="var(--foreground)">${Math.round(total)}h</text>
-        </svg>
-        <div class="space-y-1 min-w-0">
-          <div class="font-bold text-sm">Scope Hours Split</div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#1D4ED8"></span>Core: <strong>${coreH}h</strong></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#D97706"></span>Waiting: <strong>${openExtraH.toFixed(1)}h</strong></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#15803D"></span>Approved: <strong>${approvedH.toFixed(1)}h</strong></div>
+      $("allControlsGrid").innerHTML = CONTROL_COMMITMENTS.map(([id, text]) => `
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <span class="font-mono font-bold text-[var(--primary)]">${id}</span>
+          <p class="text-[var(--muted-foreground)] mt-0.5">${text}</p>
         </div>
-      </div>`;
-    }
+      `).join("");
 
-    function renderImpactGapCard(m) {
-      const bPct = Math.min(100, Math.round((m.before / m.max) * 100));
-      const aPct = Math.min(100, Math.round((m.after / m.max) * 100));
-      const tPct = Math.min(100, Math.round((m.target / m.max) * 100));
-      const met = m.lowerBetter ? m.after <= m.target : m.after >= m.target;
-      return `<div class="space-y-2 text-xs">
-        <div class="flex items-center justify-between gap-1">
-          <span class="font-bold text-sm">Measured Impact</span>
-          <span class="px-2 py-0.5 rounded-full font-bold ${met ? 'tier-2' : 'tier-3'}">${met ? '✓ On Target' : '● In Progress'}</span>
-        </div>
-        <div class="text-[var(--muted-foreground)] font-medium">${m.name} (Target ${m.lowerBetter ? '≤' : '≥'} ${m.target}${m.unit})</div>
-        <div class="space-y-1.5">
-          <div>
-            <div class="flex justify-between"><span>Baseline</span><span class="font-mono font-bold">${m.before}${m.unit}</span></div>
-            <div class="w-full h-2.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
-              <div class="h-full rounded-full" style="width:${bPct}%;background-color:#D97706;"></div>
-            </div>
-          </div>
-          <div>
-            <div class="flex justify-between"><span>After Action</span><span class="font-mono font-bold text-[var(--success)]">${m.after}${m.unit}</span></div>
-            <div class="w-full h-2.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
-              <div class="h-full rounded-full" style="width:${aPct}%;background-color:#15803D;"></div>
-            </div>
-          </div>
-        </div>
-      </div>`;
-    }
-
-    function renderScope() {
-      const p = DATA[profKey];
-      const reqs = p.reqs;
-      const pending = reqs.filter(r => r.status === "Not agreed yet");
-      const approved = reqs.filter(r => r.status === "Approved");
-      const declined = reqs.filter(r => r.status === "Declined");
-
-      const sumH = arr => arr.reduce((a, b) => a + (b.hrsNum || 0), 0);
-      $("sec3-heading").textContent = p.scopeHeading;
-      $("scopeSummaryStat").textContent = `${pending.length} waiting · ${approved.length} approved · ${declined.length} declined`;
-
-      $("scopeDonutCard").innerHTML = renderScopeDonutSvg(p.coreHours, sumH(pending), sumH(approved), sumH(declined));
-      $("impactGapCard").innerHTML = renderImpactGapCard(p.impactMetric);
-
-      const maxReqH = Math.max(...reqs.map(r => r.hrsNum || 1), 4);
-      $("requestsList").innerHTML = reqs.map(r => {
-        const barW = r.hrsNum > 0 ? Math.max(12, Math.round((r.hrsNum / maxReqH) * 100)) : 0;
-        const barCol = r.status === "Not agreed yet" ? "#D97706" : r.status === "Approved" ? "#15803D" : "#94A3B8";
-        return `<div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0 flex-1 space-y-1">
-            <div class="font-bold text-xs leading-snug">${r.title}</div>
-            <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
-              <span>${r.note}</span>
-              <span class="font-mono font-bold text-[var(--foreground)]">${r.hrs}</span>
-              ${barW ? `<span class="w-14 h-2 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden inline-block align-middle"><span class="block h-full" style="width:${barW}%;background:${barCol};"></span></span>` : ""}
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0 text-xs">
-            ${r.status === "Not agreed yet"
-              ? `<span class="px-2 py-0.5 rounded-full font-bold tier-3">● Waiting</span>
-                 <button type="button" class="r-act px-2.5 py-1 rounded-lg border border-[var(--success)] text-[var(--success)] font-bold cursor-pointer" data-id="${r.id}" data-s="Approved">Approve</button>
-                 <button type="button" class="r-act px-2.5 py-1 rounded-lg border border-[var(--border)] font-semibold cursor-pointer" data-id="${r.id}" data-s="Declined">Decline</button>`
-              : `<span class="px-2.5 py-0.5 rounded-full font-semibold border border-[var(--border)] text-[var(--muted-foreground)]">${r.status}</span>`}
-          </div>
-        </div>`;
-      }).join("");
-
-      document.querySelectorAll(".r-act").forEach(b => {
+      $("ccoQuestions").innerHTML = CCO_QS.map((item, i) => `
+        <button type="button" class="cco-q q-btn px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-xs font-semibold cursor-pointer" data-i="${i}">${item.q}</button>
+      `).join("");
+      document.querySelectorAll(".cco-q").forEach(b => {
         b.addEventListener("click", () => {
-          const item = p.reqs.find(x => x.id === +b.dataset.id);
-          if (item) { item.status = b.dataset.s; renderScope(); }
+          const item = CCO_QS[+b.dataset.i];
+          const box = $("ccoAnswerBox");
+          box.classList.remove("hidden");
+          box.innerHTML = `<div class="font-bold">${item.q}</div><p class="text-[var(--muted-foreground)]">${item.a}</p>`;
         });
       });
+    }
 
-      $("fwChecks").innerHTML = p.fwChecks.map((c, i) => `
-        <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
-          <input type="checkbox" class="fw-c accent-[var(--primary)]" data-i="${i}" ${c.on ? "checked" : ""} />
-          <span>${c.label}</span>
-        </label>
+    // ---- Render Tab 4: Recommendations ----
+    function renderRecommendations(highlightId = null) {
+      document.querySelectorAll(".rec-cat").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.rcat === state.recCat)));
+      const list = state.recCat === "all" ? RECS : RECS.filter(r => r.cat === state.recCat);
+
+      $("recsContainer").innerHTML = list.map(r => `
+        <article id="${r.id}" class="bg-[var(--card)] border ${highlightId === r.id ? 'border-[var(--primary)]' : 'border-[var(--border)]'} rounded-xl p-5 space-y-3.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)] font-medium">Relevant to: ${r.relevantTo}</div>
+              <h3 class="text-base sm:text-lg font-bold mt-0.5">${r.title}</h3>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${r.badgeCls}">${r.catLabel}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">What we found</div>
+              <p>${r.found}</p>
+            </div>
+            <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Why it matters</div>
+              <p>${r.why}</p>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">What we recommend</div>
+            <ol class="list-decimal pl-5 space-y-1">
+              ${r.steps.map(s => `<li>${s}</li>`).join("")}
+            </ol>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <span class="font-bold">Expected benefit:</span> <span class="text-[var(--muted-foreground)]">${r.benefit}</span>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <span class="font-bold">How we'll measure it:</span> <span class="text-[var(--muted-foreground)]">${r.measure}</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1 text-xs">
+            <button type="button" class="rec-act px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer" data-id="${r.id}" data-mode="options">Review options</button>
+            <button type="button" class="rec-act px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-id="${r.id}" data-mode="evidence">See evidence</button>
+            <button type="button" class="rec-act px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer" data-id="${r.id}" data-mode="discuss">Discuss with analyst</button>
+          </div>
+
+          <div id="drawer-${r.id}" class="hidden p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-2"></div>
+        </article>
       `).join("");
-      document.querySelectorAll(".fw-c").forEach(chk => {
-        chk.addEventListener("change", () => { p.fwChecks[+chk.dataset.i].on = chk.checked; renderFwOpts(); });
+
+      document.querySelectorAll(".rec-act").forEach(b => {
+        b.addEventListener("click", () => {
+          const rec = RECS.find(x => x.id === b.dataset.id);
+          const box = $(`drawer-${rec.id}`);
+          box.classList.remove("hidden");
+          if (b.dataset.mode === "options") {
+            box.innerHTML = `<div class="font-bold text-sm">Decision options (your team chooses)</div>` +
+              rec.options.map(o => `<div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="font-bold">${o.name}</div><div class="text-[var(--muted-foreground)] mt-0.5"><strong>Upside:</strong> ${o.pros} · <strong>Tradeoff:</strong> ${o.tradeoff}</div></div>`).join("");
+          } else if (b.dataset.mode === "evidence") {
+            box.innerHTML = `<div class="font-bold text-sm">Verified evidence &amp; limitations</div><p class="text-[var(--muted-foreground)] leading-relaxed">${rec.evidence}</p>`;
+          } else {
+            box.innerHTML = `<div class="font-bold text-sm">Discuss with your ThroughLine analyst</div><p class="text-[var(--muted-foreground)]">In a live engagement, your analyst walks through the tradeoffs, records your decision owner and review date in Progress, and never pushes automated changes without your sign-off.</p>`;
+          }
+        });
       });
-      renderFwOpts();
     }
 
-    function renderFwOpts() {
-      const p = DATA[profKey];
-      const active = new Set(p.fwChecks.filter(c => c.on).map(c => c.id));
-      $("guardrailBadge").textContent = `${active.size}/${p.fwChecks.length} Guardrails Active`;
-      $("fwOpts").innerHTML = p.fwOpts.map(o => {
-        const out = o.block.some(id => active.has(id));
-        return `<div class="p-2.5 rounded-lg border ${out ? "border-[var(--error)]/60 opacity-75" : "border-[var(--success)]"} bg-[var(--card)] flex items-start justify-between gap-2">
-          <div><div class="font-bold">${o.title}</div><div class="text-[var(--muted-foreground)]">${o.desc}</div></div>
-          <span class="font-bold shrink-0 ${out ? "text-[var(--error)]" : "text-[var(--success)]"}">${out ? "✕ Out" : "✓ Fits"}</span>
-        </div>`;
-      }).join("");
+    // ---- Render Tab 5: Progress ----
+    function renderProgress() {
+      $("progressTableBody").innerHTML = PROGRESS_ROWS.map((row, i) => `
+        <tr class="prog-row cursor-pointer ${i === state.progIdx ? 'bg-[var(--background)]' : ''}" data-i="${i}">
+          <td class="py-3 pr-3 font-bold">${row.area}</td>
+          <td class="py-3 px-3 font-mono text-[var(--muted-foreground)]">${row.before}</td>
+          <td class="py-3 px-3 font-mono font-bold">${row.current}</td>
+          <td class="py-3 px-3 font-mono text-[var(--muted-foreground)]">${row.goal}</td>
+          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${row.pill}">${row.icon} ${row.status}</span></td>
+          <td class="py-3 pl-3 text-right text-xs font-semibold text-[var(--primary)]">${i === state.progIdx ? 'Viewing ●' : 'Inspect →'}</td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll(".prog-row").forEach(tr => tr.addEventListener("click", () => { state.progIdx = +tr.dataset.i; renderProgress(); }));
+
+      const r = PROGRESS_ROWS[state.progIdx];
+      const bPct = Math.min(100, Math.round((r.bNum / r.max) * 100));
+      const cPct = Math.min(100, Math.round((r.cNum / r.max) * 100));
+
+      $("progressDetailCard").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Decision &amp; Outcome Record</div>
+            <h3 class="text-lg font-bold">${r.area} (${r.before} → ${r.current})</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold ${r.pill}">${r.icon} ${r.status} · Goal ${r.goal}</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
+          <div class="space-y-1">
+            <div class="flex justify-between"><span>Before</span><span class="font-mono font-bold">${r.before}</span></div>
+            <div class="w-full h-3 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden"><div class="h-full rounded-full" style="width:${bPct}%;background:#D97706"></div></div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between"><span>Current</span><span class="font-mono font-bold text-[var(--success)]">${r.current}</span></div>
+            <div class="w-full h-3 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden"><div class="h-full rounded-full" style="width:${cPct}%;background:#15803D"></div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs font-bold text-[var(--muted-foreground)]">1. Where we started</div><p class="mt-0.5">${r.started}</p></div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs font-bold text-[var(--muted-foreground)]">2. What we recommended</div><p class="mt-0.5">${r.recommended}</p></div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs font-bold text-[var(--muted-foreground)]">3. What the organization decided</div><p class="mt-0.5">${r.decided}</p></div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs font-bold text-[var(--muted-foreground)]">4. What was implemented</div><p class="mt-0.5">${r.implemented}</p></div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs font-bold text-[var(--muted-foreground)]">5. What changed afterward</div><p class="mt-0.5">${r.changed}</p></div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs font-bold text-[var(--muted-foreground)]">6. What remains uncertain</div><p class="mt-0.5">${r.uncertain}</p></div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex flex-wrap items-center justify-between gap-2">
+          <span><strong>7. Next scheduled review:</strong> ${r.reviewAgain}</span>
+          <span class="text-[var(--muted-foreground)]">Completing an action is tracked separately from outcome improvement.</span>
+        </div>
+      `;
     }
 
-    $("btnAddExtra").addEventListener("click", () => {
-      const p = DATA[profKey];
-      p.reqs.unshift({
-        id: Date.now(),
-        title: profKey === "hc" ? "Extra: Clinic no-show aggregate trend (zero-PHI)" : "Extra: Custom pricing & forecast workbook",
-        cat: "extra",
-        note: profKey === "hc" ? "Outside Phase 1 (Compliance review)" : "Outside Core Review (Tier B)",
-        hrsNum: 3.0, hrs: "3.0h",
-        status: "Not agreed yet"
-      });
-      renderScope();
-    });
-    $("btnAddNonCore").addEventListener("click", () => {
-      const p = DATA[profKey];
-      p.reqs.unshift({
-        id: Date.now(),
-        title: profKey === "hc" ? "Blocked: Individual patient phone numbers" : "Non-core: Update client website copy",
-        cat: "noncore",
-        note: profKey === "hc" ? "Violates CP-PRIV-003 (Zero-PHI)" : "Outside analytics scope",
-        hrsNum: 2.5, hrs: "2.5h",
-        status: "Not agreed yet"
-      });
-      renderScope();
-    });
-    $("btnAgentSign").addEventListener("click", () => {
-      $("signMsg").innerHTML = `<strong class="text-[var(--error)]">Blocked:</strong> AI can draft, but only a human analyst can approve and release.`;
-    });
-    $("btnHumanSign").addEventListener("click", () => {
-      $("signStatus").textContent = "Approved v1.0 (Locked)";
-      $("signMsg").innerHTML = `<strong class="text-[var(--success)]">Signed off by human analyst.</strong> v1.0 stays permanently locked.`;
+    // ---- Event Bindings ----
+    document.querySelectorAll(".nav-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    $("roleSelect").addEventListener("change", e => {
+      state.role = e.target.value;
+      renderRoleBanner();
+      switchTab(ROLES[state.role].startTab);
     });
 
-    $("profileSelect").addEventListener("change", e => {
-      profKey = e.target.value;
-      selIdx = 0;
-      renderOverview();
-      renderScope();
+    $("btnTextSize").addEventListener("click", () => {
+      const on = document.documentElement.classList.toggle("large-text");
+      $("btnTextSize").setAttribute("aria-pressed", String(on));
+      $("btnTextSize").textContent = on ? "A−" : "A+";
     });
 
+    $("btnRemember").addEventListener("click", () => {
+      state.remember = !state.remember;
+      $("btnRemember").setAttribute("aria-pressed", String(state.remember));
+      $("btnRemember").textContent = state.remember ? "★ Remember view" : "☆ Remember view";
+      saveState();
+    });
+
+    $("btnRoleMatrix").addEventListener("click", () => $("roleMatrixDrawer").classList.toggle("hidden"));
+    $("btnCloseMatrix").addEventListener("click", () => $("roleMatrixDrawer").classList.add("hidden"));
+
+    document.querySelectorAll(".ov-stat").forEach(b => b.addEventListener("click", () => { state.ovIdx = +b.dataset.idx; renderOverview(); }));
+
+    $("btnExplainOvMap").addEventListener("click", () => {
+      const box = $("ovMapHelp");
+      box.classList.remove("hidden");
+      box.innerHTML = "<strong>How to read this map:</strong> Items further up are more likely; items further right have bigger business impact. You don't need to read the grid — just pick a numbered item below or click a question at the bottom.";
+    });
+    $("btnExampleOvMap").addEventListener("click", () => {
+      const box = $("ovMapHelp");
+      box.classList.remove("hidden");
+      box.innerHTML = "<strong>Relatable fictional example:</strong> Item ① (Profit margin) sits in the upper-right orange zone because it happened three months in a row and directly affects cash flow — so it's first on leadership's list.";
+    });
+
+    document.querySelectorAll(".q-btn[data-jump]").forEach(b => {
+      b.addEventListener("click", () => {
+        const dest = b.dataset.jump, focus = b.dataset.focus;
+        if (dest === "operations") { state.opsLens = focus || "workload"; renderOperations(); }
+        if (dest === "risk") { state.rcCat = focus || "all"; renderRisk(); }
+        if (dest === "recommendations") { state.recCat = focus || "all"; renderRecommendations(); }
+        if (dest === "progress") { state.progIdx = +(focus || 0); renderProgress(); }
+        switchTab(dest);
+      });
+    });
+
+    document.querySelectorAll(".ops-lens").forEach(b => b.addEventListener("click", () => { state.opsLens = b.dataset.lens; renderOperations(); }));
+    $("opsPeriod").addEventListener("change", e => { state.opsPeriod = e.target.value; renderOperations(); });
+
+    const goCcoShared = () => { state.rcCat = "all"; state.rcIdx = 0; switchTab("risk"); renderRisk(); };
+    $("btnCooToCco").addEventListener("click", goCcoShared);
+    document.querySelectorAll(".coo-to-cco").forEach(b => b.addEventListener("click", goCcoShared));
+
+    document.querySelectorAll(".rc-cat").forEach(b => b.addEventListener("click", () => { state.rcCat = b.dataset.cat; state.rcIdx = 0; renderRisk(); }));
+    $("rcMonthly").addEventListener("click", () => { state.rcCadence = "monthly"; renderRisk(); });
+    $("rcQuarterly").addEventListener("click", () => { state.rcCadence = "quarterly"; renderRisk(); });
+    $("rcPlain").addEventListener("click", () => { state.rcMode = "plain"; saveState(); renderRisk(); });
+    $("rcDetailed").addEventListener("click", () => { state.rcMode = "detailed"; saveState(); renderRisk(); });
+    $("btnExplainRcMap").addEventListener("click", () => $("rcMapHelp").classList.toggle("hidden"));
+    $("btnToggleControls").addEventListener("click", () => $("allControlsDrawer").classList.toggle("hidden"));
+
+    document.querySelectorAll(".rc-rep-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        const box = $("rcReportPreview");
+        box.classList.remove("hidden");
+        const content = {
+          monthly: "<strong>Monthly Interim Report (June 2026 · Fictional):</strong> 2 high-priority items (Missing approvals, Profit margin), 2 watch items. All figures verified against prior 5-month baselines; awaiting human analyst sign-off.",
+          quarterly: "<strong>Quarterly Board Packet (Q2 2026 · Fictional):</strong> Shows risk progress across the quarter — gross margin recovered (45% → 53%), documented approvals rose (60% → 80%), and 11/11 global privacy control points stayed enforced.",
+          history: "<strong>Append-Only Risk History (Fictional):</strong> Approved versions (v1.0 Mar 2026, v1.0 Apr 2026, v1.0 May 2026) remain permanently locked and reproducible; June 2026 is currently in Draft pending analyst sign-off."
+        };
+        box.innerHTML = content[b.dataset.rep];
+      });
+    });
+
+    document.querySelectorAll(".rec-cat").forEach(b => b.addEventListener("click", () => { state.recCat = b.dataset.rcat; renderRecommendations(); }));
+
+    // Initial render
+    $("btnRemember").setAttribute("aria-pressed", String(state.remember));
+    $("btnRemember").textContent = state.remember ? "★ Remember view" : "☆ Remember view";
+    renderRoleBanner();
     renderOverview();
-    updateRoi();
-    renderSdTester();
-    renderScope();
-
-    // Safe navigation for Privacy & Policies cross-link (works on file:// & http(s)://; clear message in sandboxed single-file preview)
-    const linkPolicies = document.getElementById("linkPolicies");
-    if (linkPolicies) {
-      linkPolicies.addEventListener("click", e => {
-        const proto = window.location.protocol;
-        if (proto !== "file:" && proto !== "http:" && proto !== "https:") {
-          e.preventDefault();
-          alert("This preview pane isolates single files. Open privacy-and-policies.html (or the throughline_policies_foundation artifact in chat) to view the separate Privacy & Policies Foundation page.");
-        }
-      });
-    }
+    renderOperations();
+    renderRisk();
+    renderRecommendations();
+    renderProgress();
+    switchTab(state.tab);
   </script>
 </body>
 </html>
