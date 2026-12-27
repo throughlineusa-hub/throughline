@@ -118,7 +118,7 @@
       <!-- Clean Two-Column Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-5 space-y-2.5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-1">Select an area to inspect</div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-1">Pick a question to answer</div>
           <div id="riskCardsList" class="space-y-2.5"></div>
         </div>
 
@@ -409,8 +409,8 @@
 
     const DATA = {
       im: {
-        monthlyHeadline: "1 hotspot needs immediate board attention — exposure in one sector jumped well outside your normal range.",
-        quarterlyHeadline: "Risk dropped back into your comfort zone this quarter after leadership rebalanced exposure.",
+        monthlyHeadline: "1 question needs an immediate board answer: how much risk do we have on this sector?",
+        quarterlyHeadline: "Quarterly check: did leadership actions bring our sector risk back inside comfort bounds?",
         impactQuick: "Sector share: 41% → 24%",
         rubric: [
           ["Financial", ">25% drawdown / >$2M", "$500K–$2M loss", "$100K–$500K drag", "$25K–$100K", "<$25K"],
@@ -420,20 +420,20 @@
         ],
         risks: [
           {
-            title: "Too much weight in one sector",
-            shortMonthly: "41% in one sector (usual average is ~29%) — far outside normal swings.",
-            shortQuarterly: "Brought down from 41% to 24% — back inside your comfort band.",
+            title: "How much risk do we have on this sector?",
+            shortMonthly: "Very High — 41% sits in one sector (usual average ~29%), well outside normal swings.",
+            shortQuarterly: "Low — brought down from 41% to 24%, back inside your agreed comfort band.",
             type: "Firm-specific (Unsystematic)", unit: "%",
             monthly: [22, 24, 25, 29, 34, 41], quarterly: [23, 25, 29, 31, 28, 24],
             impacts: [5, 4, 4, 4], mLik: 5, qLik: 2,
-            why: "Single-sector exposure climbed three months straight. Possible explanation (hypothesis): concentrated inflows plus market appreciation. A board check ensures this matches your agreed risk comfort.",
+            why: "Single-sector exposure climbed three months straight. Possible explanation (hypothesis): concentrated inflows plus market appreciation. A board check confirms whether this concentration matches your risk comfort.",
             actions: ["Put on this month's leadership agenda with an assigned owner", "Check rebalancing cost vs. potential loss in 'Is a Fix Worth It?'", "Review quarterly progress at the next board meeting"],
             reg: "SEC Form ADV & fiduciary risk disclosure overview (sec.gov) · FRED rate volatility"
           },
           {
-            title: "Interest-rate & market swings",
-            shortMonthly: "Market-wide sensitivity crept upward over 6 months.",
-            shortQuarterly: "Elevated but steady across the quarter.",
+            title: "Are interest rates & market swings raising our risk?",
+            shortMonthly: "High — market-wide sensitivity crept upward over 6 months.",
+            shortQuarterly: "Moderate — elevated but steady across the quarter.",
             type: "Market-wide (Systematic)", unit: "%",
             monthly: [11, 12, 13, 15, 18, 21], quarterly: [12, 13, 14, 16, 17, 18],
             impacts: [4, 3, 3, 3], mLik: 4, qLik: 3,
@@ -442,9 +442,9 @@
             reg: "FRED Treasury spread & BLS inflation data (fred.stlouisfed.org, bls.gov)"
           },
           {
-            title: "AI & OneDrive policy gap",
-            shortMonthly: "Team uses AI for research, but needs a written client-data guardrail.",
-            shortQuarterly: "Written control charter closed 3 of 4 gaps.",
+            title: "Are we exposing client data in AI or OneDrive?",
+            shortMonthly: "Moderate — team uses AI for research, but needs a written client-data guardrail.",
+            shortQuarterly: "Low — written control charter closed 3 of 4 policy gaps.",
             type: "Firm-specific (Unsystematic)", unit: " gaps",
             monthly: [1, 2, 2, 3, 4, 4], quarterly: [2, 3, 4, 3, 2, 1],
             impacts: [3, 4, 3, 4], mLik: 3, qLik: 2,
@@ -453,9 +453,9 @@
             reg: "SEC Reg S-P & AI governance reference (sec.gov)"
           },
           {
-            title: "Unplanned extra client requests",
-            shortMonthly: "Clients on starter packages asked for premium forecasts.",
-            shortQuarterly: "Signed kickoff exclusions cut unagreed extras down to 1.",
+            title: "Are starter-package clients asking for unpaid extras?",
+            shortMonthly: "Low — starter-package buyers asked for premium forecasts without written changes.",
+            shortQuarterly: "Very Low — signed kickoff exclusions cut unagreed extras down to 1.",
             type: "Firm-specific (Unsystematic)", unit: " extras",
             monthly: [1, 1, 2, 2, 3, 4], quarterly: [2, 3, 3, 2, 1, 1],
             impacts: [3, 2, 3, 1], mLik: 3, qLik: 2,
@@ -477,8 +477,8 @@
         ]
       },
       svc: {
-        monthlyHeadline: "Profit margin slid 3 months in a row even while revenue grew — extra unbilled work is the top clue.",
-        quarterlyHeadline: "Margin recovered from 45% to 53% after tightening kickoff package boundaries.",
+        monthlyHeadline: "Top question to answer: why is profit margin dropping while sales are growing?",
+        quarterlyHeadline: "Quarterly check: did signed kickoff boundaries restore our profit margin?",
         impactQuick: "Gross margin: 45% → 53%",
         rubric: [
           ["Financial", ">15% margin drop", "8–15% margin drop", "3–8% drift", "1–3% drift", "Stable"],
@@ -488,9 +488,9 @@
         ],
         risks: [
           {
-            title: "Margin dropping while sales grow",
-            shortMonthly: "Gross margin fell from 56% to 45% — outside normal monthly swings.",
-            shortQuarterly: "Rebounded to 53% after formalizing extra-request sign-off.",
+            title: "Why is profit margin dropping while sales grow?",
+            shortMonthly: "High — gross margin slid from 56% to 45% across 3 months.",
+            shortQuarterly: "Low — margin recovered to 53% after formalizing extra-request sign-off.",
             type: "Firm-specific (Unsystematic)", unit: "%",
             monthly: [56, 55, 54, 52, 49, 45], quarterly: [55, 54, 51, 49, 51, 53],
             impacts: [5, 3, 4, 2], mLik: 5, qLik: 2,
@@ -499,9 +499,9 @@
             reg: "BLS professional services cost benchmark (bls.gov)"
           },
           {
-            title: "Non-core tasks pulling time from sales",
-            shortMonthly: "Website edits and manual spreadsheet prep took ~10 hrs this month.",
-            shortQuarterly: "Reduced back to 4 hrs/mo with repeatable intake checks.",
+            title: "How much sales time are non-core tasks taking?",
+            shortMonthly: "Moderate — website edits and manual spreadsheet prep took ~10 hrs this month.",
+            shortQuarterly: "Low — reduced back to 4 hrs/mo with repeatable intake checks.",
             type: "Firm-specific (Unsystematic)", unit: " hrs",
             monthly: [3, 4, 5, 6, 8, 10], quarterly: [4, 5, 7, 6, 5, 4],
             impacts: [4, 2, 4, 1], mLik: 4, qLik: 2,
@@ -510,9 +510,9 @@
             reg: "Internal founder capacity tracking"
           },
           {
-            title: "Client budget slowdown",
-            shortMonthly: "Broader small-business advisory spending softened slightly.",
-            shortQuarterly: "Steady — worth keeping entry offers lightweight.",
+            title: "Is softer client spending slowing our pipeline?",
+            shortMonthly: "Low — broader small-business advisory spending softened slightly.",
+            shortQuarterly: "Low — steady; lightweight entry reviews reduce buyer hesitation.",
             type: "Market-wide (Systematic)", unit: " idx",
             monthly: [2, 2, 3, 3, 4, 4], quarterly: [2, 3, 3, 4, 4, 3],
             impacts: [3, 1, 3, 1], mLik: 3, qLik: 3,
@@ -533,8 +533,8 @@
         ]
       },
       hc: {
-        monthlyHeadline: "1 clinic workflow bottleneck — appointment wait times jumped to 19 days (zero patient data used).",
-        quarterlyHeadline: "Wait times eased back to 12 days while maintaining 100% zero-PHI privacy compliance.",
+        monthlyHeadline: "Top workflow question: where are patients waiting longest to get an appointment?",
+        quarterlyHeadline: "Quarterly check: did scheduling adjustments cut booking wait times (with zero PHI)?",
         impactQuick: "Booking wait: 19d → 12d",
         rubric: [
           ["Financial", "Major grant penalty", "High no-show loss", "Moderate overrun", "Minor variance", "Minimal"],
@@ -544,9 +544,9 @@
         ],
         risks: [
           {
-            title: "Appointment booking wait time rising",
-            shortMonthly: "Average wait rose to 19 days (usual is ~11 days) — using weekly clinic totals only.",
-            shortQuarterly: "Improved to 12 days after scheduling adjustments.",
+            title: "Where are patients waiting longest to book?",
+            shortMonthly: "Moderate — average wait rose to 19 days (usual ~11 days), using weekly clinic totals only.",
+            shortQuarterly: "Low — wait times improved to 12 days after scheduling adjustments.",
             type: "Process-specific (Zero-PHI)", unit: " days",
             monthly: [9, 10, 11, 13, 16, 19], quarterly: [10, 12, 15, 17, 14, 12],
             impacts: [3, 4, 5, 3], mLik: 4, qLik: 2,
@@ -555,9 +555,9 @@
             reg: "HRSA operational access metrics reference (hrsa.gov)"
           },
           {
-            title: "Small-group privacy check (<11 visits)",
-            shortMonthly: "1 small specialty cell was automatically hidden to protect privacy.",
-            shortQuarterly: "100% of exports stayed fully de-identified (zero PHI).",
+            title: "Are small clinic groups safely hidden for privacy?",
+            shortMonthly: "Very Low — 1 small specialty cell (<11 visits) was hidden automatically.",
+            shortQuarterly: "Very Low — 100% of exports stayed fully de-identified (zero PHI).",
             type: "Privacy Control", unit: " cells",
             monthly: [0, 0, 1, 0, 0, 0], quarterly: [0, 0, 0, 0, 0, 0],
             impacts: [2, 4, 2, 5], mLik: 1, qLik: 1,
@@ -629,8 +629,8 @@
       $("headlineKicker").textContent = cadence === "monthly" ? "Monthly Interim Check" : "Quarterly Board Summary";
       $("headlineText").textContent = cadence === "monthly" ? p.monthlyHeadline : p.quarterlyHeadline;
       $("headlineSub").textContent = cadence === "monthly"
-        ? "Flags unusual swings early using locked variance math — click any item below to see what to do and inspect the numbers."
-        : "Rolls up monthly checks to show whether leadership actions reduced risk over the quarter.";
+        ? "Each card starts with a plain decision question — click any question to see the short answer, trend, and locked math."
+        : "Rolls up monthly checks to answer whether leadership actions reduced risk over the quarter.";
 
       $("riskCardsList").innerHTML = p.risks.map((r, i) => {
         const lik = cadence === "monthly" ? r.mLik : r.qLik;
@@ -638,8 +638,8 @@
         const t = tierInfo(score);
         const blurb = cadence === "monthly" ? r.shortMonthly : r.shortQuarterly;
         return `<button class="risk-card w-full text-left bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 cursor-pointer ${t.accent}" data-i="${i}" data-selected="${i === selIdx}">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-sm">${r.title}</span>
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-bold text-sm leading-snug">${r.title}</span>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0 ${t.pill}">${t.label}</span>
           </div>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${blurb}</p>
@@ -657,14 +657,20 @@
       const sumImp = r.impacts.reduce((a, b) => a + b, 0);
       const score = sumImp * lik;
       const t = tierInfo(score);
+      const directAnswer = cadence === "monthly" ? r.shortMonthly : r.shortQuarterly;
 
       $("briefingPane").innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div class="text-xs text-[var(--muted-foreground)]">${r.type}</div>
-            <h3 class="text-base font-bold mt-0.5">${r.title}</h3>
+            <h3 class="text-base sm:text-lg font-bold mt-0.5">${r.title}</h3>
           </div>
           <span class="px-3 py-1 rounded-full text-xs font-bold ${t.pill}">${t.label} Risk</span>
+        </div>
+
+        <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs ${t.accent}">
+          <div class="font-bold text-[var(--muted-foreground)] uppercase tracking-wider mb-0.5">Short Answer</div>
+          <div class="text-sm font-semibold">${directAnswer}</div>
         </div>
 
         <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
@@ -673,11 +679,11 @@
 
         <div class="space-y-3 text-xs">
           <div>
-            <div class="font-bold mb-1">What we noticed <span class="font-normal text-[var(--muted-foreground)]">(observation for human review)</span></div>
+            <div class="font-bold mb-1">What may be driving this <span class="font-normal text-[var(--muted-foreground)]">(hypothesis for human review)</span></div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">${r.why}</p>
           </div>
           <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-            <div class="font-bold text-[var(--primary)]">Recommended Next Steps</div>
+            <div class="font-bold text-[var(--primary)]">What to Decide Next</div>
             <p class="font-medium">${t.action}</p>
             <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
               ${r.actions.map(a => `<li>${a}</li>`).join("")}
