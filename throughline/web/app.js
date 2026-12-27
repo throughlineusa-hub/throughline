@@ -218,6 +218,15 @@ async function signOut() {
 // ---- the signed-in workspace ---------------------------------------------------
 function tabsFor(me) {
   const tabs = [];
+  if (me.can_view_engagements) {
+    tabs.push(
+      ["overview", "Overview"],
+      ["operations", "Operations"],
+      ["risk", "Risk & Compliance"],
+      ["recommendations", "Recommendations"],
+      ["progress", "Progress"],
+    );
+  }
   if (state.scopes.some(s => s.maintenance)) tabs.push(["maintenance", "Maintenance"]);
   if (state.scopes.some(s => s.monthly)) tabs.push(["property", "Property measures"]);
   if (me.can_view_alerts) tabs.push(["alerts", "Alerts"]);
@@ -237,8 +246,16 @@ function tabsFor(me) {
 async function startApp() {
   const me = state.me;
   const role = me.organization.operator ? "operator" : me.role;
+  const textBtn = h("button", { type: "button", class: "adv-text-btn", "aria-pressed": String(document.documentElement.classList.contains("large-text")),
+    title: "Switch between standard and larger text",
+    onclick: () => {
+      const on = document.documentElement.classList.toggle("large-text");
+      textBtn.setAttribute("aria-pressed", String(on));
+      textBtn.textContent = on ? "A−" : "A+";
+    } }, document.documentElement.classList.contains("large-text") ? "A−" : "A+");
   put(document.getElementById("who"),
     h("span", {}, `${me.name} · ${me.organization.name}`), h("span", { class: `badge ${role}` }, me.role),
+    textBtn,
     h("button", { type: "button", onclick: signOut }, "Sign out"));
   document.getElementById("who").hidden = false;
   if (me.must_change) return showPasswordChange();
@@ -251,6 +268,7 @@ async function startApp() {
   state.scopes = scopes.scopes;
   state.cutoffs = cutoffs.history;
   if (state.asOf && !state.cutoffs.includes(state.asOf)) state.asOf = "";
+  if (!state.tab && me.can_view_engagements && me.starting_tab) state.tab = me.starting_tab;
   render();
 }
 
@@ -275,9 +293,9 @@ function render() {
     h("h2", {}, "No properties assigned yet"),
     h("p", { class: "muted" }, "Ask your organization's admin to assign properties to you. " +
       "Users in an organization without loaded data see nothing from other organizations, even with the same property code.")) : null;
-  put(main, 
+  put(main,
     h("div", { class: "eyebrow" }, me.organization.operator ? "ThroughLine operations" : me.organization.name),
-    h("h1", {}, me.can_view_engagements ? (me.role === "admin" ? "Client engagements" : me.role === "analyst" ? "Engagement review" : "Your engagements") : me.role === "analyst" ? "Report review" : me.role === "admin" ? (me.organization.operator ? "Platform health" : "Organization overview") : "Your properties"),
+    h("h1", {}, me.can_view_engagements ? me.organization.name : me.role === "analyst" ? "Report review" : me.role === "admin" ? (me.organization.operator ? "Platform health" : "Organization overview") : "Your properties"),
     h("p", { class: "muted" }, me.scopes.length
       ? `You can see ${me.scopes.length} fictional ${me.scopes.length === 1 ? "property" : "properties"}: ${me.scopes.join(", ")}.`
       : (me.organization.operator ? "Operator accounts see platform checks, not client properties." : "")),
@@ -295,9 +313,16 @@ function refreshTab() {
   const panel = h("div", { id: "panel", role: "tabpanel", "aria-labelledby": `tab-${state.tab}` });
   previous.replaceWith(panel);
   put(panel, h("p", { class: "loading" }, "Loading…"));
-  const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, reports: reportsView, engagements: engagementsView, packages: packagesView, methods: methodsView, incidents: incidentsView, runs: runsView, automation: automationView,
-                  team: teamView, issues: issuesView,
-                  orgs: orgsView, account: accountView };
+  const views = {
+    overview: p => advisorTabView(p, "overview"),
+    operations: p => advisorTabView(p, "operations"),
+    risk: p => advisorTabView(p, "risk"),
+    recommendations: p => advisorTabView(p, "recommendations"),
+    progress: p => advisorTabView(p, "progress"),
+    maintenance: maintenanceView, property: propertyView, alerts: alertsView, reports: reportsView, engagements: engagementsView, packages: packagesView, methods: methodsView, incidents: incidentsView, runs: runsView, automation: automationView,
+    team: teamView, issues: issuesView,
+    orgs: orgsView, account: accountView,
+  };
   Promise.resolve()
     .then(() => (views[state.tab] || (() => put(panel, )))(panel))
     .then(() => { if (panel.isConnected) saveHash(); })

@@ -150,7 +150,9 @@ def public_checks(client):
         _expect(status == 200, f"app.css returned {status}")
         status, second, _ = client.call("/static/engage.js")
         _expect(status == 200, f"engage.js returned {status}")
-        problems = table_layout_problems(css.decode(), (script + second).decode())
+        status, third, _ = client.call("/static/advisor.js")
+        _expect(status == 200, f"advisor.js returned {status}")
+        problems = table_layout_problems(css.decode(), (script + second + third).decode())
         _expect(not problems, "; ".join(problems))
         return "dashboard page, script and styles served with security headers; tables keep aligned rows and named columns"
 
@@ -159,7 +161,8 @@ def public_checks(client):
         for path in ("/api/me", "/api/snapshot", "/api/review?scope=R01", "/api/admin/reports", "/api/org/members",
                      "/api/org/automation", "/api/alerts", "/api/alerts/detail?id=1", "/api/alerts/runs",
                       "/api/alerts/rules", "/api/admin/monitoring", "/api/verify?scope=R01&view=review",
-                      "/api/engagements", "/api/engagements/detail?engagement=ENG-101", "/api/incidents", "/api/methods", "/api/packages"):
+                      "/api/engagements", "/api/engagements/detail?engagement=ENG-101", "/api/incidents", "/api/methods", "/api/packages",
+                      "/api/advisor/workspace?engagement=ENG-101", "/api/policies/controls"):
             status, _, _ = client.call(path)
             _expect(status == 401, f"{path} without sign-in returned {status}, expected 401")
         status, _, _ = client.call("/api/session", method="POST", body={"username": "x", "password": "y"}, marker=False)

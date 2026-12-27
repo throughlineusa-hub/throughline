@@ -2,6 +2,17 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-27 — Five-tab role-personalized workspace, fictional workload view, and offline prototype replacement
+
+**Owner and basis:** ThroughLine founder, approving the five-tab executive workspace design ("One organization. Different responsibilities. Shared evidence. Personalized guidance."), replacing the standalone offline prototype, lifting the December 21 workload-view hold for fictional demonstrations, and wiring the experience into the local signed-in workspace. Builds on [Tier 1 intake screening and sigma scoring](#2026-12-27--tier-1-intake-screening-and-sigma-scoring) and [engagement scope](#2026-12-21--engagement-scope-kickoff-page-tracker-and-goal-view).
+
+**Decision:**
+1. **Five primary tabs with role-based starting views:** Organize the consulting workspace around five plain-English one-page tabs — **Overview**, **Operations**, **Risk & Compliance**, **Recommendations**, and **Progress** — with no industry selector, technical dashboard labels, or AI terminology required in the client-facing UI. Store multi-role responsibilities (`CEO`, `COO`, `CCO`, `CFO`) on the server per account so a leader holding multiple responsibilities needs only one account, while actual data access remains strictly governed by organization and engagement permissions.
+2. **Fictional category workload view approved:** Lift the December 21 hold on a workload view for the local fictional workspace and offline prototype only, strictly grouped by operational work category (`Client delivery`, `Administration`, `Unplanned work`, `Business development`) and never by individual staff member.
+3. **Replace standalone prototype and wire local server:** Replace [`docs/prototypes/risk-governance-demo.html`](../docs/prototypes/risk-governance-demo.html) with the offline-safe five-tab prototype, and connect the five-tab experience to the local signed-in workspace ([`throughline/server.py`](../throughline/server.py) and `throughline/web/`) backed by verified engagement SQLite records, [`throughline/policies.py`](../throughline/policies.py), and [`throughline/risk_engine.py`](../throughline/risk_engine.py).
+
+**Limits and review:** Local and fictional only; no live client records, external hosting, Word/PDF intake, live MCP server, or active AI is authorized here. Illustrative goals and fictional demo sigma bands stay labeled fictional; live client targets and thresholds remain `Not established` until agreed with each client. Revisit after the consulting firm COO and CCO UI walkthrough.
+
 ## 2026-12-27 — Tier 1 intake screening and sigma scoring
 
 **Owner and basis:** ThroughLine founder, requesting the Python engine, automated tests and GitHub save. This authorizes the first implementation of [TL-GOV-006](../agents/governance/policies-agent.md) under the [two-tier decision](#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance).

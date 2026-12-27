@@ -33,7 +33,7 @@ Run the fictional consulting firm exercise first (two services clients, differin
 python3 -m throughline engagements demo
 ```
 
-Then follow the [5-minute demo walkthrough](docs/phase-4.5/demo-walkthrough.md), or open [docs/prototypes/risk-governance-demo.html](docs/prototypes/risk-governance-demo.html) (plus the separate Compliance/Foundation view at [docs/prototypes/privacy-and-policies.html](docs/prototypes/privacy-and-policies.html)) in any browser to explore the standalone fictional Risk Scorecard, Standard Deviation (`σ`), CIS Risk-Reduction ROI, and Control-Points UI prototype.
+Then follow the [5-minute demo walkthrough](docs/phase-4.5/demo-walkthrough.md) (signing in as `advisory.partner`, `advisory.consultant1`, or `advisory.reviewer` to explore the role-personalized **Overview**, **Operations**, **Risk & Compliance**, **Recommendations**, and **Progress** tabs backed by verified engagement SQLite data), or open [docs/prototypes/risk-governance-demo.html](docs/prototypes/risk-governance-demo.html) (plus the separate Compliance/Foundation view at [docs/prototypes/privacy-and-policies.html](docs/prototypes/privacy-and-policies.html)) offline in any browser.
 
 ## Explore the interactive workspace (all phases in order)
 

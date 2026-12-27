@@ -311,3 +311,145 @@ class RiskEngineAndRoiTests(unittest.TestCase):
         )
         self.assertEqual((pkt["peak_code"], pkt["peak_score"]), ("Q1", 85))
         self.assertEqual(pkt["items"][0]["stats"]["band"], "Red")
+
+
+class AdvisorWorkspaceHttpTests(unittest.TestCase):
+    """End-to-end server checks for the 5-tab advisor workspace, responsibilities, and controls routes."""
+
+    @classmethod
+    def setUpClass(cls):
+        import shutil
+        from dataclasses import replace
+        from throughline import accounts, autotest, config
+
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name) / "data"
+        cls.root.mkdir()
+        directory = json.loads(config.DEFAULT_DIRECTORY.read_text(encoding="utf-8"))
+        store = accounts.Store(cls.root / "accounts.sqlite")
+        store.seed(directory, config.DATA_FOLDERS, must_change=False)
+        engagements.demo(store, cls.root, report_dir=cls.root / "issues", log=lambda *_: None)
+        (cls.root / "accounts.sqlite").unlink()
+        settings = replace(
+            config.load(), data=cls.root, report_dir=cls.root / "issues", verify_on_start=False, autotest_minutes=0,
+        )
+        cls.server = autotest.PrivateServer(settings)
+        cls.addClassCleanup(cls.server.close)
+
+    def _client(self, name=None):
+        from throughline import autotest
+
+        c = autotest.Client(self.server.url)
+        if name is not None:
+            c.sign_in(name, self.server.logins[name])
+        return c
+
+    def test_unauthenticated_advisor_and_policy_routes_require_signin(self):
+        anon = self._client()
+        for path in ("/api/advisor/workspace?engagement=ENG-101", "/api/policies/controls"):
+            status, _, _ = anon.call(path)
+            self.assertEqual(status, 401, path)
+        status, _, _ = anon.call(
+            "/api/org/responsibilities", method="PUT", body={"user": "U-302", "responsibilities": ["coo"]},
+        )
+        self.assertEqual(status, 401)
+
+    def test_five_tab_bundle_verified_monthly_quarterly_and_shared_evidence(self):
+        partner = self._client("advisory.partner")
+        consultant = self._client("advisory.consultant1")
+        reviewer = self._client("advisory.reviewer")
+
+        _, me_partner = partner.json("/api/me")
+        self.assertEqual(me_partner["responsibilities"], ["ceo", "coo", "cco", "cfo"])
+        self.assertEqual(me_partner["starting_tab"], "overview")
+
+        status, monthly = partner.json("/api/advisor/workspace?engagement=ENG-101&cadence=monthly")
+        self.assertEqual(status, 200, monthly)
+        self.assertTrue(monthly["fictional"])
+        self.assertEqual(monthly["cadence"], "monthly")
+        for key in ("overview", "operations", "risk_compliance", "recommendations", "progress"):
+            self.assertIn(key, monthly)
+        self.assertTrue(monthly["overview"]["items"][0]["sigma"])
+        self.assertTrue(monthly["progress"]["rows"])
+        self.assertEqual(len(monthly["risk_compliance"]["charter"]["commitments"]), 11)
+
+        # Quarterly rollup uses real verified cutoffs without distorting the current verified ERM score/band.
+        status, quarterly = partner.json("/api/advisor/workspace?engagement=ENG-101&cadence=quarterly")
+        self.assertEqual(status, 200, quarterly)
+        self.assertEqual(quarterly["cadence"], "quarterly")
+        self.assertEqual(quarterly["overview"]["items"][0]["score"], monthly["overview"]["items"][0]["score"])
+        self.assertIn("2026-07-01", quarterly["overview"]["items"][0]["changed"])
+        self.assertIn("2026-10-01", quarterly["overview"]["items"][0]["changed"])
+
+        # Bad cadence or extra query parameters fail closed with 400.
+        self.assertEqual(partner.json("/api/advisor/workspace?engagement=ENG-101&cadence=weekly")[0], 400)
+        self.assertEqual(partner.json("/api/advisor/workspace?engagement=ENG-101&extra=1")[0], 400)
+
+        # COO and CCO users receive identical verified shared-finding numbers on the same engagement.
+        s1, coo_view = consultant.json("/api/advisor/workspace?engagement=ENG-101")
+        s2, cco_view = reviewer.json("/api/advisor/workspace?engagement=ENG-101")
+        self.assertEqual((s1, s2), (200, 200))
+        self.assertEqual(coo_view["overview"]["items"][0]["changed"], cco_view["overview"]["items"][0]["changed"])
+        self.assertEqual(coo_view["operations"]["shared_finding"], cco_view["risk_compliance"]["shared_finding"])
+
+    def test_server_enforced_responsibilities_and_cross_org_isolation(self):
+        partner = self._client("advisory.partner")
+        consultant = self._client("advisory.consultant1")
+        other_consultant = self._client("advisory.consultant2")
+        outsider = self._client("org1.admin")
+        operator = self._client("operator")
+
+        # Initial starting tab for COO-only consultant is operations.
+        _, before = consultant.json("/api/me")
+        self.assertEqual((before["responsibilities"], before["starting_tab"]), (["coo"], "operations"))
+
+        # Partner assigns multiple responsibilities (COO + CCO) on the same account without creating a second account.
+        status, updated = partner.json(
+            "/api/org/responsibilities", method="PUT", body={"user": "U-302", "responsibilities": ["coo", "cco"]},
+        )
+        self.assertEqual(status, 200, updated)
+        self.assertEqual(updated["responsibilities"], ["coo", "cco"])
+        _, after_multi = consultant.json("/api/me")
+        self.assertEqual((after_multi["responsibilities"], after_multi["starting_tab"]), (["coo", "cco"], "overview"))
+
+        # Setting CCO-only shifts starting_tab to risk; then restore COO-only.
+        status, _ = partner.json(
+            "/api/org/responsibilities", method="PUT", body={"user": "U-302", "responsibilities": ["cco"]},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(consultant.json("/api/me")[1]["starting_tab"], "risk")
+        status, _ = partner.json(
+            "/api/org/responsibilities", method="PUT", body={"user": "U-302", "responsibilities": ["coo"]},
+        )
+        self.assertEqual(status, 200)
+
+        # Validation and authorization refusals.
+        for bad in ({"user": "U-302", "responsibilities": ["admin"]}, {"user": "U-302", "responsibilities": []},
+                    {"user": "U-302", "responsibilities": "coo"}):
+            self.assertEqual(partner.json("/api/org/responsibilities", method="PUT", body=bad)[0], 400)
+        self.assertEqual(
+            consultant.json("/api/org/responsibilities", method="PUT", body={"user": "U-302", "responsibilities": ["ceo"]})[0],
+            403,
+        )
+        self.assertEqual(
+            outsider.json("/api/org/responsibilities", method="PUT", body={"user": "U-302", "responsibilities": ["ceo"]})[0],
+            404,
+        )
+
+        # Unassigned consultant, another org's admin, and operator cannot read ENG-101 advisor workspace.
+        for who in (other_consultant, outsider, operator):
+            status, body = who.json("/api/advisor/workspace?engagement=ENG-101")
+            self.assertIn(status, (403, 404))
+            self.assertNotIn("Services Co", json.dumps(body))
+
+        # Controls endpoint gives client users their charter and gives operators catalog-only (zero client data).
+        st_client, ctl_client = partner.json("/api/policies/controls")
+        self.assertEqual((st_client, ctl_client["count"]), (200, 11))
+        self.assertIn("charter", ctl_client)
+        self.assertEqual(len(ctl_client["charter"]["commitments"]), 11)
+
+        st_op, ctl_op = operator.json("/api/policies/controls")
+        self.assertEqual((st_op, ctl_op["count"]), (200, 11))
+        self.assertNotIn("charter", ctl_op)
+        self.assertEqual(partner.json("/api/policies/controls?extra=1")[0], 400)

@@ -230,7 +230,7 @@ class TableLayoutTests(unittest.TestCase):
 
     def test_current_page_passes(self):
         web = Path(autotest.ROOT) / "throughline" / "web"
-        for script in ("app.js", "engage.js"):
+        for script in ("app.js", "engage.js", "advisor.js"):
             self.assertEqual(autotest.table_layout_problems((web / "app.css").read_text(), (web / script).read_text()), [], script)
 
     def test_every_view_saved_in_the_address_is_restored(self):
@@ -244,11 +244,14 @@ class TableLayoutTests(unittest.TestCase):
             self.assertTrue(f'["{key}", ' in restored or f'p.get("{key}")' in restored, key)
 
     def test_the_two_page_scripts_share_no_top_level_name(self):
-        # Both load into one page, so a repeated name stops the whole workspace from starting.
+        # All workspace scripts load into one page, so a repeated name stops the whole workspace from starting.
         web = Path(server.__file__).parent / "web"
-        names = [set(re.findall(r"^(?:async )?(?:function|const|let) (\w+)", (web / f).read_text(), re.M)) for f in ("app.js", "engage.js")]
+        files = ("app.js", "engage.js", "advisor.js")
+        names = [set(re.findall(r"^(?:async )?(?:function|const|let) (\w+)", (web / f).read_text(), re.M)) for f in files]
         self.assertTrue(all(names))
-        self.assertEqual(names[0] & names[1], set())
+        for i in range(len(names)):
+            for j in range(i + 1, len(names)):
+                self.assertEqual(names[i] & names[j], set(), f"{files[i]} vs {files[j]}")
 
     def test_broken_layouts_are_reported(self):
         problems = autotest.table_layout_problems(

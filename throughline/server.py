@@ -23,13 +23,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlsplit
 
-from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline
+from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline, policies, risk_engine
 from . import assessments, briefing, corrections, engagements, methods, outcomes, packages, recommendations, scope, services
 from . import intake, orchestrator, report, reports, results, sample, verification
 
 
 WEB = Path(__file__).with_name("web")
-STATIC = {"app.js", "engage.js", "app.css"}
+STATIC = {"app.js", "engage.js", "advisor.js", "app.css"}
 DB = "fictional.sqlite"
 COOKIE = "tl_session"
 URGENCIES = ("routine", "urgent")
@@ -274,7 +274,9 @@ class App:
                 scopes = access.allowed(user, data["batch"]["firm"], [s["scope"] for s in data["scopes"]])
         return {"id": user["id"], "username": user["username"], "name": user["name"], "role": user["role"],
                 "organization": {"id": org["id"], "name": org["name"], "operator": org["operator"]},
-                "scopes": scopes, "must_change": user["must_change"], "two_step": user["two_step"],
+                "scopes": scopes, "responsibilities": user.get("responsibilities", []),
+                "starting_tab": risk_engine.starting_tab_for(user.get("responsibilities", [])),
+                "must_change": user["must_change"], "two_step": user["two_step"],
                 "can_manage_members": user["role"] == "admin" and not org["operator"],
                 "can_run_automation": bool(scopes) and self._automation_admin(user),
                 "can_view_alerts": bool(scopes) and not org["operator"],
@@ -1251,7 +1253,43 @@ class App:
         return [s["scope"] for s in data["scopes"]]
 
     def _public_member(self, user):
-        return {k: user[k] for k in ("id", "username", "name", "role", "scopes", "two_step", "disabled", "must_change")}
+        return {k: user[k] for k in ("id", "username", "name", "role", "scopes", "responsibilities", "two_step", "disabled", "must_change")}
+
+    def advisor_workspace(self, ctx):
+        """Server-verified 5-tab advisor bundle for one authorized engagement."""
+        extra = set(ctx.query) - {"engagement", "cadence"}
+        if extra:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "only engagement and cadence parameters are supported")
+        cadence = _choice(ctx.query, "cadence", ("monthly", "quarterly"), "monthly")
+        user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
+        try:
+            bundle = risk_engine.workspace_bundle(
+                folder, eng, user["organization"]["name"], user.get("responsibilities", []), cadence=cadence,
+            )
+        except (services.LedgerError, engagements.EngagementError, ValueError) as exc:
+            raise RequestError(HTTPStatus.CONFLICT, str(exc)) from None
+        self.store.record_view(user["id"], user["org"], "advisor_viewed", eng["id"], {"cadence": cadence})
+        return bundle
+
+    def policies_controls(self, ctx):
+        """Read-only TL-GOV-006 refusal control points and organization charter (no client rows to operators)."""
+        user = self._ready(ctx)
+        if ctx.query:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
+        out = policies.list_control_points()
+        if not user["organization"]["operator"]:
+            out["charter"] = policies.export_control_charter(user["organization"]["name"])
+        return out
+
+    def set_responsibilities(self, ctx):
+        """Organization admin assigns executive responsibilities (ceo, coo, cco, cfo) to a member of their own org."""
+        admin = self._org_admin(ctx)
+        body = ctx.body or {}
+        if set(body) != {"user", "responsibilities"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send user and responsibilities")
+        target = self._member(admin, body.get("user"), employees_only=False)
+        updated = self.store.set_responsibilities(admin["id"], admin["org"], target["id"], body.get("responsibilities"))
+        return self._public_member(updated)
 
     def members(self, ctx):
         admin = self._org_admin(ctx)
@@ -1444,10 +1482,13 @@ class App:
         ("POST", "/api/engagements/scope/answer"): "scope_answer",
         ("POST", "/api/engagements/scope/match"): "scope_match",
         ("POST", "/api/engagements/scope/hours"): "scope_hours",
+        ("GET", "/api/advisor/workspace"): "advisor_workspace",
+        ("GET", "/api/policies/controls"): "policies_controls",
         ("GET", "/api/packages"): "package_overview",
         ("GET", "/api/methods"): "method_library",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",
+        ("PUT", "/api/org/responsibilities"): "set_responsibilities",
         ("POST", "/api/org/members"): "add_member",
         ("POST", "/api/org/members/reset"): "reset_member",
         ("POST", "/api/org/members/disable"): "disable_member",

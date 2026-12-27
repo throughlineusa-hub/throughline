@@ -131,7 +131,8 @@
           "username": "advisory.partner",
           "name": "Managing partner (fictional)",
           "role": "admin",
-          "scopes": []
+          "scopes": [],
+          "responsibilities": ["ceo", "coo", "cco", "cfo"]
         },
         {
           "id": "U-302",
@@ -139,6 +140,7 @@
           "name": "Engagement consultant A (fictional)",
           "role": "consultant",
           "scopes": [],
+          "responsibilities": ["coo"],
           "engagements": [
             "ENG-101"
           ]
@@ -149,6 +151,7 @@
           "name": "Engagement consultant B (fictional)",
           "role": "consultant",
           "scopes": [],
+          "responsibilities": ["coo"],
           "engagements": [
             "ENG-201"
           ]
@@ -158,7 +161,8 @@
           "username": "advisory.reviewer",
           "name": "Independent reviewer (fictional)",
           "role": "analyst",
-          "scopes": []
+          "scopes": [],
+          "responsibilities": ["cco", "cfo"]
         }
       ]
     }
