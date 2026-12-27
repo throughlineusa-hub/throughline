@@ -6,7 +6,7 @@ Active outreach focuses on micro and small management consulting and professiona
 
 **Current priority:** [Customer validation](business/validation-plan.md). Interview firms about a recent decision or risk/governance problem before showing fictional examples. Measure delivery effort before quoting.
 
-Start with the [Blind Spot Review consulting demo](docs/phase-4.5/demo-walkthrough.md) or open the standalone [interactive fictional Risk & Consulting UI prototype](docs/prototypes/risk-governance-demo.html). Use [policies-agent.md](agents/governance/policies-agent.md) (`TL-GOV-006`), [agent-rule.md](agent-rule.md), [business-development-rule.md](business-development-rule.md), [sales playbook](business/playbook.md), and the [private scope and measurement kit](business/engagement-kit.md). The [discussion record](business/go-to-market-discussion.md) shows how commercial choices were reached and what remains open. The property-management offer is retired; its fictional exercise remains available strictly as an offline regression fixture.
+Start with the [Blind Spot Review consulting demo](docs/phase-4.5/demo-walkthrough.md) or open the standalone [Ask ThroughLine fictional UI prototype](docs/prototypes/ask-throughline.html). Use [policies-agent.md](agents/governance/policies-agent.md) (`TL-GOV-006`), [agent-rule.md](agent-rule.md), [business-development-rule.md](business-development-rule.md), [sales playbook](business/playbook.md), and the [private scope and measurement kit](business/engagement-kit.md). The [discussion record](business/go-to-market-discussion.md) shows how commercial choices were reached and what remains open. The property-management offer is retired; its fictional exercise remains available strictly as an offline regression fixture.
 
 **[Architecture overview](architecture/00-system-overview.md) · [Policies & control points](agents/governance/policies-agent.md) · [All features and workflow](business/mvp-skeleton.md) · [KPI catalog](business/kpi-register.md) · [Running on different machines](docs/running-on-different-machines.md) · [ISM verification standard](verify.md)**
 
@@ -35,7 +35,7 @@ Run the fictional consulting firm exercise first (two services clients, differin
 python3 -m throughline engagements demo
 ```
 
-Then follow the [5-minute demo walkthrough](docs/phase-4.5/demo-walkthrough.md), or open [docs/prototypes/risk-governance-demo.html](docs/prototypes/risk-governance-demo.html) (plus the separate Compliance/Foundation view at [docs/prototypes/privacy-and-policies.html](docs/prototypes/privacy-and-policies.html)) in any browser to explore the standalone fictional Risk Scorecard, Standard Deviation (`σ`), CIS Risk-Reduction ROI, and Control-Points UI prototype.
+Then follow the [5-minute demo walkthrough](docs/phase-4.5/demo-walkthrough.md), or open [docs/prototypes/ask-throughline.html](docs/prototypes/ask-throughline.html) (with the [COO and CCO walkthrough](docs/prototypes/ask-throughline-guide.md)) in any browser to explore the standalone fictional Ask ThroughLine UI prototype.
 
 ## Explore the interactive workspace (all phases in order)
 
