@@ -583,7 +583,7 @@
 
     <!-- Quiet Foundation Footer Strip -->
     <footer class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pb-3">
-      <span>Built on ThroughLine's deterministic foundation (<a href="privacy-and-policies.html" class="underline text-[var(--primary)] font-semibold">Privacy &amp; Policies Foundation · TL-GOV-006</a>) · Fictional demo only.</span>
+      <span>Built on ThroughLine's deterministic foundation (<a id="linkPolicies" href="./privacy-and-policies.html" class="underline text-[var(--primary)] font-semibold">Privacy &amp; Policies Foundation · TL-GOV-006</a>) · Fictional demo only.</span>
       <span>Richard Casimir &amp; Lloyd Walter · throughlineusa@gmail.com</span>
     </footer>
   </div>
@@ -1233,6 +1233,18 @@
     updateRoi();
     renderSdTester();
     renderScope();
+
+    // Safe navigation for Privacy & Policies cross-link (works on file:// & http(s)://; clear message in sandboxed single-file preview)
+    const linkPolicies = document.getElementById("linkPolicies");
+    if (linkPolicies) {
+      linkPolicies.addEventListener("click", e => {
+        const proto = window.location.protocol;
+        if (proto !== "file:" && proto !== "http:" && proto !== "https:") {
+          e.preventDefault();
+          alert("This preview pane isolates single files. Open privacy-and-policies.html (or the throughline_policies_foundation artifact in chat) to view the separate Privacy & Policies Foundation page.");
+        }
+      });
+    }
   </script>
 </body>
 </html>

@@ -317,7 +317,7 @@
         <h1 class="text-lg sm:text-xl font-bold tracking-tight">Privacy, Policies &amp; Control-Points Foundation</h1>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <a href="risk-governance-demo.html" class="text-sm font-bold text-[var(--primary)] underline px-2 py-1">← Back to One-Page Workspace</a>
+        <a id="backToWorkspace" href="./risk-governance-demo.html" class="px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-sm font-bold text-[var(--primary)] cursor-pointer" style="text-decoration:none;">← Back to One-Page Workspace</a>
         <button id="btnTextSize" type="button" class="seg-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-sm font-bold cursor-pointer" aria-pressed="false">
           A+ Larger Text
         </button>
@@ -325,6 +325,7 @@
     </header>
 
     <main id="main-content" class="space-y-4">
+      <div id="previewBackNotice" class="hidden p-3 rounded-lg border border-[var(--primary)] bg-[var(--card)] text-sm" role="status"></div>
       <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
         These controls run underneath every ThroughLine engagement as a hard-coded foundation — kept separate from the daily workspace so Compliance and IT teams can review them directly.
       </p>
@@ -433,6 +434,25 @@
     });
 
     showSim("clean");
+
+    // Reliable Back navigation: direct link on file:// or http(s)://; history.back() or helpful notice in isolated preview panes
+    const backBtn = document.getElementById("backToWorkspace");
+    if (backBtn) {
+      backBtn.addEventListener("click", e => {
+        const proto = window.location.protocol;
+        if (proto === "file:" || proto === "http:" || proto === "https:") {
+          return; // Standard browser navigation to ./risk-governance-demo.html
+        }
+        e.preventDefault();
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          const notice = document.getElementById("previewBackNotice");
+          notice.classList.remove("hidden");
+          notice.innerHTML = '<strong>Standalone Preview Pane:</strong> This viewer opens one file at a time, so relative links between files are disabled here. To return to the main workspace, click <code>throughline_demo</code> (or <code>risk-governance-demo.html</code>) in chat, or open <code>docs/prototypes/risk-governance-demo.html</code> in your browser.';
+        }
+      });
+    }
   </script>
 </body>
 </html>
