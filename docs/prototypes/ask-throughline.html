@@ -2288,7 +2288,9 @@ const $ = id => document.getElementById(id),
   }],
   studio = "Client delivery",
   tabs = ["Overview", "Operations", "Risk & Compliance", "Recommendations", "Progress", "Users & Access"];
+const tabIcons = ["grid", "bars", "shield", "bulb", "trend", "users"];
 const paths = {
+  users: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   bars: "M4 19V9h3v10zM11 19V4h3v15zM18 19v-7h3v7z",
   shield: "M12 2 3.5 5.5v6q0 6 8.5 10.5 8.5-4.5 8.5-10.5v-6ZM8.5 12l2.5 2.5 5-5",
@@ -2483,7 +2485,7 @@ const action = (label, to, cls = "btn primary") => btn(to, label + ic("right"), 
 const scopes = ["Client delivery", "Operations", "Risk & Compliance", "Recommendations", "Progress"];
 
 function options() {
-  return `<div class="titlebar row between"><h1 id="heading">${tabs[state.tab]}</h1><div class="toolbar"><span class="date row">${ic("calendar")}${period()}</span><div class="seg" role="group" aria-label="Reporting period">${["Monthly","Quarterly"].map((t,i)=>btn("period:"+i,t,"",`aria-pressed="${i===state.q}"`)).join("")}</div></div></div>`
+  return `<div class="titlebar row between"><h1 id="heading" class="row" style="gap:10px">${ic(tabIcons[state.tab])}${tabs[state.tab]}</h1><div class="toolbar"><span class="date row">${ic("calendar")}${period()}</span><div class="seg" role="group" aria-label="Reporting period">${["Monthly","Quarterly"].map((t,i)=>btn("period:"+i,t,"",`aria-pressed="${i===state.q}"`)).join("")}</div></div></div>`
 }
 
 function riskList(tall = false) {
@@ -2879,7 +2881,7 @@ function boardTools() {
 
 function render() {
   const tab = state.tab;
-  $("nav").innerHTML = tabs.map((t, i) => btn("go:" + i, ic(["grid", "bars", "shield", "bulb", "trend", "shield"][i]) + t,
+  $("nav").innerHTML = tabs.map((t, i) => btn("go:" + i, ic(tabIcons[i]) + t,
     "", tab === i ? `aria-current="page"` : "")).join("");
   $$("#roles button").forEach((b, i) => b.setAttribute("aria-pressed", i === state.role));
   const context = tab === 2 ? boardTools() : tab === 1 || tab === 3 ? reviewFit() : "";
