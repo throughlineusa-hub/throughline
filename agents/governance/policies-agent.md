@@ -1,16 +1,16 @@
 # ThroughLine | Policies and risk control-points agent
 
-**Version:** 1.1 · **Revision date:** December 27, 2026 · **Status:** Operational for [fictional Tier 1 intake screening and sigma scoring](../../business/decision-log.md#2026-12-27--tier-1-intake-screening-and-sigma-scoring) only. The wider lifecycle below is the [governance design](../../business/decision-log.md#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance), not a claim of production enforcement.
+**Version:** 1.2 · **Revision date:** December 27, 2026 · **Status:** Operational for [fictional Tier 1 intake screening, lifecycle policy gates, URL allowlist hygiene, sigma/ERM/ROI scoring, and read-only CLI](../../business/decision-log.md#2026-12-27--tier-1-intake-screening-and-sigma-scoring) only. Live HTTP routes, MCP exposure, outbound regulatory fetching, and Tier 2 runtime agents remain the [governance design](../../business/decision-log.md#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance), not a claim of production enforcement.
 
 ## Identity
 
 - Agent ID: TL-GOV-006
 - Capability ID: TL-GOV-006
-- Version: 1.1.0 · interface 1
+- Version: 1.2.0 · interface 1
 - Originating phase: Phase 5 / Governance Foundation
 - Responsible role: ThroughLine Governance & Risk Lead (Founder / Compliance Reviewer)
 - Status: Operational (Tier 1 subset)
-- Implementation reference: [policies.py](../../throughline/policies.py), called by [intake](../../throughline/intake.py) and [services](../../throughline/services.py)
+- Implementation reference: [policies.py](../../throughline/policies.py) and [risk_engine.py](../../throughline/risk_engine.py), called by [intake](../../throughline/intake.py), [services](../../throughline/services.py), and `CLI policies`
 - Last verified: See the December 27 change record and local auto-test report for the tested revision.
 - Business authority: Founder direction (December 26, 2026 — AI-native two-tier architecture, industry-agnostic risk modeling, lifecycle governance, and explicit control points), informed by discovery feedback from a consulting firm Chief Compliance Officer; [hybrid model](../../business/decision-log.md#2026-12-20--hybrid-model); [Phase 3.5 decision](../../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture)
 
