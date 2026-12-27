@@ -246,6 +246,7 @@ function tabsFor(me) {
 async function startApp() {
   const me = state.me;
   const role = me.organization.operator ? "operator" : me.role;
+  const initials = (me.name || me.username || "TL").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "TL";
   const textBtn = h("button", { type: "button", class: "adv-text-btn", "aria-pressed": String(document.documentElement.classList.contains("large-text")),
     title: "Switch between standard and larger text",
     onclick: () => {
@@ -254,9 +255,12 @@ async function startApp() {
       textBtn.textContent = on ? "A−" : "A+";
     } }, document.documentElement.classList.contains("large-text") ? "A−" : "A+");
   put(document.getElementById("who"),
-    h("span", {}, `${me.name} · ${me.organization.name}`), h("span", { class: `badge ${role}` }, me.role),
     textBtn,
-    h("button", { type: "button", onclick: signOut }, "Sign out"));
+    h("span", { class: "who-divider", "aria-hidden": "true" }),
+    h("span", { class: "who-avatar", "aria-hidden": "true" }, initials),
+    h("span", { class: "who-meta" }, h("b", {}, me.name), h("small", {}, me.organization.name)),
+    h("span", { class: `badge ${role}` }, me.role),
+    h("button", { type: "button", class: "who-signout", onclick: signOut }, "Sign out"));
   document.getElementById("who").hidden = false;
   if (me.must_change) return showPasswordChange();
   const [scopes, cutoffs] = await Promise.all([api("/api/scopes"), api("/api/cutoffs").catch(err => {
@@ -281,26 +285,79 @@ function render() {
       h("option", { value: "" }, "Fixed demo · Oct 5, 2026"),
       state.cutoffs.map(d => h("option", { value: d, selected: d === state.asOf }, `Delivery before ${d}`)))) : null;
   const activate = id => { state.tab = id; render(); document.getElementById(`tab-${id}`)?.focus(); };
-  const tabBar = h("div", { class: "tabs", role: "tablist", "aria-label": "Workspace" }, tabs.map(([id, label], i) =>
-    h("button", { class: "tab", role: "tab", type: "button", id: `tab-${id}`, "aria-controls": "panel",
+  const tabIcon = id => {
+    const paths = {
+      overview: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+      operations: "M4 19V5M4 19h16M8 15v-4M13 15V8M18 15v-2",
+      risk: "M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3zM9.5 12l1.8 1.8 3.5-3.8",
+      recommendations: "M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0012 3z",
+      progress: "M3 17l6-6 4 4 8-8M15 7h6v6",
+      engagements: "M3 7h18v12H3zM8 7V5a2 2 0 012-2h4a2 2 0 012 2v2",
+      packages: "M12 3l9 4.5-9 4.5-9-4.5L12 3zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5",
+      methods: "M4 5h16M4 12h16M4 19h10",
+      incidents: "M12 3L2 20h20L12 3zM12 9v4M12 17h.01",
+      reports: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M8 13h8M8 17h5",
+      alerts: "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0",
+      team: "M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8z",
+      account: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 20a8 8 0 0116 0",
+    };
+    return svg("svg", { width: 17, height: 17, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+      "stroke-width": "1.9", "stroke-linecap": "round", "stroke-linejoin": "round", class: "tab-ic", "aria-hidden": "true" },
+      svg("path", { d: paths[id] || "M4 6h16M4 12h16M4 18h16" }));
+  };
+  const advisorIds = new Set(["overview", "operations", "risk", "recommendations", "progress"]);
+  let splitInserted = false;
+  const tabNodes = [];
+  tabs.forEach(([id, label], i) => {
+    if (me.can_view_engagements && !advisorIds.has(id) && !splitInserted) {
+      splitInserted = true;
+      tabNodes.push(h("div", { class: "nova-nav-sep", role: "presentation" }, "Workspace tools"));
+    }
+    tabNodes.push(h("button", { class: "tab", role: "tab", type: "button", id: `tab-${id}`, "aria-controls": "panel",
       tabindex: id === state.tab ? 0 : -1, "aria-selected": String(id === state.tab),
       onkeydown: e => {
-        const target = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length,
+        const target = { ArrowRight: (i + 1) % tabs.length, ArrowDown: (i + 1) % tabs.length,
+          ArrowLeft: (i + tabs.length - 1) % tabs.length, ArrowUp: (i + tabs.length - 1) % tabs.length,
           Home: 0, End: tabs.length - 1 }[e.key];
         if (target !== undefined) { e.preventDefault(); activate(tabs[target][0]); }
-      }, onclick: () => activate(id) }, label)));
-  const empty = !me.scopes.length && !me.organization.operator && !me.can_view_engagements ? h("div", { class: "card", style: null },
+      }, onclick: () => activate(id) }, tabIcon(id), h("span", {}, label)));
+  });
+  const tabBar = h("div", { class: "tabs nova-nav", role: "tablist", "aria-label": "Workspace" }, tabNodes);
+  const ctaTarget = tabs.find(([id]) => id === "recommendations") || tabs.find(([id]) => id === "reports") || tabs.find(([id]) => id === "alerts");
+  const respList = (me.responsibilities || []).map(r => r.toUpperCase());
+  const sidebar = tabs.length ? h("aside", { class: "nova-sidebar", "aria-label": "Workspace sections" },
+    h("div", { class: "nova-nav-head" }, me.can_view_engagements ? "Advisor workspace" : "Navigation"),
+    tabBar,
+    h("div", { class: "nova-sidebar-foot" },
+      ctaTarget ? h("button", { type: "button", class: "primary nova-side-cta", onclick: () => activate(ctaTarget[0]) },
+        ctaTarget[0] === "recommendations" ? "Review Recommendations" : `Open ${ctaTarget[1]}`) : null,
+      respList.length ? h("div", { class: "nova-side-meta" }, `Responsibilities: ${respList.join(" · ")}`) : null)) : null;
+  const pageNames = {
+    overview: "Business Overview", operations: "Operations", risk: "Risk & Compliance",
+    recommendations: "Recommendations", progress: "Progress",
+  };
+  const pageHeading = pageNames[state.tab]
+    || (me.can_view_engagements ? me.organization.name : me.role === "analyst" ? "Report review" : me.role === "admin" ? (me.organization.operator ? "Platform health" : "Organization overview") : "Your properties");
+  const empty = !me.scopes.length && !me.organization.operator && !me.can_view_engagements ? h("div", { class: "card" },
     h("h2", {}, "No properties assigned yet"),
     h("p", { class: "muted" }, "Ask your organization's admin to assign properties to you. " +
       "Users in an organization without loaded data see nothing from other organizations, even with the same property code.")) : null;
-  put(main,
-    h("div", { class: "eyebrow" }, me.organization.operator ? "ThroughLine operations" : me.organization.name),
-    h("h1", {}, me.can_view_engagements ? me.organization.name : me.role === "analyst" ? "Report review" : me.role === "admin" ? (me.organization.operator ? "Platform health" : "Organization overview") : "Your properties"),
-    h("p", { class: "muted" }, me.scopes.length
-      ? `You can see ${me.scopes.length} fictional ${me.scopes.length === 1 ? "property" : "properties"}: ${me.scopes.join(", ")}.`
-      : (me.organization.operator ? "Operator accounts see platform checks, not client properties." : "")),
+  const contentCol = h("div", { class: "nova-content" },
+    h("div", { class: "nova-page-head" },
+      h("div", {},
+        h("div", { class: "eyebrow" }, me.organization.operator ? "ThroughLine operations" : me.organization.name),
+        h("h1", {}, pageHeading),
+        h("p", { class: "muted" }, me.scopes.length
+          ? `You can see ${me.scopes.length} fictional ${me.scopes.length === 1 ? "property" : "properties"}: ${me.scopes.join(", ")}.`
+          : (me.organization.operator ? "Operator accounts see platform checks, not client properties."
+            : "Shared verified evidence tailored to your organization's approved permissions."))),
+      h("div", { class: "nova-head-pills" },
+        h("span", { class: "pill nova-pill-live" }, "● Verified local data"),
+        h("span", { class: "pill nova-pill-neutral" }, "Fictional practice"))),
     ["maintenance", "property"].includes(state.tab) ? h("div", { class: "toolbar" }, cutoff) : null,
-    tabs.length ? tabBar : null, empty, h("div", { id: "panel" }));
+    empty,
+    h("div", { id: "panel" }));
+  put(main, h("div", { class: tabs.length ? "nova-shell" : "nova-shell single" }, sidebar, contentCol));
   refreshTab();
 }
 
