@@ -2516,7 +2516,7 @@ const action = (label, to, cls = "btn primary") => btn(to, label + ic("right"), 
 const scopes = ["Client delivery", "Operations", "Risk & Compliance", "Recommendations", "Progress"];
 
 function options() {
-  return `<div class="titlebar row between"><h1 id="heading" class="row" style="gap:10px">${ic(tabIcons[state.tab])}${tabs[state.tab]}</h1><div class="toolbar"><span class="date row">${ic("calendar")}${period()}</span><div class="seg" role="group" aria-label="Reporting period">${["Monthly","Quarterly"].map((t,i)=>btn("period:"+i,t,"",`aria-pressed="${i===state.q}"`)).join("")}</div></div></div>`
+  return `<div class="titlebar row between"><h1 id="heading">${tabs[state.tab]}</h1><div class="toolbar"><span class="date row">${ic("calendar")}${period()}</span><div class="seg" role="group" aria-label="Reporting period">${["Monthly","Quarterly"].map((t,i)=>btn("period:"+i,t,"",`aria-pressed="${i===state.q}"`)).join("")}</div></div></div>`
 }
 
 function riskList(tall = false) {
