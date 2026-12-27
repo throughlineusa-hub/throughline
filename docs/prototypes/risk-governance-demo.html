@@ -258,19 +258,24 @@
         <!-- Expandable Exact CIS Equation & Variance Tester -->
         <details class="border border-[var(--border)] rounded-lg overflow-hidden text-xs">
           <summary class="px-4 py-3 cursor-pointer flex items-center justify-between bg-[var(--background)] font-semibold">
-            <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]">▸</span> Show Exact CIS Risk-Reduction Formula &amp; Variance (σ) Tester</span>
-            <span class="text-[var(--muted-foreground)] font-normal">Optional math verification</span>
+            <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]">▸</span> Plain-English Guide to the Math &amp; Variance (σ) Tester</span>
+            <span class="text-[var(--muted-foreground)] font-normal">No statistics background needed</span>
           </summary>
           <div class="p-4 space-y-4 border-t border-[var(--border)]">
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
-              <div class="font-semibold">CIS Risk-Reduction ROI Equation</div>
-              <div class="font-mono text-[var(--muted-foreground)]">ALE = SLE × ARO &nbsp;|&nbsp; Avoided Loss = ALE × Mitigation % &nbsp;|&nbsp; ROI = ((Avoided Loss − Fix Cost) ÷ Fix Cost) × 100</div>
-              <div id="roiExactMath" class="font-mono pt-1"></div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+              <div class="font-bold">How "Is This Fix Worth It?" Works (Plain English)</div>
+              <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)] leading-relaxed">
+                <li><strong>Annual Risk (ALE):</strong> What doing nothing could cost in a typical year (<code>Cost per incident × Expected times per year</code>).</li>
+                <li><strong>Loss Avoided:</strong> The slice of that annual risk the fix is expected to stop (<code>Annual Risk × % Risk Cut</code>).</li>
+                <li><strong>Net Benefit:</strong> Expected Loss Avoided minus what the fix costs. Positive means expected savings outweigh the cost.</li>
+                <li><strong>Risk-Reduction ROI (%):</strong> Expected Net Benefit divided by Fix Cost. <code>+100%</code> means the fix is estimated to avoid double its cost; <code>0%</code> breaks even; negative means the fix costs more than the expected risk. If Fix Cost is <code>$0</code>, ROI is reported as <code>Unknown</code>.</li>
+              </ul>
+              <div id="roiExactMath" class="font-mono pt-1.5 border-t border-[var(--border)] text-[var(--foreground)]"></div>
             </div>
 
             <div class="space-y-2">
-              <div class="font-semibold">Test Standard Deviation (σ) — How ThroughLine Measures Unusual Swings</div>
-              <p class="text-[var(--muted-foreground)]">Edit any of the 6 monthly values to watch locked Tier 1 math compute the average, typical swing (σ), and how far the latest month moved.</p>
+              <div class="font-bold">Try It Yourself: How Typical Swing (Standard Deviation σ) Spots Unusual Changes</div>
+              <p class="text-[var(--muted-foreground)]">Think of <strong>Standard Deviation (σ)</strong> as your "normal wobble" from month to month. Edit any of the 6 monthly numbers below—if the latest month jumps more than <strong>2 normal wobbles (2σ)</strong> away from the average, ThroughLine flags it as unusual.</p>
               <div id="sdInputs" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
               <div id="sdSummaryLine" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium"></div>
             </div>
@@ -609,7 +614,7 @@
 
       return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto" role="img" aria-label="Trend compared to normal range">
         <rect x="${padL}" y="${topNorm}" width="${w - padL - padR}" height="${Math.max(4, botNorm - topNorm)}" rx="4" fill="#22C55E" fill-opacity="0.14" />
-        <text x="${padL + 6}" y="${topNorm + 14}" font-size="12" fill="#16A34A" font-weight="600">Normal range (±1σ)</text>
+        <text x="${padL + 6}" y="${topNorm + 14}" font-size="12" fill="#16A34A" font-weight="600">Normal range (typical ups &amp; downs)</text>
         <polyline fill="none" stroke="#2563EB" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
         ${values.map((v, i) => {
           const z = st.sd === 0 ? 0 : Math.abs((v - st.mean) / st.sd);
@@ -658,6 +663,12 @@
       const score = sumImp * lik;
       const t = tierInfo(score);
       const directAnswer = cadence === "monthly" ? r.shortMonthly : r.shortQuarterly;
+      const zAbs = Math.abs(st.z);
+      const zPlain = zAbs >= 2
+        ? "Rare spike (far outside normal swings)"
+        : zAbs >= 1
+        ? "Noticeable drift (outside typical range)"
+        : "Within normal monthly ups & downs";
 
       $("briefingPane").innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-2">
@@ -693,32 +704,45 @@
 
         <details class="border border-[var(--border)] rounded-lg overflow-hidden text-xs">
           <summary class="px-4 py-2.5 cursor-pointer flex items-center justify-between bg-[var(--background)] font-semibold">
-            <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]">▸</span> Show the Numbers, Variance (σ) &amp; Regulatory Source</span>
+            <span class="flex items-center gap-2"><span class="chev text-[var(--primary)]">▸</span> Show the Numbers, Plain-English Guide &amp; Regulatory Source</span>
             <span class="font-mono text-[var(--muted-foreground)]">Score ${score}/100</span>
           </summary>
-          <div class="p-4 space-y-3 border-t border-[var(--border)]">
+          <div class="p-4 space-y-3.5 border-t border-[var(--border)]">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-              <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
-                <div class="text-[var(--muted-foreground)]">Latest</div>
-                <div class="font-mono font-bold">${st.latest}${r.unit}</div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Latest Month</div>
+                <div class="font-mono font-bold text-sm mt-0.5">${st.latest}${r.unit}</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Most recent reading</div>
               </div>
-              <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
-                <div class="text-[var(--muted-foreground)]">Average (μ)</div>
-                <div class="font-mono font-bold">${st.mean.toFixed(1)}${r.unit}</div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">6-Mo Average (μ)</div>
+                <div class="font-mono font-bold text-sm mt-0.5">${st.mean.toFixed(1)}${r.unit}</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Your usual baseline</div>
               </div>
-              <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
-                <div class="text-[var(--muted-foreground)]">Std Dev (σ)</div>
-                <div class="font-mono font-bold">±${st.sd.toFixed(2)}</div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Typical Swing (σ)</div>
+                <div class="font-mono font-bold text-sm mt-0.5">±${st.sd.toFixed(2)}</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Normal ups &amp; downs</div>
               </div>
-              <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
-                <div class="text-[var(--muted-foreground)]">Distance (z)</div>
-                <div class="font-mono font-bold">${st.z >= 0 ? "+" : ""}${st.z.toFixed(2)}σ</div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">How Unusual (z)</div>
+                <div class="font-mono font-bold text-sm mt-0.5">${st.z >= 0 ? "+" : ""}${st.z.toFixed(2)}σ</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">${zPlain}</div>
               </div>
             </div>
-            <div class="text-[var(--muted-foreground)]">
-              <strong>Score Breakdown:</strong> Impact Sum (${r.impacts.join(" + ")} = ${sumImp}) × Likelihood (${lik}) = <strong>${score} / 100</strong> · Sample Variance σ² = ${st.variance.toFixed(2)} · Calculated by locked Tier 1 code.
+
+            <!-- Plain-English Stats Guide for Non-Technical Readers -->
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+              <div class="font-bold">What These Numbers Mean (Plain English)</div>
+              <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)] leading-relaxed">
+                <li><strong>Typical Swing / Standard Deviation (σ):</strong> Shows how much this number normally bounces up and down from month to month. A small σ means steady and predictable; a larger σ means choppier swings.</li>
+                <li><strong>How Unusual / Z-Score (z):</strong> Measures how many "typical swings" the latest month is away from your average. Under <strong>1σ</strong> is normal; <strong>1σ to 2σ</strong> means it is drifting; above <strong>2σ</strong> is unusually far from normal and deserves a closer look.</li>
+                <li><strong>Variance (σ² = ${st.variance.toFixed(2)}):</strong> The step used to calculate Typical Swing (σ) — it captures overall volatility across the 6 months.</li>
+                <li><strong>Risk Score (${score} / 100):</strong> Combines how serious a hit would be across 4 areas (Financial ${r.impacts[0]} + Reputation ${r.impacts[1]} + Operations ${r.impacts[2]} + Compliance ${r.impacts[3]} = <strong>${sumImp}</strong>) multiplied by how likely it is (<strong>${lik}</strong> out of 5). Calculated by locked Tier 1 code so AI can never alter it.</li>
+              </ul>
             </div>
-            <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
               <div class="font-semibold">Public Reference Source</div>
               <div class="text-[var(--muted-foreground)]">${r.reg}</div>
               <div class="text-[var(--success)] mt-0.5">0 bytes of private client data sent · Reference only, not legal or investment advice.</div>
