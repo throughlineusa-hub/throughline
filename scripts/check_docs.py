@@ -311,10 +311,15 @@ def check_system_integrity(docs, files, errors):
         if templates != publications:
             errors.append("scripts/pdf/main.swift: check publication names, sources, outputs and page counts")
 
-    expected_pdf_paths = {pdf for _, _, pdf, _ in publications}
+    # The one-sheeter has its own layout script instead of a Swift template.
+    one_sheeter = ("business/one-sheeter.md", "scripts/pdf/one_sheeter.py", "business/ThroughLine-One-Sheeter.pdf")
+    for path in one_sheeter:
+        if path not in files:
+            errors.append(f"One-sheeter: missing {path}")
+    expected_pdf_paths = {pdf for _, _, pdf, _ in publications} | {one_sheeter[2]}
     actual_pdf_paths = {path for path in files if path.endswith(".pdf")}
     if actual_pdf_paths != expected_pdf_paths:
-        errors.append("Publication inventory: expected seven audience guides, one sample, one health center page and one IT document")
+        errors.append("Publication inventory: expected seven audience guides, one one-sheeter, one sample, one health center page and one IT document")
 
     rules = docs[VERIFY].lower()
     if "information systems manager" not in rules or "source-of-truth register" not in rules:

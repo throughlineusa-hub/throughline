@@ -28,6 +28,8 @@ Select one or more names below, or omit names to build or check all ten PDFs.
 | `analyst` | [Analyst Guide](../../business/analyst-guide.md) | [PDF](../../business/ThroughLine-Analyst-Guide.pdf) | 2 |
 | `security` | [IT Security](../../business/it-security.md) | [PDF](../../business/ThroughLine-IT-Security.pdf) | 2 |
 
+The [one-sheeter](../../business/one-sheeter.md) is built separately: `python3 scripts/pdf/one_sheeter.py` writes [its PDF](../../business/ThroughLine-One-Sheeter.pdf) using Google Chrome, the bundled Noto Sans font ([Apache 2.0](fonts/LICENSE-Apache-2.0.txt)) and the [logo](../../business/brand/ThroughLine-logo.svg). `scripts/pdf.sh --check` does not cover it, so compare the page with the Markdown by eye.
+
 The [command](../pdf.sh) compiles the tools in a temporary directory. A build checks all selected documents before replacing any PDFs. `--check` renders in memory and exits with an error if a PDF is missing or differs. It does not write project files. A matching PDF is left in place even if its creation timestamp differs.
 
 ## Before sharing

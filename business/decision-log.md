@@ -2,6 +2,14 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-28 — Client one-sheeter
+
+**Owner and basis:** ThroughLine founder, who approved the page and asked to save it. It restates the current offer from the [client introduction](#2026-12-23--client-introduction) and [value proposition](#2026-12-22--value-proposition-and-customer-validation) in plain words.
+
+**Decision:** Add the [one-sheeter](one-sheeter.md) as a client introduction, in the colors of the [offline dashboard](../docs/prototypes/ask-throughline.html). Send one item at a time.
+
+**Limits and review:** No fee, pilot offer, audience or service change. The ring-and-line logo appears on this page only; the founder has not chosen it as the official logo, and it has not been checked for trademark conflicts.
+
 ## 2026-12-27 — Fictional readiness and board summary
 
 **Owner and basis:** ThroughLine founder. The [COO and CCO interviews](brief.md#current-discovery-interviews) at one firm suggest testing uneven project work and board oversight together. Neither demand nor impact is established.
