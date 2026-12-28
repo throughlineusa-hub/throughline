@@ -1,6 +1,8 @@
-# ThroughLine | Phase 4 management reporting and analyst review
+# ThroughLine | Phase 4 management reporting and analyst review (Operational Stage 5)
 
-**Version:** 1.0 · **Revision date:** December 21, 2026 · **Status:** Built and tested with fictional data; local prototype, not production-certified · **Authority:** [Phase 4 decision](../../business/decision-log.md#2026-12-21--phase-4-management-reporting-and-analyst-review), [agent rule](../../agent-rule.md) and [automation backtest rule](../../automation-rule.md)
+**Version:** 1.1 · **Revision date:** December 28, 2026 · **Status:** Built and tested with fictional data; local prototype, not production-certified · **Authority:** [Phase 4 decision](../../business/decision-log.md#2026-12-21--phase-4-management-reporting-and-analyst-review), [Operational Stage 0-7 decision](../../business/decision-log.md#2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy), [agent rule](../../agent-rule.md), and [automation backtest rule](../../automation-rule.md)
+
+**Operational role ([Stages 0–7](../../agents/agent-lifecycle.md#operational-lifecycle-stages-07-how-throughline-runs-and-learns-from-itself)):** Build Phase 4 sits at **Stage 5 — Briefing Assembly, Human Review & Controlled Release**, immediately after Stage 4 verification/synthesis and immediately before Stage 6 Decisions, Outcomes & Continuous Learning. Why this stage sits here: management reports arrange already-verified findings without computing new numbers, enforce two-person analyst approval before release, and lock immutable fingerprints so Stage 6 outcome checks and the Calibration Ledger (`TL-ANL-008`, proposed) always know exactly what was presented to the client.
 
 **Decision this serves:** Can ThroughLine turn verified results and monitoring evidence into a management report that a manager can read in minutes, an analyst can check line by line, and nobody can change silently after approval?
 
@@ -89,7 +91,7 @@ Use the [customer validation plan](../../business/validation-plan.md#weekly-capa
 
 ## Phase 5 plan (not started)
 
-Phase 5 would connect management decisions to Phase 4 reports. The [COO interview](../../business/brief.md#current-discovery-interviews) satisfies the interview prerequisite only. Phase 4.5 has a separate fictional engagement outcome check. Phase 5 implementation needs a separate founder decision.
+**Operational Stage 6 (Decisions, Outcomes & Continuous Learning).** Phase 5 closes ThroughLine's self-learning feedback loop by connecting management decisions, later actual outcomes, and continuous forecast calibration back to Stage 5 (Phase 4) reports and Stage 3 detection. The [COO interview](../../business/brief.md#current-discovery-interviews) satisfies the interview prerequisite only. Phase 4.5 has a separate fictional engagement outcome check. Stage 6 / Phase 5 implementation is not started and needs a separate founder decision.
 
 **Contract already tested.** A decision references an approved report by report id, version, fingerprint and finding id. The cross-phase test shows a later generation adds no version and the approved report, its fingerprint and the finding stay unchanged.
 
@@ -100,8 +102,9 @@ Phase 5 would connect management decisions to Phase 4 reports. The [COO intervie
 | 3 | As an analyst, I compare a later verified result with the preserved baseline | Uses existing verified reports; states that before-and-after cannot establish cause |
 | 4 | As an admin, I close a decision with the actual outcome | Append-only; closing does not claim improvement |
 | 5 | As the founder, I see delivery time and cost per report against pricing assumptions | Setup and recurring costs separate; estimates labeled |
+| 6 | As an analyst, I review always-on Calibration Ledger scores and backtested rule/model upgrade proposals (`TL-ANL-008`, proposed) | Calibration continuously grades prior forecasts against newly verified records; rule/model promotions require explicit human approval and never alter history |
 
-Phase 5 dependencies: TL-CON-003 decision tracking, TL-CON-004 outcome measurement and TL-CON-005 value tracking, all still proposed in the [registry](../../agents/agent-registry.md).
+Stage 6 / Phase 5 dependencies: [TL-CON-003](../../agents/consulting/decision-agent.md) decision tracking, [TL-CON-004](../../agents/consulting/outcome-agent.md) outcome measurement, [TL-CON-005](../../agents/consulting/roi-agent.md) value tracking, and [TL-ANL-008](../../agents/analytics/continuous-learning-agent.md) Continuous Learning Engine & Calibration Ledger, all still proposed in the [registry](../../agents/agent-registry.md).
 
 ## Permanent backlog
 

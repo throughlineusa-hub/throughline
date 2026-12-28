@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-008
 - Capability ID: TL-CON-008
 - Version: 1.1.0 · interface 1
-- Originating phase: 4.5
+- Operational stage: Stage 5 — Briefing Assembly, Human Review & Controlled Release (one-page decision briefing)
+- Originating build phase: 4.5
 - Responsible role: Engineer on duty for briefings
 - Status: Operational
 - Implementation reference: [`throughline/briefing.py`](../../throughline/briefing.py)

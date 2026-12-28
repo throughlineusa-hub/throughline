@@ -5,7 +5,8 @@
 - Agent ID: TL-ORC-002
 - Capability ID: TL-ORC-002
 - Version: 1.0.0 · interface 1
-- Originating phase: 1
+- Operational stage: Stage 2 — Verified Modeling & Immutable History (three-backtest reporting automation)
+- Originating build phase: 1
 - Responsible role: Engineer on duty for reporting automation
 - Status: Operational
 - Implementation reference: [`throughline/automation.py`](../../throughline/automation.py)

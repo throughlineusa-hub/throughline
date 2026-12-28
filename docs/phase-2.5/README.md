@@ -1,4 +1,6 @@
-# ThroughLine | Phase 2.5 testing checklist
+# ThroughLine | Phase 2.5 testing checklist (Operational Stages 4 & 7: Verification, Integrity & Recovery)
+
+**Operational role ([Stages 0–7](../../agents/agent-lifecycle.md#operational-lifecycle-stages-07-how-throughline-runs-and-learns-from-itself)):** Build Phase 2.5 spans **Stage 4 — Verification, MCP Packaging & Governed AI Synthesis** (`Verify this finding` independent replay) and **Stage 7 — Platform Ops, Release & Closeout** (verified backups, disaster recovery, release procedure, and independent validation benchmarks). Why these controls sit here: ThroughLine cannot safely synthesize findings or learn from its own Calibration Ledger (`TL-ANL-008`, proposed) unless every figure can be independently reproduced and every historical snapshot survives damage or upgrade unchanged.
 
 **Fictional practice exercise for Richard and Lloyd.** Can a buyer check a ThroughLine finding for themselves, see what is missing and trust that nothing was quietly changed? This checklist tests the [Phase 2.5 decision](../../business/decision-log.md#2026-12-21--phase-25-buyer-trust-and-data-integrity) after the [Phase 2 checklist](../phase-2/README.md).
 

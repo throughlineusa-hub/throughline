@@ -5,7 +5,8 @@
 - Agent ID: TL-ANL-006
 - Capability ID: TL-ANL-006
 - Version: 1.0.0 · interface 1
-- Originating phase: 1
+- Operational stage: Stage 2 — Verified Modeling & Immutable History (verified dashboard views)
+- Originating build phase: 1
 - Responsible role: Engineer on duty for the workspace views
 - Status: Operational
 - Implementation reference: [`throughline/server.py`](../../throughline/server.py), [`throughline/web/app.js`](../../throughline/web/app.js)

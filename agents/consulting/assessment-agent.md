@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-009
 - Capability ID: TL-CON-009
 - Version: 1.1.0 · interface 1
-- Originating phase: 4.5
+- Operational stage: Stage 3 — Signal Detection, Risk Scoring & Predictive Discovery (change direction & target status assessment)
+- Originating build phase: 4.5
 - Responsible role: Engineer on duty for change and target checks
 - Status: Operational
 - Implementation reference: [`throughline/assessments.py`](../../throughline/assessments.py), [`synthetic/favorable-margins.json`](../../synthetic/favorable-margins.json)

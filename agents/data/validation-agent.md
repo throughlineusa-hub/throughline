@@ -5,7 +5,8 @@
 - Agent ID: TL-DATA-003
 - Capability ID: TL-DATA-003
 - Version: 1.0.0 · interface 1
-- Originating phase: 3
+- Operational stage: Stage 1 — Data Intake, Screening & Organization (validation, policy screening & quarantine)
+- Originating build phase: 3
 - Responsible role: Engineer on duty for data quality
 - Status: Operational
 - Implementation reference: [`throughline/intake.py`](../../throughline/intake.py), [`throughline/database.py`](../../throughline/database.py)

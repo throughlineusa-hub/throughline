@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-011
 - Capability ID: TL-CON-011
 - Version: 1.0.0 · interface 1
-- Originating phase: 4.5
+- Operational stage: Stage 5 — Briefing Assembly, Human Review & Controlled Release (engagement report assembly)
+- Originating build phase: 4.5
 - Responsible role: Engineer on duty for engagement reports
 - Status: Operational
 - Implementation reference: [`throughline/engagement_report.py`](../../throughline/engagement_report.py)

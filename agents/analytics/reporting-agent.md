@@ -5,7 +5,8 @@
 - Agent ID: TL-ANL-001
 - Capability ID: TL-ANL-001
 - Version: 1.0.0 · interface 1
-- Originating phase: 1
+- Operational stage: Stage 2 — Verified Modeling & Immutable History (deterministic metric calculation)
+- Originating build phase: 1
 - Responsible role: Engineer on duty for reporting accuracy
 - Status: Operational
 - Implementation reference: [`throughline/results.py`](../../throughline/results.py), [`throughline/report.py`](../../throughline/report.py), [`throughline/sql/metrics.sql`](../../throughline/sql/metrics.sql), [`throughline/sql/review.sql`](../../throughline/sql/review.sql)

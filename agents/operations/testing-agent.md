@@ -5,7 +5,8 @@
 - Agent ID: TL-OPS-002
 - Capability ID: TL-OPS-002
 - Version: 1.0.0 · interface 1
-- Originating phase: Platform foundation (before Phase 1)
+- Operational stage: Stage 7 — Platform Ops, Release & Closeout (automated testing & issue reporting)
+- Originating build phase: Platform foundation (before Phase 1)
 - Responsible role: Engineer on duty for testing
 - Status: Operational
 - Implementation reference: [`throughline/autotest.py`](../../throughline/autotest.py)

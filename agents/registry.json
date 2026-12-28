@@ -1,5 +1,5 @@
 {
-  "registry_version": "2026-12-27.2",
+  "registry_version": "2026-12-28.1",
   "interface_versions": [
     "1"
   ],
@@ -19,7 +19,7 @@
     "human_approval",
     "prohibited"
   ],
-  "note": "Documentation only. This file never grants runtime permission; the server enforces access on every request.",
+  "note": "Documentation only. This file never grants runtime permission; the server enforces access on every request. The Phase column records each capability's historical build phase; see [agent-lifecycle.md](agent-lifecycle.md) for the Operational Stage 0–7 execution and continuous-learning order.",
   "capabilities": [
     {
       "id": "TL-DATA-001",
@@ -2621,6 +2621,54 @@
       "interface_version": "1",
       "mcp": {"status": "not exposed"},
       "human_approval": "Viewer chooses print or cancel. Any client release requires separate authority and review.",
+      "retirement": "active"
+    },
+    {
+      "id": "TL-ANL-008",
+      "name": "Continuous Learning Engine and Calibration Ledger",
+      "category": "analytics",
+      "phase": "5",
+      "status": "proposed",
+      "spec": "agents/analytics/continuous-learning-agent.md",
+      "description": "Proposed Stage 3/6 continuous learning engine with configurable client statistical guardrails, predictive blind-spot scanners, and an always-on Calibration Ledger grading prior forecasts against newly verified records.",
+      "implementation": [],
+      "operations": [
+        {
+          "name": "proposed",
+          "kind": "human_approval",
+          "entry": "none yet",
+          "roles": [
+            "org_admin",
+            "org_analyst"
+          ]
+        }
+      ],
+      "inputs": [
+        "see spec"
+      ],
+      "outputs": [
+        "see spec"
+      ],
+      "depends_on": [
+        "TL-DATA-005",
+        "TL-ANL-001",
+        "TL-ANL-002",
+        "TL-ANL-003",
+        "TL-ANL-004",
+        "TL-GOV-006",
+        "TL-CON-007"
+      ],
+      "backtests": "Required before activation: three operational backtests plus walk-forward historical accuracy backtests.",
+      "tests": [],
+      "limitations": [
+        "Proposed; specification only, nothing built or exposed yet."
+      ],
+      "version": "1.0.0",
+      "interface_version": "1",
+      "mcp": {
+        "status": "not exposed"
+      },
+      "human_approval": "Negotiated low-risk workflow automations require written client scope; all rule/model promotions, methodology updates, and bottom-line decisions require explicit human approval.",
       "retirement": "active"
     }
   ]

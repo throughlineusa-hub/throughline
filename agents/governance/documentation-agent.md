@@ -5,7 +5,8 @@
 - Agent ID: TL-GOV-003
 - Capability ID: TL-GOV-003
 - Version: 1.0.0 · interface 1
-- Originating phase: Platform foundation (before Phase 1)
+- Operational stage: Stage 7 — Platform Ops, Release & Closeout (cross-cutting ISM documentation consistency)
+- Originating build phase: Platform foundation (before Phase 1)
 - Responsible role: Engineer on duty for documentation
 - Status: Operational
 - Implementation reference: [`scripts/check_docs.py`](../../scripts/check_docs.py), [`scripts/pdf.sh`](../../scripts/pdf.sh)

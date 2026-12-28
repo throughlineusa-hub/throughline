@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-002
 - Capability ID: TL-CON-002
 - Version: 1.0.0 · interface 1
-- Originating phase: 4
+- Operational stage: Stage 5 — Briefing Assembly, Human Review & Controlled Release (investigation guidance hypotheses)
+- Originating build phase: 4
 - Responsible role: Engineer on duty for investigation guidance
 - Status: Operational
 - Implementation reference: [`throughline/reports.py`](../../throughline/reports.py)

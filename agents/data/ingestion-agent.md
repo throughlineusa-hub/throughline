@@ -5,7 +5,8 @@
 - Agent ID: TL-DATA-004
 - Capability ID: TL-DATA-004
 - Version: 1.0.0 · interface 1
-- Originating phase: 1
+- Operational stage: Stage 2 — Verified Modeling & Immutable History (legacy pinned regression loader; queued for unification with Stage 1)
+- Originating build phase: 1
 - Responsible role: Engineer on duty for reporting inputs
 - Status: Operational
 - Implementation reference: [`throughline/delivery.py`](../../throughline/delivery.py), [`throughline/pipeline.py`](../../throughline/pipeline.py), [`throughline/sample.py`](../../throughline/sample.py)

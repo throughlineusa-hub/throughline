@@ -5,7 +5,8 @@
 - Agent ID: TL-DATA-002
 - Capability ID: TL-DATA-002
 - Version: 1.1.0 · interface 1
-- Originating phase: 3
+- Operational stage: Stage 1 — Data Intake, Screening & Organization (client field mapping)
+- Originating build phase: 3
 - Responsible role: Engineer on duty for client mappings
 - Status: Operational
 - Implementation reference: [`throughline/messy.py`](../../throughline/messy.py), [`throughline/xlsx.py`](../../throughline/xlsx.py), [`synthetic/mappings/FICTIONAL.json`](../../synthetic/mappings/FICTIONAL.json)

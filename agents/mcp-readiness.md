@@ -69,9 +69,18 @@ Source credentials, passwords, raw database access, arbitrary SQL, filesystem or
 
 [`tests/test_capabilities.py`](../tests/test_capabilities.py) (a fake transport) and the gateway tests in [`tests/test_cross_phase.py`](../tests/test_cross_phase.py) (a private fictional workspace) show: discovery, a valid request, invalid and unknown requests, permission enforcement, missing information, unknown capability and unsupported version refused, another organization refused, failure propagation, duplicate handling and unchanged evidence.
 
-## Before anything is exposed
+## Before anything is exposed (ThroughLine & Client readiness)
 
-1. A founder decision naming the tools, the client and the machine.
-2. An MCP adapter built on `capabilities.Gateway`, with its own three backtests, a broken case and a live check.
-3. Local AI only, offline, with the [AI rules](../AGENTS.md#5-give-ai-a-specific-job).
-4. A security review.
+Activating a live MCP server or Tier 2 runtime AI agent on real client work requires readiness on **both** sides ([December 28 decision](../business/decision-log.md#2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy)):
+
+### Required from ThroughLine
+1. **Founder decision** naming the exposed read-only tools, model tier (local server vs. any future approved single-tenant zero-training enterprise tier), target client, and approved host environment.
+2. **Policy-gated MCP adapter** built on `capabilities.Gateway` behind `TL-GOV-006`, with per-agent `agent_id`, delegated human session, step/cost/timeout limits, append-only sanitized audit logging, three disposable backtests, deliberately broken refusal tests, and a live check.
+3. **AI safety & isolation verification:** offline/local isolation tested (or verified zero-retention/no-training enterprise controls if separately approved), zero shared-weight training (`CP-AI-002`), and verified manual fallback when AI is off.
+4. **Independent security review** and measured delivery economics confirming net analyst effort after verification fits the 50% recurring margin floor.
+
+### Required from the client
+1. **Separate written AI permission & authority:** explicit consent for AI assistance (distinct from data-export permission) plus written end-client NDA/subprocessor flow-down confirmation (`CP-AUTH-001`) where a consulting firm serves an end client.
+2. **Signed Threshold & Control-Point Charter:** agreed fields, `"We will not engage"` exclusions, small-cell suppression floor, risk bands (or `Not established`), configurable statistical window preferences, and written agreement on which low-risk workflow tasks may run automatically vs. which require explicit human approval.
+3. **Named accountability & governance:** decision owner, authorized reviewers/recipients, approved delivery channel, and books-and-records closeout archive terms (`CP-RET-001`).
+4. **Reconciled source access & acceptance check:** clean authorized exports (or separately approved read-only source connection) and a client acceptance review on sample/fictional outputs before live use.

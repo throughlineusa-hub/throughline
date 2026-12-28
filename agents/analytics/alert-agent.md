@@ -5,7 +5,8 @@
 - Agent ID: TL-ANL-003
 - Capability ID: TL-ANL-003
 - Version: 1.0.0 · interface 1
-- Originating phase: 2
+- Operational stage: Stage 3 — Signal Detection, Risk Scoring & Predictive Discovery (alert lifecycle & evidence feeding Stage 6 learning)
+- Originating build phase: 2
 - Responsible role: Engineer on duty for alert quality
 - Status: Operational
 - Implementation reference: [`throughline/alerts.py`](../../throughline/alerts.py)

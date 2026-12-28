@@ -5,7 +5,8 @@
 - Agent ID: TL-DATA-005
 - Capability ID: TL-DATA-005
 - Version: 1.0.0 · interface 1
-- Originating phase: 1
+- Operational stage: Stage 2 — Verified Modeling & Immutable History (immutable cutoff ground truth feeding Stage 3 & Stage 6 Calibration Ledger)
+- Originating build phase: 1
 - Responsible role: Engineer on duty for reporting history
 - Status: Operational
 - Implementation reference: [`throughline/history.py`](../../throughline/history.py)

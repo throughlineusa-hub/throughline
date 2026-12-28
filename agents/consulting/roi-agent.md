@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-005
 - Capability ID: TL-CON-005
 - Version: 1.0.0 · interface 1
-- Originating phase: 5
+- Operational stage: Stage 6 — Decisions, Outcomes & Continuous Learning (value & cost tracking)
+- Originating build phase: 5
 - Responsible role: To be assigned when approved
 - Status: Proposed (specification only; nothing is built or exposed)
 - Implementation reference: None (proposed)
@@ -16,13 +17,13 @@ This is a ThroughLine capability specification under the [agent rule](../../agen
 
 ## Mission
 
-ThroughLine must know whether its work pays. Value and cost tracking would compare costs with pricing assumptions and measured outcomes.
+ThroughLine must know whether its consulting, monitoring, and proposed automated learning workflows genuinely pay. In **Stage 6 (Decisions, Outcomes & Continuous Learning)**, value and cost tracking compares actual setup and recurring delivery costs (including human review and any future AI/compute costs) against pricing assumptions and measured outcomes.
 
 ## Responsibilities
 
-- Separate setup and recurring costs.
-- Label estimates and unknowns.
-- Never count pilot fees as recurring revenue.
+- Separate setup and recurring costs and verify delivery economics against the 50% recurring margin floor.
+- Label estimates and unknowns; never count one-time fees as recurring revenue.
+- Compare automated/AI-assisted workflows against manual review on equal evidence so ThroughLine only expands automation where net analyst effort genuinely improves.
 
 ## Out-of-Scope Responsibilities
 

@@ -2,7 +2,7 @@
 
 ## Identity
 
-Agent ID: TL-ANL-007 · Status: Operational (offline illustration only) · Phase 5 · version 1.0.0 · interface 1 · Owner: ThroughLine analyst. [Founder decision](../../business/decision-log.md#2026-12-27--fictional-readiness-and-board-summary) · [implementation](../../docs/prototypes/ask-throughline.html).
+Agent ID: TL-ANL-007 · Status: Operational (offline illustration only) · Operational stage: Stage 5 — Briefing Assembly, Human Review & Controlled Release (offline readiness & quarterly board view) · Originating build phase: 5 · version 1.0.0 · interface 1 · Owner: ThroughLine analyst. [Founder decision](../../business/decision-log.md#2026-12-27--fictional-readiness-and-board-summary) · [implementation](../../docs/prototypes/ask-throughline.html).
 
 ## Mission
 

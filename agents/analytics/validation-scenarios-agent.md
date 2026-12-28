@@ -5,7 +5,8 @@
 - Agent ID: TL-ANL-005
 - Capability ID: TL-ANL-005
 - Version: 1.0.0 · interface 1
-- Originating phase: 2.5
+- Operational stage: Stage 3 — Signal Detection, Risk Scoring & Predictive Discovery (independent scenario validation)
+- Originating build phase: 2.5
 - Responsible role: Engineer on duty for independent validation
 - Status: Operational
 - Implementation reference: [`throughline/validation.py`](../../throughline/validation.py), [`throughline/benchmark.py`](../../throughline/benchmark.py)

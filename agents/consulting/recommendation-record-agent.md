@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-010
 - Capability ID: TL-CON-010
 - Version: 1.1.0 · interface 1
-- Originating phase: 4.5
+- Operational stage: Stage 5 — Briefing Assembly, Human Review & Controlled Release (versioned recommendation records)
+- Originating build phase: 4.5
 - Responsible role: Engineer on duty for recommendations
 - Status: Operational
 - Implementation reference: [`throughline/recommendations.py`](../../throughline/recommendations.py)

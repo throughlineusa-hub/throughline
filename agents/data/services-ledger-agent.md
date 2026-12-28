@@ -5,7 +5,8 @@
 - Agent ID: TL-DATA-006
 - Capability ID: TL-DATA-006
 - Version: 1.1.0 · interface 1
-- Originating phase: 4.5
+- Operational stage: Stage 2 — Verified Modeling & Immutable History (consulting engagement ledger after Stage 1 screening)
+- Originating build phase: 4.5
 - Responsible role: Engineer on duty for engagement records
 - Status: Operational
 - Implementation reference: [`throughline/services.py`](../../throughline/services.py), [`throughline/services_sample.py`](../../throughline/services_sample.py), [`throughline/sql/services_monthly.sql`](../../throughline/sql/services_monthly.sql), [`throughline/sql/services_lines.sql`](../../throughline/sql/services_lines.sql), [`synthetic/mappings/SVC-NORTH.json`](../../synthetic/mappings/SVC-NORTH.json), [`synthetic/mappings/SVC-SOUTH.json`](../../synthetic/mappings/SVC-SOUTH.json), [`synthetic/services/rules.json`](../../synthetic/services/rules.json)

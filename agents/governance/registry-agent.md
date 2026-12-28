@@ -5,7 +5,8 @@
 - Agent ID: TL-GOV-002
 - Capability ID: TL-GOV-002
 - Version: 1.0.0 · interface 1
-- Originating phase: 3.5
+- Operational stage: Stage 4 — Verification, MCP Packaging & Governed AI Synthesis & Cross-Cutting (capability registry & read-only MCP gateway)
+- Originating build phase: 3.5
 - Responsible role: Engineer on duty for architecture
 - Status: Operational
 - Implementation reference: [`throughline/capabilities.py`](../../throughline/capabilities.py), [`agents/registry.json`](../registry.json)

@@ -4,6 +4,13 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 
 | Term | Meaning in this project |
 |---|---|
+| Operational stage (Stages 0–7) | The logical order ThroughLine executes for a client—starting with Stage 0 Governance/Policy and Stage 1 Data Intake, Screening & Organization first, and closing at Stage 6 Continuous Learning—distinct from historical build phases (`Phase 0`–`4.5`). |
+| Continuous Learning Engine (`TL-ANL-008`) | Proposed Stage 3/6 capability that discovers predictive blind spots inside each client's boundary, grades its own prior forecasts via an always-on Calibration Ledger, and proposes backtested rule/model upgrades for human approval. |
+| Calibration ledger | An always-on, append-only scoreboard that constantly compares prior forecasts and early-warning signals against newly verified records (not restricted to fixed monthly cutoffs), measuring accuracy and false-alarm rates over time. |
+| Walk-forward backtesting | Testing a forecast model on a client's past before trusting it on the future—hiding later historical periods, forecasting them from earlier ones, and measuring actual error so unreliable models stay suppressed. |
+| Lead-lag divergence | A statistical pattern where a shift in one measure consistently appears before a change in another (for example, extra requests spiking before gross margin falls) or two paired measures split apart. Always labeled as an association to investigate, never a proven cause. |
+| Tiered workflow autonomy | Allowing negotiated low-risk operational tasks agreed in writing with a client to run automatically under deterministic guardrails, while always requiring explicit human approval for bottom-line decisions, rule/model promotions, and client report releases. |
+| Single-tenant cloud storage vs. shared model training | Storing files in Google Workspace or Microsoft OneDrive isolates one business from another; training shared AI model weights on Client A's records risks leaking confidential patterns into Client B's outputs and breaching NDAs (`CP-AI-002`). |
 | Quarter-end value | The final monthly reading in a quarter. For example, September margin is neither an average of three percentages nor the margin on all quarterly revenue. |
 | Prior-window sample deviation (σ) | How much earlier values typically vary around their mean. Divide the sum of squared differences by the number of earlier observations minus one, then take the square root. Exclude the current period. |
 | Signed z-score | The current value minus the prior mean, divided by σ. A negative score means below average. Whether that is adverse depends on the measure. |

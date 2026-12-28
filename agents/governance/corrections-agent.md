@@ -5,7 +5,8 @@
 - Agent ID: TL-GOV-005
 - Capability ID: TL-GOV-005
 - Version: 1.1.0 · interface 1
-- Originating phase: 4.5
+- Operational stage: Stage 5 — Briefing Assembly, Human Review & Controlled Release (immutable corrections & same-day disclosure incidents)
+- Originating build phase: 4.5
 - Responsible role: Engineer on duty for corrections
 - Status: Operational
 - Implementation reference: [`throughline/corrections.py`](../../throughline/corrections.py), [`throughline/accounts.py`](../../throughline/accounts.py)

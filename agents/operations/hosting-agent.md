@@ -5,7 +5,8 @@
 - Agent ID: TL-OPS-005
 - Capability ID: TL-OPS-005
 - Version: 1.0.0 · interface 1
-- Originating phase: Platform foundation (before Phase 1)
+- Operational stage: Stage 7 — Platform Ops, Release & Closeout (local loopback hosting)
+- Originating build phase: Platform foundation (before Phase 1)
 - Responsible role: Engineer on duty for the local server
 - Status: Operational
 - Implementation reference: [`throughline/server.py`](../../throughline/server.py), [`throughline/config.py`](../../throughline/config.py)

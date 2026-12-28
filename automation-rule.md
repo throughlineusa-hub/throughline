@@ -29,7 +29,7 @@ KPI monitoring applies the same three backtests to its alert history: 1 starts f
 
 ## Adding a new automation
 
-A new automation cannot be turned on until it has its own three backtests with known answers, a deliberately broken case that the backtests stop, and a live check in `python3 -m throughline autotest`. Record the founder decision first.
+A new automation cannot be turned on until it has its own three backtests with known answers, a deliberately broken case that the backtests stop, and a live check in `python3 -m throughline autotest`. For future predictive or continuous-learning capabilities ([`TL-ANL-008`](agents/analytics/continuous-learning-agent.md), Operational Stages 3 & 6), add walk-forward historical accuracy backtests on prior verified periods as well, and negotiate any unattended workflow automations in writing with the client while keeping bottom-line decisions and rule/model promotions strictly human-approved ([December 28 decision](business/decision-log.md#2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy)). Record the founder decision first.
 
 ## Keeping the workspace up
 
