@@ -337,6 +337,12 @@ class StageBLocalMCPTests(unittest.TestCase):
                     headers={"Origin": "https://evil.example"},
                 )
                 self.assertEqual(csrf_code, 403)
+                # Polished Ask ThroughLine UI is also served at /ask-throughline on loopback
+                ui_code, ui_raw, _ = partner.call("/ask-throughline", method="GET")
+                self.assertEqual(ui_code, 200)
+                ui_html = ui_raw.decode("utf-8")
+                self.assertIn("Ask ThroughLine", ui_html)
+                self.assertIn("Live local AI briefing test (Ollama)", ui_html)
             finally:
                 srv_on.close()
         finally:

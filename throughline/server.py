@@ -2015,6 +2015,17 @@ class Handler(BaseHTTPRequestHandler):
         self._send(status, body, "application/json; charset=utf-8", {"Cache-Control": "no-store"}, cookie)
 
     def _static(self, path):
+        if path in ("/ask-throughline", "/ask-throughline.html"):
+            proto = Path(__file__).resolve().parent.parent / "docs" / "prototypes" / "ask-throughline.html"
+            if proto.is_symlink() or not proto.is_file():
+                raise RequestError(HTTPStatus.NOT_FOUND, "not found")
+            csp = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+                   "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+            self._send(
+                HTTPStatus.OK, proto.read_bytes(), "text/html; charset=utf-8",
+                {"Cache-Control": "no-cache", "Content-Security-Policy": csp},
+            )
+            return
         name = "index.html" if path in ("/", "/index.html") else (
             path[len("/static/"):] if path.startswith("/static/") else None)
         if name != "index.html" and name not in STATIC:

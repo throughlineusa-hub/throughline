@@ -2655,9 +2655,38 @@ function learningStrip() {
   return `<section class="card supp" aria-label="Background continuous learning"><div class="row between wrap"><div class="row wrap"><span class="state s0">Background · TL-ANL-008</span><p class="small"><b>ENG-101:</b> 2 early warnings · 0.27% forecast error · <b>ENG-201:</b> quiet · 3/3 backtests passed</p></div>${action("View signals","go:6","linkline")}</div></section>`;
 }
 
+function _escHtml(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function liveOllamaCard(c) {
+  const d = state.ollamaDraft || {};
+  const isHttp = location.protocol === "http:" || location.protocol === "https:";
+  let body = "";
+  if (d.busy) {
+    body = `<p class="small">Drafting locally via Stage B MCP + Ollama on 127.0.0.1 for <b>${_escHtml(c.code)}</b>… usually 10–25 seconds.</p>`;
+  } else if (d.error) {
+    body = `<div class="inspect"><strong>Action needed</strong><p>${d.error}</p></div>`;
+  } else if (d.result && d.engagement === c.code) {
+    const r = d.result;
+    if (r.status !== "draft_ready") {
+      body = `<div class="inspect"><strong>${_escHtml(r.label || "Manual-only mode")}</strong><p>${_escHtml(r.reason || "")}</p></div>`;
+    } else {
+      const v = r.verification || {};
+      const chk = v.checks || {};
+      const badge = v.status === "verified_clean" ? `<span class="state s0">Tier 1 check: PASS</span>` : `<span class="state s2">Tier 1 check: REVIEW FLAGGED</span>`;
+      const checksHtml = Object.entries(chk).map(([k, ok]) => `<span><b>${_escHtml(k.replace(/_/g, " "))}:</b> ${ok ? "PASS" : "CHECK"}</span>`).join(" · ");
+      body = `<div class="advice"><div class="row between wrap"><strong>${_escHtml(r.label)}</strong>${badge}</div><p class="small">Model: ${_escHtml(r.model)} (local 127.0.0.1 only, 0 cloud egress) · ${_escHtml(r.elapsed_s)}s · ${_escHtml(v.word_count || 0)} words</p><div style="white-space:pre-wrap;margin-top:8px;line-height:1.5">${_escHtml(r.draft_text || "")}</div><p class="small" style="margin-top:10px">${checksHtml}</p></div>`;
+    }
+  } else {
+    body = `<p class="small">${isHttp ? `Connected to local ThroughLine server. Click below to generate an unapproved local Ollama briefing for <b>${_escHtml(c.code)}</b> from verified Tier 1 summaries.` : "Opened as an offline file. Start the local server with THROUGHLINE_LOCAL_OLLAMA_MODEL=qwen3:4b-instruct and open http://127.0.0.1:8765/ask-throughline to run live local Ollama drafts here."}</p>`;
+  }
+  return `<section class="card stack supp" aria-label="Live local Ollama briefing draft"><div class="row between wrap"><div><h2>Live local AI briefing test (Ollama)</h2><p class="small">Loopback 127.0.0.1 only · Reads verified Tier 1 MCP summaries · Never auto-approves</p></div><div class="row wrap">${btn("ollama:executive_briefing", d.busy ? "Drafting…" : "Draft executive briefing", "btn primary", d.busy ? "disabled" : "")}${btn("ollama:blind_spots_and_checks", "Draft blind spots", "btn ghost", d.busy ? "disabled" : "")}</div></div>${body}</section>`;
+}
+
 function learningView() {
   const c = LEARNING_CLIENTS[state.learnClient] || LEARNING_CLIENTS[0];
-  return `<div class="row between wrap" style="margin-bottom:14px"><span class="small">Background engine · Fictional data · Hypotheses only, never proven cause</span><div class="seg" role="group" aria-label="Select fictional learning client">${LEARNING_CLIENTS.map((x,i)=>btn("lclient:"+i,x.code+" · "+x.name,"",`aria-pressed="${i===state.learnClient}"`)).join("")}</div></div><div class="grid"><section class="card feature"><div class="row between cardtop"><span class="state ${c.statusClass} chip">${c.statusLabel}</span><span class="small">${c.code} · TL-ANL-008</span></div><h2>${c.headline}</h2><div class="metric"><div><strong class="num">${c.num}</strong><small>${c.unit}</small></div></div><p class="bodytext">${c.summary}</p><div class="advice"><h3 class="row">${ic("pulse")}Signals detected</h3><ul class="lines">${c.signals.map(s=>`<li><div class="row between wrap"><strong>${s.detector} <span class="small">${s.id}</span></strong><span class="state ${s.stateClass}">${s.label}</span></div><p>${s.detail}</p></li>`).join("")}</ul></div></section><section class="card stack"><h2>Calibration ledger</h2><div class="detailgrid">${extra("Forecast vs. actual",c.calibration.forecast)}${extra("Accuracy",c.calibration.accuracy)}${extra("Backtests",c.calibration.backtests)}${extra("Promotion gate",c.calibration.gate)}</div><details class="details"><summary>Governance &amp; sandbox checks (5/5 passed)</summary><div class="detailgrid">${extra("AI routing (CP-AI-001)","High-sensitivity: local AI only. Standard small business: opt-in zero-training enterprise cloud with written consent.")}${extra("No shared training (CP-AI-002)","Client data never trains shared weights; cross-client lessons use data-free templates.")}${extra("Offline MCP sandbox","5/5 refusal checks passed (cross-scope, cloud, forged ID, ranking). 0 network sockets.")}${extra("CLI commands","python3 -m throughline learn demo · mcp-sandbox")}</div></details><p class="small">Append-only SQLite ledger · Fictional prototype · No live AI active.</p></section></div>`;
+  return `<div class="row between wrap" style="margin-bottom:14px"><span class="small">Background engine · Fictional data · Hypotheses only, never proven cause</span><div class="seg" role="group" aria-label="Select fictional learning client">${LEARNING_CLIENTS.map((x,i)=>btn("lclient:"+i,x.code+" · "+x.name,"",`aria-pressed="${i===state.learnClient}"`)).join("")}</div></div>${liveOllamaCard(c)}<div class="grid"><section class="card feature"><div class="row between cardtop"><span class="state ${c.statusClass} chip">${c.statusLabel}</span><span class="small">${c.code} · TL-ANL-008</span></div><h2>${c.headline}</h2><div class="metric"><div><strong class="num">${c.num}</strong><small>${c.unit}</small></div></div><p class="bodytext">${c.summary}</p><div class="advice"><h3 class="row">${ic("pulse")}Signals detected</h3><ul class="lines">${c.signals.map(s=>`<li><div class="row between wrap"><strong>${s.detector} <span class="small">${s.id}</span></strong><span class="state ${s.stateClass}">${s.label}</span></div><p>${s.detail}</p></li>`).join("")}</ul></div></section><section class="card stack"><h2>Calibration ledger</h2><div class="detailgrid">${extra("Forecast vs. actual",c.calibration.forecast)}${extra("Accuracy",c.calibration.accuracy)}${extra("Backtests",c.calibration.backtests)}${extra("Promotion gate",c.calibration.gate)}</div><details class="details"><summary>Governance &amp; sandbox checks (5/5 passed)</summary><div class="detailgrid">${extra("AI routing (CP-AI-001)","High-sensitivity: local AI only. Standard small business: opt-in zero-training enterprise cloud with written consent.")}${extra("No shared training (CP-AI-002)","Client data never trains shared weights; cross-client lessons use data-free templates.")}${extra("Offline MCP sandbox","5/5 refusal checks passed (cross-scope, cloud, forged ID, ranking). 0 network sockets.")}${extra("CLI commands","python3 -m throughline learn demo · mcp-sandbox")}</div></details><p class="small">Append-only SQLite ledger · Fictional prototype · Local Stage B Ollama optional.</p></section></div>`;
 }
 const topics = {
   trend: "Explain this chart",
@@ -3123,6 +3152,42 @@ function navigate(key) {
     state.learnClient = n;
     render();
     return
+  }
+  if (kind === "ollama") {
+    const c = LEARNING_CLIENTS[state.learnClient] || LEARNING_CLIENTS[0];
+    if (location.protocol !== "http:" && location.protocol !== "https:") {
+      state.ollamaDraft = {
+        busy: false,
+        error: "Opened as a local file. Start the server with THROUGHLINE_LOCAL_OLLAMA_MODEL=qwen3:4b-instruct and open http://127.0.0.1:8765/ask-throughline.",
+      };
+      render();
+      return;
+    }
+    state.ollamaDraft = { busy: true, engagement: c.code };
+    render();
+    fetch("/api/engagements/draft-ai", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-ThroughLine": "1" },
+      body: JSON.stringify({ engagement: c.code, focus: val || "executive_briefing" }),
+    }).then(async resp => {
+      const data = await resp.json().catch(() => ({}));
+      if (resp.status === 401) {
+        state.ollamaDraft = {
+          busy: false,
+          error: `Please <a href="/">sign in on the local workspace</a> as <b>advisory.partner</b> first, then return to <a href="/ask-throughline">/ask-throughline</a> and click Draft again.`,
+        };
+      } else if (!resp.ok) {
+        state.ollamaDraft = { busy: false, error: _escHtml(data.error || `Request failed (${resp.status})`) };
+      } else {
+        state.ollamaDraft = { busy: false, engagement: c.code, result: data };
+      }
+      render();
+    }).catch(err => {
+      state.ollamaDraft = { busy: false, error: _escHtml(err.message || "Could not reach local ThroughLine server.") };
+      render();
+    });
+    return;
   }
   if (!Number.isInteger(n)) return;
   let target = key;
