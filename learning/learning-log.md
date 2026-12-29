@@ -310,3 +310,13 @@ The founder [approved activating TCLE Phase 5 on fictional local data](../busine
 - **Controlled rollback preserves history.** Rolling back a methodology update (`2026-12-29.2` → `2026-12-29.1`) appends a `rolled_back` status event instead of erasing v2, so earlier reports remain reproducible.
 
 1. **Verify it yourself:** Run `python3 -m unittest tests.test_tcle_scenarios -v` to watch all 14 fictional business scenarios—including `REC-0001`, failed regression blocks, `CP-AI-002` leak refusals, and cross-engagement `403` blocks—execute deterministically without AI.
+
+## 2026-12-29 — Separating stable core logic from changeable `config/`
+
+The founder [approved the MVP completion and stabilization plan](../business/decision-log.md#2026-12-29--mvp-completion-integration-and-stabilization) so onboarding a new client, export layout, guardrail window, or future MCP connector happens in version-controlled [`config/`](../config/platform.json) JSON files instead of editing core Python files.
+
+- **Fail-closed configuration validation.** [`config_registry.py`](../throughline/config_registry.py) refuses to load if a config file weakens an invariant (for example, turning off `manual_fallback_required`, `loopback_only`, `require_three_backtests`, or `require_human_approval`, or referencing an unknown mapping or unsafe `data_folder`). Every validated bundle gets a SHA-256 digest shown in the operator's System Management Center.
+- **Two fictional consulting firms, zero code edits.** `ORG-3` (Fictional Advisory Partners) and `ORG-4` (Fictional Beacon Consulting) run on the exact same Tier 1 services engine with completely different file formats (comma CSV vs. semicolon CSV), sheet names, account labels, and guardrail windows (6 months vs. 4 months).
+- **Backup must grow with the platform.** Adding `learning_center/` and multi-org engagement folders to [`backup.py`](../throughline/backup.py) ensures a verified restore recovers every organization's ledgers, Calibration Ledger, and Institutional Memory—and refuses any tampered copy.
+
+1. **Verify it yourself:** Run `python3 -m unittest tests.test_mvp_stage0_to_7 -v` to execute the full Operational Stage 0–7 MVP acceptance test across both fictional organizations with AI and MCP disabled.

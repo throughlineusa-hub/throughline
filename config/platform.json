@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "version": "2026-12-29.1",
+  "mode": "local_fictional_mvp",
+  "loopback_only": true,
+  "ai_enabled": false,
+  "mcp_enabled": false,
+  "manual_fallback_required": true,
+  "default_session_minutes": 60,
+  "conversational_memory_ttl_seconds": 1800,
+  "require_cp_ret_001_before_delete": true,
+  "backup_includes": [
+    "learning_center",
+    "all_organization_folders"
+  ],
+  "scorecard_kpis_active": false,
+  "note": "Platform invariants for local fictional MVP. Live AI, live MCP, cloud hosting, and active Scorecard KPIs require separate founder approval."
+}

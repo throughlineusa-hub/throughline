@@ -2,6 +2,19 @@
 
 Record approved decisions about ThroughLine here. For each entry, give the date, owner, choice, basis, limits and reason to revisit. Link to the document that governs the work. Keep client decisions in the client's approved workspace and raw interview notes outside this project.
 
+## 2026-12-29 — MVP completion, integration, and stabilization
+
+**Owner and basis:** ThroughLine founder, reviewing the MVP Completion, Integration and Stabilization Audit on December 29, 2026 and approving all five P0 + P1 stabilization decisions so ThroughLine finishes its local fictional MVP as a stable, configuration-driven platform before customer discovery interviews.
+
+**Decision:**
+1. **Execute all P0 + P1 stabilization sprints now:** Close all 5 P0 blockers (`backup.py` coverage of `learning_center/` and multi-org folders, loopback `Origin`/CSRF guards on mutating routes, `accounts.create_organization()` `data_folder` provisioning, removing `org["firm"] == "FICTIONAL"` hard-coding, and `CP-RET-001` archive-before-delete closeout route) and all P1 integration/configuration items.
+2. **Adopt a centralized, version-controlled `config/` architecture:** Separate stable Tier 1 Python business logic from changeable integrations and settings under [`config/`](../config/platform.json) (`platform.json`, `profiles/`, `organizations/`, `mappings/`, `thresholds/`, `workflows/`, `mcp-and-models.json`), validated fail-closed by [`throughline/config_registry.py`](../throughline/config_registry.py) with SHA-256 digests stamped on runs. Keep `synthetic/` strictly for fictional sample data generators and hand-checked expected results. Require 100% manual platform operation when AI and MCP are disabled or unavailable.
+3. **Complete local workspace UI wiring & read-only `TL-GOV-006` views:** Add interactive Learning Review Center forms (implementation tracking, outcome evaluation, delivery economics, 7-field structured feedback, 9-state proposals/transitions, Institutional Memory promotion/rollback) plus read-only local Policy Charter (`GET /api/policies/charter`) and Risk Score (`GET /api/engagements/risk`) views inside [`throughline/web/app.js`](../throughline/web/app.js).
+4. **Extend operator tabs into the Internal System Management Center:** Extend existing `Organizations` and `Issues` views with validated config digests, backup verification health, AI/MCP manual-fallback status, and multi-org onboarding (`GET /api/admin/system-management`) while maintaining strict zero-client-row isolation for operators.
+5. **Prove zero-code onboarding with a second fictional consulting organization (`ORG-4` — Fictional Beacon Consulting):** Onboard `ORG-4` purely through `config/` JSON files (distinct export mapping, 4-month `GuardrailConfig`, stricter thresholds) with zero edits to core Python business logic, verified by an end-to-end Operational Stage 0–7 MVP acceptance test (`tests/test_mvp_stage0_to_7.py`) with AI and MCP disabled.
+
+**Limits and review:** Local and fictional data only. Zero commercial scope expansion, zero real client processing, zero live AI or live MCP activation, and zero active Intelligence Scorecard KPI thresholds (`activated_kpis: 0` remains in force pending COO/CCO discovery interviews). Revisit after discovery interviews before configuring live client exports or hosting.
+
 ## 2026-12-29 — ThroughLine Continuous Learning Engine (TCLE) Phase 5 local fictional activation
 
 **Owner and basis:** ThroughLine founder, reviewing the TCLE Phase 5 Design & Gap Assessment Package on December 29, 2026 and approving all six implementation decisions (with the Intelligence Scorecard KPIs intentionally kept **Proposed / Inactive** until customer discovery interviews confirm which indicators matter).

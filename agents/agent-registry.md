@@ -20,7 +20,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-ORC-001 | Run orchestration | orchestration | 3 | operational | TL-DATA-001, TL-DATA-003, TL-ORC-002, TL-ANL-002, TL-OPS-002, TL-ANL-008 | 5 (read_only, state_changing) | [workflow-orchestrator.md](orchestration/workflow-orchestrator.md) |
 | TL-ORC-002 | Reporting automation | orchestration | 1 | operational | TL-DATA-005, TL-ANL-001 | 3 (read_only, state_changing) | [reporting-automation-agent.md](orchestration/reporting-automation-agent.md) |
 | TL-OPS-001 | Backup and restore | operations | 2.5 | operational | TL-DATA-005, TL-ANL-003 | 1 (administrative) | [backup-agent.md](operations/backup-agent.md) |
-| TL-OPS-002 | Auto-test and issue reporting | operations | 0 | operational | none (entry point) | 4 (administrative, read_only) | [testing-agent.md](operations/testing-agent.md) |
+| TL-OPS-002 | Auto-test and issue reporting | operations | 0 | operational | none (entry point) | 5 (administrative, read_only) | [testing-agent.md](operations/testing-agent.md) |
 | TL-OPS-003 | Release | operations | 3 | operational | TL-OPS-002, TL-GOV-003, TL-ORC-002 | 1 (administrative) | [release-agent.md](operations/release-agent.md) |
 | TL-OPS-004 | Availability keep-alive | operations | 0 | operational | TL-OPS-003, TL-OPS-005 | 2 (administrative, read_only) | [availability-agent.md](operations/availability-agent.md) |
 | TL-OPS-005 | Local hosting | operations | 0 | operational | TL-GOV-001 | 3 (administrative, read_only) | [hosting-agent.md](operations/hosting-agent.md) |
@@ -30,20 +30,20 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-CON-001 | Management reporting | consulting | 4 | operational | TL-ANL-004, TL-ANL-003, TL-ANL-001 | 4 (read_only, state_changing) | [management-report-agent.md](consulting/management-report-agent.md) |
 | TL-CON-002 | Investigation questions | consulting | 4 | operational | TL-CON-001 | 1 (read_only) | [recommendation-agent.md](consulting/recommendation-agent.md) |
 | TL-CON-003 | Decision tracking | consulting | 5 | operational | TL-CON-001, TL-CON-010 | 2 (read_only, state_changing) | [decision-agent.md](consulting/decision-agent.md) |
-| TL-CON-004 | Outcome measurement | consulting | 5 | operational | TL-CON-003, TL-DATA-005, TL-DATA-006, TL-CON-012 | 2 (read_only, state_changing) | [outcome-agent.md](consulting/outcome-agent.md) |
+| TL-CON-004 | Outcome measurement | consulting | 5 | operational | TL-CON-003, TL-DATA-005, TL-DATA-006, TL-CON-012 | 4 (read_only, state_changing) | [outcome-agent.md](consulting/outcome-agent.md) |
 | TL-CON-005 | Value and cost tracking | consulting | 5 | operational | TL-CON-004 | 2 (read_only, state_changing) | [roi-agent.md](consulting/roi-agent.md) |
 | TL-CON-006 | Report review and approval | consulting | 4 | operational | TL-CON-001 | 2 (human_approval, state_changing) | [report-review-agent.md](consulting/report-review-agent.md) |
 | TL-DATA-006 | Services engagement records | data | 4.5 | operational | TL-DATA-001, TL-DATA-002, TL-DATA-003, TL-ANL-002, TL-GOV-006, TL-CON-007 | 2 (read_only, state_changing) | [services-ledger-agent.md](data/services-ledger-agent.md) |
-| TL-GOV-004 | Engagement access | governance | 4.5 | operational | TL-GOV-001 | 5 (administrative, read_only, state_changing) | [engagement-access-agent.md](governance/engagement-access-agent.md) |
+| TL-GOV-004 | Engagement access | governance | 4.5 | operational | TL-GOV-001 | 6 (administrative, read_only, state_changing) | [engagement-access-agent.md](governance/engagement-access-agent.md) |
 | TL-GOV-005 | Corrections and disclosure incidents | governance | 4.5 | operational | TL-CON-001, TL-CON-006, TL-GOV-001 | 4 (read_only, state_changing) | [corrections-agent.md](governance/corrections-agent.md) |
-| TL-CON-007 | Methodology templates | consulting | 4.5 | operational | none (entry point) | 2 (read_only) | [method-agent.md](consulting/method-agent.md) |
+| TL-CON-007 | Methodology templates | consulting | 4.5 | operational | none (entry point) | 4 (human_approval, read_only) | [method-agent.md](consulting/method-agent.md) |
 | TL-CON-008 | Decision briefing | consulting | 4.5 | operational | TL-CON-001, TL-CON-007, TL-CON-009, TL-CON-010 | 1 (read_only) | [briefing-agent.md](consulting/briefing-agent.md) |
 | TL-CON-009 | Change direction and target status | consulting | 4.5 | operational | TL-ANL-001 | 1 (state_changing) | [assessment-agent.md](consulting/assessment-agent.md) |
 | TL-CON-010 | Recommendation records | consulting | 4.5 | operational | TL-CON-001, TL-CON-006 | 4 (human_approval, state_changing) | [recommendation-record-agent.md](consulting/recommendation-record-agent.md) |
 | TL-CON-011 | Engagement reporting | consulting | 4.5 | operational | TL-DATA-006, TL-CON-001, TL-CON-007, TL-CON-009 | 1 (read_only) | [engagement-report-agent.md](consulting/engagement-report-agent.md) |
 | TL-CON-012 | Outcome check demonstration | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-CON-010 | 1 (read_only) | [outcome-check-agent.md](consulting/outcome-check-agent.md) |
 | TL-CON-013 | Engagement scope | consulting | 4.5 | operational | TL-DATA-006, TL-CON-009, TL-GOV-004 | 10 (read_only, state_changing) | [engagement-scope-agent.md](consulting/engagement-scope-agent.md) |
-| TL-GOV-006 | Policies and risk control points | governance | 5 | operational | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 8 (read_only) | [policies-agent.md](governance/policies-agent.md) |
+| TL-GOV-006 | Policies and risk control points | governance | 5 | operational | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 10 (read_only) | [policies-agent.md](governance/policies-agent.md) |
 | TL-CON-014 | Ask ThroughLine business assistant | consulting | 5 | proposed | TL-ANL-004, TL-GOV-006 | 1 (human_approval) | [throughline-assistant.md](advisory/throughline-assistant.md) |
 | TL-ANL-007 | Fictional readiness and quarterly board view | analytics | 5 | operational | TL-GOV-006 | 2 (read_only) | [board-view.md](analytics/board-view.md) |
 | TL-ANL-008 | Continuous Learning Engine and Calibration Ledger | analytics | 5 | operational | TL-DATA-005, TL-ANL-001, TL-ANL-002, TL-ANL-003, TL-ANL-004, TL-GOV-006, TL-CON-007 | 4 (state_changing) | [continuous-learning-agent.md](analytics/continuous-learning-agent.md) |

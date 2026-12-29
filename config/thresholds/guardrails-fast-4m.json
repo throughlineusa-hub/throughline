@@ -1,0 +1,16 @@
+{
+  "id": "guardrails-fast-4m",
+  "config_version": "guardrails-fast-4m-v1",
+  "adverse_direction": "down",
+  "min_history_for_forecast": 3,
+  "provisional_below": 5,
+  "lookback_window": 4,
+  "damping": "0.80",
+  "max_forecast_error_pct": "12.0",
+  "divergence_min_points": 3,
+  "divergence_min_rel_shift_a_pct": "8.0",
+  "divergence_min_abs_shift_b": "1.5",
+  "warning_band": "42.0",
+  "critical_band": "38.0",
+  "negotiated_auto_workflows": []
+}

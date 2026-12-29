@@ -295,13 +295,9 @@ def _background_learning(folder: Path, run_id: int) -> None:
                 for m in months
                 if m["gross_margin_pct"] is not None
             ]
-            cfg = learning_engine.GuardrailConfig(
-                config_version="background-services-v1",
-                adverse_direction="down",
-                min_history_for_forecast=4,
-                provisional_below=6,
-                lookback_window=6,
-            )
+            from . import config_registry
+            marker_info = services.marker(folder)
+            cfg = config_registry.guardrail_config(marker_info.get("org") or marker_info.get("firm") or "")
             learning_engine.run_learning_cycle(
                 folder,
                 scope=scope_id,

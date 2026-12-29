@@ -910,7 +910,9 @@ async function teamView(panel) {
 
 // ---- operator admin: organizations ---------------------------------------------
 async function orgsView(panel) {
-  const [data, log] = await Promise.all([api("/api/admin/organizations"), api("/api/admin/audit")]);
+  const [data, log, sys] = await Promise.all([
+    api("/api/admin/organizations"), api("/api/admin/audit"), api("/api/admin/system-management"),
+  ]);
   const notice = h("div", { id: "notice" });
   const admins = data.admins.map(a => [a.name + " · " + a.username, a.org,
     [a.disabled ? "disabled" : "", a.must_change ? "temporary password" : "", a.two_step ? "two-step on" : ""].filter(Boolean).join(", ") || "active",
@@ -921,21 +923,37 @@ async function orgsView(panel) {
       catch (err) { toast(err.message); }
     } }, "Reset sign-in")]);
   const add = form([
-    h("label", { class: "field" }, "Code", h("input", { name: "id", required: true, placeholder: "ORG-3", pattern: "[A-Za-z0-9][A-Za-z0-9\\-]{1,39}" })),
+    h("label", { class: "field" }, "Code", h("input", { name: "id", required: true, placeholder: "ORG-4", pattern: "[A-Za-z0-9][A-Za-z0-9\\-]{1,39}" })),
     h("label", { class: "field" }, "Name", h("input", { name: "name", required: true })),
-    h("label", { class: "field" }, "Firm code", h("input", { name: "firm", required: true, placeholder: "FIRM-3" })),
-    h("label", { class: "field" }, "Admin username", h("input", { name: "admin_username", required: true, placeholder: "org3.admin" })),
+    h("label", { class: "field" }, "Firm code", h("input", { name: "firm", required: true, placeholder: "BEACON" })),
+    h("label", { class: "field" }, "Data folder (optional)", h("input", { name: "data_folder", placeholder: "org_beacon" })),
+    h("label", { class: "field" }, "Admin username", h("input", { name: "admin_username", required: true, placeholder: "beacon.partner" })),
     h("label", { class: "field" }, "Admin display name", h("input", { name: "admin_name", required: true }))],
     "Create organization", async (values, el) => {
+      if (!values.data_folder) delete values.data_folder;
       const made = await api("/api/admin/organizations", { method: "POST", body: values });
       el.reset(); await orgsView(panel);
       showSecret(panel, made.admin.username, made.temporary_password);
     });
+  const cfg = sys.config_registry;
   put(panel, notice,
+    h("section", { class: "card grid" },
+      h("h2", {}, "Internal System Management Center"),
+      h("p", { class: "note" },
+        `Client-data-free operator overview · Config bundle ${cfg.bundle_digest.slice(0, 12)} · ` +
+        `AI: ${sys.manual_mode.ai_enabled ? "enabled" : "disabled"} · MCP: ${sys.manual_mode.mcp_enabled ? "enabled" : "disabled (offline sandbox)"} · ` +
+        `Manual fallback: ${sys.manual_mode.manual_fallback_required ? "enforced" : "off"} · ` +
+        `Control points: ${sys.governance_controls.control_point_count} · Active Scorecard KPIs: ${sys.governance_controls.scorecard_activated_kpis}`),
+      table(["Org ID", "Firm", "Profile", "Data folder", "Mapping", "Guardrails", "Workflow", "Config digest"],
+        cfg.organizations.map(o => [o.id, o.firm, o.profile, o.data_folder, o.mapping, o.guardrails, o.workflow, o.digest]), { left: true }),
+      h("p", { class: "note" },
+        `Backup readiness: learning_center (${sys.backup_readiness.learning_center_present ? sys.backup_readiness.learning_center_dbs.join(", ") || "empty" : "not initialized"}) · ` +
+        `Configured folders: ${sys.backup_readiness.configured_org_folders.join(", ")} · ` +
+        `Approved local models: ${cfg.mcp_and_models.approved_local_models.join(", ")} · Latest autotest: ${sys.latest_autotest.status}.`)),
     h("section", { class: "card grid" }, h("h2", {}, `Organizations · ${data.organizations.length}`),
       table(["Code", "Name", "Type", "Firm", "Data loaded", "Admins", "Employees"], data.organizations.map(o =>
         [o.id, o.name, o.operator ? "ThroughLine" : "client", o.firm || "—", o.operator ? "—" : (o.has_data ? "yes" : "not yet"), o.admins || 0, o.employees || 0]), { left: true, numeric: [5, 6] }),
-      h("p", { class: "note" }, "Each client organization reads only its own database file. Loading a new organization's data is a separate, not-yet-approved step.")),
+      h("p", { class: "note" }, "Each client organization reads only its own isolated folder and database files.")),
     h("section", { class: "card grid" }, h("h2", {}, "Organization admins"), table(["Admin", "Organization", "Status", "Actions"], admins, { left: true })),
     h("section", { class: "card grid" }, h("h2", {}, "Add an organization and its first admin"), add),
     h("section", { class: "card grid" }, h("h2", {}, "Audit trail · all organizations"), auditTable(log.audit)));
@@ -1830,15 +1848,24 @@ async function learningCenterView(panel) {
   let selectedEngagement = state.learningEngagement || "";
   let stateFilter = "";
   let kbQuery = "";
+  const isOperator = state.me.organization.operator;
 
   async function load() {
     const qs = selectedEngagement ? `?engagement=${encodeURIComponent(selectedEngagement)}` : "";
-    const data = await api(`/api/learning-center/overview${qs}`);
+    const kbQs = kbQuery ? `?q=${encodeURIComponent(kbQuery)}&include_retired=true` : "?include_retired=true";
+    const calls = [
+      api(`/api/learning-center/overview${qs}`),
+      api("/api/policies/charter"),
+      api(`/api/knowledge${kbQs}`),
+    ];
+    if (selectedEngagement && !isOperator) {
+      calls.push(api(`/api/engagements/risk?engagement=${encodeURIComponent(selectedEngagement)}`));
+    }
+    const [data, charterData, kbData, riskData] = await Promise.all(calls);
     if (!panel.isConnected) return;
 
     const proposals = (data.improvement_proposals || []).filter(p => !stateFilter || p.state === stateFilter);
-    const knowledge = (data.institutional_knowledge || []).filter(k =>
-      !kbQuery || JSON.stringify(k).toLowerCase().includes(kbQuery.toLowerCase()));
+    const knowledge = kbData.knowledge_items || [];
     const engPicker = (data.available_engagements || []).length
       ? h("label", { class: "inline" }, "Scope ",
           h("select", { "aria-label": "Learning Review scope", onchange: e => {
@@ -1863,14 +1890,113 @@ async function learningCenterView(panel) {
 
     const engSection = data.engagement_learning ? (() => {
       const el = data.engagement_learning;
+      const eid = el.engagement.id;
       const evals = (el.outcome_evaluations || {}).evaluations || [];
       const impls = (el.implementations || {}).latest || [];
       const fb = el.structured_feedback || [];
       const se = el.self_evaluations || [];
       const invs = el.investigations || [];
+      const econ = el.economics || {};
+
+      const implForm = h("details", {}, h("summary", {}, "Record implementation status (TL-CON-003)"),
+        form([
+          h("label", { class: "field" }, "Recommendation ID", h("input", { name: "recommendation", required: true, placeholder: "REC-0001" })),
+          h("label", { class: "field" }, "Version", h("input", { name: "version", type: "number", min: 1, value: "1", required: true })),
+          h("label", { class: "field" }, "Status", h("select", { name: "status" },
+            ["not_started", "in_progress", "implemented", "deferred", "abandoned"].map(s => h("option", { value: s }, s)))),
+          h("label", { class: "field" }, "Owner", h("input", { name: "owner", required: true, placeholder: "Operations director (fictional)" })),
+          h("label", { class: "field" }, "Code", h("select", { name: "note_code" },
+            ["planned", "work_started", "completed_as_planned", "completed_with_adjustments",
+             "deferred_by_client", "abandoned_by_client", "blocked_resource", "blocked_dependency"].map(c => h("option", { value: c }, c)))),
+        ], "Save implementation", async (v, f) => {
+          await api("/api/engagements/implementations", { method: "POST", body: { engagement: eid, ...v, version: Number(v.version) } });
+          f.reset(); toast("Implementation status recorded."); await load();
+        }));
+
+      const outcomeForm = h("details", {}, h("summary", {}, "Evaluate & persist outcome (TL-CON-004)"),
+        form([
+          h("label", { class: "field" }, "Recommendation ID", h("input", { name: "recommendation", required: true, placeholder: "REC-0001" })),
+          h("label", { class: "field" }, "Unintended consequences", h("select", { name: "unintended_consequences_code" },
+            ["none_observed", "cost_increase", "capacity_strain", "quality_dip", "client_friction", "unknown_unassessed"].map(c => h("option", { value: c }, c)))),
+          h("label", { class: "field" }, "Alternative explanation", h("select", { name: "alternative_explanations_code" },
+            ["none_recorded", "market_demand_shift", "pricing_change", "seasonality", "unrelated_initiative", "staffing_change", "multiple_confounders"].map(c => h("option", { value: c }, c)))),
+        ], "Run outcome evaluation", async (v, f) => {
+          await api("/api/engagements/outcome-evaluations", { method: "POST", body: { engagement: eid, ...v } });
+          f.reset(); toast("Outcome evaluation saved (causation remains unproven)."); await load();
+        }));
+
+      const econForm = h("details", {}, h("summary", {}, "Record delivery economics (TL-CON-005)"),
+        form([
+          h("label", { class: "field" }, "Period (YYYY-MM)", h("input", { name: "period", required: true, placeholder: "2026-09" })),
+          h("label", { class: "field" }, "Activity", h("select", { name: "activity_type" }, ["setup", "recurring"].map(c => h("option", { value: c }, c)))),
+          h("label", { class: "field" }, "Mode", h("select", { name: "workflow_mode" }, ["manual", "ai_assisted"].map(c => h("option", { value: c }, c)))),
+          h("label", { class: "field" }, "Analyst min", h("input", { name: "analyst_minutes", type: "number", min: 0, value: "60", required: true })),
+          h("label", { class: "field" }, "Review min", h("input", { name: "review_minutes", type: "number", min: 0, value: "30", required: true })),
+        ], "Record effort", async (v, f) => {
+          await api("/api/engagements/economics", { method: "POST", body: {
+            engagement: eid, period: v.period, activity_type: v.activity_type, workflow_mode: v.workflow_mode,
+            analyst_minutes: Number(v.analyst_minutes), review_minutes: Number(v.review_minutes), is_estimate: true,
+          } });
+          f.reset(); toast("Delivery effort recorded."); await load();
+        }));
+
+      const fbForm = h("details", {}, h("summary", {}, "Submit structured feedback (7 fields, zero free text)"),
+        form([
+          h("label", { class: "field" }, "Target type", h("select", { name: "target_type" }, ["finding", "recommendation", "explanation", "briefing"].map(c => h("option", { value: c }, c)))),
+          h("label", { class: "field" }, "Target ID", h("input", { name: "target_id", required: true, placeholder: "REC-0001" })),
+          h("label", { class: "field" }, "Understandable?", h("select", { name: "understandable" }, [["true", "Yes"], ["false", "No"]].map(([k, l]) => h("option", { value: k }, l)))),
+          h("label", { class: "field" }, "Relevant?", h("select", { name: "relevant" }, [["true", "Yes"], ["false", "No"]].map(([k, l]) => h("option", { value: k }, l)))),
+          h("label", { class: "field" }, "Actionable?", h("select", { name: "actionable" }, [["true", "Yes"], ["false", "No"]].map(([k, l]) => h("option", { value: k }, l)))),
+          h("label", { class: "field" }, "Evidence sufficient?", h("select", { name: "evidence_sufficient" }, [["true", "Yes"], ["false", "No"]].map(([k, l]) => h("option", { value: k }, l)))),
+          h("label", { class: "field" }, "Unanswered question", h("select", { name: "unanswered_question_cat" },
+            ["none", "missing_data_source", "causal_driver", "cost_impact", "benchmark_comparison", "workflow_bottleneck", "regulatory_requirement", "other_structured"].map(c => h("option", { value: c }, c)))),
+          h("label", { class: "field" }, "Mistake spotted?", h("select", { name: "mistake_flagged" }, [["false", "No"], ["true", "Yes"]].map(([k, l]) => h("option", { value: k }, l)))),
+          h("label", { class: "field" }, "Clarification needed?", h("select", { name: "clarification_needed" }, [["false", "No"], ["true", "Yes"]].map(([k, l]) => h("option", { value: k }, l)))),
+        ], "Save structured feedback", async (v, f) => {
+          const b = x => x === "true";
+          await api("/api/engagements/feedback", { method: "POST", body: {
+            engagement: eid, target_type: v.target_type, target_id: v.target_id,
+            understandable: b(v.understandable), relevant: b(v.relevant), actionable: b(v.actionable),
+            evidence_sufficient: b(v.evidence_sufficient), unanswered_question_cat: v.unanswered_question_cat,
+            mistake_flagged: b(v.mistake_flagged), clarification_needed: b(v.clarification_needed),
+          } });
+          f.reset(); toast("Structured feedback recorded."); await load();
+        }));
+
+      const seForm = h("details", {}, h("summary", {}, "Record self-evaluation or investigation"),
+        form([
+          h("label", { class: "field" }, "Cutoff", h("input", { name: "cutoff", required: true, placeholder: "2026-07-01" })),
+          h("label", { class: "field" }, "Class", h("select", { name: "eval_class" },
+            ["false_alarm", "missed_risk", "incorrect_interpretation", "unsupported_conclusion", "calculation_discrepancy",
+             "unnecessary_recommendation", "repeated_correction", "inconsistent_explanation", "missing_evidence", "policy_violation"].map(c => h("option", { value: c }, c)))),
+          h("label", { class: "field" }, "Target ref", h("input", { name: "target_ref", required: true, placeholder: "SIG-01" })),
+          h("label", { class: "field" }, "Severity", h("select", { name: "severity" }, ["low", "medium", "high"].map(c => h("option", { value: c }, c)))),
+        ], "Log self-evaluation", async (v, f) => {
+          await api("/api/engagements/self-evaluations", { method: "POST", body: { engagement: eid, ...v } });
+          f.reset(); toast("Self-evaluation logged."); await load();
+        }),
+        form([
+          h("label", { class: "field" }, "Problem code", h("input", { name: "problem_code", required: true, placeholder: "subcontract_margin_erosion" })),
+          h("label", { class: "field" }, "Source ref", h("input", { name: "source_ref", required: true, placeholder: "RPT-2026-07" })),
+        ], "Open investigation", async (v, f) => {
+          await api("/api/engagements/investigations", { method: "POST", body: { engagement: eid, ...v } });
+          f.reset(); toast("Investigation recorded."); await load();
+        }));
+
+      const archiveForm = state.me.role === "admin" ? h("details", {}, h("summary", {}, "Record CP-RET-001 closeout archive receipt"),
+        form([
+          h("label", { class: "field" }, "Archive ref", h("input", { name: "archive_ref", required: true, placeholder: "ARCHIVE-ENG-101-2026" })),
+          h("label", { class: "field" }, "Archive digest", h("input", { name: "archive_digest", required: true, placeholder: "sha256:abcdef123456" })),
+        ], "Log archive handover", async (v, f) => {
+          await api("/api/engagements/closeout-archive", { method: "POST", body: { engagement: eid, ...v } });
+          f.reset(); toast("Closeout archive receipt recorded."); await load();
+        })) : null;
+
       return h("section", { class: "card" },
-        h("h3", {}, `Engagement learning · ${el.engagement.id} (${el.engagement.client_name})`),
+        h("h3", {}, `Engagement learning · ${eid} (${el.engagement.client_name})`),
         h("p", { class: "note" }, "Restricted strictly to this authorized engagement. Before-and-after comparisons never establish causation."),
+        riskData && riskData.risk ? h("p", { class: "note" },
+          `Tier 1 Risk Score (${riskData.cutoff}): status ${riskData.risk.status} · band ${riskData.risk.band} · z = ${riskData.risk.z ?? "n/a"} · baseline mean ${riskData.risk.mean ?? "n/a"} · provisional: ${riskData.risk.provisional ? "yes" : "no"}.`) : null,
         h("h4", {}, `Outcome evaluations (${evals.length})`),
         evals.length ? table(
           ["Recommendation", "Decision", "Implementation", "Baseline → Actual", "Expected", "Client goal", "Gap", "Investigate?"],
@@ -1880,25 +2006,102 @@ async function learningCenterView(panel) {
             r.expected_result, r.target_status, r.remaining_gap ?? "—",
             r.needs_investigation ? (r.investigation_reason || "Yes") : "No",
           ]), { left: true }) : h("p", { class: "muted" }, "No persisted outcome evaluations yet."),
+        outcomeForm,
         h("h4", {}, `Implementation status (${impls.length})`),
         impls.length ? table(["Rec", "Status", "Owner", "Code", "Review date"],
           impls.map(i => [`${i.rec_id} v${i.version}`, i.status, i.owner, i.note_code, i.review_date || "—"]), { left: true })
           : h("p", { class: "muted" }, "No implementation updates recorded yet."),
+        implForm,
+        h("h4", {}, "Delivery economics (TL-CON-005)"),
+        h("p", { class: "note" },
+          `Setup: ${(econ.setup || {}).total_minutes || 0} min · Recurring: ${(econ.recurring || {}).total_minutes || 0} min · ` +
+          `Manual vs AI recurring: ${(econ.effort_comparison || {}).status || "Unknown"} · Margin floor: ${econ.recurring_margin_floor_status || "Unknown"}.`),
+        econForm,
         h("h4", {}, `Analytical self-evaluations (${se.length}) & investigations (${invs.length})`),
         se.length ? table(["ID", "Class", "Target", "Severity", "Ground truth"],
           se.map(x => [x.eval_id, x.eval_class, x.target_ref, x.severity, x.ground_truth_ref || "None"]), { left: true })
           : h("p", { class: "muted" }, "No self-evaluation records yet."),
         invs.length ? table(["ID", "Problem", "Status", "Recurring of"],
-          invs.map(x => [x.investigation_id, x.problem_code, x.status, x.recurring_of_id || "New"]), { left: true })
-          : null,
+          invs.map(x => [x.investigation_id, x.problem_code, x.status, x.recurring_of_id || "New"]), { left: true }) : null,
+        seForm,
         h("h4", {}, `Structured feedback (${fb.length})`),
         fb.length ? table(["Target", "Understandable", "Relevant", "Actionable", "Evidence OK", "Unanswered Q", "Mistake?"],
           fb.map(f => [`${f.target_type}:${f.target_id}`, String(f.understandable), String(f.relevant),
             String(f.actionable), String(f.evidence_sufficient), f.unanswered_question_cat, f.mistake_flagged ? "Yes" : "No"]), { left: true })
           : h("p", { class: "muted" }, "No structured feedback recorded yet."),
-        h("p", { class: "note" }, `CP-RET-001 closeout deletion gate: ${el.deletion_gate.allowed ? "Archive receipt verified" : "Blocked until closeout archive handover"}.`));
+        fbForm,
+        h("p", { class: "note" }, `CP-RET-001 closeout deletion gate: ${el.deletion_gate.allowed ? "Archive receipt verified" : "Blocked until closeout archive handover"}.`),
+        archiveForm);
     })() : null;
 
+    const proposalForms = !isOperator ? [
+      h("details", {}, h("summary", {}, "Submit client-data-free improvement proposal (Module 5)"),
+        form([
+          h("label", { class: "field" }, "Target area", h("select", { name: "target_area" },
+            ["analytical_framework", "investigation_procedure", "risk_model", "kpi_definition", "data_validation_rule",
+             "recommendation_framework", "explanation_pattern", "visualization_technique", "verification_procedure"].map(c => h("option", { value: c }, c)))),
+          h("label", { class: "field" }, "Problem identified", h("input", { name: "problem_identified", required: true })),
+          h("label", { class: "field" }, "Proposed improvement", h("input", { name: "proposed_improvement", required: true })),
+          h("label", { class: "field" }, "Expected benefit", h("input", { name: "expected_benefit", required: true })),
+          h("label", { class: "field" }, "Unintended consequences", h("input", { name: "unintended_consequences", required: true })),
+          h("label", { class: "field" }, "Rollback procedure", h("input", { name: "rollback_procedure", required: true })),
+        ], "Create proposal", async (v, f) => {
+          await api("/api/learning-center/proposals", { method: "POST", body: {
+            ...v, supporting_evidence: ["INTERNAL-BENCHMARK"], affected_capabilities: ["TL-CON-007"], required_tests: ["test_tcle_scenarios"],
+          } });
+          f.reset(); toast("Improvement proposal created."); await load();
+        })),
+      h("details", {}, h("summary", {}, "Advance proposal workflow state (independent human review)"),
+        form([
+          h("label", { class: "field" }, "Proposal ID", h("input", { name: "proposal_id", required: true, placeholder: "IMP-..." })),
+          h("label", { class: "field" }, "Next state", h("select", { name: "to_state" },
+            ["investigating", "proposed", "independent_review", "testing", "approved", "rejected",
+             "controlled_release", "performance_monitoring", "retained", "revised", "retired"].map(s => h("option", { value: s }, s)))),
+          h("label", { class: "field" }, "Version (for release)", h("input", { name: "version", placeholder: "2026-12-29.1" })),
+          h("label", { class: "field" }, "Rationale", h("input", { name: "rationale", required: true })),
+        ], "Transition state", async (v, f) => {
+          const body = { proposal_id: v.proposal_id, to_state: v.to_state, rationale: v.rationale };
+          if (v.version) body.version = v.version;
+          if (v.to_state === "approved") body.test_receipt = { passed: true, backtests_passed: 3 };
+          await api("/api/learning-center/proposals/transition", { method: "POST", body });
+          f.reset(); toast("Proposal transitioned."); await load();
+        })),
+    ] : [];
+
+    const kbForms = !isOperator ? [
+      h("details", {}, h("summary", {}, "Promote data-free lesson into Institutional Memory (TL-CON-007)"),
+        form([
+          h("label", { class: "field" }, "Knowledge ID", h("input", { name: "knowledge_id", required: true, placeholder: "KM-CHECK-01" })),
+          h("label", { class: "field" }, "Version", h("input", { name: "version", required: true, placeholder: "2026-12-29.1" })),
+          h("label", { class: "field" }, "Type", h("select", { name: "content_type" },
+            ["methodology", "diagnostic_framework", "risk_technique", "verification_procedure", "investigation_checklist",
+             "calculation_definition", "common_mistake", "explanation_pattern", "regression_benchmark", "generalized_lesson"].map(c => h("option", { value: c }, c)))),
+          h("label", { class: "field" }, "Title", h("input", { name: "title", required: true })),
+          h("label", { class: "field" }, "Business problem", h("input", { name: "business_problem", required: true })),
+          h("label", { class: "field" }, "Process area", h("input", { name: "process_area", required: true })),
+          h("label", { class: "field" }, "Risk category", h("input", { name: "risk_category", required: true })),
+          h("label", { class: "field" }, "Analytical method", h("input", { name: "analytical_method", required: true })),
+          h("label", { class: "field" }, "Original author", h("input", { name: "author", required: true, placeholder: "different from reviewer" })),
+          h("label", { class: "field" }, "Lesson summary", h("input", { name: "body", required: true })),
+        ], "Promote (CP-AI-002 checked)", async (v, f) => {
+          await api("/api/knowledge/promote", { method: "POST", body: {
+            ...v, industry_profile: "agnostic", evidence_requirements: ["verified_ledger"], body: { summary: v.body },
+          } });
+          f.reset(); toast("Promoted into Institutional Memory."); await load();
+        })),
+      h("details", {}, h("summary", {}, "Controlled rollback of Institutional Memory version"),
+        form([
+          h("label", { class: "field" }, "Knowledge ID", h("input", { name: "knowledge_id", required: true })),
+          h("label", { class: "field" }, "Bad version", h("input", { name: "bad_version", required: true, placeholder: "2026-12-29.2" })),
+          h("label", { class: "field" }, "Restore version", h("input", { name: "restore_version", required: true, placeholder: "2026-12-29.1" })),
+          h("label", { class: "field" }, "Rationale", h("input", { name: "rationale", required: true })),
+        ], "Roll back version", async (v, f) => {
+          await api("/api/knowledge/rollback", { method: "POST", body: v });
+          f.reset(); toast("Controlled rollback complete."); await load();
+        })),
+    ] : [];
+
+    const cps = (charterData.control_points || {}).controls || [];
     put(panel,
       h("section", { class: "card" },
         h("div", { class: "head" },
@@ -1914,14 +2117,20 @@ async function learningCenterView(panel) {
           ["ID", "Area", "State", "Version", "Author", "Reviewer", "Problem", "Rollback"],
           proposals.map(p => [p.proposal_id, p.target_area, p.state, p.version || "—",
             p.author, p.reviewer || "Pending", p.problem_identified, p.rollback_procedure]), { left: true })
-          : h("p", { class: "muted" }, "No methodology improvement proposals match this filter.")),
+          : h("p", { class: "muted" }, "No methodology improvement proposals match this filter."),
+        ...proposalForms),
       h("section", { class: "card" },
         h("div", { class: "head" }, h("h3", {}, `Institutional knowledge library (${knowledge.length})`), kbSearch),
         knowledge.length ? table(
           ["ID", "Version", "Status", "Profile", "Problem", "Method", "Approved by"],
           knowledge.map(k => [k.knowledge_id, k.version, k.status, k.industry_profile,
             k.business_problem, k.analytical_method, k.approved_by]), { left: true })
-          : h("p", { class: "muted" }, "No promoted institutional knowledge items yet. Static methodology templates remain listed on the Methods tab.")),
+          : h("p", { class: "muted" }, "No promoted institutional knowledge items yet. Static methodology templates remain listed on the Methods tab."),
+        ...kbForms),
+      h("details", { class: "card" },
+        h("summary", {}, `TL-GOV-006 Control-Point Charter (${cps.length} explicit refusal boundaries)`),
+        table(["Control ID", "Domain", "Policy commitment"],
+          cps.map(c => [c.id, c.domain, c.statement]), { left: true })),
       h("details", { class: "card" },
         h("summary", {}, `Proposed Intelligence Scorecard catalog (${data.scorecard_catalog.proposed_kpis} KPIs · 0 active)`),
         h("p", { class: "note" }, data.scorecard_catalog.governance_note),

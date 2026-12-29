@@ -30,7 +30,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import automation, database, methods, monitoring, policies, services_sample, xlsx
+from . import automation, config_registry, database, methods, monitoring, policies, services_sample, xlsx
 
 PROFILE = "services"
 LEDGER = "ledger.sqlite"
@@ -133,6 +133,15 @@ def marker(folder):
 
 
 # ---- mapping check ---------------------------------------------------------------------------
+def _configured_clients():
+    """Services mapping codes approved via centralized config/organizations/*.json."""
+    try:
+        orgs = config_registry.load_all().get("organizations", {}).values()
+    except config_registry.ConfigRegistryError:
+        return set()
+    return {o["mapping"] for o in orgs if o.get("profile") == PROFILE and o.get("mapping")}
+
+
 def check_mapping(mapping, business_keys):
     def keys(obj):
         if isinstance(obj, dict):
@@ -146,7 +155,7 @@ def check_mapping(mapping, business_keys):
         raise ValueError("client mapping contains business-rule settings; keep those in the rule files")
     if mapping.get("profile") != PROFILE or set(mapping["sources"]) != set(SOURCES):
         raise ValueError("a services mapping must describe the P&L workbook and the job list")
-    if mapping["client"] not in services_sample.CLIENTS:
+    if mapping["client"] not in services_sample.CLIENTS and mapping["client"] not in _configured_clients():
         raise ValueError("client mapping names a client ThroughLine has no approved fictional deliveries for")
     lines = set(mapping["lines"].values())
     for label, spec in mapping["sources"]["ledger"]["accounts"].items():
@@ -460,8 +469,12 @@ def _known(folder, client):
             everything = _ledger_tables(db)
             for (cutoff,) in db.execute("SELECT cutoff FROM batches ORDER BY cutoff"):
                 found[cutoff] = _cut(everything, cutoff)
-    for cutoff in services_sample.controls().get(client, {}):
-        where = Path(folder) / "inbox" / cutoff
+    inbox = Path(folder) / "inbox"
+    candidates = list(services_sample.controls().get(client, {}))
+    if not candidates and inbox.is_dir():
+        candidates = sorted(p.name for p in inbox.iterdir() if p.is_dir() and re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.name))
+    for cutoff in candidates:
+        where = inbox / cutoff
         if cutoff not in found and where.is_dir():
             try:
                 found[cutoff] = _standard(where)[0]
@@ -474,10 +487,14 @@ def decide(folder, out, problems, mapping):
     """Compare a cleanly mapped delivery with what is already accepted. Returns 'accepted' or 'duplicate'."""
     client = mapping["client"]
     pinned = services_sample.controls().get(client, {})
-    if out.cutoff not in pinned:
+    if pinned and out.cutoff not in pinned:
         problems.add("unknown_cutoff", f"The delivery runs through {out.through}. This fictional exercise has approved "
                                        f"deliveries for {client} only through {', '.join(p['through'] for p in pinned.values())}.",
                      "Send a delivery that ends on one of the approved dates.")
+        return None
+    if not pinned and client not in _configured_clients():
+        problems.add("unknown_cutoff", f"ThroughLine has no approved fictional delivery configuration for {client}.",
+                     "Register the fictional organization and mapping in config/ first.")
         return None
     known = _known(folder, client)
     if out.cutoff in known:
@@ -488,21 +505,35 @@ def decide(folder, out, problems, mapping):
                      "If the earlier delivery was wrong, ThroughLine must review it before replacing anything; "
                      "accepted history is never silently changed.")
         return None
-    order = list(pinned)
-    position = order.index(out.cutoff)
-    if position and order[position - 1] not in known:
-        problems.add("out_of_order", f"The delivery through {pinned[order[position - 1]]['through']} has not been "
-                                     "accepted yet. Deliveries load in date order.",
-                     "Send the earlier delivery first; this one can then be sent again.")
-        return None
-    if position:
-        earlier = order[position - 1]
-        if services_sample.digest(_cut(out.tables, earlier)) != services_sample.digest(known[earlier]):
-            problems.add("conflicts_earlier", f"This delivery changes months already accepted through "
-                                              f"{pinned[earlier]['through']}.",
-                         "Exports are cumulative and earlier months must not change. Ask the client what changed; "
-                         "ThroughLine reviews any correction before history changes.")
+    if pinned:
+        order = list(pinned)
+        position = order.index(out.cutoff)
+        if position and order[position - 1] not in known:
+            problems.add("out_of_order", f"The delivery through {pinned[order[position - 1]]['through']} has not been "
+                                         "accepted yet. Deliveries load in date order.",
+                         "Send the earlier delivery first; this one can then be sent again.")
             return None
+        if position:
+            earlier = order[position - 1]
+            if services_sample.digest(_cut(out.tables, earlier)) != services_sample.digest(known[earlier]):
+                problems.add("conflicts_earlier", f"This delivery changes months already accepted through "
+                                                  f"{pinned[earlier]['through']}.",
+                             "Exports are cumulative and earlier months must not change. Ask the client what changed; "
+                             "ThroughLine reviews any correction before history changes.")
+                return None
+    else:
+        prior_cutoffs = sorted(known)
+        if prior_cutoffs:
+            latest = prior_cutoffs[-1]
+            if out.cutoff < latest:
+                problems.add("out_of_order", f"A later delivery ({latest}) has already been accepted. Deliveries load in date order.",
+                             "Send cumulative deliveries in chronological order.")
+                return None
+            if services_sample.digest(_cut(out.tables, latest)) != services_sample.digest(known[latest]):
+                problems.add("conflicts_earlier", f"This delivery changes months already accepted prior to {latest}.",
+                             "Exports are cumulative and earlier months must not change. Ask the client what changed; "
+                             "ThroughLine reviews any correction before history changes.")
+                return None
     return "accepted"
 
 
@@ -522,10 +553,10 @@ def write_standard(out, target, mapping):
 def verify_staged(target, out, mapping):
     """The staged records must read back the same and match the approved fictional delivery."""
     tables, manifest = _standard(target)
-    pinned = services_sample.controls()[mapping["client"]][out.cutoff]
     if services_sample.digest(tables) != manifest["digest"]:
         raise ValueError("the staged records changed while being written")
-    if manifest["digest"] != pinned["digest"]:
+    pinned = services_sample.controls().get(mapping["client"], {}).get(out.cutoff)
+    if pinned is not None and manifest["digest"] != pinned["digest"]:
         raise ValueError("they differ from the approved fictional records")
 
 
@@ -550,11 +581,15 @@ def _reader(folder):
 
 
 def available(folder, client):
-    """Cutoffs waiting in the inbox, which must be the earliest pinned ones, in order."""
+    """Cutoffs waiting in the inbox, in chronological order (matching pinned sequence when pinned)."""
     pinned = list(services_sample.controls().get(client, {}))
     inbox = Path(folder) / "inbox"
-    present = [c for c in pinned if (inbox / c).is_dir()]
-    return present if present and present == pinned[:len(present)] else []
+    if pinned:
+        present = [c for c in pinned if (inbox / c).is_dir()]
+        return present if present and present == pinned[:len(present)] else []
+    if client not in _configured_clients() or not inbox.is_dir():
+        return []
+    return sorted(p.name for p in inbox.iterdir() if p.is_dir() and re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.name))
 
 
 def cutoffs(folder):
@@ -572,13 +607,16 @@ def _load(folder, client):
             if db.execute("SELECT 1 FROM batches WHERE cutoff=?", (cutoff,)).fetchone():
                 continue
             tables, manifest = _standard(Path(folder) / "inbox" / cutoff)
-            pinned = services_sample.controls()[client][cutoff]
+            pinned = services_sample.controls().get(client, {}).get(cutoff)
             if manifest.get("client") != client or manifest.get("cutoff") != cutoff:
                 raise LedgerError(f"the delivery for {cutoff} belongs to another client or date")
-            if services_sample.digest(tables) != pinned["digest"]:
+            actual_digest = services_sample.digest(tables)
+            if actual_digest != manifest.get("digest"):
+                raise LedgerError(f"the delivery for {cutoff} does not match its staged manifest digest")
+            if pinned is not None and actual_digest != pinned["digest"]:
                 raise LedgerError(f"the delivery for {cutoff} differs from the approved fictional records")
             stored = _ledger_tables(db)
-            if services_sample.digest(_cut(tables, cutoff)) != services_sample.digest(tables):
+            if services_sample.digest(_cut(tables, cutoff)) != actual_digest:
                 raise LedgerError(f"the delivery for {cutoff} has months after its cutoff")
             for name in ("pl", "client_totals", "jobs"):
                 keys = {r[:-1] if name != "jobs" else r[0]: r for r in stored[name]}
@@ -592,7 +630,7 @@ def _load(folder, client):
             db.execute("BEGIN IMMEDIATE")
             try:
                 batch = db.execute("INSERT INTO batches (client, cutoff, through, digest, mapping_version, loaded_at) "
-                                   "VALUES (?,?,?,?,?,?)", (client, cutoff, manifest["through"], pinned["digest"],
+                                   "VALUES (?,?,?,?,?,?)", (client, cutoff, manifest["through"], actual_digest,
                                                             manifest["mapping_version"], _now())).lastrowid
                 have = {n: set(stored[n]) for n in stored}
                 db.executemany("INSERT INTO lines VALUES (?,?,?)",

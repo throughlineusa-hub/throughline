@@ -158,18 +158,23 @@ def public_checks(client):
         client.cookie = None
         for path in ("/api/me", "/api/snapshot", "/api/review?scope=R01", "/api/admin/reports", "/api/org/members",
                      "/api/org/automation", "/api/alerts", "/api/alerts/detail?id=1", "/api/alerts/runs",
-                      "/api/alerts/rules", "/api/admin/monitoring", "/api/verify?scope=R01&view=review",
-                      "/api/engagements", "/api/engagements/detail?engagement=ENG-101", "/api/incidents", "/api/methods", "/api/packages"):
+                     "/api/alerts/rules", "/api/admin/monitoring", "/api/verify?scope=R01&view=review",
+                     "/api/engagements", "/api/engagements/detail?engagement=ENG-101", "/api/incidents", "/api/methods",
+                     "/api/packages", "/api/learning-center/overview", "/api/admin/system-management",
+                     "/api/policies/charter", "/api/knowledge"):
             status, _, _ = client.call(path)
             _expect(status == 401, f"{path} without sign-in returned {status}, expected 401")
         status, _, _ = client.call("/api/session", method="POST", body={"username": "x", "password": "y"}, marker=False)
         _expect(status == 403, f"sign-in without the X-ThroughLine header returned {status}, expected 403")
+        status, _, _ = client.call("/api/session", method="POST", body={"username": "x", "password": "y"},
+                                   headers={"Origin": "https://attacker.example"})
+        _expect(status == 403, f"cross-origin POST returned {status}, expected 403")
         status, _, _ = client.call("/api/health", headers={"Host": "attacker.example"})
         _expect(status == 421, f"foreign Host header returned {status}, expected 421")
         for path in ("/static/../throughline/config.py", "/static/server.py", "/api/nothing"):
             status, _, _ = client.call(path)
             _expect(status == 404, f"{path} returned {status}, expected 404")
-        return "data and admin routes need sign-in; cross-site requests, other hosts and stray paths refused"
+        return "data, Phase 5 and admin routes need sign-in; cross-origin, cross-site, other hosts and stray paths refused"
 
     return [("Server: health", health), ("Server: dashboard page", page), ("Server: signed-out requests", signed_out)]
 
@@ -473,6 +478,20 @@ def account_checks(client, logins, restart=None):
         _expect(status == 200 and body["can_generate"] and not body["can_review"], f"admin report list {status}")
         return f"admin prepares, analyst reviews; employee, operator and other firm refused; {len(body['reports'])} saved"
 
+    def system_management_and_tcle():
+        sign(OPERATOR)
+        status, sys_mgmt = client.json("/api/admin/system-management")
+        _expect(status == 200 and sys_mgmt.get("client_data_free") and sys_mgmt["config_registry"]["valid"],
+                f"system management returned {status}")
+        _expect(not sys_mgmt["manual_mode"]["ai_enabled"] and not sys_mgmt["manual_mode"]["mcp_enabled"],
+                "AI/MCP must stay disabled by default")
+        status, lc = client.json("/api/learning-center/overview")
+        _expect(status == 200 and lc.get("client_data_free_system_view") and lc["scorecard_catalog"]["activated_kpis"] == 0,
+                f"operator learning center returned {status}")
+        status, _ = client.json("/api/learning-center/overview?engagement=ENG-101")
+        _expect(status == 403, f"operator engagement drill-down returned {status}, expected 403")
+        return "System Management Center & Learning Center verified client-data-free; AI/MCP manual fallback active"
+
     def sign_out():
         sign(ASSOCIATION)
         client.json("/api/session", method="DELETE")
@@ -490,7 +509,9 @@ def account_checks(client, logins, restart=None):
             ("Server: refuses bad requests", rejects_bad_input),
             ("Server: every offered property opens", offered_properties_open),
             ("Server: capability gateway acts as the signed-in person", gateway),
-            ("Server: management reports by role", report_access), ("Server: sign-out", sign_out)]
+            ("Server: management reports by role", report_access),
+            ("Server: System Management Center & Phase 5 TCLE", system_management_and_tcle),
+            ("Server: sign-out", sign_out)]
 
 
 def server_checks(client, logins=None, restart=None):

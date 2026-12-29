@@ -1,0 +1,13 @@
+{
+  "id": "ORG-4",
+  "name": "Fictional Beacon Consulting",
+  "firm": "BEACON",
+  "profile": "services",
+  "data_folder": "org_beacon",
+  "mapping": "BEACON-OPS",
+  "guardrails": "guardrails-fast-4m",
+  "workflow": "standard-manual-only",
+  "sensitivity_tier": "high_sensitivity",
+  "suppression_floor": 10,
+  "fictional": true
+}

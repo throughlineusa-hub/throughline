@@ -1,0 +1,25 @@
+{
+  "id": "property",
+  "version": "2026-12-29.1",
+  "label": "Property operations (internal fictional exercise)",
+  "fields": [
+    "events",
+    "requests",
+    "monthly",
+    "scopes",
+    "durations"
+  ],
+  "charts": [
+    "rates_change",
+    "findings_by_class"
+  ],
+  "recommendation_authors": [
+    "analyst"
+  ],
+  "recommendation_reviewers": [
+    "admin"
+  ],
+  "default_workflow": "standard-manual-only",
+  "default_guardrails": "guardrails-standard-6m",
+  "supports_reporting_automation": true
+}

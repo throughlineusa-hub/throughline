@@ -512,7 +512,7 @@ class Store:
             user_id, password = self._new_user(db, actor, org_id, username, name, role)
         return {"user": self.user(user_id), "temporary_password": password}
 
-    def create_organization(self, actor, org_id, name, firm, admin_username, admin_name):
+    def create_organization(self, actor, org_id, name, firm, admin_username, admin_name, data_folder=None):
         org_id = str(org_id or "").strip().upper()
         firm = str(firm or "").strip().upper()
         if not re.fullmatch(r"[A-Z0-9][A-Z0-9-]{1,39}", org_id) or not re.fullmatch(r"[A-Z0-9][A-Z0-9-]{1,39}", firm):
@@ -520,14 +520,54 @@ class Store:
         name = str(name or "").strip()
         if not 2 <= len(name) <= 120:
             raise AccountError(400, "organization name: 2 to 120 characters")
+        if data_folder is None:
+            from . import config_registry
+            cfg = config_registry.organization_for(org_id) or config_registry.organization_for(firm)
+            data_folder = cfg["data_folder"] if cfg else f"orgs/{org_id.lower()}"
+        data_folder = str(data_folder).strip()
+        if not data_folder or data_folder.startswith("/") or ".." in data_folder.replace("\\", "/").split("/"):
+            raise AccountError(400, "data_folder must be a safe relative folder inside the data root")
         with self._db() as db:
             try:
-                db.execute("INSERT INTO organizations VALUES (?, ?, 0, ?, NULL, ?)", (org_id, name, firm, _iso(self._now())))
+                db.execute("INSERT INTO organizations VALUES (?, ?, 0, ?, ?, ?)", (org_id, name, firm, data_folder, _iso(self._now())))
             except sqlite3.IntegrityError:
                 raise AccountError(409, "that organization code, name or firm already exists") from None
-            self._audit(db, actor, org_id, "organization_created", org_id, {"firm": firm})
+            self._audit(db, actor, org_id, "organization_created", org_id, {"firm": firm, "data_folder": data_folder})
             user_id, password = self._new_user(db, actor, org_id, admin_username, admin_name, "admin")
-        return {"organization": org_id, "admin": self.user(user_id), "temporary_password": password}
+        return {"organization": org_id, "data_folder": data_folder, "admin": self.user(user_id), "temporary_password": password}
+
+    def create_engagement(self, actor, org_id, eng_id, client_id, client_name, title, mapping, method, folder=None):
+        """Create an isolated client (if new) and engagement inside an existing non-operator organization."""
+        eng_id = str(eng_id or "").strip().upper()
+        client_id = str(client_id or "").strip().upper()
+        if not re.fullmatch(r"ENG-[0-9][A-Z0-9-]{1,35}", eng_id):
+            raise AccountError(400, "engagement code must look like ENG-401")
+        if not re.fullmatch(r"CL-[0-9][A-Z0-9-]{1,35}", client_id):
+            raise AccountError(400, "client code must look like CL-401")
+        client_name = str(client_name or "").strip()
+        title = str(title or "").strip()
+        if not 2 <= len(client_name) <= 120 or not 2 <= len(title) <= 120:
+            raise AccountError(400, "client_name and title are required (2 to 120 characters)")
+        folder_name = str(folder or eng_id).strip()
+        if not re.fullmatch(r"ENG-[0-9][A-Za-z0-9_-]{1,36}", folder_name):
+            raise AccountError(400, "engagement folder must look like ENG-401")
+        now = _iso(self._now())
+        with self._db() as db:
+            org = db.execute("SELECT * FROM organizations WHERE id = ?", (org_id,)).fetchone()
+            if not org or org["operator"]:
+                raise AccountError(404, "no such client organization")
+            db.execute("INSERT OR IGNORE INTO clients (org_id, id, name, created_at) VALUES (?, ?, ?, ?)",
+                       (org_id, client_id, client_name, now))
+            try:
+                db.execute(
+                    "INSERT INTO engagements (id, org_id, client_id, title, mapping, method, folder, status, created_at, finished_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, NULL)",
+                    (eng_id, org_id, client_id, title, mapping, method, folder_name, now),
+                )
+            except sqlite3.IntegrityError:
+                raise AccountError(409, f"engagement {eng_id} already exists") from None
+            self._audit(db, actor, org_id, "engagement_created", eng_id, {"client": client_id, "mapping": mapping, "method": method})
+        return self.engagement(org_id, eng_id)
 
     def set_assignments(self, actor, user_id, scopes):
         with self._db() as db:

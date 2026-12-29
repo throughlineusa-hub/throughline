@@ -22,6 +22,19 @@ print(score_risk([9, 10, 11, 8], adverse="down", bands=FICTIONAL_BANDS))
 
 Expect mean 10, sample σ 1, signed z −2 and Red (lower is worse). The baseline is provisional: three prior periods. Remove `bands` and the band becomes `Not established`. The scorer expects an ordered window for one verified measure and scope. Include gaps as `None`; never drop them. Use `throughline.services.margin_risk(folder, cutoff)` inside the local exercise to rebuild a recorded gross-margin check before scoring. It returns the evidence fingerprint, periods and rule version without editing the check.
 
+## Phase 5 TCLE, Centralized Config & Stage 0–7 MVP Acceptance Checks
+
+Run the full fictional Stage 0–7 acceptance test (proving two fictional consulting organizations `ORG-3` and `ORG-4` with different mappings and guardrails, AI/MCP disabled, CSRF guards, `CP-RET-001`, and multi-org + `learning_center/` backup/restore) plus all 14 TCLE scenarios and Stage A/B offline/local MCP checks:
+
+```sh
+python3 -m unittest tests.test_tcle_scenarios tests.test_mvp_stage0_to_7 tests.test_learning_engine tests.test_mcp_sandbox tests.test_mcp_local -v
+python3 -m throughline learn demo
+python3 -m throughline mcp-sandbox
+python3 -m throughline mcp-local check
+```
+
+To evaluate Stage B local Ollama drafting on a Mac with `ollama serve` running and `qwen3:4b-instruct` pulled, run `python3 -m throughline mcp-local eval-ollama --model qwen3:4b-instruct` (loopback only, zero cloud egress). All essential platform workflows run 100% manually without Ollama or MCP.
+
 ## Working together on two Macs
 
 Richard and Lloyd both code and consult. Each Mac can run the fictional calculations independently. Neither has to act as the other’s server.

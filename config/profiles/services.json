@@ -1,0 +1,29 @@
+{
+  "id": "services",
+  "version": "2026-12-29.1",
+  "label": "Consulting and professional services engagements",
+  "fields": [
+    "revenue",
+    "direct_labor",
+    "subcontract",
+    "overhead",
+    "client_gross_profit",
+    "jobs"
+  ],
+  "charts": [
+    "revenue_and_margin",
+    "margin_by_line",
+    "share_by_line"
+  ],
+  "recommendation_authors": [
+    "admin",
+    "consultant"
+  ],
+  "recommendation_reviewers": [
+    "analyst",
+    "admin"
+  ],
+  "default_workflow": "standard-manual-only",
+  "default_guardrails": "guardrails-standard-6m",
+  "supports_reporting_automation": false
+}
