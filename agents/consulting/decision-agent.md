@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-003
 - Capability ID: TL-CON-003
 - Version: 1.0.0 · interface 1
-- Originating phase: 5
+- Operational stage: Stage 6 — Decisions, Outcomes & Continuous Learning (decision tracking feeding the self-learning loop)
+- Originating build phase: 5
 - Responsible role: To be assigned when approved
 - Status: Proposed (specification only; nothing is built or exposed)
 - Implementation reference: None (proposed)
@@ -16,12 +17,13 @@ This is a ThroughLine capability specification under the [agent rule](../../agen
 
 ## Mission
 
-Decisions are forgotten without a record. Decision tracking would record the client's decision, owner, baseline, expected effect and review date.
+Decisions are forgotten without a record—and without recorded decisions, ThroughLine cannot learn which findings and early warnings actually drove useful action. In **Stage 6 (Decisions, Outcomes & Continuous Learning)**, decision tracking records the client's decision, owner, baseline, expected effect (hypothesis), and review date, feeding both `TL-CON-004` outcome checks and the always-on Calibration Ledger (`TL-ANL-008`, fictional Tier 1 prototype operational).
 
 ## Responsibilities
 
 - Store the decision in the client's approved workspace.
-- Preserve the Phase 1 baseline and Phase 2 alert that prompted it.
+- Preserve the Stage 2 (Phase 1) baseline, Stage 3 (Phase 2) alert or predictive signal, and Stage 5 approved report fingerprint that prompted it.
+- Feed structured decision records forward into Stage 6 outcome measurement (`TL-CON-004`) and continuous learning calibration (`TL-ANL-008`, fictional Tier 1 prototype operational) while keeping high-impact bottom-line choices strictly human-owned.
 
 ## Out-of-Scope Responsibilities
 

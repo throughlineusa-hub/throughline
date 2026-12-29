@@ -1,4 +1,6 @@
-# ThroughLine | Phase 3 testing checklist
+# ThroughLine | Phase 3 testing checklist (Operational Stage 1: Data Intake, Screening & Organization + Stage 7 Release)
+
+**Operational role ([Stages 0–7](../../agents/agent-lifecycle.md#operational-lifecycle-stages-07-how-throughline-runs-and-learns-from-itself)):** Even though built third chronologically, Build Phase 3 is **Stage 1 — Data Intake, Screening & Organization**, the **first execution step** of ThroughLine's operational pipeline (paired with Stage 0 Governance/Policy before it, and `release` in Stage 7). Why this stage comes first: ThroughLine must screen prohibited fields (`TL-GOV-006`), profile and organize messy client files through mappings, verify totals/grain/freshness, and quarantine bad deliveries whole *before* any modeling, monitoring, forecasting, or continuous learning runs. Recurring intake friction logged here also informs future client mapping and intake improvements without bypassing validation.
 
 **Fictional practice exercise for Richard and Lloyd.** Can ThroughLine take a small business's messy exports safely and turn them into verified reports and alerts through one controlled, recoverable pipeline? This checklist tests the [Phase 3 decision](../../business/decision-log.md#2026-12-21--phase-3-fictional-data-intake-validation-and-run-orchestration) after the [Phase 2.5 checklist](../phase-2.5/README.md). Every organization, export and figure is fictional and everything runs on this Mac.
 

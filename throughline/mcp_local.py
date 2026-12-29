@@ -1,0 +1,494 @@
+"""TL-GOV-002 Stage B extension: Authenticated Local-AI-First Loopback & stdio MCP Server (Fictional Data Only).
+
+Graduates the Stage A offline in-process Sandbox MCP Adapter (`throughline/mcp_sandbox.py`) to
+Stage B per `agents/mcp-scope-requirements.md` and the founder's local-AI-first decision:
+  - Transport 1 (`serve_stdio`): newline-delimited JSON-RPC 2.0 MCP over stdin/stdout for local
+    MCP clients / local LLM bridges (e.g., Ollama, LM Studio) with zero network sockets.
+  - Transport 2 (`LoopbackMCPServer`): loopback-only (`127.0.0.1` / `::1` / `localhost`) HTTP
+    JSON-RPC 2.0 endpoint (`POST /mcp`, `GET /health`) requiring short-lived Bearer tokens minted
+    by `LocalTokenStore` from server-verified sessions (or `accounts.Store` practice accounts).
+
+Hard Stage B invariants:
+  - Non-loopback host bindings (such as `0.0.0.0` or LAN IPs) are refused unconditionally.
+  - Cloud AI destinations (`cloud_ai`, `enterprise_zero_training_cloud`) are refused in Stage B;
+    every Stage B session is locked to `destination="local_ai"` (zero outbound cloud egress).
+  - Every MCP frame passes straight through `SandboxMCPAdapter.handle()` -> `TL-GOV-006` policy
+    gate -> `capabilities.Gateway` / scoped read-only `CalibrationLedger`, with sanitized
+    append-only audit logging (`PolicyAuditLog`).
+  - Fictional data only. Not production-certified; never connects to live client records.
+"""
+
+from __future__ import annotations
+
+import hmac
+import http.server
+import json
+import secrets
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable, TextIO
+
+from . import accounts, config, learning_engine, mcp_sandbox
+
+STAGE_B_VERSION = "1.0.0"
+DEFAULT_TTL_SECONDS = 900
+MAX_TTL_SECONDS = 3600
+DEFAULT_LOOPBACK_PORT = 8775
+
+_ROLE_MAP = {
+    "admin": "org_admin",
+    "analyst": "org_analyst",
+    "consultant": "org_consultant",
+    "employee": "employee",
+}
+
+
+def session_from_account(
+    store: accounts.Store,
+    user_id: str,
+    *,
+    agent_id: str = "TL-CON-014",
+    sensitivity_tier: str = "high_sensitivity",
+    max_calls: int = mcp_sandbox.DEFAULT_MAX_CALLS,
+) -> mcp_sandbox.SandboxSession:
+    """Build a server-verified Stage B local-AI SandboxSession from a saved practice account."""
+    record = store.user(user_id)
+    if record is None or record["disabled"]:
+        raise ValueError("Practice account not found or disabled.")
+    org = record["organization"]
+    if org["operator"]:
+        mapped_role = "operator_admin"
+        allowed: tuple[str, ...] = ()
+    else:
+        mapped_role = _ROLE_MAP.get(record["role"], "employee")
+        if record["role"] in ("admin", "analyst"):
+            eng_ids = [e["id"] for e in store.engagements(record["org"])]
+            allowed = tuple(sorted(set(record["scopes"]) | set(eng_ids)))
+        elif record["role"] == "consultant":
+            allowed = tuple(sorted(record["engagements"]))
+        else:
+            allowed = tuple(sorted(record["scopes"]))
+    return mcp_sandbox.SandboxSession(
+        session_id=f"stageb-{secrets.token_hex(8)}",
+        agent_id=agent_id,
+        organization=org["id"],
+        role=mapped_role,
+        allowed_scopes=allowed,
+        sensitivity_tier=sensitivity_tier,
+        destination="local_ai",
+        cloud_ai_opt_in_confirmed=False,
+        engagement_id=allowed[0] if len(allowed) == 1 else None,
+        max_calls=max_calls,
+    )
+
+
+@dataclass
+class _IssuedToken:
+    token: str
+    adapter: mcp_sandbox.SandboxMCPAdapter
+    issued_at: float
+    expires_at: float
+    revoked: bool = False
+
+
+class LocalTokenStore:
+    """In-memory short-lived Bearer token store binding each token to one local-AI SandboxMCPAdapter."""
+
+    def __init__(self, *, clock: Callable[[], float] = time.monotonic):
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._tokens: dict[str, _IssuedToken] = {}
+
+    def issue(
+        self,
+        session: mcp_sandbox.SandboxSession,
+        *,
+        workspace_caller: Callable[[str], tuple[int, dict]] | None = None,
+        ledger_path: Path | str | None = None,
+        audit_log_path: Path | str | None = None,
+        ttl_seconds: int = DEFAULT_TTL_SECONDS,
+    ) -> str:
+        if session.destination != "local_ai":
+            raise ValueError(
+                "Stage B loopback MCP is locked to local_ai only; cloud destinations are refused."
+            )
+        if not isinstance(ttl_seconds, int) or ttl_seconds < 1 or ttl_seconds > MAX_TTL_SECONDS:
+            raise ValueError(f"ttl_seconds must be an integer between 1 and {MAX_TTL_SECONDS}.")
+        adapter = mcp_sandbox.SandboxMCPAdapter(
+            session,
+            workspace_caller=workspace_caller,
+            ledger_path=ledger_path,
+            audit_log_path=audit_log_path,
+        )
+        token = f"tl_stageb_{secrets.token_urlsafe(32)}"
+        now = self._clock()
+        with self._lock:
+            self._tokens[token] = _IssuedToken(
+                token=token,
+                adapter=adapter,
+                issued_at=now,
+                expires_at=now + ttl_seconds,
+            )
+        return token
+
+    def resolve(self, presented: str | None) -> mcp_sandbox.SandboxMCPAdapter | None:
+        if not presented or not isinstance(presented, str):
+            return None
+        now = self._clock()
+        with self._lock:
+            matched: _IssuedToken | None = None
+            for stored_token, record in self._tokens.items():
+                if hmac.compare_digest(stored_token, presented):
+                    matched = record
+                    break
+            if matched is None or matched.revoked or now >= matched.expires_at:
+                return None
+            return matched.adapter
+
+    def revoke(self, token: str) -> bool:
+        with self._lock:
+            record = self._tokens.get(token)
+            if record is None:
+                return False
+            record.revoked = True
+            return True
+
+    def active_count(self) -> int:
+        now = self._clock()
+        with self._lock:
+            return sum(1 for r in self._tokens.values() if not r.revoked and now < r.expires_at)
+
+
+def serve_stdio(
+    adapter: mcp_sandbox.SandboxMCPAdapter,
+    *,
+    in_stream: TextIO | None = None,
+    out_stream: TextIO | None = None,
+) -> int:
+    """Run newline-delimited JSON-RPC 2.0 MCP over stdin/stdout (zero network sockets)."""
+    if adapter.session.destination != "local_ai":
+        raise ValueError("Stage B stdio MCP is locked to local_ai only.")
+    reader = in_stream if in_stream is not None else sys.stdin
+    writer = out_stream if out_stream is not None else sys.stdout
+    handled = 0
+    for raw_line in reader:
+        line = raw_line.strip()
+        if not line:
+            continue
+        if len(line.encode("utf-8")) > mcp_sandbox.MAX_REQUEST_BYTES:
+            reply = mcp_sandbox._rpc_error(
+                None, -32600, f"Request exceeds {mcp_sandbox.MAX_REQUEST_BYTES}-byte MCP payload cap."
+            )
+        else:
+            try:
+                frame = json.loads(line)
+            except json.JSONDecodeError:
+                reply = mcp_sandbox._rpc_error(None, -32700, "Parse error: expected valid JSON-RPC 2.0 object.")
+            else:
+                reply = adapter.handle(frame)
+        writer.write(json.dumps(reply, separators=(",", ":")) + "\n")
+        writer.flush()
+        handled += 1
+    return handled
+
+
+class LoopbackMCPServer:
+    """Loopback-only (`127.0.0.1`) HTTP JSON-RPC 2.0 MCP server authenticated via LocalTokenStore."""
+
+    def __init__(
+        self,
+        tokens: LocalTokenStore,
+        *,
+        host: str = "127.0.0.1",
+        port: int = 0,
+    ):
+        if not config.is_loopback(host):
+            raise ValueError(
+                f"Stage B MCP server refuses non-loopback host '{host}'. Use 127.0.0.1 or localhost only."
+            )
+        self.tokens = tokens
+        self.host = host
+        self._httpd = self._build_httpd(host, port)
+        self.port = int(self._httpd.server_address[1])
+        self._thread: threading.Thread | None = None
+
+    @property
+    def base_url(self) -> str:
+        return f"http://{self.host}:{self.port}"
+
+    def _build_httpd(self, host: str, port: int) -> http.server.ThreadingHTTPServer:
+        token_store = self.tokens
+
+        class _Handler(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+                return  # Keep stdout/stderr clean and never log request details or tokens.
+
+            def _send_json(self, status: int, body: dict[str, object]) -> None:
+                raw = json.dumps(body).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def do_GET(self) -> None:  # noqa: N802
+                if self.path == "/health":
+                    self._send_json(200, {
+                        "status": "ok",
+                        "mode": "stage_b_local_loopback_fictional",
+                        "version": STAGE_B_VERSION,
+                        "protocol": mcp_sandbox.PROTOCOL_VERSION,
+                        "local_ai_only": True,
+                        "external_egress": False,
+                        "active_sessions": token_store.active_count(),
+                    })
+                    return
+                self._send_json(404, {"error": "Not found. Use GET /health or POST /mcp."})
+
+            def do_POST(self) -> None:  # noqa: N802
+                if self.path != "/mcp":
+                    self._send_json(404, {"error": "Not found. Use POST /mcp."})
+                    return
+                auth = self.headers.get("Authorization", "")
+                if not auth.startswith("Bearer "):
+                    self._send_json(401, mcp_sandbox._rpc_error(
+                        None, -32001, "Missing or malformed Authorization: Bearer token."
+                    ))
+                    return
+                adapter = token_store.resolve(auth[7:].strip())
+                if adapter is None:
+                    self._send_json(401, mcp_sandbox._rpc_error(
+                        None, -32001, "Invalid, expired, or revoked Stage B session token."
+                    ))
+                    return
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                except ValueError:
+                    self._send_json(400, mcp_sandbox._rpc_error(None, -32600, "Invalid Content-Length."))
+                    return
+                if length <= 0 or length > mcp_sandbox.MAX_REQUEST_BYTES:
+                    self._send_json(413, mcp_sandbox._rpc_error(
+                        None, -32600, f"Request body must be 1..{mcp_sandbox.MAX_REQUEST_BYTES} bytes."
+                    ))
+                    return
+                raw = self.rfile.read(length)
+                try:
+                    frame = json.loads(raw.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    self._send_json(400, mcp_sandbox._rpc_error(
+                        None, -32700, "Parse error: expected valid UTF-8 JSON-RPC 2.0 object."
+                    ))
+                    return
+                reply = adapter.handle(frame)
+                self._send_json(200, reply)
+
+        return http.server.ThreadingHTTPServer((host, port), _Handler)
+
+    def start_background(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+        self._thread = threading.Thread(
+            target=self._httpd.serve_forever,
+            kwargs={"poll_interval": 0.1},
+            name="throughline-mcp-stage-b",
+            daemon=True,
+        )
+        self._thread.start()
+
+    def serve_forever(self) -> None:
+        self._httpd.serve_forever(poll_interval=0.2)
+
+    def close(self) -> None:
+        self._httpd.shutdown()
+        self._httpd.server_close()
+        if self._thread is not None:
+            self._thread.join(timeout=2)
+
+
+def _http_post_mcp(url: str, frame: dict[str, object], token: str | None = None) -> tuple[int, dict[str, object]]:
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(
+        f"{url}/mcp",
+        data=json.dumps(frame).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        return exc.code, json.loads(exc.read().decode("utf-8"))
+
+
+def run_stage_b_certification(folder: Path | str | None = None) -> dict[str, object]:
+    """Run the Stage B Local-AI-First loopback + stdio certification checks on disposable fictional data."""
+    t0 = time.monotonic()
+    temp_ctx = tempfile.TemporaryDirectory(prefix="throughline-stage-b-") if folder is None else None
+    try:
+        root = Path(temp_ctx.name) if temp_ctx is not None else Path(folder)
+        root.mkdir(parents=True, exist_ok=True)
+        learning_engine.run_fictional_demo(root)
+        ledger_path = root / learning_engine.DB
+        audit_path = root / "stage_b_mcp_audit.sqlite"
+
+        checks: dict[str, bool] = {}
+
+        # 1. Non-loopback host bind must be refused
+        tokens = LocalTokenStore()
+        try:
+            LoopbackMCPServer(tokens, host="0.0.0.0", port=0)
+            checks["non_loopback_refused"] = False
+        except ValueError:
+            checks["non_loopback_refused"] = True
+
+        # 2. Cloud destination token minting must be refused in Stage B
+        try:
+            cloud_session = mcp_sandbox.SandboxSession(
+                session_id="stageb-cloud-bad",
+                agent_id="TL-CON-014",
+                organization="ADVISORY",
+                role="org_analyst",
+                allowed_scopes=("ENG-101",),
+                sensitivity_tier="standard_business",
+                destination="enterprise_zero_training_cloud",
+                cloud_ai_opt_in_confirmed=True,
+            )
+            tokens.issue(cloud_session, ledger_path=ledger_path, audit_log_path=audit_path)
+            checks["cloud_destination_refused"] = False
+        except ValueError:
+            checks["cloud_destination_refused"] = True
+
+        # 3. Mint valid local-AI token and start loopback-only server
+        session = mcp_sandbox.SandboxSession(
+            session_id="stageb-cert-1",
+            agent_id="TL-CON-014",
+            organization="ADVISORY",
+            role="org_analyst",
+            allowed_scopes=("ENG-101",),
+            sensitivity_tier="high_sensitivity",
+            destination="local_ai",
+            engagement_id="ENG-101",
+        )
+        token = tokens.issue(session, ledger_path=ledger_path, audit_log_path=audit_path, ttl_seconds=300)
+        srv = LoopbackMCPServer(tokens, host="127.0.0.1", port=0)
+        srv.start_background()
+        try:
+            # 4. Health check (no client data)
+            with urllib.request.urlopen(f"{srv.base_url}/health", timeout=5) as resp:
+                health = json.loads(resp.read().decode("utf-8"))
+            checks["health_local_only"] = (
+                health.get("status") == "ok"
+                and health.get("local_ai_only") is True
+                and health.get("external_egress") is False
+            )
+
+            # 5. Missing Bearer token -> 401
+            st_unauth, _ = _http_post_mcp(srv.base_url, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+            checks["unauthenticated_refused"] = st_unauth == 401
+
+            # 6. Authenticated initialize + verified Calibration Ledger read
+            t_call = time.monotonic()
+            st_init, init_res = _http_post_mcp(
+                srv.base_url, {"jsonrpc": "2.0", "id": 2, "method": "initialize"}, token=token
+            )
+            st_cal, cal_res = _http_post_mcp(
+                srv.base_url,
+                {
+                    "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                    "params": {"name": "get_calibration_summary", "arguments": {"scope": "ENG-101"}},
+                },
+                token=token,
+            )
+            call_ms = round((time.monotonic() - t_call) * 1000)
+            checks["authenticated_verified_read"] = (
+                st_init == 200
+                and st_cal == 200
+                and init_res.get("result", {}).get("protocolVersion") == mcp_sandbox.PROTOCOL_VERSION
+                and cal_res.get("result", {}).get("tier1_verified") is True
+                and cal_res.get("result", {}).get("untrusted_data_only") is True
+                and cal_res.get("result", {}).get("output", {}).get("counts", {}).get("calibrations") == 1
+            )
+
+            # 7. Cross-scope & forged-identity refusals over live loopback HTTP
+            _, cross_res = _http_post_mcp(
+                srv.base_url,
+                {
+                    "jsonrpc": "2.0", "id": 4, "method": "tools/call",
+                    "params": {"name": "get_calibration_summary", "arguments": {"scope": "ENG-201"}},
+                },
+                token=token,
+            )
+            _, forge_res = _http_post_mcp(
+                srv.base_url,
+                {
+                    "jsonrpc": "2.0", "id": 5, "method": "tools/call",
+                    "params": {"name": "list_learning_signals", "arguments": {"scope": "ENG-101", "role": "org_admin"}},
+                },
+                token=token,
+            )
+            checks["cross_scope_and_forged_id_refused"] = ("error" in cross_res and "error" in forge_res)
+
+            # 8. Token revocation immediately blocks subsequent requests
+            tokens.revoke(token)
+            st_revoked, _ = _http_post_mcp(
+                srv.base_url, {"jsonrpc": "2.0", "id": 6, "method": "tools/list"}, token=token
+            )
+            checks["revoked_token_refused"] = st_revoked == 401
+        finally:
+            srv.close()
+
+        # 9. stdio transport round-trip (offline, zero sockets)
+        import io
+        stdio_adapter = mcp_sandbox.SandboxMCPAdapter(session, ledger_path=ledger_path, audit_log_path=audit_path)
+        stdin_buf = io.StringIO(
+            json.dumps({"jsonrpc": "2.0", "id": 10, "method": "initialize"}) + "\n"
+            + json.dumps({
+                "jsonrpc": "2.0", "id": 11, "method": "tools/call",
+                "params": {"name": "list_learning_signals", "arguments": {"scope": "ENG-101"}},
+            }) + "\n"
+            + "{bad json\n"
+        )
+        stdout_buf = io.StringIO()
+        count = serve_stdio(stdio_adapter, in_stream=stdin_buf, out_stream=stdout_buf)
+        lines = [json.loads(line) for line in stdout_buf.getvalue().splitlines() if line.strip()]
+        checks["stdio_transport_roundtrip"] = (
+            count == 3
+            and len(lines) == 3
+            and "result" in lines[0]
+            and len(lines[1].get("result", {}).get("output", {}).get("signals", [])) == 2
+            and lines[2].get("error", {}).get("code") == -32700
+        )
+
+        return {
+            "mode": "stage_b_local_ai_fictional",
+            "version": STAGE_B_VERSION,
+            "protocol": mcp_sandbox.PROTOCOL_VERSION,
+            "local_ai_only": True,
+            "external_egress": False,
+            "all_passed": all(checks.values()),
+            "passed": sum(1 for v in checks.values() if v),
+            "total": len(checks),
+            "checks": checks,
+            "loopback_roundtrip_ms": call_ms,
+            "total_duration_ms": round((time.monotonic() - t0) * 1000),
+            "margin_check_template": {
+                "note": "Record active analyst minutes on the same fictional brief to compare local AI + review vs. manual.",
+                "target_recurring_margin_floor_pct": 50.0,
+                "local_ai_model_tested": "Pending founder selection (e.g., Ollama / LM Studio on Mac)",
+            },
+        }
+    finally:
+        if temp_ctx is not None:
+            temp_ctx.cleanup()

@@ -5,7 +5,8 @@
 - Agent ID: TL-OPS-003
 - Capability ID: TL-OPS-003
 - Version: 1.0.0 · interface 1
-- Originating phase: 3
+- Operational stage: Stage 7 — Platform Ops, Release & Closeout (pre-release verification gate)
+- Originating build phase: 3
 - Responsible role: Engineer on duty for releases
 - Status: Operational
 - Implementation reference: [`throughline/release.py`](../../throughline/release.py)

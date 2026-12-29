@@ -5,7 +5,8 @@
 - Agent ID: TL-ORC-001
 - Capability ID: TL-ORC-001
 - Version: 1.1.0 · interface 1
-- Originating phase: 3
+- Operational stage: Stages 1–3 — Run Orchestration (sequences intake, screening, backtests, modeling & monitoring; feeds Stage 6 learning)
+- Originating build phase: 3
 - Responsible role: Engineer on duty for orchestration
 - Status: Operational
 - Implementation reference: [`throughline/orchestrator.py`](../../throughline/orchestrator.py)
@@ -16,14 +17,15 @@ This is a ThroughLine capability specification under the [agent rule](../../agen
 
 ## Mission
 
-Many steps must happen in the right order, once, with nothing skipped. The orchestrator is the one place that sequences them and records how each ended.
+Many steps must happen in the right order, once, with nothing skipped. In the [Operational Stage 0–7 Lifecycle](../agent-lifecycle.md), the orchestrator puts **Stage 1 Data Intake, Screening & Organization first**, then sequences Stage 2 modeling/backtests and Stage 3 monitoring—forming the deterministic spine that feeds Stage 5 review and the Stage 6 Continuous Learning Engine (`TL-ANL-008`, fictional Tier 1 prototype operational).
 
 ## Responsibilities
 
-- Run stages in order: intake, validate, backtests, reporting, monitoring, issues.
+- Run stages in order: Stage 1 intake & screening/validation (`TL-GOV-006` + `TL-DATA-001`–`003`), Stage 2 three backtests & verified modeling/reporting, Stage 3 KPI monitoring, and Stage 7 device-only issue reporting.
 - Allow one run per organization (lock).
 - Resume an interrupted run; repeat safely.
 - Record processing time by step, review and correction time separately.
+- Planned extension (pending founder approval): unify consulting engagement and general industry profiles into this single pipeline, add Stage 5 draft briefing assembly (stopping at human approval), and emit newly verified Stage 2 snapshots into the Stage 6 always-on Calibration Ledger (`TL-ANL-008`).
 
 ## Out-of-Scope Responsibilities
 

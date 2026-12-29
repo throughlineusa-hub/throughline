@@ -1,4 +1,6 @@
-# ThroughLine | Phase 1 testing checklist
+# ThroughLine | Phase 1 testing checklist (Operational Stage 2: Verified Modeling & Immutable History)
+
+**Operational role ([Stages 0–7](../../agents/agent-lifecycle.md#operational-lifecycle-stages-07-how-throughline-runs-and-learns-from-itself)):** Although built first chronologically, these capabilities belong to **Stage 2 — Verified Modeling & Immutable History**, executing *after* Stage 0 Governance/Scope and **Stage 1 Data Intake, Screening & Organization** ([Phase 3 checklist](../phase-3/README.md)). Why this stage sits here: deterministic reporting turns already-screened, organized records into reproducible metrics and immutable dated cutoffs—creating the verified ground truth that Stage 3 detection and the Stage 6 always-on Calibration Ledger (`TL-ANL-008`, fictional Tier 1 prototype operational) grade future forecasts against.
 
 **Fictional practice exercise for Richard and Lloyd.** Can the firm's admin verify a report, spot a failed step and recover without duplicating records? Each person can run this [Phase 1 exercise](../../business/decision-log.md#2026-12-20--phase-1-fictional-reporting-automation) on their own Mac.
 

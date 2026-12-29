@@ -5,7 +5,8 @@
 - Agent ID: TL-ANL-002
 - Capability ID: TL-ANL-002
 - Version: 1.0.0 · interface 1
-- Originating phase: 2
+- Operational stage: Stage 3 — Signal Detection, Risk Scoring & Predictive Discovery (deterministic KPI monitoring)
+- Originating build phase: 2
 - Responsible role: Engineer on duty for monitoring accuracy
 - Status: Operational
 - Implementation reference: [`throughline/monitoring.py`](../../throughline/monitoring.py), [`synthetic/monitoring-rules.json`](../../synthetic/monitoring-rules.json)

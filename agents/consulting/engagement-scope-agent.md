@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-013
 - Capability ID: TL-CON-013
 - Version: 1.2.0 · interface 1
-- Originating phase: 4.5
+- Operational stage: Stage 0 — Governance, Policy & Scope (signed kickoff scope & package boundaries)
+- Originating build phase: 4.5
 - Responsible role: Engineer on duty for engagement scope
 - Status: Operational
 - Implementation reference: [`throughline/scope.py`](../../throughline/scope.py), [`throughline/packages.py`](../../throughline/packages.py), [`packages/consulting.json`](../../packages/consulting.json)

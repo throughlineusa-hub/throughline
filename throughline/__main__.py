@@ -409,6 +409,15 @@ def main():
     pol.add_argument("action", choices=["controls", "charter", "check-url", "demo"])
     pol.add_argument("--org", default="Fictional Advisory Client", help="for charter: client or organization name")
     pol.add_argument("--url", help="for check-url: public https:// URL to validate against the regulatory allowlist")
+    lrn = commands.add_parser("learn", help="TL-ANL-008: run the fictional Continuous Learning Engine & Calibration Ledger demo or show status")
+    lrn.add_argument("action", choices=["demo", "status"])
+    lrn.add_argument("--scope", help="for status: filter by scope (e.g., ENG-101 or ENG-201)")
+    commands.add_parser("mcp-sandbox", help="TL-GOV-002: run the offline fictional Sandbox MCP Adapter drill (zero network sockets)")
+    mcpl = commands.add_parser("mcp-local", help="TL-GOV-002 Stage B: authenticated local-AI-first loopback & stdio MCP server (fictional only)")
+    mcpl.add_argument("action", choices=["check", "stdio", "serve"],
+                      help="check: run Stage B certification; stdio: JSON-RPC over stdin/stdout; serve: 127.0.0.1 loopback server")
+    mcpl.add_argument("--scope", default="ENG-101", help="fictional scope for stdio or serve (default ENG-101)")
+    mcpl.add_argument("--port", type=int, default=8775, help="for serve: loopback port on 127.0.0.1 (default 8775)")
     read = commands.add_parser("review", help="read eight routine intake weeks using sql/review.sql")
     read.add_argument("scope", choices=["R01", "R02", "A01"])
     read.add_argument("--as-of", choices=delivery.cutoffs(), help="use an accepted historical cutoff")
@@ -429,6 +438,91 @@ def main():
             return capabilities.main(args.action)
         if args.command == "policies":
             return run_policies_cli(args, parser)
+        if args.command == "learn":
+            from . import learning_engine
+            learn_dir = folder / "learning"
+            if args.action == "demo":
+                res = learning_engine.run_fictional_demo(learn_dir)
+                print("ThroughLine Continuous Learning Engine & Always-On Calibration Ledger (Fictional Tier 1 Demo)")
+                print(f"  ENG-101 (Fictional Services Co.): {res['eng_101_run']['message']}")
+                print(f"  ENG-201 (Fictional Studio LLC):   {res['eng_201_run']['message']}")
+                s = res["summary"]
+                print(f"  Ledger counts: {s['counts']['signals']} signals, {s['counts']['calibrations']} calibrations, "
+                      f"{s['counts']['proposals']} proposals · digest {s['state_digest'][:12]}")
+                if s["calibration_metrics"]["mean_pct_error"] is not None:
+                    print(f"  Calibration accuracy: MAE={s['calibration_metrics']['mean_abs_error']}, "
+                          f"MAPE={s['calibration_metrics']['mean_pct_error']}%, "
+                          f"interval coverage={s['calibration_metrics']['interval_coverage_pct']}%")
+                for sig in s["signals"]:
+                    print(f"    [{sig['scope']}] {sig['detector']} ({sig['metric']}): {sig['status']} · "
+                          f"band={sig['band_status']} · provisional={sig['provisional']}")
+                return
+            ledger = learning_engine.CalibrationLedger(learn_dir / learning_engine.DB)
+            snap = ledger.summary(scope=args.scope)
+            print(f"Calibration Ledger ({snap['scope']}) · engine {snap['engine_version']} · "
+                  f"{snap['counts']['signals']} signals, {snap['counts']['calibrations']} calibrations, "
+                  f"{snap['counts']['pending_proposals']} pending proposals")
+            for sig in snap["signals"]:
+                print(f"  {sig['signal_id']} | {sig['scope']} | {sig['detector']} | {sig['status']} | {sig['band_status']}")
+            return
+        if args.command == "mcp-sandbox":
+            from . import mcp_sandbox
+            sandbox_dir = folder / "mcp_sandbox"
+            res = mcp_sandbox.run_sandbox_demo(sandbox_dir)
+            print("ThroughLine Offline Fictional Sandbox MCP Adapter (Stage A — Zero Network Exposure)")
+            print(f"  Protocol: {res['initialize']['result']['protocolVersion']} · "
+                  f"tools listed: {res['tools_listed']} · audit entries: {res['audit_entries']}")
+            print(f"  ENG-101 signals read via MCP: {res['eng_101_signals_count']} · "
+                  f"calibrations: {res['eng_101_calibration']['counts']['calibrations']}")
+            for label, passed in res["checks"].items():
+                print(f"    [{'PASS' if passed else 'FAIL'}] {label}")
+            if not all(res["checks"].values()):
+                sys.exit(1)
+            return
+        if args.command == "mcp-local":
+            from . import learning_engine, mcp_local, mcp_sandbox
+            if args.action == "check":
+                res = mcp_local.run_stage_b_certification()
+                print(f"ThroughLine Stage B Local-AI-First MCP Certification ({res['passed']}/{res['total']} passed · "
+                      f"loopback {res['loopback_roundtrip_ms']} ms · local_ai_only={res['local_ai_only']})")
+                for label, passed in res["checks"].items():
+                    print(f"    [{'PASS' if passed else 'FAIL'}] {label}")
+                if not res["all_passed"]:
+                    sys.exit(1)
+                return
+            stage_b_dir = folder / "mcp_stage_b"
+            learning_engine.run_fictional_demo(stage_b_dir)
+            session = mcp_sandbox.SandboxSession(
+                session_id="stageb-cli",
+                agent_id="TL-CON-014",
+                organization="ADVISORY",
+                role="org_analyst",
+                allowed_scopes=(args.scope,),
+                sensitivity_tier="high_sensitivity",
+                destination="local_ai",
+                engagement_id=args.scope,
+            )
+            ledger_path = stage_b_dir / learning_engine.DB
+            audit_path = stage_b_dir / "stage_b_mcp_audit.sqlite"
+            if args.action == "stdio":
+                adapter = mcp_sandbox.SandboxMCPAdapter(session, ledger_path=ledger_path, audit_log_path=audit_path)
+                mcp_local.serve_stdio(adapter)
+                return
+            tokens = mcp_local.LocalTokenStore()
+            token = tokens.issue(session, ledger_path=ledger_path, audit_log_path=audit_path)
+            srv = mcp_local.LoopbackMCPServer(tokens, host="127.0.0.1", port=args.port)
+            print(f"ThroughLine Stage B Local-AI Loopback MCP Server (fictional only) on {srv.base_url}/mcp",
+                  file=sys.stderr)
+            print(f"Scope: {args.scope} · local_ai only · TTL {mcp_local.DEFAULT_TTL_SECONDS}s · Ctrl+C to stop",
+                  file=sys.stderr)
+            print(f"One-time Bearer token (local session only): {token}", file=sys.stderr, flush=True)
+            try:
+                srv.serve_forever()
+            except KeyboardInterrupt:
+                pass
+            finally:
+                srv.close()
+            return
         if args.command == "release":
             from . import release
             return release.main([])

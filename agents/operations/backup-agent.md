@@ -5,7 +5,8 @@
 - Agent ID: TL-OPS-001
 - Capability ID: TL-OPS-001
 - Version: 1.1.0 · interface 1
-- Originating phase: 2.5
+- Operational stage: Stage 7 — Platform Ops, Release & Closeout (verified backup & restore)
+- Originating build phase: 2.5
 - Responsible role: Engineer on duty for backup
 - Status: Operational
 - Implementation reference: [`throughline/backup.py`](../../throughline/backup.py), [`throughline/recovery.py`](../../throughline/recovery.py)

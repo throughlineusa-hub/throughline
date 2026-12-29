@@ -1,4 +1,6 @@
-# ThroughLine | Phase 2 testing checklist
+# ThroughLine | Phase 2 testing checklist (Operational Stage 3: Signal Detection, Risk Scoring & Predictive Discovery)
+
+**Operational role ([Stages 0–7](../../agents/agent-lifecycle.md#operational-lifecycle-stages-07-how-throughline-runs-and-learns-from-itself)):** Build Phase 2 lives at **Stage 3 — Signal Detection, Risk Scoring & Predictive Discovery**, running strictly *after* Stage 1 Data Intake/Organization and Stage 2 Verified Modeling. Why this stage sits here: detection rules, prior-window `σ`/ERM risk scoring (`TL-GOV-006`), and deterministic predictive blind-spot scanners (`TL-ANL-008`, fictional Tier 1 prototype operational) must evaluate only verified Stage 2 history so noisy or incomplete imports never trigger false alarms—and every signal emitted here feeds the Stage 6 always-on Calibration Ledger so ThroughLine learns which rules and early warnings truly help each client.
 
 **Fictional practice exercise for Richard and Lloyd.** Can the firm see which measures need attention, which are held for missing or withheld data and which need no action, and can it review an alert without losing the evidence? Each person can run this [Phase 2 exercise](../../business/decision-log.md#2026-12-21--phase-2-fictional-kpi-monitoring-and-alert-management) on their own Mac after the [Phase 1 checklist](../phase-1/README.md).
 

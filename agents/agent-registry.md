@@ -1,8 +1,8 @@
 # ThroughLine | Capability registry
 
-**Registry version:** 2026-12-27.2 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
+**Registry version:** 2026-12-28.4 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
 
-Documentation only. This file never grants runtime permission; the server enforces access on every request.
+Documentation only. This file never grants runtime permission; the server enforces access on every request. The Phase column records each capability's historical build phase; see [agent-lifecycle.md](agent-lifecycle.md) for the Operational Stage 0–7 execution and continuous-learning order.
 
 | Agent ID | Capability | Category | Phase | Status | Depends on | Operations | Spec |
 |---|---|---|---|---|---|---|---|
@@ -17,7 +17,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-ANL-004 | Finding verification | analytics | 2.5 | operational | TL-DATA-005, TL-ANL-001, TL-ANL-003 | 1 (read_only) | [verification-agent.md](analytics/verification-agent.md) |
 | TL-ANL-005 | Independent validation | analytics | 2.5 | operational | TL-ANL-002 | 1 (read_only) | [validation-scenarios-agent.md](analytics/validation-scenarios-agent.md) |
 | TL-ANL-006 | Property dashboard | analytics | 1 | operational | TL-ANL-001, TL-DATA-005, TL-GOV-001 | 5 (read_only) | [dashboard-agent.md](analytics/dashboard-agent.md) |
-| TL-ORC-001 | Run orchestration | orchestration | 3 | operational | TL-DATA-001, TL-DATA-003, TL-ORC-002, TL-ANL-002, TL-OPS-002 | 5 (read_only, state_changing) | [workflow-orchestrator.md](orchestration/workflow-orchestrator.md) |
+| TL-ORC-001 | Run orchestration | orchestration | 3 | operational | TL-DATA-001, TL-DATA-003, TL-ORC-002, TL-ANL-002, TL-OPS-002, TL-ANL-008 | 5 (read_only, state_changing) | [workflow-orchestrator.md](orchestration/workflow-orchestrator.md) |
 | TL-ORC-002 | Reporting automation | orchestration | 1 | operational | TL-DATA-005, TL-ANL-001 | 3 (read_only, state_changing) | [reporting-automation-agent.md](orchestration/reporting-automation-agent.md) |
 | TL-OPS-001 | Backup and restore | operations | 2.5 | operational | TL-DATA-005, TL-ANL-003 | 1 (administrative) | [backup-agent.md](operations/backup-agent.md) |
 | TL-OPS-002 | Auto-test and issue reporting | operations | 0 | operational | none (entry point) | 4 (administrative, read_only) | [testing-agent.md](operations/testing-agent.md) |
@@ -25,7 +25,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-OPS-004 | Availability keep-alive | operations | 0 | operational | TL-OPS-003, TL-OPS-005 | 2 (administrative, read_only) | [availability-agent.md](operations/availability-agent.md) |
 | TL-OPS-005 | Local hosting | operations | 0 | operational | TL-GOV-001 | 3 (administrative, read_only) | [hosting-agent.md](operations/hosting-agent.md) |
 | TL-GOV-001 | Accounts and access control | governance | 0 | operational | none (entry point) | 18 (administrative, read_only, state_changing) | [access-control-agent.md](governance/access-control-agent.md) |
-| TL-GOV-002 | Capability registry and gateway | governance | 3.5 | operational | TL-GOV-001 | 2 (read_only) | [registry-agent.md](governance/registry-agent.md) |
+| TL-GOV-002 | Capability registry and gateway | governance | 3.5 | operational | TL-GOV-001 | 4 (read_only) | [registry-agent.md](governance/registry-agent.md) |
 | TL-GOV-003 | Documentation consistency | governance | 0 | operational | TL-GOV-002 | 1 (read_only) | [documentation-agent.md](governance/documentation-agent.md) |
 | TL-CON-001 | Management reporting | consulting | 4 | operational | TL-ANL-004, TL-ANL-003, TL-ANL-001 | 4 (read_only, state_changing) | [management-report-agent.md](consulting/management-report-agent.md) |
 | TL-CON-002 | Investigation questions | consulting | 4 | operational | TL-CON-001 | 1 (read_only) | [recommendation-agent.md](consulting/recommendation-agent.md) |
@@ -46,6 +46,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-GOV-006 | Policies and risk control points | governance | 5 | operational | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 8 (read_only) | [policies-agent.md](governance/policies-agent.md) |
 | TL-CON-014 | Ask ThroughLine business assistant | consulting | 5 | proposed | TL-ANL-004, TL-GOV-006 | 1 (human_approval) | [throughline-assistant.md](advisory/throughline-assistant.md) |
 | TL-ANL-007 | Fictional readiness and quarterly board view | analytics | 5 | operational | TL-GOV-006 | 2 (read_only) | [board-view.md](analytics/board-view.md) |
+| TL-ANL-008 | Continuous Learning Engine and Calibration Ledger | analytics | 5 | operational | TL-DATA-005, TL-ANL-001, TL-ANL-002, TL-ANL-003, TL-ANL-004, TL-GOV-006, TL-CON-007 | 1 (state_changing) | [continuous-learning-agent.md](analytics/continuous-learning-agent.md) |
 
 ## Used by
 
@@ -55,11 +56,11 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-DATA-002 Client mapping:** TL-DATA-001, TL-DATA-003, TL-DATA-006
 - **TL-DATA-003 Validation and quarantine:** TL-DATA-001, TL-ORC-001, TL-DATA-006
 - **TL-DATA-004 Delivery loading:** TL-DATA-005
-- **TL-DATA-005 Reporting history:** TL-ANL-001, TL-ANL-002, TL-ANL-004, TL-ANL-006, TL-ORC-002, TL-OPS-001, TL-CON-004
-- **TL-ANL-001 Reporting:** TL-ANL-002, TL-ANL-004, TL-ANL-006, TL-ORC-002, TL-CON-001, TL-CON-009
-- **TL-ANL-002 KPI monitoring:** TL-ANL-003, TL-ANL-005, TL-ORC-001, TL-DATA-006
-- **TL-ANL-003 Alert management:** TL-ANL-004, TL-OPS-001, TL-CON-001
-- **TL-ANL-004 Finding verification:** TL-CON-001, TL-CON-014
+- **TL-DATA-005 Reporting history:** TL-ANL-001, TL-ANL-002, TL-ANL-004, TL-ANL-006, TL-ORC-002, TL-OPS-001, TL-CON-004, TL-ANL-008
+- **TL-ANL-001 Reporting:** TL-ANL-002, TL-ANL-004, TL-ANL-006, TL-ORC-002, TL-CON-001, TL-CON-009, TL-ANL-008
+- **TL-ANL-002 KPI monitoring:** TL-ANL-003, TL-ANL-005, TL-ORC-001, TL-DATA-006, TL-ANL-008
+- **TL-ANL-003 Alert management:** TL-ANL-004, TL-OPS-001, TL-CON-001, TL-ANL-008
+- **TL-ANL-004 Finding verification:** TL-CON-001, TL-CON-014, TL-ANL-008
 - **TL-ANL-005 Independent validation:** no registered consumer (end of a workflow)
 - **TL-ANL-006 Property dashboard:** no registered consumer (end of a workflow)
 - **TL-ORC-001 Run orchestration:** no registered consumer (end of a workflow)
@@ -81,16 +82,17 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-DATA-006 Services engagement records:** TL-CON-011, TL-CON-012, TL-CON-013
 - **TL-GOV-004 Engagement access:** TL-CON-013, TL-GOV-006
 - **TL-GOV-005 Corrections and disclosure incidents:** no registered consumer (end of a workflow)
-- **TL-CON-007 Methodology templates:** TL-DATA-006, TL-CON-008, TL-CON-011
+- **TL-CON-007 Methodology templates:** TL-DATA-006, TL-CON-008, TL-CON-011, TL-ANL-008
 - **TL-CON-008 Decision briefing:** no registered consumer (end of a workflow)
 - **TL-CON-009 Change direction and target status:** TL-CON-008, TL-CON-011, TL-CON-012, TL-CON-013
 - **TL-CON-010 Recommendation records:** TL-CON-008, TL-CON-012
 - **TL-CON-011 Engagement reporting:** no registered consumer (end of a workflow)
 - **TL-CON-012 Outcome check demonstration:** no registered consumer (end of a workflow)
 - **TL-CON-013 Engagement scope:** no registered consumer (end of a workflow)
-- **TL-GOV-006 Policies and risk control points:** TL-DATA-003, TL-DATA-006, TL-CON-014, TL-ANL-007
+- **TL-GOV-006 Policies and risk control points:** TL-DATA-003, TL-DATA-006, TL-CON-014, TL-ANL-007, TL-ANL-008
 - **TL-CON-014 Ask ThroughLine business assistant:** no registered consumer (end of a workflow)
 - **TL-ANL-007 Fictional readiness and quarterly board view:** no registered consumer (end of a workflow)
+- **TL-ANL-008 Continuous Learning Engine and Calibration Ledger:** TL-ORC-001
 
 ## Gateway tools (documented, not exposed)
 

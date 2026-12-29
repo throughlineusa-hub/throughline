@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-006
 - Capability ID: TL-CON-006
 - Version: 1.1.0 · interface 1
-- Originating phase: 4
+- Operational stage: Stage 5 — Briefing Assembly, Human Review & Controlled Release (two-person analyst review & approval)
+- Originating build phase: 4
 - Responsible role: Engineer on duty for report review
 - Status: Operational
 - Implementation reference: [`throughline/reports.py`](../../throughline/reports.py)

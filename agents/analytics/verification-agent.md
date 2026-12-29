@@ -5,7 +5,8 @@
 - Agent ID: TL-ANL-004
 - Capability ID: TL-ANL-004
 - Version: 1.0.0 · interface 1
-- Originating phase: 2.5
+- Operational stage: Stage 4 — Verification, MCP Packaging & Governed AI Synthesis (Verify this finding replay)
+- Originating build phase: 2.5
 - Responsible role: Engineer on duty for verification
 - Status: Operational
 - Implementation reference: [`throughline/verification.py`](../../throughline/verification.py)

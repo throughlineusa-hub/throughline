@@ -2318,10 +2318,11 @@ const $ = id => document.getElementById(id),
     "verified": true
   }],
   studio = "Client delivery",
-  tabs = ["Overview", "Operations", "Risk & Compliance", "Recommendations", "Progress", "Users & Access"];
-const tabIcons = ["grid", "bars", "shield", "bulb", "trend", "users"];
+  tabs = ["Overview", "Operations", "Risk & Compliance", "Recommendations", "Progress", "Users & Access", "Learning"];
+const tabIcons = ["grid", "bars", "shield", "bulb", "trend", "users", "pulse"];
 const paths = {
   users: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+  pulse: "M3 12h4l2.5-6 4 12 2.5-6H21",
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   bars: "M4 19V9h3v10zM11 19V4h3v15zM18 19v-7h3v7z",
   shield: "M12 2 3.5 5.5v6q0 6 8.5 10.5 8.5-4.5 8.5-10.5v-6ZM8.5 12l2.5 2.5 5-5",
@@ -2497,6 +2498,7 @@ const state = {
   role: 0,
   id: 0,
   q: 0,
+  learnClient: 0,
   chat: false,
   detail: false,
   turns: [],
@@ -2591,6 +2593,72 @@ function progress() {
     v = [r.values[2], r.values[5], d.goal];
   return `<div class="grid"><section class="card stack"><h2>Measures to follow</h2>${riskList(true)}<p class="small">Compare the June starting point with September. The goal and any expected benefit are separate.</p></section><section class="card progresscard"><div class="row between wrap"><h2>${d.name}</h2>${explain("progress","progress chart")}</div><p>${d.direction}. ${d.gap}.</p><div>${["Starting point · June","Latest · September","Agreed goal"].map((title,i)=>`<div class="barrow"><div class="row between wrap"><span>${title}</span><b>${d.labels[i]}</b></div>${v[i]===null?"":`<div class="bar ${["base","current","goal"][i]}" aria-hidden="true"><i style="width:${100*v[i]/d.scale}%"></i></div>`}</div>`).join("")}</div><div class="advice"><h3>What we found</h3><p>${d.result}</p></div><div class="row wrap actionrow">${action("Review steps","go:3")}${evidenceBtn()}</div></section></div><section class="card supp stack"><h2>Next check · October 31, 2026</h2><p>${d.owner}: ${d.check}</p><p>${state.q?d.quarter:d.plan} We cannot attribute a change to the recommendation alone.</p></section>`
 }
+const LEARNING_CLIENTS = [{
+  code: "ENG-101",
+  name: "Fictional Services Co.",
+  statusClass: "s0",
+  statusLabel: "Early warning",
+  headline: "Margin sliding as revenue grows",
+  num: "31.49%",
+  unit: "projected July margin · range 30.15%–32.82%",
+  summary: "Revenue grew +55.0% while gross margin dropped 12.03 pts (Jan–Jun).",
+  calibration: {
+    forecast: "31.49% vs. 31.40% actual",
+    accuracy: "0.27% MAPE · in band",
+    backtests: "3/3 passed · 0 duplicates",
+    gate: "Human only · CP-PUB-001"
+  },
+  signals: [{
+    id: "SIG-DAEB9302D3C5",
+    detector: "Trajectory",
+    stateClass: "s0",
+    label: "Critical path",
+    detail: "July margin projected to 31.49% (MAE 0.68). Check staffing or scope mix."
+  }, {
+    id: "SIG-061B3D21EFD6",
+    detector: "Divergence",
+    stateClass: "s1",
+    label: "4/4 lead-lag",
+    detail: "Revenue +55.0% vs. margin -12.03 pts. Check unpriced extra requests."
+  }]
+}, {
+  code: "ENG-201",
+  name: "Fictional Studio LLC",
+  statusClass: "s2",
+  statusLabel: "No action",
+  headline: "Stable margin, no blind spots",
+  num: "55.16%",
+  unit: "June margin · up from 52.92% in January",
+  summary: "Revenue rose +27.5% with steady margin. Engine stays quiet.",
+  calibration: {
+    forecast: "Routine tracking",
+    accuracy: "No adverse warnings",
+    backtests: "3/3 passed · 0 duplicates",
+    gate: "Human only · CP-PUB-001"
+  },
+  signals: [{
+    id: "SIG-D7C8BFA41984",
+    detector: "Trajectory",
+    stateClass: "s2",
+    label: "No action",
+    detail: "Within comfort band. No intervention warranted."
+  }, {
+    id: "SIG-209F740231CC",
+    detector: "Divergence",
+    stateClass: "s2",
+    label: "No action",
+    detail: "Revenue +27.5%, margin -0.08 pts. No adverse split."
+  }]
+}];
+
+function learningStrip() {
+  return `<section class="card supp" aria-label="Background continuous learning"><div class="row between wrap"><div class="row wrap"><span class="state s0">Background · TL-ANL-008</span><p class="small"><b>ENG-101:</b> 2 early warnings · 0.27% forecast error · <b>ENG-201:</b> quiet · 3/3 backtests passed</p></div>${action("View signals","go:6","linkline")}</div></section>`;
+}
+
+function learningView() {
+  const c = LEARNING_CLIENTS[state.learnClient] || LEARNING_CLIENTS[0];
+  return `<div class="row between wrap" style="margin-bottom:14px"><span class="small">Background engine · Fictional data · Hypotheses only, never proven cause</span><div class="seg" role="group" aria-label="Select fictional learning client">${LEARNING_CLIENTS.map((x,i)=>btn("lclient:"+i,x.code+" · "+x.name,"",`aria-pressed="${i===state.learnClient}"`)).join("")}</div></div><div class="grid"><section class="card feature"><div class="row between cardtop"><span class="state ${c.statusClass} chip">${c.statusLabel}</span><span class="small">${c.code} · TL-ANL-008</span></div><h2>${c.headline}</h2><div class="metric"><div><strong class="num">${c.num}</strong><small>${c.unit}</small></div></div><p class="bodytext">${c.summary}</p><div class="advice"><h3 class="row">${ic("pulse")}Signals detected</h3><ul class="lines">${c.signals.map(s=>`<li><div class="row between wrap"><strong>${s.detector} <span class="small">${s.id}</span></strong><span class="state ${s.stateClass}">${s.label}</span></div><p>${s.detail}</p></li>`).join("")}</ul></div></section><section class="card stack"><h2>Calibration ledger</h2><div class="detailgrid">${extra("Forecast vs. actual",c.calibration.forecast)}${extra("Accuracy",c.calibration.accuracy)}${extra("Backtests",c.calibration.backtests)}${extra("Promotion gate",c.calibration.gate)}</div><details class="details"><summary>Governance &amp; sandbox checks (5/5 passed)</summary><div class="detailgrid">${extra("AI routing (CP-AI-001)","High-sensitivity: local AI only. Standard small business: opt-in zero-training enterprise cloud with written consent.")}${extra("No shared training (CP-AI-002)","Client data never trains shared weights; cross-client lessons use data-free templates.")}${extra("Offline MCP sandbox","5/5 refusal checks passed (cross-scope, cloud, forged ID, ranking). 0 network sockets.")}${extra("CLI commands","python3 -m throughline learn demo · mcp-sandbox")}</div></details><p class="small">Append-only SQLite ledger · Fictional prototype · No live AI active.</p></section></div>`;
+}
 const topics = {
   trend: "Explain this chart",
   open: "Ask ThroughLine",
@@ -2624,7 +2692,7 @@ const topics = {
   other: "Question not recognized"
 };
 const questions = () => [...new Set([
-  ["priority", "time", "risk", "alternatives", "progress", "guide"][state.tab], state.q ? "board" : state.role ?
+  ["priority", "time", "risk", "alternatives", "progress", "guide", "gaps"][state.tab], state.q ? "board" : state.role ?
   "cco" : "ops", ["approval", "time", "margin"][state.id], "gaps", "recommend", "math", "missing", "next",
   "guide", "risk", "improve", "simple", "why", "inaction", "discuss"
 ])];
@@ -2636,7 +2704,7 @@ function answer(k) {
     cite = d.source + " · " + period();
   const text = {
     trend: `${state.q?d.quarter:d.change} ${["April","May","June","July","August","September"].map((m,i)=>m+": "+d.fmt(R().values[i])).slice(state.q?3:0).join(" · ")}. These are monthly readings, not cumulative totals.`,
-    guide: `You are on ${tabs[state.tab]} for ${period()}. ${["Choose a name or matching map number to see the next check.","Choose a process to compare its effort and controls.","Select a risk and check the supporting record before the board review.","Choose a card to review the steps and tradeoffs.","Compare each starting point, latest reading and agreed goal.","Practice accounts are separate from the fictional board summary."][state.tab]} The current issue is ${d.name.toLowerCase()}.`,
+    guide: `You are on ${tabs[state.tab]} for ${period()}. ${["Choose a name or matching map number to see the next check.","Choose a process to compare its effort and controls.","Select a risk and check the supporting record before the board review.","Choose a card to review the steps and tradeoffs.","Compare each starting point, latest reading and agreed goal.","Practice accounts are separate from the fictional board summary.","Inspect background Continuous Learning signals (TL-ANL-008) and the always-on Calibration Ledger."][state.tab]} The current issue is ${d.name.toLowerCase()}.`,
     map: `Higher means more likely. Farther right means more impact. Pick a number or the matching name. ${d.name} is rated ${d.level.toLowerCase()}. ${scoring()}`,
     status: scoring(),
     simple: `${state.q?d.quarter+" ":""}${d.simple}`,
@@ -2916,11 +2984,12 @@ function render() {
     "", tab === i ? `aria-current="page"` : "")).join("");
   $$("#roles button").forEach((b, i) => b.setAttribute("aria-pressed", i === state.role));
   const context = tab === 2 ? boardTools() : tab === 1 || tab === 3 ? reviewFit() : "";
-  $("main").innerHTML = `<p class="printonly">Client delivery · Fictional review</p>` + options() + context + (tab === 5 ?
+  $("main").innerHTML = `<p class="printonly">Client delivery · Fictional review</p>` + options() + context + (tab === 6 ?
+      learningView() : tab === 5 ?
       usersView() : tab === 3 ?
       plans() : tab === 4 ? progress() :
       `<div class="grid">${tab===1?`<section class="card stack"><h2>Where work gets held up</h2>${riskList(true)}<p class="small">Hours are measured by process, never by person.</p></section>`:map()}${feature()}</div>`
-      ) + (state.detail && tab !== 5 ? proof() : "") + (tab === 1 || tab === 2 ? bridge() : "") +
+      ) + (tab === 0 ? learningStrip() : "") + (state.detail && tab !== 5 && tab !== 6 ? proof() : "") + (tab === 1 || tab === 2 ? bridge() : "") +
     `<div class="curious"><h2>Ask ThroughLine</h2>${questions().slice(0,3).map(askBtn).join("")}</div>`;
   document.title = "ThroughLine · " + tabs[tab];
   if (state.chat) paintChat();
@@ -3050,6 +3119,11 @@ function navigate(key) {
     render();
     return
   }
+  if (kind === "lclient" && Number.isInteger(n) && LEARNING_CLIENTS[n]) {
+    state.learnClient = n;
+    render();
+    return
+  }
   if (!Number.isInteger(n)) return;
   let target = key;
   if (kind === "go" || kind === "jump") {
@@ -3167,7 +3241,7 @@ if (location.search === "?checks") {
   const tap = k => document.querySelector(`[data-a="${k}"]`).click();
   const seen = s => $("main").innerText.includes(s);
   const reply = () => state.turns.at(-1).text;
-  test("Five review pages, Users & Access and three named risks", () => $$("nav button").length === 6 && $$(".point").length === 3 && $$(
+  test("Five review pages, Users & Access, Learning and three named risks", () => $$("nav button").length === 7 && $$(".point").length === 3 && $$(
     ".point").every(b => b.getAttribute("aria-label")));
   test("Map selection and plain text select the same evidence", () => {
     tap("dot:1");
@@ -3334,6 +3408,14 @@ if (location.search === "?checks") {
       }
       return boardSummary(raw.slice(1)) === null;
     } finally { window.print = print; }
+  });
+  test("Continuous Learning signals view shows ENG-101 warnings and ENG-201 quiet control", () => {
+    tap("go:6");
+    const has101 = seen("31.49%") && seen("0.27% MAPE") && seen("SIG-DAEB9302D3C5") && seen("CP-PUB-001");
+    tap("lclient:1");
+    const has201 = seen("55.16%") && seen("SIG-D7C8BFA41984") && seen("No action");
+    tap("lclient:0");
+    return has101 && has201;
   });
   const failures = testResults.filter(x => !x[1]);
   document.title = "ThroughLine · Demo checks";

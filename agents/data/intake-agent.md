@@ -5,7 +5,8 @@
 - Agent ID: TL-DATA-001
 - Capability ID: TL-DATA-001
 - Version: 1.0.0 · interface 1
-- Originating phase: 3
+- Operational stage: Stage 1 — Data Intake, Screening & Organization (first execution step)
+- Originating build phase: 3
 - Responsible role: Engineer on duty for intake
 - Status: Operational
 - Implementation reference: [`throughline/intake.py`](../../throughline/intake.py)

@@ -15,10 +15,10 @@ import sqlite3
 import threading
 import time
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import alerts, automation, delivery, history, intake, monitoring, policies, results, services
+from . import alerts, automation, delivery, history, intake, learning_engine, monitoring, policies, results, services
 
 DB = "orchestrator.sqlite"
 LOCK = "orchestrator.lock"
@@ -238,6 +238,7 @@ def _execute(folder, firm, run_id, lock, report_dir, resumed):
                 if watch["status"] != "success":
                     return finish("failed", "Reports were verified, but monitoring stopped: " + watch["message"],
                                   watch["recovery"], reporting_run=report["id"], monitoring_run=watch["id"])
+            _background_learning(folder, run_id)
             held = tally["quarantined"]
             extra = dict(reporting_run=report["id"], monitoring_run=watch["id"] if watch else None,
                          new_alerts=watch["new_alerts"] if watch else 0)
@@ -253,6 +254,121 @@ def _execute(folder, firm, run_id, lock, report_dir, resumed):
             stage(position, key, "fail", 0, f"{type(exc).__name__}: the stage could not finish.")
             return finish("failed", f"{dict(STAGES)[key]} could not finish. Earlier verified results are unchanged.",
                           "Check the run history and the issue report, then run again.")
+
+
+def _next_month(ym: str) -> str:
+    year, month = (int(part) for part in ym.split("-"))
+    return f"{year + 1}-01" if month == 12 else f"{year:04d}-{month + 1:02d}"
+
+
+def _next_week(ymd: str) -> str:
+    return (date.fromisoformat(ymd) + timedelta(days=7)).isoformat()
+
+
+def _background_learning(folder: Path, run_id: int) -> None:
+    """Always-on Stage 3/6 background Continuous Learning hook (TL-ANL-008).
+
+    Runs automatically after verified Stage 2/3 outputs land, guarded by three disposable backtests
+    inside learning_engine.run_learning_cycle(). Never invents targets, never alters historical
+    reports, and never rolls back verified reports/alerts if a learning check is skipped.
+    """
+    try:
+        actor = f"Background learning (Run {run_id})"
+        if services.is_engagement(folder):
+            cutoffs = services.cutoffs(folder)
+            if not cutoffs:
+                return
+            latest = services.figures(folder, cutoffs[-1])
+            scope_id = latest["client"]
+            months = latest["months"]
+            if not months:
+                return
+            margin_series = [(m["month"], m["gross_margin_pct"]) for m in months]
+            rev_series = [(m["month"], m["revenue"]) for m in months]
+            verified_actuals = [
+                {
+                    "metric": "gross_margin_pct",
+                    "target_period": m["month"],
+                    "actual_value": m["gross_margin_pct"],
+                    "verified_source_ref": f"{scope_id}-{cutoffs[-1]}",
+                }
+                for m in months
+                if m["gross_margin_pct"] is not None
+            ]
+            cfg = learning_engine.GuardrailConfig(
+                config_version="background-services-v1",
+                adverse_direction="down",
+                min_history_for_forecast=4,
+                provisional_below=6,
+                lookback_window=6,
+            )
+            learning_engine.run_learning_cycle(
+                folder,
+                scope=scope_id,
+                config=cfg,
+                forecasts=[{
+                    "metric": "gross_margin_pct",
+                    "series": margin_series,
+                    "next_period": _next_month(months[-1]["month"]),
+                }],
+                divergences=[{
+                    "metric_a": "monthly_revenue",
+                    "series_a": rev_series,
+                    "metric_b": "gross_margin_pct",
+                    "series_b": margin_series,
+                    "adverse_b": "down",
+                }],
+                verified_actuals=verified_actuals,
+                actor=actor,
+            )
+            return
+
+        cutoffs = _verified(folder)
+        if not cutoffs:
+            return
+        metrics_path = folder / "history" / cutoffs[-1] / "metrics.json"
+        if not metrics_path.is_file():
+            return
+        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+        by_scope: dict[str, list[tuple[str, object]]] = {}
+        for row in metrics.get("intervals", []):
+            if row.get("urgency") == "routine" and row.get("stage") == "first_visit":
+                by_scope.setdefault(row["scope"], []).append((row["week"], row.get("median_hours")))
+        for scope_id, rows in sorted(by_scope.items()):
+            ordered = sorted(rows, key=lambda pair: pair[0])
+            if not ordered:
+                continue
+            verified_actuals = [
+                {
+                    "metric": "routine_first_visit_median_hours",
+                    "target_period": wk,
+                    "actual_value": val,
+                    "verified_source_ref": f"{scope_id}-{cutoffs[-1]}",
+                }
+                for wk, val in ordered
+                if val is not None
+            ]
+            cfg = learning_engine.GuardrailConfig(
+                config_version="background-property-v1",
+                adverse_direction="up",
+                min_history_for_forecast=4,
+                provisional_below=6,
+                lookback_window=8,
+            )
+            learning_engine.run_learning_cycle(
+                folder,
+                scope=scope_id,
+                config=cfg,
+                forecasts=[{
+                    "metric": "routine_first_visit_median_hours",
+                    "series": ordered,
+                    "next_period": _next_week(ordered[-1][0]),
+                }],
+                verified_actuals=verified_actuals,
+                actor=actor,
+            )
+    except Exception:  # noqa: BLE001 - background learning never disrupts verified reports or alerts
+        return
 
 
 def _engagement_stages(folder, run_id, stage, finish, tally):
@@ -280,6 +396,7 @@ def _engagement_stages(folder, run_id, stage, finish, tally):
     stage(4, "reporting", "pass", max(0, (result["duration_ms"] or 0) - spent),
           f"{result['added']} new deliver{'ies' if result['added'] != 1 else 'y'} in the engagement ledger.")
     stage(5, "monitoring", "pass", 0, f"{result['new_checks']} new gross-margin check{'s' if result['new_checks'] != 1 else ''} recorded.")
+    _background_learning(folder, run_id)
     message = (f"{tally['accepted']} new deliver{'ies' if tally['accepted'] != 1 else 'y'} accepted; "
                f"{len(services.cutoffs(folder))} verified cutoffs. Ready for analyst review.")
     if tally["quarantined"]:
@@ -360,6 +477,8 @@ def summary(folder, limit=30):
         run_row["links"] = {"reports": sorted(c for c in produced if c in run_row["cutoffs"]),
                             "alerts": run_row["monitoring_run"] is not None}
     data["incoming"] = intake.pending_labels(folder)
+    if (folder / learning_engine.DB).is_file():
+        data["learning"] = learning_engine.CalibrationLedger(folder / learning_engine.DB).summary()
     return data
 
 
@@ -367,7 +486,7 @@ def health(folder, limit=20):
     """For operators: run health only. No delivery names, reasons, cutoffs or business figures."""
     folder = Path(folder)
     if not (folder / DB).is_file():
-        return {"runs": [], "deliveries": {}}
+        return {"runs": [], "deliveries": {}, "learning_runs": 0}
     _mark_orphans(folder)
     with closing(results.reader(folder / DB)) as db:
         runs = []
@@ -379,4 +498,8 @@ def health(folder, limit=20):
     counts = {}
     for d in intake.deliveries(folder, limit=1000):
         counts[d["status"]] = counts.get(d["status"], 0) + 1
-    return {"runs": runs, "deliveries": counts}
+    learning_runs = 0
+    if (folder / learning_engine.DB).is_file():
+        with closing(results.reader(folder / learning_engine.DB)) as ldb:
+            learning_runs = ldb.execute("SELECT count(*) FROM learning_runs").fetchone()[0]
+    return {"runs": runs, "deliveries": counts, "learning_runs": learning_runs}

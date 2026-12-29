@@ -1,6 +1,8 @@
-# ThroughLine | Phase 4.5: reusable engagement analysis
+# ThroughLine | Phase 4.5: reusable engagement analysis (Operational Stages 0, 2, 5 & 6)
 
-**Version:** 1.0 · **Revision date:** December 21, 2026 · **Status:** Fictional prototype, on this computer only · **Authority:** [Phase 4.5 decision](../../business/decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis)
+**Version:** 1.1 · **Revision date:** December 28, 2026 · **Status:** Fictional prototype, on this computer only · **Authority:** [Phase 4.5 decision](../../business/decision-log.md#2026-12-21--phase-45-reusable-engagement-analysis) and [Operational Stage 0-7 decision](../../business/decision-log.md#2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy)
+
+**Operational role ([Stages 0–7](../../agents/agent-lifecycle.md#operational-lifecycle-stages-07-how-throughline-runs-and-learns-from-itself)):** Build Phase 4.5 exercises the consulting-engagement flow across **Stage 0** (engagement access isolation, signed kickoff scope, reusable data-free Methodology Templates `TL-CON-007`), **Stage 2** (reconciled services ledger after Stage 1 intake screening), **Stage 5** (1-page decision briefings, recommendation records, corrections, and disclosure incidents), and **Stage 6** (outcome check demonstration `TL-CON-012`). Why it connects directly to ThroughLine learning from itself: reusable Methodology Templates (`TL-CON-007`) are the safe, data-free vessel where cross-engagement structural lessons discovered by the Stage 6 Continuous Learning Engine (`TL-ANL-008`, fictional Tier 1 prototype operational) are promoted after human review without ever leaking client data.
 
 **Question this phase answers:** Can ThroughLine take an unfamiliar client's exports, establish trustworthy measures, find a meaningful problem, produce a report that stands up to questions and keep the method for the next client? Phase 4.5 shows it for a fictional consulting firm with two fictional clients, beside the fictional property firm from the earlier phases.
 

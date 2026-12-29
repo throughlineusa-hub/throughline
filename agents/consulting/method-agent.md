@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-007
 - Capability ID: TL-CON-007
 - Version: 1.0.0 · interface 1
-- Originating phase: 4.5
+- Operational stage: Stage 0 — Governance, Policy & Scope (reusable data-free methods upgraded from Stage 6 learning)
+- Originating build phase: 4.5
 - Responsible role: Engineer on duty for methods
 - Status: Operational
 - Implementation reference: [`throughline/methods.py`](../../throughline/methods.py), [`methods/services-margin-diagnostic.json`](../../methods/services-margin-diagnostic.json), [`methods/property-operations-review.json`](../../methods/property-operations-review.json)

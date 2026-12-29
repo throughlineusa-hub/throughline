@@ -5,6 +5,8 @@
 ## Identity
 
 - Agent ID: TL-CON-014
+- Operational stage: Stage 4 — Verification, MCP Packaging & Governed AI Synthesis (proposed Tier 2 plain-English assistant)
+- Originating build phase: 5
 - Status: Proposed
 - **Name:** Ask ThroughLine (`throughline-assistant`)
 - **Category:** `consulting` (`agents/advisory/`)

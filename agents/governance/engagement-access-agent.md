@@ -5,7 +5,8 @@
 - Agent ID: TL-GOV-004
 - Capability ID: TL-GOV-004
 - Version: 1.0.0 · interface 1
-- Originating phase: 4.5
+- Operational stage: Stage 0 — Governance, Policy & Scope (cross-cutting engagement isolation)
+- Originating build phase: 4.5
 - Responsible role: Engineer on duty for engagement access
 - Status: Operational
 - Implementation reference: [`throughline/engagements.py`](../../throughline/engagements.py), [`throughline/accounts.py`](../../throughline/accounts.py)

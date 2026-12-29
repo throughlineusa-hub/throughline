@@ -5,7 +5,8 @@
 - Agent ID: TL-GOV-001
 - Capability ID: TL-GOV-001
 - Version: 1.1.0 · interface 1
-- Originating phase: Platform foundation (before Phase 1)
+- Operational stage: Stage 0 — Governance, Policy & Scope (cross-cutting access enforcement)
+- Originating build phase: Platform foundation (before Phase 1)
 - Responsible role: Engineer on duty for access control
 - Status: Operational
 - Implementation reference: [`throughline/accounts.py`](../../throughline/accounts.py), [`throughline/access.py`](../../throughline/access.py)

@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-004
 - Capability ID: TL-CON-004
 - Version: 1.0.0 · interface 1
-- Originating phase: 5
+- Operational stage: Stage 6 — Decisions, Outcomes & Continuous Learning (outcome measurement feeding the Calibration Ledger)
+- Originating build phase: 5
 - Responsible role: To be assigned when approved
 - Status: Proposed (specification only; nothing is built or exposed)
 - Implementation reference: None (proposed)
@@ -16,12 +17,13 @@ This is a ThroughLine capability specification under the [agent rule](../../agen
 
 ## Mission
 
-Whether a change worked can only be judged against the original baseline. Outcome measurement would compare later verified results with it.
+Whether a change or early warning helped can only be judged against the original baseline. In **Stage 6 (Decisions, Outcomes & Continuous Learning)**, outcome measurement compares later verified Stage 2 results against the preserved baseline and feeds real-world outcome evidence into the always-on Calibration Ledger (`TL-ANL-008`, fictional Tier 1 prototype operational) so ThroughLine learns from itself without claiming unproven causes.
 
 ## Responsibilities
 
-- Compare against the preserved baseline.
-- State that before-and-after alone cannot establish cause.
+- Compare later verified Stage 2 results against the preserved baseline and recorded hypothesis.
+- State clearly that before-and-after alone cannot establish cause and record confounding factors.
+- Supply verified outcome evidence to `TL-CON-005` (value/cost tracking) and `TL-ANL-008` (Continuous Learning Engine, fictional Tier 1 prototype operational) so future rule/model proposals and data-free Methodology Templates (`TL-CON-007`) are grounded in observed results.
 
 ## Out-of-Scope Responsibilities
 

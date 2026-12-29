@@ -139,6 +139,53 @@ class OrchestratorTests(unittest.TestCase):
             self.assertNotIn(secret, health)
         self.assertIn('"quarantined": 1', health)
 
+    def test_background_learning_runs_automatically_and_calibrates_across_cutoffs(self):
+        from throughline import learning_engine, services, services_sample
+
+        # 1. Property workspace: background learning populates calibration.sqlite and stays idempotent on repeat
+        messy.prepare(self.incoming)
+        first = self.run_once()
+        self.assertEqual(first["status"], "success", first)
+        self.assertTrue((self.folder / learning_engine.DB).is_file())
+        summary1 = orchestrator.summary(self.folder)
+        self.assertIn("learning", summary1)
+        sig_count = summary1["learning"]["counts"]["signals"]
+        self.assertGreater(sig_count, 0)
+        digest1 = summary1["learning"]["state_digest"]
+        health = orchestrator.health(self.folder)
+        self.assertGreater(health["learning_runs"], 0)
+        self.assertNotIn("R01", json.dumps(health))
+
+        messy.prepare(self.incoming, replace=True)
+        second = self.run_once()
+        self.assertEqual(second["status"], "success")
+        summary2 = orchestrator.summary(self.folder)
+        self.assertEqual(summary2["learning"]["counts"]["signals"], sig_count)
+        self.assertEqual(summary2["learning"]["state_digest"], digest1)
+
+        # 2. Consulting engagement: cutoff 1 emits forecast + divergence; cutoff 2 auto-calibrates it
+        eng = Path(self.temp.name) / "eng_north"
+        eng.mkdir(parents=True)
+        (eng / services.MARKER).write_text(json.dumps({
+            "id": "ENG-101", "firm": "ADVISORY", "org": 2, "client": "SVC-NORTH",
+            "client_name": "Fictional Services Co.", "title": "Margin review",
+            "mapping": "SVC-NORTH", "method": "TPL-MARGIN-DIAGNOSTIC", "client_definition": None,
+        }), encoding="utf-8")
+        services_sample.prepare(eng / "intake" / "incoming", "SVC-NORTH", ["2026-04-01", "2026-07-01"])
+        r1 = orchestrator.run(eng, "SVC-NORTH", "test")
+        self.assertEqual(r1["status"], "success", r1)
+        learn1 = orchestrator.summary(eng)["learning"]
+        self.assertEqual(learn1["counts"]["signals"], 2)
+        self.assertEqual(learn1["counts"]["calibrations"], 0)
+
+        services_sample.prepare(eng / "intake" / "incoming", "SVC-NORTH", ["2026-08-01"])
+        r2 = orchestrator.run(eng, "SVC-NORTH", "test")
+        self.assertEqual(r2["status"], "success", r2)
+        learn2 = orchestrator.summary(eng)["learning"]
+        self.assertGreaterEqual(learn2["counts"]["calibrations"], 1)
+        self.assertEqual(learn2["calibrations"][0]["target_period"], "2026-07")
+        self.assertAlmostEqual(learn2["calibrations"][0]["actual_value"], 36.93, places=2)
+
 
 if __name__ == "__main__":
     unittest.main()

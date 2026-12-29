@@ -5,7 +5,8 @@
 - Agent ID: TL-CON-012
 - Capability ID: TL-CON-012
 - Version: 1.1.0 · interface 1
-- Originating phase: 4.5
+- Operational stage: Stage 6 — Decisions, Outcomes & Continuous Learning (fictional outcome check demonstration)
+- Originating build phase: 4.5
 - Responsible role: Engineer on duty for the outcome demonstration
 - Status: Operational
 - Implementation reference: [`throughline/outcomes.py`](../../throughline/outcomes.py)

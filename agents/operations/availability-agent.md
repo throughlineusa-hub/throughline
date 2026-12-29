@@ -5,7 +5,8 @@
 - Agent ID: TL-OPS-004
 - Capability ID: TL-OPS-004
 - Version: 1.0.0 · interface 1
-- Originating phase: Platform foundation (before Phase 1)
+- Operational stage: Stage 7 — Platform Ops, Release & Closeout (local availability keep-alive)
+- Originating build phase: Platform foundation (before Phase 1)
 - Responsible role: Engineer on duty for availability
 - Status: Operational
 - Implementation reference: [`throughline/keepalive.py`](../../throughline/keepalive.py)
