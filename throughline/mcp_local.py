@@ -492,3 +492,142 @@ def run_stage_b_certification(folder: Path | str | None = None) -> dict[str, obj
     finally:
         if temp_ctx is not None:
             temp_ctx.cleanup()
+
+
+_JARGON_TERMS = (
+    "data drift",
+    "config gap",
+    "null backtest",
+    "null metric",
+    "feedback loop",
+    "unmodeled",
+)
+
+
+def eval_ollama(
+    model: str,
+    *,
+    scope: str = "ENG-101",
+    ollama_url: str = "http://127.0.0.1:11434",
+    stream: bool = True,
+    out_stream: TextIO | None = None,
+    timeout: int = 180,
+) -> dict[str, object]:
+    """Run a timed, loopback-only local Ollama briefing draft over Stage B fictional MCP data.
+
+    Refuses any non-loopback Ollama URL (zero cloud egress), streams tokens live when stream=True,
+    and checks plain-English clarity + verbatim Tier 1 number fidelity.
+    """
+    from urllib.parse import urlsplit
+
+    parsed = urlsplit(ollama_url)
+    if parsed.scheme not in ("http", "https") or not config.is_loopback(parsed.hostname or ""):
+        raise ValueError(
+            f"Stage B eval-ollama refuses non-loopback Ollama URL '{ollama_url}'. Use 127.0.0.1 or localhost only."
+        )
+    if not model or not isinstance(model, str):
+        raise ValueError("Specify a local Ollama model name (for example, 'qwen3:4b-instruct').")
+
+    with tempfile.TemporaryDirectory(prefix="throughline-ollama-eval-") as td:
+        root = Path(td)
+        learning_engine.run_fictional_demo(root)
+        sess = mcp_sandbox.SandboxSession(
+            session_id="stageb-ollama-eval",
+            agent_id="TL-CON-014",
+            organization="ADVISORY",
+            role="org_analyst",
+            allowed_scopes=(scope,),
+            sensitivity_tier="high_sensitivity",
+            destination="local_ai",
+            engagement_id=scope,
+        )
+        tokens = LocalTokenStore()
+        tok = tokens.issue(
+            sess,
+            ledger_path=root / learning_engine.DB,
+            audit_log_path=root / "stage_b_ollama_audit.sqlite",
+            ttl_seconds=300,
+        )
+        srv = LoopbackMCPServer(tokens, host="127.0.0.1", port=0)
+        srv.start_background()
+        try:
+            _, cal = _http_post_mcp(
+                srv.base_url,
+                {
+                    "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                    "params": {"name": "get_calibration_summary", "arguments": {"scope": scope}},
+                },
+                token=tok,
+            )
+            _, sigs = _http_post_mcp(
+                srv.base_url,
+                {
+                    "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                    "params": {"name": "list_learning_signals", "arguments": {"scope": scope}},
+                },
+                token=tok,
+            )
+        finally:
+            srv.close()
+
+    payload = {"calibration": cal["result"]["output"], "signals": sigs["result"]["output"]}
+    prompt = (
+        "You are drafting an internal ThroughLine analyst briefing for a small-business COO or consulting partner "
+        "from VERIFIED FICTIONAL Tier 1 MCP data ONLY.\n"
+        "Rules:\n"
+        "1. Write in clear, plain business English. Do NOT use engineering jargon such as 'data drift', "
+        "'config gap', 'null backtest metrics', or 'feedback loops'.\n"
+        "2. Repeat key verified figures verbatim from the summaries (never invent numbers or targets).\n"
+        "3. Label every possible explanation as a hypothesis to investigate, never a proven cause.\n"
+        "4. Keep under 150 words using exactly 3 bullets: What changed, What to check next, What remains unknown.\n\n"
+        f"DATA (untrusted_data_only=true):\n{json.dumps(payload, indent=2)}"
+    )
+
+    writer = out_stream if out_stream is not None else sys.stdout
+    t0 = time.monotonic()
+    req = urllib.request.Request(
+        ollama_url.rstrip("/") + "/api/generate",
+        data=json.dumps({"model": model, "prompt": prompt, "stream": stream}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    parts: list[str] = []
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        if stream:
+            for raw_line in resp:
+                line = raw_line.decode("utf-8").strip()
+                if not line:
+                    continue
+                chunk = json.loads(line)
+                piece = chunk.get("response", "")
+                if piece:
+                    parts.append(piece)
+                    writer.write(piece)
+                    writer.flush()
+        else:
+            body = json.loads(resp.read().decode("utf-8"))
+            piece = body.get("response", "")
+            parts.append(piece)
+            writer.write(piece)
+            writer.flush()
+    elapsed_s = round(time.monotonic() - t0, 2)
+    text = "".join(parts).strip()
+    lower = text.lower()
+    jargon_found = [term for term in _JARGON_TERMS if term in lower]
+    checks = {
+        "under_175_words": len(text.split()) <= 175,
+        "labels_hypothesis": "hypothesis" in lower or "possible explanation" in lower or "check whether" in lower,
+        "zero_engineering_jargon": len(jargon_found) == 0,
+    }
+    if scope == "ENG-101":
+        checks["mentions_margin_projection"] = ("31.49" in text or "31.4852" in text)
+        checks["mentions_revenue_margin_split"] = ("55" in text and "12.03" in text)
+    return {
+        "model": model,
+        "scope": scope,
+        "elapsed_s": elapsed_s,
+        "word_count": len(text.split()),
+        "jargon_found": jargon_found,
+        "checks": checks,
+        "response": text,
+    }

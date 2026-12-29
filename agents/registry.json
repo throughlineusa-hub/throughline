@@ -1378,7 +1378,7 @@
         {
           "name": "run_mcp_local",
           "kind": "read_only",
-          "entry": "CLI mcp-local check|stdio|serve",
+          "entry": "CLI mcp-local check|stdio|serve|eval-ollama",
           "roles": [
             "local_operator"
           ]

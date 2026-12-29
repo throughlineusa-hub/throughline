@@ -414,10 +414,12 @@ def main():
     lrn.add_argument("--scope", help="for status: filter by scope (e.g., ENG-101 or ENG-201)")
     commands.add_parser("mcp-sandbox", help="TL-GOV-002: run the offline fictional Sandbox MCP Adapter drill (zero network sockets)")
     mcpl = commands.add_parser("mcp-local", help="TL-GOV-002 Stage B: authenticated local-AI-first loopback & stdio MCP server (fictional only)")
-    mcpl.add_argument("action", choices=["check", "stdio", "serve"],
-                      help="check: run Stage B certification; stdio: JSON-RPC over stdin/stdout; serve: 127.0.0.1 loopback server")
-    mcpl.add_argument("--scope", default="ENG-101", help="fictional scope for stdio or serve (default ENG-101)")
+    mcpl.add_argument("action", choices=["check", "stdio", "serve", "eval-ollama"],
+                      help="check: Stage B certification; stdio: JSON-RPC over stdin/stdout; serve: 127.0.0.1 server; eval-ollama: timed local Ollama draft")
+    mcpl.add_argument("--scope", default="ENG-101", help="fictional scope for stdio, serve, or eval-ollama (default ENG-101)")
     mcpl.add_argument("--port", type=int, default=8775, help="for serve: loopback port on 127.0.0.1 (default 8775)")
+    mcpl.add_argument("--model", default="qwen3:4b-instruct", help="for eval-ollama: local Ollama model name (default qwen3:4b-instruct)")
+    mcpl.add_argument("--ollama-url", default="http://127.0.0.1:11434", help="for eval-ollama: loopback Ollama URL only")
     read = commands.add_parser("review", help="read eight routine intake weeks using sql/review.sql")
     read.add_argument("scope", choices=["R01", "R02", "A01"])
     read.add_argument("--as-of", choices=delivery.cutoffs(), help="use an accepted historical cutoff")
@@ -489,6 +491,15 @@ def main():
                     print(f"    [{'PASS' if passed else 'FAIL'}] {label}")
                 if not res["all_passed"]:
                     sys.exit(1)
+                return
+            if args.action == "eval-ollama":
+                print(f"=== Streaming Ollama ({args.model}) via Stage B Local MCP ({args.scope}) ===\n", flush=True)
+                res = mcp_local.eval_ollama(
+                    args.model, scope=args.scope, ollama_url=args.ollama_url, stream=True,
+                )
+                print(f"\n\n=== Finished in {res['elapsed_s']:.2f}s ({res['word_count']} words) ===")
+                for label, passed in res["checks"].items():
+                    print(f"    [{'PASS' if passed else 'FAIL'}] {label}")
                 return
             stage_b_dir = folder / "mcp_stage_b"
             learning_engine.run_fictional_demo(stage_b_dir)
