@@ -31,7 +31,7 @@ Advice that is not written down cannot be checked later. A record keeps what was
 
 - Deciding for the client.
 - Promising a result.
-- Tracking the work after the decision (TL-CON-003, proposed).
+- Tracking implementation after the decision (`TL-CON-003`, operational on fictional local data).
 
 ## Activation Conditions
 

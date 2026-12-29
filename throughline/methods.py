@@ -170,3 +170,279 @@ def library():
                     "steps": data.get("steps", []), "charts": data.get("charts", []),
                     "file": Path(file).relative_to(database.ROOT).as_posix(), "usable": not problems, "problems": problems})
     return out
+
+
+# ---------------------------------------------------------------------------
+# Phase 5 (TCLE Module 6 & Memory Layer C): Searchable Institutional Memory
+# ---------------------------------------------------------------------------
+
+import hashlib
+import sqlite3
+from contextlib import closing
+from datetime import datetime, timezone
+
+KNOWLEDGE_CONTENT_TYPES = frozenset({
+    "methodology", "diagnostic_framework", "risk_technique", "verification_procedure",
+    "investigation_checklist", "calculation_definition", "common_mistake",
+    "explanation_pattern", "regression_benchmark", "generalized_lesson",
+})
+
+INSTITUTIONAL_SCHEMA = """
+CREATE TABLE IF NOT EXISTS knowledge_items (
+    id INTEGER PRIMARY KEY,
+    knowledge_id TEXT NOT NULL,
+    version TEXT NOT NULL,
+    content_type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    business_problem TEXT NOT NULL,
+    process_area TEXT NOT NULL,
+    industry_profile TEXT NOT NULL,
+    risk_category TEXT NOT NULL,
+    analytical_method TEXT NOT NULL,
+    evidence_requirements_json TEXT NOT NULL,
+    body_json TEXT NOT NULL,
+    author TEXT NOT NULL,
+    approved_by TEXT NOT NULL,
+    supersedes_version TEXT,
+    created_at TEXT NOT NULL,
+    digest TEXT NOT NULL,
+    UNIQUE (knowledge_id, version)
+);
+CREATE TRIGGER IF NOT EXISTS keep_knowledge_items_no_update BEFORE UPDATE ON knowledge_items
+BEGIN SELECT RAISE(ABORT, 'institutional memory versions are immutable'); END;
+CREATE TRIGGER IF NOT EXISTS keep_knowledge_items_no_delete BEFORE DELETE ON knowledge_items
+BEGIN SELECT RAISE(ABORT, 'institutional memory versions cannot be deleted'); END;
+
+CREATE TABLE IF NOT EXISTS knowledge_status_events (
+    id INTEGER PRIMARY KEY,
+    knowledge_id TEXT NOT NULL,
+    version TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('active', 'retired', 'rolled_back')),
+    actor TEXT NOT NULL,
+    rationale TEXT NOT NULL,
+    at TEXT NOT NULL,
+    FOREIGN KEY (knowledge_id, version) REFERENCES knowledge_items (knowledge_id, version)
+);
+CREATE TRIGGER IF NOT EXISTS keep_knowledge_status_no_update BEFORE UPDATE ON knowledge_status_events
+BEGIN SELECT RAISE(ABORT, 'knowledge status events are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS keep_knowledge_status_no_delete BEFORE DELETE ON knowledge_status_events
+BEGIN SELECT RAISE(ABORT, 'knowledge status events are append-only'); END;
+"""
+
+
+def check_data_free_payload(payload):
+    """Screen any Institutional Memory payload against client names, amounts, dates, emails, and IDs (CP-AI-002)."""
+    problems = []
+    names = _known_names()
+    for text in _strings(payload):
+        for pattern, what in PATTERNS:
+            if re.search(pattern, text):
+                problems.append(f"contains {what} ('{text[:40]}'); institutional memory holds no client data")
+                break
+        for name in names:
+            if name.lower() in text.lower():
+                problems.append(f"contains known client/firm name '{name}'; institutional memory holds no client data")
+    from . import learning_engine
+    try:
+        learning_engine.assert_methodology_data_free(payload)
+    except ValueError as exc:
+        problems.append(str(exc))
+    return problems
+
+
+class InstitutionalLibrary:
+    """Version-controlled, searchable Institutional Memory (Memory Layer C / Module 6, zero client data)."""
+
+    def __init__(self, db_path):
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(self._connect()) as conn:
+            conn.executescript(INSTITUTIONAL_SCHEMA)
+            conn.commit()
+
+    def _connect(self):
+        conn = sqlite3.connect(self.db_path, timeout=10)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        return conn
+
+    def promote_item(
+        self,
+        *,
+        knowledge_id,
+        version,
+        content_type,
+        title,
+        business_problem,
+        process_area,
+        industry_profile="agnostic",
+        risk_category,
+        analytical_method,
+        evidence_requirements,
+        body,
+        author,
+        approved_by,
+        actor_type="human",
+        supersedes_version=None,
+    ):
+        """Promote an independently human-reviewed, data-free lesson or methodology into Institutional Memory."""
+        if actor_type != "human":
+            raise PermissionError("CP-PUB-001 refusal: only a human reviewer may promote items into Institutional Memory.")
+        if not author or not approved_by or str(author).strip() == str(approved_by).strip():
+            raise PermissionError("Independent human review requires approved_by to differ from author.")
+        if content_type not in KNOWLEDGE_CONTENT_TYPES:
+            raise ValueError(f"content_type must be one of {sorted(KNOWLEDGE_CONTENT_TYPES)}")
+        if not re.fullmatch(r"KM-[A-Z0-9-]{3,40}", str(knowledge_id)):
+            raise ValueError("knowledge_id must match KM-...")
+        if not re.fullmatch(r"20\d\d-\d\d-\d\d\.\d+", str(version)):
+            raise ValueError("version must match YYYY-MM-DD.N")
+        if not evidence_requirements:
+            raise ValueError("evidence_requirements must be non-empty")
+
+        screen_payload = {
+            "title": title, "business_problem": business_problem, "process_area": process_area,
+            "industry_profile": industry_profile, "risk_category": risk_category,
+            "analytical_method": analytical_method, "evidence_requirements": list(evidence_requirements),
+            "body": body,
+        }
+        problems = check_data_free_payload(screen_payload)
+        if problems:
+            raise MethodError("CP-AI-002 refusal: " + "; ".join(problems))
+
+        created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        digest = hashlib.sha256(
+            json.dumps({"id": knowledge_id, "version": version, **screen_payload}, sort_keys=True).encode("utf-8")
+        ).hexdigest()
+        with closing(self._connect()) as conn:
+            conn.execute(
+                """INSERT INTO knowledge_items (
+                    knowledge_id, version, content_type, title, business_problem, process_area,
+                    industry_profile, risk_category, analytical_method, evidence_requirements_json,
+                    body_json, author, approved_by, supersedes_version, created_at, digest
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    knowledge_id, version, content_type, title.strip(), business_problem.strip(),
+                    process_area.strip(), industry_profile.strip(), risk_category.strip(),
+                    analytical_method.strip(), json.dumps(list(evidence_requirements)),
+                    json.dumps(body, sort_keys=True), author.strip(), approved_by.strip(),
+                    supersedes_version, created_at, digest,
+                ),
+            )
+            conn.execute(
+                "INSERT INTO knowledge_status_events (knowledge_id, version, status, actor, rationale, at) "
+                "VALUES (?, ?, 'active', ?, 'independently reviewed and promoted', ?)",
+                (knowledge_id, version, approved_by.strip(), created_at),
+            )
+            if supersedes_version:
+                exists = conn.execute(
+                    "SELECT 1 FROM knowledge_items WHERE knowledge_id = ? AND version = ?",
+                    (knowledge_id, supersedes_version),
+                ).fetchone()
+                if exists:
+                    conn.execute(
+                        "INSERT INTO knowledge_status_events (knowledge_id, version, status, actor, rationale, at) "
+                        "VALUES (?, ?, 'retired', ?, ?, ?)",
+                        (knowledge_id, supersedes_version, approved_by.strip(), f"superseded by {version}", created_at),
+                    )
+            conn.commit()
+        return self.versions(knowledge_id)[-1]
+
+    def rollback_version(self, *, knowledge_id, bad_version, restore_version, actor, rationale, actor_type="human"):
+        """Controlled rollback: mark bad_version rolled_back and reactivate restore_version without erasing history."""
+        if actor_type != "human":
+            raise PermissionError("CP-PUB-001 refusal: rollback requires explicit human authorization.")
+        at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        with closing(self._connect()) as conn:
+            for ver in (bad_version, restore_version):
+                if not conn.execute(
+                    "SELECT 1 FROM knowledge_items WHERE knowledge_id = ? AND version = ?", (knowledge_id, ver)
+                ).fetchone():
+                    raise ValueError(f"unknown version {knowledge_id}@{ver}")
+            conn.execute(
+                "INSERT INTO knowledge_status_events (knowledge_id, version, status, actor, rationale, at) "
+                "VALUES (?, ?, 'rolled_back', ?, ?, ?)",
+                (knowledge_id, bad_version, actor.strip(), rationale.strip(), at),
+            )
+            conn.execute(
+                "INSERT INTO knowledge_status_events (knowledge_id, version, status, actor, rationale, at) "
+                "VALUES (?, ?, 'active', ?, ?, ?)",
+                (knowledge_id, restore_version, actor.strip(), f"restored from rollback of {bad_version}: {rationale.strip()}", at),
+            )
+            conn.commit()
+        return self.versions(knowledge_id)
+
+    def versions(self, knowledge_id):
+        with closing(self._connect()) as conn:
+            rows = conn.execute(
+                "SELECT * FROM knowledge_items WHERE knowledge_id = ? ORDER BY id", (knowledge_id,)
+            ).fetchall()
+            out = []
+            for r in rows:
+                ev = [
+                    dict(e) for e in conn.execute(
+                        "SELECT status, actor, rationale, at FROM knowledge_status_events "
+                        "WHERE knowledge_id = ? AND version = ? ORDER BY id",
+                        (r["knowledge_id"], r["version"]),
+                    ).fetchall()
+                ]
+                out.append({
+                    "knowledge_id": r["knowledge_id"],
+                    "version": r["version"],
+                    "content_type": r["content_type"],
+                    "title": r["title"],
+                    "business_problem": r["business_problem"],
+                    "process_area": r["process_area"],
+                    "industry_profile": r["industry_profile"],
+                    "risk_category": r["risk_category"],
+                    "analytical_method": r["analytical_method"],
+                    "evidence_requirements": json.loads(r["evidence_requirements_json"]),
+                    "body": json.loads(r["body_json"]),
+                    "author": r["author"],
+                    "approved_by": r["approved_by"],
+                    "supersedes_version": r["supersedes_version"],
+                    "created_at": r["created_at"],
+                    "status": ev[-1]["status"] if ev else "active",
+                    "status_history": ev,
+                    "digest": r["digest"],
+                })
+        return out
+
+    def search(
+        self,
+        *,
+        query=None,
+        business_problem=None,
+        process_area=None,
+        industry_profile=None,
+        risk_category=None,
+        analytical_method=None,
+        content_type=None,
+        include_retired=False,
+    ):
+        """Search approved Institutional Memory across all 6 organizational dimensions."""
+        with closing(self._connect()) as conn:
+            ids = [r[0] for r in conn.execute("SELECT DISTINCT knowledge_id FROM knowledge_items ORDER BY knowledge_id").fetchall()]
+        results = []
+        q = (query or "").strip().lower()
+        for kid in ids:
+            for item in self.versions(kid):
+                if not include_retired and item["status"] != "active":
+                    continue
+                if business_problem and business_problem.lower() not in item["business_problem"].lower():
+                    continue
+                if process_area and process_area.lower() not in item["process_area"].lower():
+                    continue
+                if industry_profile and item["industry_profile"].lower() != industry_profile.lower():
+                    continue
+                if risk_category and risk_category.lower() not in item["risk_category"].lower():
+                    continue
+                if analytical_method and analytical_method.lower() not in item["analytical_method"].lower():
+                    continue
+                if content_type and item["content_type"] != content_type:
+                    continue
+                if q:
+                    blob = json.dumps(item, ensure_ascii=False).lower()
+                    if q not in blob:
+                        continue
+                results.append(item)
+        return results

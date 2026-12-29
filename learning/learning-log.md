@@ -300,3 +300,13 @@ The founder [asked for packages, coverage and hours](../business/decision-log.md
 ## 2026-12-27 — Why the latest period stays out of the baseline
 
 **Fictional:** Earlier values 9, 10 and 11 average 10. The squared differences total 2; divide by 2 and take the square root to get σ = 1. Today's 8 is two standard deviations below average. Including it in the average would conceal part of the drop. In the [demo check](../docs/running-on-different-machines.md#tier-1-screening-and-risk-scoring), change `down` to `up`: z stays −2 but the move is now favorable. A color is a review prompt, not a cause.
+
+## 2026-12-29 — Continuous Learning without copying one client into another
+
+The founder [approved activating TCLE Phase 5 on fictional local data](../business/decision-log.md#2026-12-29--throughline-continuous-learning-engine-tcle-phase-5-local-fictional-activation) while keeping the 14 Intelligence Scorecard KPIs proposed/inactive until discovery interviews validate them.
+
+- **Acceptance is not implementation, and improvement is not proof.** In the fictional `REC-0001` margin case (`33.39%` start → `38%` expected → `39.66%` actual vs `40%` goal), the expected result was `Met`, the client goal was `Not met` (0.34 percentage points short), and causation stayed `unproven_before_after`.
+- **Three separate memories prevent leaks.** Think of Organizational Memory (`reports.sqlite`) as a locked client chart, Conversational Memory as an erasable session scratchpad, and Institutional Memory (`TL-CON-007`) as a peer-reviewed textbook scanned by `CP-AI-002` so no client name, ID, or dollar figure can ever enter shared lessons.
+- **Controlled rollback preserves history.** Rolling back a methodology update (`2026-12-29.2` → `2026-12-29.1`) appends a `rolled_back` status event instead of erasing v2, so earlier reports remain reproducible.
+
+1. **Verify it yourself:** Run `python3 -m unittest tests.test_tcle_scenarios -v` to watch all 14 fictional business scenarios—including `REC-0001`, failed regression blocks, `CP-AI-002` leak refusals, and cross-engagement `403` blocks—execute deterministically without AI.

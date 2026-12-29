@@ -225,6 +225,7 @@ function tabsFor(me) {
   if (me.can_view_engagements) tabs.push(["engagements", "Engagements"]);
   if (me.can_view_engagements) tabs.push(["packages", "Packages"]);
   if (me.can_view_reports || me.can_view_engagements) tabs.push(["methods", "Methods"]);
+  if (me.can_view_learning_center) tabs.push(["learning", "Learning Center"]);
   if (me.can_view_incidents && (me.can_view_reports || me.can_view_engagements)) tabs.push(["incidents", "Incidents"]);
   if (me.can_view_runs) tabs.push(["runs", "Runs"]);
   if (me.can_run_automation) tabs.push(["automation", "Automation Center"]);
@@ -295,7 +296,7 @@ function refreshTab() {
   const panel = h("div", { id: "panel", role: "tabpanel", "aria-labelledby": `tab-${state.tab}` });
   previous.replaceWith(panel);
   put(panel, h("p", { class: "loading" }, "Loading…"));
-  const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, reports: reportsView, engagements: engagementsView, packages: packagesView, methods: methodsView, incidents: incidentsView, runs: runsView, automation: automationView,
+  const views = { maintenance: maintenanceView, property: propertyView, alerts: alertsView, reports: reportsView, engagements: engagementsView, packages: packagesView, methods: methodsView, learning: learningCenterView, incidents: incidentsView, runs: runsView, automation: automationView,
                   team: teamView, issues: issuesView,
                   orgs: orgsView, account: accountView };
   Promise.resolve()
@@ -1822,4 +1823,111 @@ async function reportsView(panel, engagement = null) {
         `Machine generation: ${seconds(d.generation_ms)}.`), effort));
   }
   if (sel) showReport();
+}
+
+// ---- TL-GOV-007: Internal Learning Review Center -------------------------------
+async function learningCenterView(panel) {
+  let selectedEngagement = state.learningEngagement || "";
+  let stateFilter = "";
+  let kbQuery = "";
+
+  async function load() {
+    const qs = selectedEngagement ? `?engagement=${encodeURIComponent(selectedEngagement)}` : "";
+    const data = await api(`/api/learning-center/overview${qs}`);
+    if (!panel.isConnected) return;
+
+    const proposals = (data.improvement_proposals || []).filter(p => !stateFilter || p.state === stateFilter);
+    const knowledge = (data.institutional_knowledge || []).filter(k =>
+      !kbQuery || JSON.stringify(k).toLowerCase().includes(kbQuery.toLowerCase()));
+    const engPicker = (data.available_engagements || []).length
+      ? h("label", { class: "inline" }, "Scope ",
+          h("select", { "aria-label": "Learning Review scope", onchange: e => {
+            selectedEngagement = e.target.value;
+            state.learningEngagement = selectedEngagement;
+            load();
+          } },
+            h("option", { value: "", selected: !selectedEngagement }, "System-wide (client-data-free only)"),
+            data.available_engagements.map(e =>
+              h("option", { value: e.id, selected: selectedEngagement === e.id }, `${e.id} · ${e.client_name} (${e.status})`))))
+      : h("span", { class: "pill" }, "System-wide · client-data-free only");
+
+    const stateSelect = h("label", { class: "inline" }, "Workflow state ",
+      h("select", { "aria-label": "Filter proposals by state", onchange: e => { stateFilter = e.target.value; load(); } },
+        ["", "detected", "investigating", "proposed", "independent_review", "testing",
+         "approved", "rejected", "controlled_release", "performance_monitoring", "retained", "revised", "retired"]
+          .map(s => h("option", { value: s, selected: stateFilter === s }, s || "All states"))));
+
+    const kbSearch = h("label", { class: "inline" }, "Search knowledge ",
+      h("input", { type: "search", value: kbQuery, placeholder: "problem, method, risk…",
+        onchange: e => { kbQuery = e.target.value; load(); } }));
+
+    const engSection = data.engagement_learning ? (() => {
+      const el = data.engagement_learning;
+      const evals = (el.outcome_evaluations || {}).evaluations || [];
+      const impls = (el.implementations || {}).latest || [];
+      const fb = el.structured_feedback || [];
+      const se = el.self_evaluations || [];
+      const invs = el.investigations || [];
+      return h("section", { class: "card" },
+        h("h3", {}, `Engagement learning · ${el.engagement.id} (${el.engagement.client_name})`),
+        h("p", { class: "note" }, "Restricted strictly to this authorized engagement. Before-and-after comparisons never establish causation."),
+        h("h4", {}, `Outcome evaluations (${evals.length})`),
+        evals.length ? table(
+          ["Recommendation", "Decision", "Implementation", "Baseline → Actual", "Expected", "Client goal", "Gap", "Investigate?"],
+          evals.map(r => [
+            `${r.rec_id} v${r.version}`, r.decision_status, r.implementation_status,
+            `${r.baseline_value ?? "Unknown"} → ${r.actual_value ?? "Unknown"}`,
+            r.expected_result, r.target_status, r.remaining_gap ?? "—",
+            r.needs_investigation ? (r.investigation_reason || "Yes") : "No",
+          ]), { left: true }) : h("p", { class: "muted" }, "No persisted outcome evaluations yet."),
+        h("h4", {}, `Implementation status (${impls.length})`),
+        impls.length ? table(["Rec", "Status", "Owner", "Code", "Review date"],
+          impls.map(i => [`${i.rec_id} v${i.version}`, i.status, i.owner, i.note_code, i.review_date || "—"]), { left: true })
+          : h("p", { class: "muted" }, "No implementation updates recorded yet."),
+        h("h4", {}, `Analytical self-evaluations (${se.length}) & investigations (${invs.length})`),
+        se.length ? table(["ID", "Class", "Target", "Severity", "Ground truth"],
+          se.map(x => [x.eval_id, x.eval_class, x.target_ref, x.severity, x.ground_truth_ref || "None"]), { left: true })
+          : h("p", { class: "muted" }, "No self-evaluation records yet."),
+        invs.length ? table(["ID", "Problem", "Status", "Recurring of"],
+          invs.map(x => [x.investigation_id, x.problem_code, x.status, x.recurring_of_id || "New"]), { left: true })
+          : null,
+        h("h4", {}, `Structured feedback (${fb.length})`),
+        fb.length ? table(["Target", "Understandable", "Relevant", "Actionable", "Evidence OK", "Unanswered Q", "Mistake?"],
+          fb.map(f => [`${f.target_type}:${f.target_id}`, String(f.understandable), String(f.relevant),
+            String(f.actionable), String(f.evidence_sufficient), f.unanswered_question_cat, f.mistake_flagged ? "Yes" : "No"]), { left: true })
+          : h("p", { class: "muted" }, "No structured feedback recorded yet."),
+        h("p", { class: "note" }, `CP-RET-001 closeout deletion gate: ${el.deletion_gate.allowed ? "Archive receipt verified" : "Blocked until closeout archive handover"}.`));
+    })() : null;
+
+    put(panel,
+      h("section", { class: "card" },
+        h("div", { class: "head" },
+          h("h2", {}, "Internal Learning Review Center"),
+          h("div", { class: "toolbar" }, engPicker)),
+        h("p", { class: "note" },
+          "System-level views hold strictly client-data-free methodology versions, governed 9-state proposals, and regression evidence. " +
+          "All 14 Intelligence Scorecard KPIs remain Proposed / Inactive until customer discovery interviews validate buyer priorities.")),
+      engSection,
+      h("section", { class: "card" },
+        h("div", { class: "head" }, h("h3", {}, `Governed methodology proposals (${proposals.length})`), stateSelect),
+        proposals.length ? table(
+          ["ID", "Area", "State", "Version", "Author", "Reviewer", "Problem", "Rollback"],
+          proposals.map(p => [p.proposal_id, p.target_area, p.state, p.version || "—",
+            p.author, p.reviewer || "Pending", p.problem_identified, p.rollback_procedure]), { left: true })
+          : h("p", { class: "muted" }, "No methodology improvement proposals match this filter.")),
+      h("section", { class: "card" },
+        h("div", { class: "head" }, h("h3", {}, `Institutional knowledge library (${knowledge.length})`), kbSearch),
+        knowledge.length ? table(
+          ["ID", "Version", "Status", "Profile", "Problem", "Method", "Approved by"],
+          knowledge.map(k => [k.knowledge_id, k.version, k.status, k.industry_profile,
+            k.business_problem, k.analytical_method, k.approved_by]), { left: true })
+          : h("p", { class: "muted" }, "No promoted institutional knowledge items yet. Static methodology templates remain listed on the Methods tab.")),
+      h("details", { class: "card" },
+        h("summary", {}, `Proposed Intelligence Scorecard catalog (${data.scorecard_catalog.proposed_kpis} KPIs · 0 active)`),
+        h("p", { class: "note" }, data.scorecard_catalog.governance_note),
+        table(["ID", "Indicator", "Status", "Threshold", "Formula", "Missing data"],
+          data.scorecard_catalog.indicators.map(k => [k.id, k.name, k.status, k.threshold, k.formula, k.missing_data_treatment]), { left: true })));
+  }
+
+  await load();
 }

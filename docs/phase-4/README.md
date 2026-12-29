@@ -104,7 +104,7 @@ Use the [customer validation plan](../../business/validation-plan.md#weekly-capa
 | 5 | As the founder, I see delivery time and cost per report against pricing assumptions | Setup and recurring costs separate; estimates labeled |
 | 6 | As an analyst, I review always-on Calibration Ledger scores and backtested rule/model upgrade proposals (`TL-ANL-008`, fictional Tier 1 prototype operational; live workspace UI proposed) | Calibration continuously grades prior forecasts against newly verified records; rule/model promotions require explicit human approval and never alter history |
 
-Stage 6 / Phase 5 dependencies: [TL-CON-003](../../agents/consulting/decision-agent.md) decision tracking, [TL-CON-004](../../agents/consulting/outcome-agent.md) outcome measurement, and [TL-CON-005](../../agents/consulting/roi-agent.md) value tracking remain proposed in the [registry](../../agents/agent-registry.md); [TL-ANL-008](../../agents/analytics/continuous-learning-agent.md) Continuous Learning Engine & Calibration Ledger is operational today as an offline fictional Tier 1 prototype (`CLI learn`).
+Stage 6 / Phase 5 dependencies: [TL-CON-003](../../agents/consulting/decision-agent.md) decision tracking, [TL-CON-004](../../agents/consulting/outcome-agent.md) outcome measurement, [TL-CON-005](../../agents/consulting/roi-agent.md) value tracking, [TL-ANL-008](../../agents/analytics/continuous-learning-agent.md) Continuous Learning Engine, and [TL-GOV-007](../../agents/governance/learning-review-center-agent.md) Internal Learning Review Center are operational today on fictional local data in the [registry](../../agents/agent-registry.md) (with all 14 Intelligence Scorecard KPIs kept proposed/inactive until interview validation).
 
 ## Permanent backlog
 

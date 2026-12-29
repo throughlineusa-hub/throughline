@@ -1,60 +1,61 @@
-# Value and cost tracking (Proposed)
+# Value and cost tracking
 
 ## Identity
 
 - Agent ID: TL-CON-005
 - Capability ID: TL-CON-005
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Operational stage: Stage 6 — Decisions, Outcomes & Continuous Learning (value & cost tracking)
 - Originating build phase: 5
-- Responsible role: To be assigned when approved
-- Status: Proposed (specification only; nothing is built or exposed)
-- Implementation reference: None (proposed)
-- Last verified: 2026-12-21 (specification review only)
-- Business authority: [2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture](../../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture), [what-clients-receive](../../business/product-overview.md#what-clients-receive), [what-to-measure](../../business/pricing.md#what-to-measure)
+- Responsible role: Engineer on duty for value and cost tracking
+- Status: Operational (fictional local workspace only)
+- Implementation reference: [`throughline/outcomes.py`](../../throughline/outcomes.py), [`throughline/reports.py`](../../throughline/reports.py)
+- Last verified: 2026-12-29 by `tests/test_tcle_scenarios.py` and capability registry checks
+- Business authority: [2026-12-29--throughline-continuous-learning-engine-tcle-phase-5-local-fictional-activation](../../business/decision-log.md#2026-12-29--throughline-continuous-learning-engine-tcle-phase-5-local-fictional-activation), [what-clients-receive](../../business/product-overview.md#what-clients-receive), [what-to-measure](../../business/pricing.md#what-to-measure)
 
 This is a ThroughLine capability specification under the [agent rule](../../agent-rule.md) and [agent standard](../agent-standard.md). It is not an AI subagent and grants no permission.
 
 ## Mission
 
-ThroughLine must know whether its consulting, monitoring, and proposed automated learning workflows genuinely pay. In **Stage 6 (Decisions, Outcomes & Continuous Learning)**, value and cost tracking compares actual setup and recurring delivery costs (including human review and any future AI/compute costs) against pricing assumptions and measured outcomes.
+ThroughLine must know whether its consulting, monitoring, and optional AI-assisted workflows genuinely pay. In **Stage 6 (Decisions, Outcomes & Continuous Learning)**, value and cost tracking records setup and recurring delivery effort/costs separately, checks the 50% recurring margin floor, and compares manual versus AI-assisted recurring review effort on equal evidence.
 
 ## Responsibilities
 
-- Separate setup and recurring costs and verify delivery economics against the 50% recurring margin floor.
-- Label estimates and unknowns; never count one-time fees as recurring revenue.
-- Compare automated/AI-assisted workflows against manual review on equal evidence so ThroughLine only expands automation where net analyst effort genuinely improves.
+- Separate `setup` and `recurring` effort and costs strictly (`engagement_economics`); never count one-time fees as recurring revenue.
+- Label estimates and unknowns clearly; keep missing recurring revenue or unmatched modes as `Unknown`, never `0`.
+- Compare recurring `manual` vs. `ai_assisted` median analyst + review minutes so automation expands only where net analyst effort genuinely improves.
 
 ## Out-of-Scope Responsibilities
 
-- Publishing to clients.
-- Using AI for decisions about individual tenants, owners or employees.
-- Calculating numbers itself; it must consume verified results.
+- Publishing prices or economics externally.
+- Using AI for decisions about individual tenants, owners or employees (`CP-DEC-001`).
+- Ranking individual analysts by speed.
 
 ## Activation Conditions
 
-Not active. Needs a founder decision, an implementation, its own three backtests and a live check.
+Active in the local fictional workspace for `org_admin` and `org_analyst` accounts.
 
 ## Inputs
 
-- see spec
+- Engagement ID, `YYYY-MM` period, `activity_type` (`setup` or `recurring`), `workflow_mode` (`manual` or `ai_assisted`), `analyst_minutes`, `review_minutes`, optional `compute_cost_cents`, `external_fee_cents`, and `is_estimate` flag.
 
 All inputs are fictional. Unknown or blank values stay unknown.
 
 ## Outputs
 
-- see spec
+- Append-only `engagement_economics` entries and read-only summary separating setup, recurring, manual vs. AI-assisted medians, and 50% recurring margin floor status.
 
 Results use the shared classifications in [agent communication](../agent-communication.md).
 
 ## Dependencies
 
 - **Upstream:** [TL-CON-004 Outcome measurement](outcome-agent.md)
-- **Downstream (used by):** None registered; results go to people through the workspace.
+- **Downstream (used by):** [TL-GOV-007 Internal Learning Review Center](../governance/learning-review-center-agent.md)
 
 ## Authorized Tools
 
-- `proposed` · human approval · `none yet` · roles: org_admin
+- `read_economics` · read only · `GET /api/engagements/economics` · roles: `org_admin`, `org_analyst`
+- `record_economics` · state changing · `POST /api/engagements/economics` · roles: `org_admin`, `org_analyst`
 
 ## Prohibited Tools and Actions
 
@@ -68,33 +69,35 @@ The roles listed with each operation above, enforced on the server for every req
 
 ## Business Rules
 
-- [2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture](../../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture)
+- [2026-12-29 TCLE Phase 5 decision](../../business/decision-log.md#2026-12-29--throughline-continuous-learning-engine-tcle-phase-5-local-fictional-activation)
 - [what-clients-receive](../../business/product-overview.md#what-clients-receive)
 - [what-to-measure](../../business/pricing.md#what-to-measure)
 
 ## Execution Procedure
 
-1. Not defined until approved. Expected shape: read verified results through registered interfaces, draft, hold for analyst review.
+1. Verify signed-in engagement authorization (`TL-GOV-004`) and `org_admin`/`org_analyst` role.
+2. Validate non-negative integer effort/cost fields, `activity_type`, and `workflow_mode`, then append to `engagement_economics`.
+3. Summarize setup and recurring buckets separately, compute recurring manual vs. AI-assisted medians, and evaluate the 50% recurring margin floor only when recurring revenue and hourly rate are supplied.
 
 ## Validation Requirements
 
-To be defined with the build; must include cross-phase tests that preserve baselines.
+Verified by `tests/test_tcle_scenarios.py`, proving setup/recurring separation, recurring manual vs. AI-assisted effort comparison, 50% margin floor calculation, and cross-engagement isolation.
 
 ## Backtest Requirements
 
-Required before it can be turned on. See the [automation backtest rule](../../automation-rule.md).
+Not an automated job: records explicit human effort logs and performs pure read-only summaries ([automation backtest rule](../../automation-rule.md)).
 
 ## Failure Handling
 
-Must stop and state missing evidence.
+Rejects negative durations, invalid periods, or invalid mode/activity tags with HTTP 400 without mutating prior records.
 
 ## Recovery Procedure
 
-To be defined.
+Record an adjusting append-only entry if an estimate is refined; earlier rows stay intact for audit replay.
 
 ## Evidence and Audit Trail
 
-Must preserve the original report, decision and baseline unchanged.
+Append-only `engagement_economics` table with SQLite `BEFORE UPDATE` and `BEFORE DELETE` immutability triggers.
 
 ## Communication Protocol
 
@@ -102,40 +105,41 @@ Exchanges structured requests and results with its dependencies only, as defined
 
 ## Human Oversight
 
-Analyst approves every output; client owns decisions.
+Org admin or analyst records and reviews all economics summaries; founder sets pricing and margin policies.
 
 ## Security and Privacy
 
-Client's approved workspace only. Fictional data only; no client records, passwords or keys.
+Engagement's own `reports.sqlite` only. Fictional data only; no client records, passwords or keys.
 
 ## Performance and Cost Limits
 
-To be measured against manual work on the same evidence. Local computing only; no paid services.
+Local deterministic SQLite computation only; zero external LLM or API cost.
 
 ## Testing
 
-- None yet. Required before it can be turned on: unit, cross-phase, a deliberately broken case and a live check.
+- [`tests/test_tcle_scenarios.py`](../../tests/test_tcle_scenarios.py) — economics separation, 50% recurring margin floor, and Scenario 12 isolation checks.
 
 ## Evaluation Criteria
 
-To be defined with the founder.
+- Setup costs are never mixed into recurring margin calculations or recurring workflow comparisons.
+- Estimates remain explicitly labeled and missing figures remain `Unknown`.
 
 ## MCP Readiness
 
-Not exposed. A proposed capability gets MCP tools only after it is built and a founder decision approves exposure.
+Not exposed. Requires a separate founder approval before any live MCP tool exposure.
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. A change that alters recorded output raises the relevant engine or report version so earlier evidence keeps its own; dependents listed above are re-tested by the cross-phase suite before release. See the [lifecycle](../agent-lifecycle.md).
+Version 1.1.0, interface 1. Append-only records preserve historical effort estimates ([lifecycle](../agent-lifecycle.md)).
 
 ## Continuous Improvement
 
-Phase backlog when approved.
+Refine cost categories after live discovery/pilot pricing assumptions are validated.
 
 ## Retirement Procedure
 
-Before removal: list dependents above, preserve historical evidence and its version, provide a replacement or a manual fallback, update the registry and pass the release check ([lifecycle](../agent-lifecycle.md)).
+Before removal: list dependents above, preserve historical evidence and its version, provide a replacement or manual fallback, update the registry and pass the release check ([lifecycle](../agent-lifecycle.md)).
 
 ## Known Limitations
 
-- Proposed; nothing built.
+- Local fictional workspace only; figures are practice estimates until validated in live pilots.
