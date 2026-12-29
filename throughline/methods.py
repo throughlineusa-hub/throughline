@@ -65,8 +65,12 @@ def _known_names():
     for path in (database.ROOT / "synthetic" / "mappings").glob("*.json"):
         mapping = json.loads(path.read_text(encoding="utf-8"))
         names.update(mapping.get("properties", {}))
-    from . import services_sample
+    from . import config_registry, services_sample
     names.update(spec["name"] for spec in services_sample.CLIENTS.values())
+    try:
+        names.update(o["name"] for o in config_registry.load_all().get("organizations", {}).values() if o.get("name"))
+    except config_registry.ConfigRegistryError:
+        pass
     return {n for n in names if len(n) >= 6}
 
 

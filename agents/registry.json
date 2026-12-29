@@ -896,7 +896,8 @@
       "backtests": "Not an automation; on demand.",
       "tests": [
         "tests/test_backup.py",
-        "tests/test_engagements.py"
+        "tests/test_engagements.py",
+        "tests/test_mvp_stage0_to_7.py"
       ],
       "limitations": [
         "No schedule or off-site copy."
@@ -952,6 +953,14 @@
           "roles": [
             "local_operator"
           ]
+        },
+        {
+          "name": "read_system_management",
+          "kind": "read_only",
+          "entry": "GET /api/admin/system-management",
+          "roles": [
+            "operator_admin"
+          ]
         }
       ],
       "inputs": [
@@ -963,7 +972,8 @@
       "depends_on": [],
       "backtests": "Not an automation of business data.",
       "tests": [
-        "tests/test_server.py"
+        "tests/test_server.py",
+        "tests/test_mvp_stage0_to_7.py"
       ],
       "limitations": [
         "No outbound channel."
@@ -1088,7 +1098,9 @@
       "description": "Serves the workspace on loopback only, configured by session variables, with security headers and request limits.",
       "implementation": [
         "throughline/server.py",
-        "throughline/config.py"
+        "throughline/config.py",
+        "throughline/config_registry.py",
+        "config/platform.json"
       ],
       "operations": [
         {
@@ -1127,7 +1139,8 @@
       ],
       "backtests": "Not an automation.",
       "tests": [
-        "tests/test_server.py"
+        "tests/test_server.py",
+        "tests/test_mvp_stage0_to_7.py"
       ],
       "limitations": [
         "Loopback only until a founder decision."
@@ -1677,6 +1690,23 @@
             "org_admin",
             "org_analyst"
           ]
+        },
+        {
+          "name": "check_closeout_archive",
+          "kind": "read_only",
+          "entry": "GET /api/engagements/closeout-archive",
+          "roles": [
+            "org_admin",
+            "org_analyst"
+          ]
+        },
+        {
+          "name": "record_closeout_archive",
+          "kind": "state_changing",
+          "entry": "POST /api/engagements/closeout-archive",
+          "roles": [
+            "org_admin"
+          ]
         }
       ],
       "inputs": [
@@ -1693,7 +1723,8 @@
       ],
       "backtests": "Not an automated job: evaluates verified reports that passed three backtests.",
       "tests": [
-        "tests/test_tcle_scenarios.py"
+        "tests/test_tcle_scenarios.py",
+        "tests/test_mvp_stage0_to_7.py"
       ],
       "limitations": [
         "Local fictional workspace only; before-and-after comparisons never establish causation."
@@ -1944,6 +1975,14 @@
           "roles": [
             "local_operator"
           ]
+        },
+        {
+          "name": "create_engagement",
+          "kind": "state_changing",
+          "entry": "POST /api/engagements/create",
+          "roles": [
+            "org_admin"
+          ]
         }
       ],
       "inputs": [
@@ -1958,7 +1997,8 @@
       ],
       "backtests": "Not an automation: runs only when a person asks and writes no analysis. The reports it reads passed three backtests.",
       "tests": [
-        "tests/test_engagements.py"
+        "tests/test_engagements.py",
+        "tests/test_mvp_stage0_to_7.py"
       ],
       "limitations": [
         "Practice accounts only; no client signs in.",
@@ -2084,6 +2124,24 @@
             "org_consultant",
             "operator_admin"
           ]
+        },
+        {
+          "name": "promote_institutional_knowledge",
+          "kind": "human_approval",
+          "entry": "POST /api/knowledge/promote",
+          "roles": [
+            "org_admin",
+            "org_analyst"
+          ]
+        },
+        {
+          "name": "rollback_institutional_knowledge",
+          "kind": "human_approval",
+          "entry": "POST /api/knowledge/rollback",
+          "roles": [
+            "org_admin",
+            "org_analyst"
+          ]
         }
       ],
       "inputs": [
@@ -2096,7 +2154,8 @@
       "backtests": "Not an automation: runs only when a person asks and writes no analysis. The reports it reads passed three backtests.",
       "tests": [
         "tests/test_engagements.py",
-        "tests/test_tcle_scenarios.py"
+        "tests/test_tcle_scenarios.py",
+        "tests/test_mvp_stage0_to_7.py"
       ],
       "limitations": [
         "Templates are edited as files and reviewed in Git; there is no editor in the workspace.",
@@ -2611,6 +2670,27 @@
           "roles": [
             "local_operator"
           ]
+        },
+        {
+          "name": "read_policy_charter",
+          "kind": "read_only",
+          "entry": "GET /api/policies/charter",
+          "roles": [
+            "org_admin",
+            "org_analyst",
+            "org_consultant",
+            "operator_admin"
+          ]
+        },
+        {
+          "name": "read_engagement_risk",
+          "kind": "read_only",
+          "entry": "GET /api/engagements/risk",
+          "roles": [
+            "org_admin",
+            "org_analyst",
+            "org_consultant"
+          ]
         }
       ],
       "inputs": [
@@ -2627,7 +2707,8 @@
       "backtests": "Pure checks; existing three-backtest gates still precede every automated load.",
       "tests": [
         "tests/test_policies.py",
-        "tests/test_cross_phase.py"
+        "tests/test_cross_phase.py",
+        "tests/test_mvp_stage0_to_7.py"
       ],
       "limitations": [
         "Fictional local Tier 1 screening, lifecycle checks, and scoring only; live HTTP routes, MCP exposure, and outbound regulatory fetching remain proposed."

@@ -1,0 +1,36 @@
+{
+  "version": "2026-12-29.1",
+  "live_mcp_enabled": false,
+  "live_ai_enabled": false,
+  "manual_fallback_required": true,
+  "default_stage": "stage_a_offline_sandbox",
+  "approved_local_models": [
+    {
+      "id": "qwen3:4b-instruct",
+      "runtime": "ollama_loopback",
+      "endpoint": "http://127.0.0.1:11434",
+      "sensitivity_tiers_allowed": [
+        "high_sensitivity",
+        "standard_business"
+      ],
+      "status": "tested_fictional_stage_b",
+      "verified_on": "2026-12-29"
+    }
+  ],
+  "mcp_limits": {
+    "max_steps_per_session": 8,
+    "max_payload_bytes": 65536,
+    "loopback_only": true,
+    "allowed_read_only_tools": [
+      "get_calibration_summary",
+      "list_learning_signals",
+      "list_control_points",
+      "export_control_charter",
+      "get_methodology_templates"
+    ]
+  },
+  "prohibited_destinations": [
+    "consumer_cloud_ai",
+    "unapproved_web_fetch"
+  ]
+}

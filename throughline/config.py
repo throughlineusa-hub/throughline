@@ -13,14 +13,14 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import config_registry
 from .database import ROOT
 
 
 DEFAULT_DATA = ROOT / "build" / "throughline"
 DEFAULT_DIRECTORY = ROOT / "synthetic" / "organizations.json"
-# Each client organization's own folder inside the data root. The property firm keeps the root itself (Phase 1
-# layout); the fictional consulting firm keeps one folder per engagement under engagements/ (Phase 4.5).
-DATA_FOLDERS = {"FICTIONAL": ".", "ADVISORY": "engagements"}
+# Loaded dynamically from version-controlled config/organizations/*.json manifests.
+DATA_FOLDERS = config_registry.data_folders()
 LOOPBACK_NAMES = {"localhost"}
 NAMES = (
     "THROUGHLINE_HOST", "THROUGHLINE_PORT", "THROUGHLINE_DATA", "THROUGHLINE_DIRECTORY", "THROUGHLINE_ACCOUNTS",

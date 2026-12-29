@@ -1,0 +1,13 @@
+{
+  "id": "ORG-3",
+  "name": "Fictional Advisory Partners",
+  "firm": "ADVISORY",
+  "profile": "services",
+  "data_folder": "engagements",
+  "mapping": "SVC-NORTH",
+  "guardrails": "guardrails-standard-6m",
+  "workflow": "standard-manual-only",
+  "sensitivity_tier": "high_sensitivity",
+  "suppression_floor": 5,
+  "fictional": true
+}

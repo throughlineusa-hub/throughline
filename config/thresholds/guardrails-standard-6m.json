@@ -1,0 +1,16 @@
+{
+  "id": "guardrails-standard-6m",
+  "config_version": "guardrails-standard-6m-v1",
+  "adverse_direction": "down",
+  "min_history_for_forecast": 4,
+  "provisional_below": 6,
+  "lookback_window": 6,
+  "damping": "0.85",
+  "max_forecast_error_pct": "15.0",
+  "divergence_min_points": 4,
+  "divergence_min_rel_shift_a_pct": "10.0",
+  "divergence_min_abs_shift_b": "2.0",
+  "warning_band": "35.0",
+  "critical_band": "32.0",
+  "negotiated_auto_workflows": []
+}

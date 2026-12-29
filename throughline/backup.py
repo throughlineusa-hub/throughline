@@ -64,10 +64,12 @@ INTAKE = ("intake.sqlite", "orchestrator.sqlite")
 # Phase 4 management reports: every version, review decision and effort record. Approved reports must survive a restore.
 # Phase 4.5 adds the client's stated targets; Stage 6 adds the append-only Calibration Ledger.
 MANAGEMENT = ("reports.sqlite", "targets.sqlite", learning_engine.DB)
-# Phase 4.5: each consulting engagement keeps its own folder with its own databases, including its agreed scope.
+# Phase 4.5 & Phase 5: engagement folders across engagements/, configured org folders, and orgs/* plus learning_center/.
 ENGAGEMENTS = "engagements"
 ENGAGEMENT_DATABASES = (services.LEDGER, "intake.sqlite", "orchestrator.sqlite", "reports.sqlite", "targets.sqlite",
                         scope.DB, learning_engine.DB)
+LEARNING_CENTER = "learning_center"
+LEARNING_CENTER_DBS = (learning_engine.DB, "institutional_knowledge.sqlite")
 
 
 def _databases(folder):
@@ -77,9 +79,44 @@ def _databases(folder):
     return [n for n in recovery.DATABASES + INTAKE + MANAGEMENT if (folder / n).is_file()]
 
 
+def _engagement_roots(folder):
+    """Discover every directory that may contain isolated engagement workspaces (default engagements/ + configured org folders)."""
+    from . import config_registry
+    folder = Path(folder)
+    names = {ENGAGEMENTS}
+    try:
+        for df in config_registry.data_folders().values():
+            if df and df != ".":
+                names.add(df)
+    except Exception:  # noqa: BLE001 - fall back to filesystem scan if custom config absent
+        pass
+    roots = []
+    for rel in sorted(names):
+        base = folder / rel
+        if base.is_dir():
+            roots.append((rel, base))
+    orgs_dir = folder / "orgs"
+    if orgs_dir.is_dir():
+        for child in sorted(orgs_dir.iterdir()):
+            if child.is_dir():
+                rel = child.relative_to(folder).as_posix()
+                if rel not in names:
+                    roots.append((rel, child))
+    return roots
+
+
+def _engagement_entries(folder):
+    found = []
+    for rel, base in _engagement_roots(folder):
+        for p in sorted(base.iterdir()):
+            if p.is_dir() and (p / services.MARKER).is_file():
+                found.append((f"{rel}/{p.name}", p))
+    return found
+
+
 def _engagements(folder):
-    base = Path(folder) / ENGAGEMENTS
-    return sorted(p for p in base.iterdir() if (p / services.MARKER).is_file()) if base.is_dir() else []
+    """All isolated engagement workspace folders across engagements/, configured org folders, and orgs/*."""
+    return [p for _, p in _engagement_entries(folder)]
 
 
 def _content(path):
@@ -90,13 +127,19 @@ def _content(path):
 
 
 def _state(folder):
-    """recovery's content comparison, for the databases this workspace and its engagements have."""
+    """recovery's content comparison, for the root databases, every org's engagements, and learning_center/."""
+    folder = Path(folder)
     state = recovery._state(folder, _databases(folder))
-    for where in _engagements(folder):
-        state[f"{ENGAGEMENTS}/{where.name}"] = {
+    for key, where in _engagement_entries(folder):
+        state[key] = {
             services.MARKER: _hash(where / services.MARKER),
             **{n: _content(where / n) for n in ENGAGEMENT_DATABASES if (where / n).is_file()},
             **{n: automation._files(where / n) for n in ("intake", "inbox") if (where / n).is_dir()}}
+    lc = folder / LEARNING_CENTER
+    if lc.is_dir():
+        lc_state = {n: _content(lc / n) for n in LEARNING_CENTER_DBS if (lc / n).is_file()}
+        if lc_state:
+            state[LEARNING_CENTER] = lc_state
     return state
 
 
@@ -107,6 +150,7 @@ def _copy_database(source, target):
 
 
 def _copy(folder, target):
+    folder, target = Path(folder), Path(target)
     for name in recovery.FOLDERS:
         shutil.copytree(folder / name, target / name, ignore=shutil.ignore_patterns("*.sqlite*", "*.lock", "tmp*"))
     if (folder / "intake").is_dir():
@@ -116,9 +160,9 @@ def _copy(folder, target):
         shutil.copy2(folder / name, target / name)
     for name in _databases(folder):
         _copy_database(folder / name, target / name)
-    for where in _engagements(folder):
-        place = target / ENGAGEMENTS / where.name
-        place.mkdir(parents=True)
+    for key, where in _engagement_entries(folder):
+        place = target / key
+        place.mkdir(parents=True, exist_ok=True)
         shutil.copy2(where / services.MARKER, place / services.MARKER)
         for name in ("intake", "inbox"):
             if (where / name).is_dir():
@@ -127,6 +171,14 @@ def _copy(folder, target):
         for name in ENGAGEMENT_DATABASES:
             if (where / name).is_file():
                 _copy_database(where / name, place / name)
+    lc = folder / LEARNING_CENTER
+    if lc.is_dir():
+        lc_dbs = [n for n in LEARNING_CENTER_DBS if (lc / n).is_file()]
+        if lc_dbs:
+            lc_target = target / LEARNING_CENTER
+            lc_target.mkdir(parents=True, exist_ok=True)
+            for name in lc_dbs:
+                _copy_database(lc / name, lc_target / name)
 
 
 def _private(root):

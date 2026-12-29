@@ -25,7 +25,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline
 from . import assessments, briefing, corrections, engagements, methods, outcomes, packages, recommendations, scope, services
-from . import intake, learning_engine, orchestrator, report, reports, results, sample, verification
+from . import config_registry, intake, learning_engine, orchestrator, policies, report, reports, results, sample, verification
 
 
 WEB = Path(__file__).with_name("web")
@@ -463,9 +463,8 @@ class App:
     # ---- organization admin routes ----------------------------------------
     @staticmethod
     def _automation_admin(user):
-        # Only this firm's three pinned deliveries have controls and known answers.
         org = user["organization"]
-        return user["role"] == "admin" and not org["operator"] and org["firm"] == "FICTIONAL"
+        return user["role"] == "admin" and not org["operator"] and config_registry.supports_reporting_automation(org["firm"])
 
     def _automation_folder(self, ctx):
         admin = self._ready(ctx)
@@ -1089,7 +1088,56 @@ class App:
             if c["access"]:
                 self.sessions.end_user(c["id"])
         found = self.store.finish(admin["id"], admin["org"], eng["id"], body["reason"])
-        return {k: found[k] for k in ("id", "status", "finished_at", "access_history")}
+        gate = None
+        try:
+            folder = engagements.folder(self.settings.data, admin["organization"], eng)
+            gate = outcomes.verify_deletion_allowed(folder, eng["id"])
+        except engagements.EngagementError:
+            gate = {"allowed": False, "control_id": "CP-RET-001", "reason": "No engagement workspace folder found."}
+        return {**{k: found[k] for k in ("id", "status", "finished_at", "access_history")}, "deletion_gate": gate}
+
+    def engagement_create(self, ctx):
+        """Create a client (if new) and isolated engagement workspace from validated config/mapping/method (TL-GOV-004)."""
+        admin = self._org_admin(ctx)
+        body = ctx.body or {}
+        req = {"id", "client_id", "client_name", "title", "mapping", "method"}
+        opt = {"folder"}
+        if set(body) - (req | opt) or not req <= set(body):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send id, client_id, client_name, title, mapping, method")
+        try:
+            intake.load_mapping(str(body["mapping"]))
+            methods.load(str(body["method"]))
+        except (ValueError, methods.MethodError) as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        eng = self.store.create_engagement(
+            admin["id"], admin["org"], body["id"], body["client_id"], body["client_name"],
+            body["title"], body["mapping"], body["method"], body.get("folder"),
+        )
+        try:
+            engagements.folder(self.settings.data, admin["organization"], eng, create=True)
+        except engagements.EngagementError as exc:
+            raise RequestError(exc.status, str(exc)) from None
+        return eng
+
+    def engagement_closeout_archive_status(self, ctx):
+        user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
+        if user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "closeout archive verification is restricted to org admins and analysts")
+        if set(ctx.query) != {"engagement"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose one engagement")
+        return self._report_call(outcomes.verify_deletion_allowed, folder, eng["id"])
+
+    def engagement_record_closeout_archive(self, ctx):
+        admin = self._org_admin(ctx)
+        body = ctx.body or {}
+        if set(body) != {"engagement", "archive_digest", "archive_ref"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send engagement, archive_digest, and archive_ref")
+        _, eng, folder = self._engagement(ctx, body.get("engagement"))
+        receipt = self._report_call(
+            outcomes.record_closeout_archive, folder, eng["id"], body["archive_digest"], body["archive_ref"], admin["username"]
+        )
+        self.store.record_view(admin["id"], admin["org"], "closeout_archive_recorded", eng["id"])
+        return {"receipt": receipt, "deletion_gate": outcomes.verify_deletion_allowed(folder, eng["id"])}
 
     def engagement_outcomes(self, ctx):
         user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
@@ -1458,6 +1506,100 @@ class App:
         self.store.record_view(user["id"], user["org"], "improvement_proposal_transitioned", out["proposal_id"])
         return out
 
+    def policies_charter(self, ctx):
+        """TL-GOV-006: Read-only Control-Point Charter and all 11 explicit refusal boundaries."""
+        user = self._ready(ctx)
+        if user["role"] == "employee":
+            raise RequestError(HTTPStatus.FORBIDDEN, "policy charter is for admins, consultants, analysts and operators")
+        if ctx.query:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
+        org_cfg = config_registry.organization_for(user["org"]) or {}
+        profile = org_cfg.get("profile", "consulting")
+        return {
+            "charter": policies.export_control_charter(user["organization"]["name"], industry_profile=profile),
+            "control_points": policies.list_control_points(),
+        }
+
+    def engagement_risk(self, ctx):
+        """TL-GOV-006: Read-only deterministic prior-window sigma margin risk score for an authorized engagement."""
+        user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
+        if set(ctx.query) != {"engagement"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose one engagement")
+        cutoffs = services.cutoffs(folder)
+        if not cutoffs:
+            return {"engagement": eng["id"], "cutoff": None, "status": "no_verified_cutoffs", "risk": None}
+        latest_cutoff = cutoffs[-1]
+        risk = services.margin_risk(folder, latest_cutoff)
+        self.store.record_view(user["id"], user["org"], "risk_viewed", eng["id"])
+        return {"engagement": eng["id"], "cutoff": latest_cutoff, "status": "ok", "risk": risk}
+
+    def knowledge_promote(self, ctx):
+        """TL-CON-007: Promote an independently reviewed, client-data-free item into Institutional Memory."""
+        user = self._ready(ctx)
+        if user["organization"]["operator"] or user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only org admins and analysts promote institutional knowledge")
+        body = ctx.body or {}
+        gate = policies.evaluate_policy_gate({
+            "stage": "stage_6",
+            "organization": user["org"],
+            "action": "promote_methodology",
+            "actor_type": "human",
+            "human_approved": True,
+            "destination": "local_ai",
+        })
+        if gate["verdict"] != "allow":
+            raise RequestError(HTTPStatus.FORBIDDEN, gate["reason"])
+        _, kb_db = self._system_learning_paths()
+        kb = methods.InstitutionalLibrary(kb_db)
+        try:
+            out = kb.promote_item(
+                knowledge_id=str(body.get("knowledge_id") or ""),
+                version=str(body.get("version") or ""),
+                content_type=str(body.get("content_type") or ""),
+                title=str(body.get("title") or ""),
+                business_problem=str(body.get("business_problem") or ""),
+                process_area=str(body.get("process_area") or ""),
+                industry_profile=str(body.get("industry_profile") or "agnostic"),
+                risk_category=str(body.get("risk_category") or ""),
+                analytical_method=str(body.get("analytical_method") or ""),
+                evidence_requirements=body.get("evidence_requirements") or [],
+                body=body.get("body") if isinstance(body.get("body"), dict) else {"summary": str(body.get("body") or "")},
+                author=str(body.get("author") or ""),
+                approved_by=user["username"],
+                actor_type="human",
+                supersedes_version=body.get("supersedes_version"),
+            )
+        except PermissionError as exc:
+            raise RequestError(HTTPStatus.FORBIDDEN, str(exc)) from None
+        except (ValueError, methods.MethodError) as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        self.store.record_view(user["id"], user["org"], "knowledge_promoted", f"{out['knowledge_id']}@{out['version']}")
+        return out
+
+    def knowledge_rollback(self, ctx):
+        """TL-CON-007: Controlled human rollback of an Institutional Memory version without erasing history."""
+        user = self._ready(ctx)
+        if user["organization"]["operator"] or user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only org admins and analysts execute controlled rollback")
+        body = ctx.body or {}
+        _, kb_db = self._system_learning_paths()
+        kb = methods.InstitutionalLibrary(kb_db)
+        try:
+            versions = kb.rollback_version(
+                knowledge_id=str(body.get("knowledge_id") or ""),
+                bad_version=str(body.get("bad_version") or ""),
+                restore_version=str(body.get("restore_version") or ""),
+                actor=user["username"],
+                rationale=str(body.get("rationale") or ""),
+                actor_type="human",
+            )
+        except PermissionError as exc:
+            raise RequestError(HTTPStatus.FORBIDDEN, str(exc)) from None
+        except ValueError as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        self.store.record_view(user["id"], user["org"], "knowledge_rolled_back", str(body.get("knowledge_id") or ""))
+        return {"knowledge_id": str(body.get("knowledge_id") or ""), "versions": versions}
+
     @staticmethod
     def _has_mapping(org):
         try:
@@ -1586,10 +1728,12 @@ class App:
     def add_organization(self, ctx):
         operator = self._operator(ctx)
         b = ctx.body or {}
-        made = self.store.create_organization(operator["id"], b.get("id"), b.get("name"), b.get("firm"),
-                                              b.get("admin_username"), b.get("admin_name"))
-        return {"organization": made["organization"], "admin": self._public_member(made["admin"]),
-                "temporary_password": made["temporary_password"]}
+        made = self.store.create_organization(
+            operator["id"], b.get("id"), b.get("name"), b.get("firm"),
+            b.get("admin_username"), b.get("admin_name"), b.get("data_folder"),
+        )
+        return {"organization": made["organization"], "data_folder": made["data_folder"],
+                "admin": self._public_member(made["admin"]), "temporary_password": made["temporary_password"]}
 
     def reset_org_admin(self, ctx):
         operator = self._operator(ctx)
@@ -1608,6 +1752,41 @@ class App:
     def config(self, ctx):
         self._operator(ctx)
         return self.settings.public()
+
+    def system_management(self, ctx):
+        """Internal System Management Center (operator_admin only, strictly zero client rows)."""
+        self._operator(ctx)
+        if ctx.query:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
+        cfg_summary = config_registry.summary()
+        lc_dir = self.settings.data / "learning_center"
+        latest = autotest.latest(self.settings.report_dir)
+        return {
+            "client_data_free": True,
+            "config_registry": cfg_summary,
+            "manual_mode": {
+                "ai_enabled": cfg_summary["platform"]["ai_enabled"],
+                "mcp_enabled": cfg_summary["platform"]["mcp_enabled"],
+                "manual_fallback_required": cfg_summary["platform"]["manual_fallback_required"],
+                "status": "Verified manual-capable (AI & MCP disabled by default)",
+            },
+            "governance_controls": {
+                "control_point_count": policies.list_control_points()["count"],
+                "cp_ret_001_enforced": True,
+                "cp_ai_002_enforced": True,
+                "scorecard_activated_kpis": learning_engine.scorecard_catalog()["activated_kpis"],
+            },
+            "backup_readiness": {
+                "learning_center_present": lc_dir.is_dir(),
+                "learning_center_dbs": sorted(p.name for p in lc_dir.glob("*.sqlite")) if lc_dir.is_dir() else [],
+                "configured_org_folders": sorted(set(config_registry.data_folders().values())),
+            },
+            "latest_autotest": {
+                "status": latest.get("status") if latest else "not_run",
+                "started_at": latest.get("started_at") if latest else None,
+            },
+            "server": {"started_at": self.started, "code": self.code, "settings": self.settings.public()},
+        }
 
     def reports(self, ctx):
         self._operator(ctx)
@@ -1705,6 +1884,9 @@ class App:
         ("POST", "/api/engagements/run"): "engagement_run",
         ("POST", "/api/engagements/access"): "engagement_access",
         ("POST", "/api/engagements/finish"): "engagement_finish",
+        ("POST", "/api/engagements/create"): "engagement_create",
+        ("GET", "/api/engagements/closeout-archive"): "engagement_closeout_archive_status",
+        ("POST", "/api/engagements/closeout-archive"): "engagement_record_closeout_archive",
         ("GET", "/api/engagements/outcomes"): "engagement_outcomes",
         ("GET", "/api/engagements/verify"): "engagement_verify",
         ("GET", "/api/engagements/scope"): "engagement_scope",
@@ -1727,7 +1909,11 @@ class App:
         ("POST", "/api/engagements/feedback"): "record_engagement_feedback",
         ("POST", "/api/engagements/self-evaluations"): "record_engagement_self_eval",
         ("POST", "/api/engagements/investigations"): "record_engagement_investigation",
+        ("GET", "/api/engagements/risk"): "engagement_risk",
+        ("GET", "/api/policies/charter"): "policies_charter",
         ("GET", "/api/knowledge"): "knowledge_library",
+        ("POST", "/api/knowledge/promote"): "knowledge_promote",
+        ("POST", "/api/knowledge/rollback"): "knowledge_rollback",
         ("GET", "/api/learning-center/overview"): "learning_center_overview",
         ("POST", "/api/learning-center/proposals"): "learning_center_create_proposal",
         ("POST", "/api/learning-center/proposals/transition"): "learning_center_transition_proposal",
@@ -1741,6 +1927,7 @@ class App:
         ("POST", "/api/admin/organizations/reset-admin"): "reset_org_admin",
         ("GET", "/api/admin/audit"): "audit",
         ("GET", "/api/admin/config"): "config",
+        ("GET", "/api/admin/system-management"): "system_management",
         ("GET", "/api/admin/reports"): "reports",
         ("GET", "/api/admin/reports/latest"): "latest_report",
         ("GET", "/api/admin/uptime"): "uptime",
@@ -1820,9 +2007,17 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(length) if length else b""
         body = None
         if self.command not in ("GET", "HEAD"):
-            # A custom header forces a browser preflight, so another site cannot send this request.
+            # Defense-in-depth CSRF guards: require custom header AND reject any cross-origin browser header.
             if self.headers.get("X-ThroughLine") != "1":
                 raise RequestError(HTTPStatus.FORBIDDEN, "missing X-ThroughLine request header")
+            port = self.server.server_address[1]
+            origin = (self.headers.get("Origin") or "").strip().lower()
+            allowed_origins = {f"http://{name}:{port}" for name in ("127.0.0.1", "localhost", "[::1]")}
+            if origin and origin not in allowed_origins:
+                raise RequestError(HTTPStatus.FORBIDDEN, "cross-origin mutating request refused")
+            fetch_site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+            if fetch_site and fetch_site not in ("same-origin", "none"):
+                raise RequestError(HTTPStatus.FORBIDDEN, "cross-site mutating request refused")
             if raw:
                 try:
                     body = json.loads(raw.decode("utf-8"))

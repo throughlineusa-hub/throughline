@@ -1,0 +1,119 @@
+{
+  "note": "Fictional client mapping for Fictional Beacon Consulting (ORG-4), proving zero-code onboarding with distinct file names, semicolon CSV delimiter, sheets, account labels, and service lines.",
+  "client": "BEACON-OPS",
+  "profile": "services",
+  "version": "2026-12-29-v1",
+  "timezone": "America/New_York",
+  "lines": {
+    "Advisory": "ADV",
+    "Audit prep": "AUD",
+    "Workshops": "WRK"
+  },
+  "sources": {
+    "ledger": {
+      "label": "Operating statement (Beacon XLSX)",
+      "file": "statement*.xlsx",
+      "format": "xlsx",
+      "sheet": "Operating",
+      "account_header": "Line Item",
+      "title": "Fictional Beacon Client \u2014 Operating Statement (fictional)",
+      "metadata": [
+        [
+          "Basis",
+          "Accrual"
+        ],
+        [
+          "Note",
+          "External specialists are included inside gross margin in Beacon's chart of accounts."
+        ]
+      ],
+      "month_header": "%Y-%m",
+      "data_through": {
+        "sheet": "Summary",
+        "label": "Closed through",
+        "format": "%Y-%m-%d"
+      },
+      "accounts": {
+        "Fees - Advisory": {
+          "category": "revenue",
+          "line": "ADV"
+        },
+        "Fees - Audit prep": {
+          "category": "revenue",
+          "line": "AUD"
+        },
+        "Fees - Workshops": {
+          "category": "revenue",
+          "line": "WRK"
+        },
+        "Total fees": {
+          "category": "client_total",
+          "measure": "total_revenue"
+        },
+        "Direct consultant labor": {
+          "category": "direct_labor"
+        },
+        "External specialists": {
+          "category": "subcontract"
+        },
+        "Gross margin dollars": {
+          "category": "client_total",
+          "measure": "gross_profit"
+        },
+        "Practice tools": {
+          "category": "overhead"
+        },
+        "Operating income": {
+          "category": "ignore"
+        }
+      }
+    },
+    "jobs": {
+      "label": "Engagement ledger (Beacon semicolon CSV)",
+      "file": "engagements_export*.csv",
+      "format": "csv",
+      "delimiter": ";",
+      "encoding": "utf-8-sig",
+      "title": "Beacon practice ledger export (fictional)",
+      "job_pattern": "BCN-[0-9]{4}-[0-9]{2}",
+      "footer": {
+        "prefix": "Engagement count:"
+      },
+      "columns": {
+        "job": [
+          "Engagement Code"
+        ],
+        "line": [
+          "Practice"
+        ],
+        "completed": [
+          "Close Date"
+        ],
+        "invoiced": [
+          "Fee Billed"
+        ],
+        "staff": [
+          "Direct Labor"
+        ],
+        "subcontract": [
+          "External Specialists"
+        ]
+      },
+      "date_format": "%Y-%m-%d",
+      "money": {
+        "symbol": "$",
+        "thousands": ",",
+        "decimals": 2
+      }
+    }
+  },
+  "client_definitions": {
+    "gross_profit": {
+      "subtracts": [
+        "direct_labor",
+        "subcontract"
+      ],
+      "text": "Beacon's operating statement already subtracts both direct consultant labor and external specialists in gross margin."
+    }
+  }
+}

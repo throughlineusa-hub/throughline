@@ -1,0 +1,20 @@
+{
+  "id": "local-ai-drafting-optional",
+  "version": "2026-12-29.1",
+  "description": "Stage 0-7 workflow permitting optional local-only Ollama drafting when explicitly started, with automatic manual fallback.",
+  "stages": {
+    "stage_0_governance": true,
+    "stage_1_intake_screening": true,
+    "stage_2_verified_modeling": true,
+    "stage_3_signals_and_risk": true,
+    "stage_4_manual_verification": true,
+    "stage_4_optional_ai_synthesis": true,
+    "stage_5_human_review_and_release": true,
+    "stage_6_decisions_outcomes_learning": true,
+    "stage_7_ops_backup_closeout": true
+  },
+  "background_learning_enabled": true,
+  "require_three_backtests": true,
+  "require_human_approval": true,
+  "fallback_to_manual_if_ai_unavailable": true
+}

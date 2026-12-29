@@ -108,11 +108,11 @@ def _lines(numbers):
 
 # ---- mapping files ---------------------------------------------------------------------
 def load_mapping(firm):
-    if not re.fullmatch(r"[A-Z][A-Z0-9-]{0,30}", firm or ""):
-        raise ValueError("no client mapping for this organization")
-    path = MAPPINGS / f"{firm}.json"
-    if path.is_symlink() or not path.is_file():
-        raise ValueError(f"no client mapping file for {firm}")
+    from . import config_registry
+    try:
+        path = config_registry.mapping_path(firm)
+    except config_registry.ConfigRegistryError as exc:
+        raise ValueError(str(exc)) from None
     mapping = json.loads(path.read_text(encoding="utf-8"))
     check_mapping(mapping)
     return mapping
