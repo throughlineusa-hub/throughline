@@ -433,10 +433,13 @@ class SandboxMCPAdapter:
             elif tool_name == "list_learning_signals":
                 detector_filter = arguments.get("detector")
                 sigs = [
-                    {k: s[k] for k in ("signal_id", "scope", "detector", "metric", "emitted_at_period",
-                                       "target_period", "status", "predicted_value", "interval_low",
-                                       "interval_high", "provisional", "backtest_mae", "backtest_mape",
-                                       "band_status", "config_version")}
+                    {
+                        **{k: s[k] for k in ("signal_id", "scope", "detector", "metric", "emitted_at_period",
+                                             "target_period", "status", "predicted_value", "interval_low",
+                                             "interval_high", "provisional", "backtest_mae", "backtest_mape",
+                                             "band_status", "config_version")},
+                        "summary": (s.get("evidence") or {}).get("summary", ""),
+                    }
                     for s in snap["signals"]
                     if not detector_filter or s["detector"] == detector_filter
                 ]

@@ -158,6 +158,65 @@ class StageBLocalMCPTests(unittest.TestCase):
         self.assertTrue(cert["local_ai_only"])
         self.assertFalse(cert["external_egress"])
 
+    def test_eval_ollama_refuses_remote_url_and_scores_local_stream(self):
+        import http.server
+        import threading
+
+        # Non-loopback Ollama URL is refused unconditionally
+        with self.assertRaises(ValueError):
+            mcp_local.eval_ollama("qwen3:4b-instruct", ollama_url="https://example.com")
+
+        # Spin up a tiny loopback mock Ollama server to verify streaming + Tier 1 summary inclusion
+        received_prompts = []
+
+        class _MockOllama(http.server.BaseHTTPRequestHandler):
+            def log_message(self, format, *args):  # noqa: A002
+                return
+
+            def do_POST(self):  # noqa: N802
+                length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                received_prompts.append(body["prompt"])
+                reply = (
+                    "- What changed: Revenue rose +55.00% while gross margin dropped -12.03 pts; "
+                    "July margin is projected at 31.49%.\n"
+                    "- What to check next: Hypothesis to investigate: review unpriced extra requests and staffing mix.\n"
+                    "- What remains unknown: Whether a one-time mix shift explains the move."
+                )
+                lines = "".join(
+                    json.dumps({"response": tok, "done": False}) + "\n" for tok in (reply[:60], reply[60:])
+                ) + json.dumps({"response": "", "done": True}) + "\n"
+                raw = lines.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/x-ndjson")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        httpd = http.server.HTTPServer(("127.0.0.1", 0), _MockOllama)
+        port = httpd.server_address[1]
+        t = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+        t.start()
+        try:
+            buf = io.StringIO()
+            res = mcp_local.eval_ollama(
+                "qwen3:4b-instruct",
+                scope="ENG-101",
+                ollama_url=f"http://127.0.0.1:{port}",
+                stream=True,
+                out_stream=buf,
+            )
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+        # Verify Tier 1 plain-English summary reached the prompt (+55.00% and -12.03)
+        self.assertIn("+55.00%", received_prompts[0])
+        self.assertIn("-12.03", received_prompts[0])
+        self.assertTrue(all(res["checks"].values()), res)
+        self.assertEqual(res["jargon_found"], [])
+        self.assertIn("31.49%", buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
