@@ -12,6 +12,7 @@ import ipaddress
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import config_registry
 from .database import ROOT
@@ -22,10 +23,11 @@ DEFAULT_DIRECTORY = ROOT / "synthetic" / "organizations.json"
 # Loaded dynamically from version-controlled config/organizations/*.json manifests.
 DATA_FOLDERS = config_registry.data_folders()
 LOOPBACK_NAMES = {"localhost"}
+DEFAULT_LOCAL_OLLAMA_URL = "http://127.0.0.1:11434"
 NAMES = (
     "THROUGHLINE_HOST", "THROUGHLINE_PORT", "THROUGHLINE_DATA", "THROUGHLINE_DIRECTORY", "THROUGHLINE_ACCOUNTS",
     "THROUGHLINE_SESSION_MINUTES", "THROUGHLINE_AUTOTEST_MINUTES", "THROUGHLINE_REPORT_DIR",
-    "THROUGHLINE_VERIFY_ON_START",
+    "THROUGHLINE_VERIFY_ON_START", "THROUGHLINE_LOCAL_OLLAMA_MODEL", "THROUGHLINE_LOCAL_OLLAMA_URL",
 )
 
 
@@ -40,6 +42,8 @@ class Settings:
     autotest_minutes: int = 0
     report_dir: Path = DEFAULT_DATA / "issues"
     verify_on_start: bool = True
+    local_ollama_model: str = ""
+    local_ollama_url: str = DEFAULT_LOCAL_OLLAMA_URL
 
     def public(self):
         """Settings shown to operator admins in the browser. None of them is a secret."""
@@ -48,6 +52,7 @@ class Settings:
             "accounts": str(self.accounts),
             "report_dir": str(self.report_dir), "session_minutes": self.session_minutes,
             "autotest_minutes": self.autotest_minutes, "verify_on_start": self.verify_on_start,
+            "local_ollama_model": self.local_ollama_model, "local_ollama_url": self.local_ollama_url,
         }
 
 
@@ -113,8 +118,16 @@ def load(environ=None, dotenv=ROOT / ".env"):
     verify = env.get("THROUGHLINE_VERIFY_ON_START", "1").strip().lower()
     if verify not in {"0", "1", "true", "false", "yes", "no"}:
         raise ValueError("THROUGHLINE_VERIFY_ON_START must be 1 or 0")
+    ollama_model = env.get("THROUGHLINE_LOCAL_OLLAMA_MODEL", "").strip()
+    ollama_url = env.get("THROUGHLINE_LOCAL_OLLAMA_URL", DEFAULT_LOCAL_OLLAMA_URL).strip() or DEFAULT_LOCAL_OLLAMA_URL
+    parsed_ollama = urlsplit(ollama_url)
+    if parsed_ollama.scheme not in ("http", "https") or not is_loopback(parsed_ollama.hostname or ""):
+        raise ValueError("THROUGHLINE_LOCAL_OLLAMA_URL must be a loopback address such as http://127.0.0.1:11434")
     data = _path(env["THROUGHLINE_DATA"]) if env.get("THROUGHLINE_DATA") else DEFAULT_DATA
     reports = _path(env["THROUGHLINE_REPORT_DIR"]) if env.get("THROUGHLINE_REPORT_DIR") else data / "issues"
     directory = _path(env["THROUGHLINE_DIRECTORY"]) if env.get("THROUGHLINE_DIRECTORY") else DEFAULT_DIRECTORY
     accounts = _path(env["THROUGHLINE_ACCOUNTS"]) if env.get("THROUGHLINE_ACCOUNTS") else data / "accounts.sqlite"
-    return Settings(host, port, data, directory, accounts, session, minutes, reports, verify in {"1", "true", "yes"})
+    return Settings(
+        host, port, data, directory, accounts, session, minutes, reports, verify in {"1", "true", "yes"},
+        ollama_model, ollama_url,
+    )

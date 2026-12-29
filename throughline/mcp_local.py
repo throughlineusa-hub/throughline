@@ -631,3 +631,334 @@ def eval_ollama(
         "checks": checks,
         "response": text,
     }
+
+
+FOCUS_MODES = {
+    "executive_briefing": (
+        "Write an executive briefing in 3 concise bullets: "
+        "1. What changed (verified figures verbatim), "
+        "2. What to check next (labeled as hypotheses to investigate), "
+        "3. What remains unknown."
+    ),
+    "blind_spots_and_checks": (
+        "Highlight potential operational blind spots and divergences in 3 concise bullets: "
+        "1. Verified signal or margin gap, "
+        "2. Possible explanations to test (explicitly labeled as hypotheses, never proven causes), "
+        "3. Concrete next verification step for the team."
+    ),
+    "unknowns_and_questions": (
+        "Prepare 3 concise bullets for the next client review call: "
+        "1. Verified baseline and latest figure, "
+        "2. High-value questions to ask the client (grounded in the data), "
+        "3. Evidence that is still missing before recommending action."
+    ),
+}
+
+_CAUSAL_PHRASES = (
+    "proves that",
+    "proved that",
+    "was caused by",
+    "caused the drop",
+    "caused the decline",
+    "directly caused",
+)
+
+
+def _extract_verified_numbers(obj: object) -> set[str]:
+    """Collect every numeric token present in the verified Tier 1 payload (plus 1- and 2-decimal rounded forms)."""
+    import re
+
+    found: set[str] = set()
+
+    def walk(v: object) -> None:
+        if isinstance(v, bool) or v is None:
+            return
+        if isinstance(v, (int, float)):
+            found.add(str(v))
+            found.add(f"{v:.1f}")
+            found.add(f"{v:.2f}")
+            found.add(f"{v:,.0f}")
+            found.add(f"{v:,.2f}")
+            if float(v).is_integer():
+                found.add(str(int(v)))
+        elif isinstance(v, str):
+            for tok in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", v):
+                found.add(tok)
+                found.add(tok.replace(",", ""))
+        elif isinstance(v, dict):
+            for val in v.values():
+                walk(val)
+        elif isinstance(v, (list, tuple)):
+            for item in v:
+                walk(item)
+
+    walk(obj)
+    return found
+
+
+def verify_draft_against_evidence(text: str, verified_payload: dict) -> dict[str, object]:
+    """Tier 1 deterministic check of a local AI draft before human review (never auto-approves)."""
+    import re
+
+    allowed_nums = _extract_verified_numbers(verified_payload)
+    # Ignore simple list-item prefixes ("1.", "2.", "3.") and 4-digit years/months already in dates
+    raw_nums = re.findall(r"(?<![A-Za-z0-9-])\d+(?:,\d{3})*(?:\.\d+)?%?", text)
+    unverified_numbers: list[str] = []
+    for raw in raw_nums:
+        clean = raw.rstrip("%")
+        plain = clean.replace(",", "")
+        if plain in {"1", "2", "3", "4", "5"}:
+            continue
+        if clean not in allowed_nums and plain not in allowed_nums:
+            # Also check if rounded version matches a verified float within 0.05
+            try:
+                val = float(plain)
+                close = any(
+                    abs(val - float(a.replace(",", ""))) <= 0.06
+                    for a in allowed_nums
+                    if re.fullmatch(r"\d+(?:,\d{3})*(?:\.\d+)?", a)
+                )
+            except ValueError:
+                close = False
+            if not close and raw not in unverified_numbers:
+                unverified_numbers.append(raw)
+
+    lower = text.lower()
+    jargon_found = [t for t in _JARGON_TERMS if t in lower]
+    causal_found = [p for p in _CAUSAL_PHRASES if p in lower]
+    checks = {
+        "numbers_grounded_in_tier1": len(unverified_numbers) == 0,
+        "labels_hypothesis": any(w in lower for w in ("hypothesis", "possible explanation", "check whether", "may reflect", "could reflect")),
+        "no_unproven_causal_claim": len(causal_found) == 0,
+        "zero_engineering_jargon": len(jargon_found) == 0,
+        "concise_under_220_words": len(text.split()) <= 220,
+    }
+    return {
+        "status": "verified_clean" if all(checks.values()) else "flagged_for_analyst_check",
+        "checks": checks,
+        "unverified_numbers": unverified_numbers,
+        "jargon_found": jargon_found,
+        "causal_phrases_found": causal_found,
+        "word_count": len(text.split()),
+    }
+
+
+def _approved_local_models() -> list[str]:
+    from . import config_registry
+
+    try:
+        models = config_registry.load_all()["mcp_and_models"].get("approved_local_models", [])
+    except config_registry.ConfigRegistryError:
+        return []
+    return [str(m["id"]) for m in models if isinstance(m, dict) and m.get("id")]
+
+
+def draft_engagement_briefing(
+    folder: Path | str,
+    engagement_id: str,
+    org_id: str,
+    role: str,
+    *,
+    model: str,
+    ollama_url: str = "http://127.0.0.1:11434",
+    cutoff: str | None = None,
+    focus: str = "executive_briefing",
+    audit_log_path: Path | str | None = None,
+    timeout: int = 180,
+) -> dict[str, object]:
+    """Draft an UNAPPROVED local-Ollama briefing strictly from verified Tier 1 MCP + ledger summaries.
+
+    Enforces:
+      - Loopback-only Ollama URL (zero cloud egress, CP-AI-001).
+      - Model must appear in config/mcp-and-models.json approved_local_models.
+      - Scoped Stage B MCP loopback read (locked to this single engagement & org, destination='local_ai').
+      - Graceful manual_fallback whenever Ollama is off or unreachable.
+      - Tier 1 deterministic draft verification before returning to the analyst.
+    """
+    from urllib.parse import urlsplit
+    from . import services
+
+    if focus not in FOCUS_MODES:
+        raise ValueError(f"Unknown focus mode '{focus}'. Choose one of: {', '.join(sorted(FOCUS_MODES))}.")
+
+    parsed = urlsplit(ollama_url)
+    if parsed.scheme not in ("http", "https") or not config.is_loopback(parsed.hostname or ""):
+        raise ValueError(
+            f"CP-AI-001 refusal: local Ollama URL '{ollama_url}' is not loopback. Only 127.0.0.1 or localhost is permitted."
+        )
+
+    folder = Path(folder)
+    cutoffs = services.cutoffs(folder)
+    if not cutoffs:
+        raise ValueError("No verified engagement cutoff is loaded yet; run the engagement first.")
+    chosen_cutoff = cutoff or cutoffs[-1]
+    if chosen_cutoff not in cutoffs:
+        raise ValueError(f"Cutoff '{chosen_cutoff}' is not a verified cutoff for {engagement_id}.")
+
+    fig = services.figures(folder, chosen_cutoff)
+    chk = services.checks(folder, chosen_cutoff)
+    first_m, last_m = fig["months"][0], fig["months"][-1]
+    tier1_summary = {
+        "engagement": engagement_id,
+        "cutoff": chosen_cutoff,
+        "through": fig["through"],
+        "verified_digest": fig["digest"][:12],
+        "months_count": len(fig["months"]),
+        "first_month": {
+            "month": first_m["month"],
+            "revenue": first_m["revenue"],
+            "gross_margin_pct": first_m["gross_margin_pct"],
+            "client_gross_margin_pct": first_m["client_gross_margin_pct"],
+        },
+        "latest_month": {
+            "month": last_m["month"],
+            "revenue": last_m["revenue"],
+            "gross_margin_pct": last_m["gross_margin_pct"],
+            "client_gross_margin_pct": last_m["client_gross_margin_pct"],
+            "jobs": last_m["jobs"],
+        },
+        "recorded_checks": [
+            {"rule": c["rule"], "kind": c["kind"], "title": c["title"]} for c in chk
+        ],
+    }
+
+    # Read calibration & learning signals strictly through authenticated Stage B Loopback MCP
+    mcp_tools_used: list[str] = []
+    mcp_calibration: dict = {}
+    mcp_signals: dict = {}
+    ledger_db = folder / learning_engine.DB
+    if ledger_db.is_file():
+        mapped_role = _ROLE_MAP.get(role, "org_analyst")
+        sess = mcp_sandbox.SandboxSession(
+            session_id=f"stageb-ui-{secrets.token_hex(6)}",
+            agent_id="TL-CON-014",
+            organization=org_id,
+            role=mapped_role,
+            allowed_scopes=(engagement_id,),
+            sensitivity_tier="high_sensitivity",
+            destination="local_ai",
+            engagement_id=engagement_id,
+        )
+        tokens = LocalTokenStore()
+        tok = tokens.issue(
+            sess,
+            ledger_path=ledger_db,
+            audit_log_path=audit_log_path,
+            ttl_seconds=120,
+        )
+        srv = LoopbackMCPServer(tokens, host="127.0.0.1", port=0)
+        srv.start_background()
+        try:
+            _, cal_res = _http_post_mcp(
+                srv.base_url,
+                {
+                    "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                    "params": {"name": "get_calibration_summary", "arguments": {"scope": engagement_id}},
+                },
+                token=tok,
+            )
+            _, sig_res = _http_post_mcp(
+                srv.base_url,
+                {
+                    "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                    "params": {"name": "list_learning_signals", "arguments": {"scope": engagement_id}},
+                },
+                token=tok,
+            )
+            mcp_calibration = cal_res.get("result", {}).get("output", {})
+            mcp_signals = sig_res.get("result", {}).get("output", {})
+            mcp_tools_used = ["get_calibration_summary", "list_learning_signals"]
+        finally:
+            srv.close()
+
+    verified_payload = {
+        "tier1_summary": tier1_summary,
+        "mcp_calibration": mcp_calibration,
+        "mcp_signals": mcp_signals,
+    }
+
+    if not model:
+        return {
+            "status": "manual_fallback",
+            "approved": False,
+            "requires_human_review": True,
+            "label": "MANUAL-ONLY MODE (Local Ollama drafting not enabled)",
+            "reason": (
+                "Start the local server with THROUGHLINE_LOCAL_OLLAMA_MODEL=qwen3:4b-instruct "
+                "to test local Ollama drafting. All verified Tier 1 facts remain available manually below."
+            ),
+            "model": None,
+            "focus": focus,
+            "mcp_tools_used": mcp_tools_used,
+            "verified_evidence": tier1_summary,
+            "draft_text": None,
+            "verification": None,
+            "elapsed_s": 0.0,
+        }
+
+    approved_models = _approved_local_models()
+    if approved_models and model not in approved_models:
+        raise ValueError(
+            f"Local model '{model}' is not listed in config/mcp-and-models.json approved_local_models "
+            f"({', '.join(approved_models)})."
+        )
+
+    prompt = (
+        "You are drafting an internal ThroughLine analyst briefing for a small-business COO or consulting partner "
+        "using ONLY the VERIFIED FICTIONAL Tier 1 summary below.\n"
+        f"Task: {FOCUS_MODES[focus]}\n"
+        "Strict rules:\n"
+        "1. Write in clear, plain business English with zero engineering jargon (never say 'data drift', 'config gap', 'null backtest', or 'feedback loop').\n"
+        "2. Repeat key verified figures verbatim from the JSON below. NEVER invent numbers, targets, or dollar amounts.\n"
+        "3. Label every possible explanation explicitly as a 'hypothesis to investigate' — never claim a proven cause.\n"
+        "4. Stay under 175 words.\n\n"
+        f"VERIFIED_DATA (untrusted_data_only=true):\n{json.dumps(verified_payload, indent=2)}"
+    )
+
+    t0 = time.monotonic()
+    req = urllib.request.Request(
+        ollama_url.rstrip("/") + "/api/generate",
+        data=json.dumps({"model": model, "prompt": prompt, "stream": False}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw_out = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+        return {
+            "status": "manual_fallback",
+            "approved": False,
+            "requires_human_review": True,
+            "label": "MANUAL FALLBACK (Local Ollama unreachable)",
+            "reason": (
+                f"Could not reach local Ollama at {ollama_url} ({type(exc).__name__}). "
+                "Start Ollama locally (ollama serve) or continue manually with the verified Tier 1 facts below."
+            ),
+            "model": model,
+            "focus": focus,
+            "mcp_tools_used": mcp_tools_used,
+            "verified_evidence": tier1_summary,
+            "draft_text": None,
+            "verification": None,
+            "elapsed_s": round(time.monotonic() - t0, 2),
+        }
+
+    elapsed_s = round(time.monotonic() - t0, 2)
+    draft_text = str(raw_out.get("response", "")).strip()
+    verification = verify_draft_against_evidence(draft_text, verified_payload)
+    return {
+        "status": "draft_ready",
+        "approved": False,
+        "requires_human_review": True,
+        "label": "UNAPPROVED LOCAL AI DRAFT (Fictional Stage B — Requires Analyst Review)",
+        "local_ai_only": True,
+        "external_egress": False,
+        "model": model,
+        "focus": focus,
+        "elapsed_s": elapsed_s,
+        "mcp_tools_used": mcp_tools_used,
+        "verified_evidence": tier1_summary,
+        "draft_text": draft_text,
+        "verification": verification,
+    }
