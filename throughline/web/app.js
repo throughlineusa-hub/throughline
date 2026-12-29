@@ -1992,11 +1992,91 @@ async function learningCenterView(panel) {
           f.reset(); toast("Closeout archive receipt recorded."); await load();
         })) : null;
 
+      const ollamaInfo = data.local_ollama || {};
+      const draftResultHost = h("div", {});
+      const focusSelect = h("select", { "aria-label": "Briefing focus mode" }, [
+        h("option", { value: "executive_briefing" }, "Executive briefing (3 bullets)"),
+        h("option", { value: "blind_spots_and_checks" }, "Blind spots & next checks"),
+        h("option", { value: "unknowns_and_questions" }, "Questions & unknowns for next call"),
+      ]);
+      const draftBtn = h("button", {
+        type: "button",
+        class: "btn",
+        onClick: async () => {
+          draftBtn.disabled = true;
+          put(draftResultHost, h("p", { class: "note" },
+            ollamaInfo.enabled
+              ? `Drafting locally via Stage B MCP + Ollama (${ollamaInfo.model} on 127.0.0.1)… usually 10–25 seconds.`
+              : "Checking local Ollama drafting status…"));
+          try {
+            const res = await api("/api/engagements/draft-ai", {
+              method: "POST",
+              body: { engagement: eid, focus: focusSelect.value },
+            });
+            const ev = res.verified_evidence || {};
+            const firstM = ev.first_month || {};
+            const lastM = ev.latest_month || {};
+            const evidenceTable = table(
+              ["Verified Tier 1 fact", "Value"],
+              [
+                ["Engagement & cutoff", `${ev.engagement || eid} · ${ev.cutoff || "—"} (through ${ev.through || "—"})`],
+                ["Verified source digest", ev.verified_digest || "—"],
+                ["Starting period", `${firstM.month || "—"}: margin ${firstM.gross_margin_pct ?? "—"}% (client: ${firstM.client_gross_margin_pct ?? "—"}%)`],
+                ["Latest period", `${lastM.month || "—"}: margin ${lastM.gross_margin_pct ?? "—"}% (client: ${lastM.client_gross_margin_pct ?? "—"}%), revenue $${lastM.revenue ?? "—"}`],
+                ["MCP tools called", (res.mcp_tools_used || []).join(", ") || "Tier 1 ledger summary only"],
+              ],
+              { left: true },
+            );
+            if (res.status !== "draft_ready") {
+              put(draftResultHost,
+                h("div", { class: "card" },
+                  h("p", { class: "note" }, `${res.label || "Manual fallback"} — ${res.reason || ""}`),
+                  evidenceTable));
+            } else {
+              const v = res.verification || {};
+              const chk = v.checks || {};
+              const checkRows = Object.entries(chk).map(([k, ok]) => [k.replaceAll("_", " "), ok ? "PASS" : "CHECK REQUIRED"]);
+              if ((v.unverified_numbers || []).length) {
+                checkRows.push(["Unverified numbers flagged", v.unverified_numbers.join(", ")]);
+              }
+              if ((v.causal_phrases_found || []).length) {
+                checkRows.push(["Causal phrasing flagged", v.causal_phrases_found.join(", ")]);
+              }
+              put(draftResultHost,
+                h("div", { class: "card" },
+                  h("p", { class: "note" },
+                    `${res.label} · Model: ${res.model} (local 127.0.0.1 only, 0 cloud egress) · ${res.elapsed_s}s · ` +
+                    `Tier 1 guard: ${v.status || "checked"} (${v.word_count || 0} words).`),
+                  h("pre", {}, res.draft_text || ""),
+                  h("h4", {}, "Tier 1 deterministic draft verification"),
+                  table(["Check", "Result"], checkRows, { left: true }),
+                  h("h4", {}, "Verified Tier 1 source evidence (compare side-by-side)"),
+                  evidenceTable));
+            }
+          } catch (err) {
+            put(draftResultHost, h("p", { class: "note" }, `Local AI draft request refused: ${err.message}`));
+          } finally {
+            draftBtn.disabled = false;
+          }
+        },
+      }, ollamaInfo.enabled ? `Draft Briefing (${ollamaInfo.model})` : "Test Local Ollama / Manual Fallback");
+
+      const ollamaCard = h("div", { class: "card" },
+        h("div", { class: "head" },
+          h("h4", {}, "Local Ollama Briefing Draft (Fictional Stage B Test)"),
+          h("div", { class: "toolbar" }, focusSelect, draftBtn)),
+        h("p", { class: "note" },
+          ollamaInfo.enabled
+            ? `Active on loopback only (${ollamaInfo.model} via 127.0.0.1). Reads verified Tier 1 MCP summaries only; never auto-approves or publishes.`
+            : "Manual-only mode (AI off by default). Start the server with THROUGHLINE_LOCAL_OLLAMA_MODEL=qwen3:4b-instruct on your Mac to draft locally, or click the button to verify manual fallback."),
+        draftResultHost);
+
       return h("section", { class: "card" },
         h("h3", {}, `Engagement learning · ${eid} (${el.engagement.client_name})`),
         h("p", { class: "note" }, "Restricted strictly to this authorized engagement. Before-and-after comparisons never establish causation."),
         riskData && riskData.risk ? h("p", { class: "note" },
           `Tier 1 Risk Score (${riskData.cutoff}): status ${riskData.risk.status} · band ${riskData.risk.band} · z = ${riskData.risk.z ?? "n/a"} · baseline mean ${riskData.risk.mean ?? "n/a"} · provisional: ${riskData.risk.provisional ? "yes" : "no"}.`) : null,
+        ollamaCard,
         h("h4", {}, `Outcome evaluations (${evals.length})`),
         evals.length ? table(
           ["Recommendation", "Decision", "Implementation", "Baseline → Actual", "Expected", "Client goal", "Gap", "Investigate?"],

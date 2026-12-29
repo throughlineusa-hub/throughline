@@ -25,7 +25,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline
 from . import assessments, briefing, corrections, engagements, methods, outcomes, packages, recommendations, scope, services
-from . import config_registry, intake, learning_engine, orchestrator, policies, report, reports, results, sample, verification
+from . import config_registry, intake, learning_engine, mcp_local, orchestrator, policies, report, reports, results, sample, verification
 
 
 WEB = Path(__file__).with_name("web")
@@ -1435,6 +1435,12 @@ class App:
                 {"id": e["id"], "client_name": e["client_name"], "title": e["title"], "status": e["status"]}
                 for e in self._engagement_list(user)
             ],
+            "local_ollama": {
+                "enabled": bool(self.settings.local_ollama_model),
+                "model": self.settings.local_ollama_model or None,
+                "loopback_only": True,
+                "focus_modes": sorted(mcp_local.FOCUS_MODES),
+            },
             "engagement_learning": None,
         }
         if eid:
@@ -1455,6 +1461,30 @@ class App:
         else:
             self.store.record_view(user["id"], user["org"], "learning_center_system_viewed", user["org"])
         return payload
+
+    def engagement_draft_ai(self, ctx):
+        """Stage B local-only Ollama briefing draft over verified Tier 1 MCP summaries (fictional data only)."""
+        body = ctx.body or {}
+        if set(body) - {"engagement", "cutoff", "focus"} or "engagement" not in body:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send engagement and optional cutoff/focus")
+        user, eng, folder = self._engagement(ctx, body.get("engagement"))
+        if user["role"] not in ("admin", "analyst", "consultant"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only org admins, analysts, or granted consultants may draft engagement briefings")
+        audit_db = self.settings.report_dir / "stage_b_mcp_audit.sqlite"
+        audit_db.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            result = mcp_local.draft_engagement_briefing(
+                folder, eng["id"], user["org"], user["role"],
+                model=self.settings.local_ollama_model,
+                ollama_url=self.settings.local_ollama_url,
+                cutoff=body.get("cutoff") or None,
+                focus=str(body.get("focus") or "executive_briefing"),
+                audit_log_path=audit_db,
+            )
+        except (ValueError, services.LedgerError) as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        self.store.record_view(user["id"], user["org"], "local_ai_draft_requested", eng["id"])
+        return result
 
     def learning_center_create_proposal(self, ctx):
         user = self._ready(ctx)
@@ -1910,6 +1940,7 @@ class App:
         ("POST", "/api/engagements/self-evaluations"): "record_engagement_self_eval",
         ("POST", "/api/engagements/investigations"): "record_engagement_investigation",
         ("GET", "/api/engagements/risk"): "engagement_risk",
+        ("POST", "/api/engagements/draft-ai"): "engagement_draft_ai",
         ("GET", "/api/policies/charter"): "policies_charter",
         ("GET", "/api/knowledge"): "knowledge_library",
         ("POST", "/api/knowledge/promote"): "knowledge_promote",

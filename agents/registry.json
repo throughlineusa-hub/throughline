@@ -1395,6 +1395,16 @@
           "roles": [
             "local_operator"
           ]
+        },
+        {
+          "name": "draft_engagement_briefing_local_ai",
+          "kind": "human_approval",
+          "entry": "POST /api/engagements/draft-ai",
+          "roles": [
+            "org_admin",
+            "org_analyst",
+            "org_consultant"
+          ]
         }
       ],
       "inputs": [

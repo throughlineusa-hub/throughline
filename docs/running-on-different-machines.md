@@ -33,7 +33,7 @@ python3 -m throughline mcp-sandbox
 python3 -m throughline mcp-local check
 ```
 
-To evaluate Stage B local Ollama drafting on a Mac with `ollama serve` running and `qwen3:4b-instruct` pulled, run `python3 -m throughline mcp-local eval-ollama --model qwen3:4b-instruct` (loopback only, zero cloud egress). All essential platform workflows run 100% manually without Ollama or MCP.
+To evaluate Stage B local Ollama drafting on a Mac with `ollama serve` running and `qwen3:4b-instruct` pulled, run either `python3 -m throughline mcp-local eval-ollama --model qwen3:4b-instruct` (CLI) or `THROUGHLINE_LOCAL_OLLAMA_MODEL=qwen3:4b-instruct python3 -m throughline serve` and open **Learning Center → Engagement → Local Ollama Briefing Draft** (loopback `127.0.0.1` only, zero cloud egress, unapproved drafts verified against Tier 1 evidence). All essential platform workflows run 100% manually when `THROUGHLINE_LOCAL_OLLAMA_MODEL` is unset or Ollama is stopped.
 
 ## Working together on two Macs
 

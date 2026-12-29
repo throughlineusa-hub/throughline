@@ -217,6 +217,132 @@ class StageBLocalMCPTests(unittest.TestCase):
         self.assertEqual(res["jargon_found"], [])
         self.assertIn("31.49%", buf.getvalue())
 
+    def test_config_refuses_non_loopback_ollama_url_and_draft_guard_catches_hallucinations(self):
+        from throughline import config
+
+        with self.assertRaises(ValueError):
+            config.load({"THROUGHLINE_LOCAL_OLLAMA_URL": "https://api.example.com"})
+
+        verified = {
+            "tier1_summary": {
+                "first_month": {"month": "2026-01", "gross_margin_pct": 45.42},
+                "latest_month": {"month": "2026-09", "gross_margin_pct": 39.66, "revenue": 93000.0},
+            }
+        }
+        clean = (
+            "- What changed: Gross margin moved from 45.42% in 2026-01 to 39.66% in 2026-09 on $93,000 revenue.\n"
+            "- What to check next: Hypothesis to investigate: review subcontractor mix.\n"
+            "- What remains unknown: Whether staffing shifts explain the gap."
+        )
+        v_clean = mcp_local.verify_draft_against_evidence(clean, verified)
+        self.assertEqual(v_clean["status"], "verified_clean", v_clean)
+        self.assertEqual(v_clean["unverified_numbers"], [])
+
+        bad = "Margin dropped 99.99% and was caused by poor management."
+        v_bad = mcp_local.verify_draft_against_evidence(bad, verified)
+        self.assertEqual(v_bad["status"], "flagged_for_analyst_check")
+        self.assertIn("99.99%", v_bad["unverified_numbers"])
+        self.assertFalse(v_bad["checks"]["no_unproven_causal_claim"])
+
+    def test_http_engagement_draft_ai_loopback_manual_fallback_and_isolation(self):
+        import http.server
+        import shutil
+        import threading
+        from dataclasses import replace
+
+        from tests.test_engagements import Shared
+        from throughline import autotest, config
+
+        # 1. Mock loopback Ollama server returning a grounded plain-English draft
+        class _MockOllama(http.server.BaseHTTPRequestHandler):
+            def log_message(self, format, *args):  # noqa: A002
+                return
+
+            def do_POST(self):  # noqa: N802
+                length = int(self.headers.get("Content-Length", "0"))
+                _ = json.loads(self.rfile.read(length).decode("utf-8"))
+                reply = (
+                    "- What changed: Verified gross margin moved from 45.42% to 39.66%.\n"
+                    "- What to check next: Hypothesis to investigate: review subcontractor mix on project work.\n"
+                    "- What remains unknown: Whether pricing changes also contributed."
+                )
+                raw = json.dumps({"response": reply, "done": True}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        httpd = http.server.HTTPServer(("127.0.0.1", 0), _MockOllama)
+        port = httpd.server_address[1]
+        t = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+        t.start()
+        try:
+            # Test manual-fallback mode first (default: local_ollama_model == "")
+            root_off = self.root / "srv_off"
+            shutil.copytree(Shared.build().root, root_off)
+            (root_off / "accounts.sqlite").unlink()
+            s_off = replace(config.load(), data=root_off, report_dir=root_off / "issues",
+                            verify_on_start=False, autotest_minutes=0, local_ollama_model="")
+            srv_off = autotest.PrivateServer(s_off)
+            try:
+                partner = autotest.Client(srv_off.url)
+                partner.sign_in("advisory.partner", srv_off.logins["advisory.partner"])
+                code, raw_body, _ = partner.call("/api/engagements/draft-ai", method="POST", body={"engagement": "ENG-101"})
+                body = json.loads(raw_body)
+                self.assertEqual(code, 200, body)
+                self.assertEqual(body["status"], "manual_fallback")
+                self.assertFalse(body["approved"])
+                self.assertEqual(body["verified_evidence"]["engagement"], "ENG-101")
+            finally:
+                srv_off.close()
+
+            # Test active local Stage B Ollama drafting + cross-org/operator/CSRF isolation
+            root_on = self.root / "srv_on"
+            shutil.copytree(Shared.build().root, root_on)
+            (root_on / "accounts.sqlite").unlink()
+            s_on = replace(
+                config.load(), data=root_on, report_dir=root_on / "issues",
+                verify_on_start=False, autotest_minutes=0,
+                local_ollama_model="qwen3:4b-instruct",
+                local_ollama_url=f"http://127.0.0.1:{port}",
+            )
+            srv_on = autotest.PrivateServer(s_on)
+            try:
+                partner = autotest.Client(srv_on.url)
+                partner.sign_in("advisory.partner", srv_on.logins["advisory.partner"])
+                code, raw_body, _ = partner.call(
+                    "/api/engagements/draft-ai", method="POST",
+                    body={"engagement": "ENG-101", "focus": "executive_briefing"},
+                )
+                body = json.loads(raw_body)
+                self.assertEqual(code, 200, body)
+                self.assertEqual(body["status"], "draft_ready")
+                self.assertFalse(body["approved"])
+                self.assertTrue(body["requires_human_review"])
+                self.assertTrue(body["local_ai_only"])
+                self.assertFalse(body["external_egress"])
+                self.assertEqual(body["verification"]["status"], "verified_clean", body["verification"])
+
+                # Operator admin refused (zero client data)
+                op = autotest.Client(srv_on.url)
+                op.sign_in("operator", srv_on.logins["operator"])
+                op_code, _, _ = op.call("/api/engagements/draft-ai", method="POST", body={"engagement": "ENG-101"})
+                self.assertIn(op_code, (403, 404))
+
+                # Cross-origin CSRF refused
+                csrf_code, _, _ = partner.call(
+                    "/api/engagements/draft-ai", method="POST",
+                    body={"engagement": "ENG-101"},
+                    headers={"Origin": "https://evil.example"},
+                )
+                self.assertEqual(csrf_code, 403)
+            finally:
+                srv_on.close()
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()
