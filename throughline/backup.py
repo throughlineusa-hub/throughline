@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import automation, pipeline, recovery, results, scope, services
+from . import automation, learning_engine, pipeline, recovery, results, scope, services
 
 PROJECT = Path(__file__).resolve().parent.parent
 MANIFEST = "backup-manifest.json"
@@ -62,12 +62,12 @@ OPTIONAL = ("accounts.sqlite",)  # absent when THROUGHLINE_ACCOUNTS keeps practi
 # Found missing by the Phase 3.5 cross-phase test (a restored workspace had lost its intake evidence).
 INTAKE = ("intake.sqlite", "orchestrator.sqlite")
 # Phase 4 management reports: every version, review decision and effort record. Approved reports must survive a restore.
-# Phase 4.5 adds the client's stated targets.
-MANAGEMENT = ("reports.sqlite", "targets.sqlite")
+# Phase 4.5 adds the client's stated targets; Stage 6 adds the append-only Calibration Ledger.
+MANAGEMENT = ("reports.sqlite", "targets.sqlite", learning_engine.DB)
 # Phase 4.5: each consulting engagement keeps its own folder with its own databases, including its agreed scope.
 ENGAGEMENTS = "engagements"
 ENGAGEMENT_DATABASES = (services.LEDGER, "intake.sqlite", "orchestrator.sqlite", "reports.sqlite", "targets.sqlite",
-                        scope.DB)
+                        scope.DB, learning_engine.DB)
 
 
 def _databases(folder):

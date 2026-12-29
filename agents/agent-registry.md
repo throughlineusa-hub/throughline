@@ -1,6 +1,6 @@
 # ThroughLine | Capability registry
 
-**Registry version:** 2026-12-28.2 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
+**Registry version:** 2026-12-28.3 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
 
 Documentation only. This file never grants runtime permission; the server enforces access on every request. The Phase column records each capability's historical build phase; see [agent-lifecycle.md](agent-lifecycle.md) for the Operational Stage 0–7 execution and continuous-learning order.
 
@@ -17,7 +17,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-ANL-004 | Finding verification | analytics | 2.5 | operational | TL-DATA-005, TL-ANL-001, TL-ANL-003 | 1 (read_only) | [verification-agent.md](analytics/verification-agent.md) |
 | TL-ANL-005 | Independent validation | analytics | 2.5 | operational | TL-ANL-002 | 1 (read_only) | [validation-scenarios-agent.md](analytics/validation-scenarios-agent.md) |
 | TL-ANL-006 | Property dashboard | analytics | 1 | operational | TL-ANL-001, TL-DATA-005, TL-GOV-001 | 5 (read_only) | [dashboard-agent.md](analytics/dashboard-agent.md) |
-| TL-ORC-001 | Run orchestration | orchestration | 3 | operational | TL-DATA-001, TL-DATA-003, TL-ORC-002, TL-ANL-002, TL-OPS-002 | 5 (read_only, state_changing) | [workflow-orchestrator.md](orchestration/workflow-orchestrator.md) |
+| TL-ORC-001 | Run orchestration | orchestration | 3 | operational | TL-DATA-001, TL-DATA-003, TL-ORC-002, TL-ANL-002, TL-OPS-002, TL-ANL-008 | 5 (read_only, state_changing) | [workflow-orchestrator.md](orchestration/workflow-orchestrator.md) |
 | TL-ORC-002 | Reporting automation | orchestration | 1 | operational | TL-DATA-005, TL-ANL-001 | 3 (read_only, state_changing) | [reporting-automation-agent.md](orchestration/reporting-automation-agent.md) |
 | TL-OPS-001 | Backup and restore | operations | 2.5 | operational | TL-DATA-005, TL-ANL-003 | 1 (administrative) | [backup-agent.md](operations/backup-agent.md) |
 | TL-OPS-002 | Auto-test and issue reporting | operations | 0 | operational | none (entry point) | 4 (administrative, read_only) | [testing-agent.md](operations/testing-agent.md) |
@@ -92,7 +92,7 @@ Downstream capabilities, so a change can be checked against everything that reli
 - **TL-GOV-006 Policies and risk control points:** TL-DATA-003, TL-DATA-006, TL-CON-014, TL-ANL-007, TL-ANL-008
 - **TL-CON-014 Ask ThroughLine business assistant:** no registered consumer (end of a workflow)
 - **TL-ANL-007 Fictional readiness and quarterly board view:** no registered consumer (end of a workflow)
-- **TL-ANL-008 Continuous Learning Engine and Calibration Ledger:** no registered consumer (end of a workflow)
+- **TL-ANL-008 Continuous Learning Engine and Calibration Ledger:** TL-ORC-001
 
 ## Gateway tools (documented, not exposed)
 

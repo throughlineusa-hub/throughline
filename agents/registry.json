@@ -1,5 +1,5 @@
 {
-  "registry_version": "2026-12-28.2",
+  "registry_version": "2026-12-28.3",
   "interface_versions": [
     "1"
   ],
@@ -19,7 +19,7 @@
     "human_approval",
     "prohibited"
   ],
-  "note": "Documentation only. This file never grants runtime permission; the server enforces access on every request. The Phase column records each capability's historical build phase; see [agent-lifecycle.md](agent-lifecycle.md) for the Operational Stage 0–7 execution and continuous-learning order.",
+  "note": "Documentation only. This file never grants runtime permission; the server enforces access on every request. The Phase column records each capability's historical build phase; see [agent-lifecycle.md](agent-lifecycle.md) for the Operational Stage 0\u20137 execution and continuous-learning order.",
   "capabilities": [
     {
       "id": "TL-DATA-001",
@@ -778,7 +778,8 @@
         "TL-DATA-003",
         "TL-ORC-002",
         "TL-ANL-002",
-        "TL-OPS-002"
+        "TL-OPS-002",
+        "TL-ANL-008"
       ],
       "backtests": "Enforces the three backtests before reporting writes; a failed backtest stops the run.",
       "tests": [
@@ -2618,20 +2619,49 @@
       "status": "operational",
       "spec": "agents/analytics/board-view.md",
       "description": "Show a fixed fictional engagement and print its verified quarter on request.",
-      "implementation": ["docs/prototypes/ask-throughline.html"],
-      "operations": [
-        {"name": "review_readiness", "kind": "read_only", "entry": "offline Operations and Recommendations", "roles": ["anyone"]},
-        {"name": "print_example", "kind": "read_only", "entry": "offline Risk & Compliance", "roles": ["anyone"]}
+      "implementation": [
+        "docs/prototypes/ask-throughline.html"
       ],
-      "inputs": ["Fixed fictional Delivery review v1 only"],
-      "outputs": ["Read-only checklist and user-initiated local print view"],
-      "depends_on": ["TL-GOV-006"],
+      "operations": [
+        {
+          "name": "review_readiness",
+          "kind": "read_only",
+          "entry": "offline Operations and Recommendations",
+          "roles": [
+            "anyone"
+          ]
+        },
+        {
+          "name": "print_example",
+          "kind": "read_only",
+          "entry": "offline Risk & Compliance",
+          "roles": [
+            "anyone"
+          ]
+        }
+      ],
+      "inputs": [
+        "Fixed fictional Delivery review v1 only"
+      ],
+      "outputs": [
+        "Read-only checklist and user-initiated local print view"
+      ],
+      "depends_on": [
+        "TL-GOV-006"
+      ],
       "backtests": "Manual view only. No automated report job, delivery or history update.",
-      "tests": ["tests/test_ask_throughline.py", "tests/test_cross_phase.py"],
-      "limitations": ["No private data, new risk bands, live assistant, storage or distribution."],
+      "tests": [
+        "tests/test_ask_throughline.py",
+        "tests/test_cross_phase.py"
+      ],
+      "limitations": [
+        "No private data, new risk bands, live assistant, storage or distribution."
+      ],
       "version": "1.0.0",
       "interface_version": "1",
-      "mcp": {"status": "not exposed"},
+      "mcp": {
+        "status": "not exposed"
+      },
       "human_approval": "Viewer chooses print or cancel. Any client release requires separate authority and review.",
       "retirement": "active"
     },
