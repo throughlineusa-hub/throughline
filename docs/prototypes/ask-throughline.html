@@ -2598,76 +2598,66 @@ const LEARNING_CLIENTS = [{
   name: "Fictional Services Co.",
   statusClass: "s0",
   statusLabel: "Early warning",
-  headline: "Gross margin projected to 31.49% · Revenue vs. margin diverging",
+  headline: "Margin sliding as revenue grows",
   num: "31.49%",
-  unit: "projected July gross margin · range 30.15% to 32.82% · verified actual 31.40%",
-  summary: "Background Tier 1 scan (TL-ANL-008) detected two predictive signals on verified January–June history: a downward gross-margin trajectory crossing the critical comfort band, and a 4-for-4 lead-lag divergence where monthly revenue rose +55.00% while gross margin fell 12.03 percentage points.",
+  unit: "projected July margin · range 30.15%–32.82%",
+  summary: "Revenue grew +55.0% while gross margin dropped 12.03 pts (Jan–Jun).",
   calibration: {
-    graded: true,
-    predicted: "31.4852%",
-    actual: "31.4000%",
-    absError: "0.0852 pts",
-    mape: "0.27% MAPE",
-    coverage: "100.0% in uncertainty band · 100.0% direction hit",
-    source: "FICTIONAL-ENG-101-2026-07 · append-only calibration.sqlite"
+    forecast: "31.49% vs. 31.40% actual",
+    accuracy: "0.27% MAPE · in band",
+    backtests: "3/3 passed · 0 duplicates",
+    gate: "Human only · CP-PUB-001"
   },
   signals: [{
     id: "SIG-DAEB9302D3C5",
-    detector: "Trajectory forecast",
+    detector: "Trajectory",
     stateClass: "s0",
-    label: "Early warning · Critical trajectory",
-    detail: "Gross margin projected to 31.49% for 2026-07 (range 30.15% to 32.82%; walk-forward MAE 0.68; provisional: No).",
-    hypothesis: "Hypothesis to check (not proven cause): recent directional slide may continue if service mix, staffing, or unbilled extra requests remain unchanged."
+    label: "Critical path",
+    detail: "July margin projected to 31.49% (MAE 0.68). Check staffing or scope mix."
   }, {
     id: "SIG-061B3D21EFD6",
-    detector: "Cross-metric divergence",
+    detector: "Divergence",
     stateClass: "s1",
-    label: "Blind spot detected · 4/4 lead-lag hits",
-    detail: "Monthly revenue shifted +55.00% while gross margin moved -12.03 percentage points (2026-01 to 2026-06).",
-    hypothesis: "Hypothesis to check (not proven cause): check whether unpriced scope extras or delivery cost mix shifted alongside revenue growth."
+    label: "4/4 lead-lag",
+    detail: "Revenue +55.0% vs. margin -12.03 pts. Check unpriced extra requests."
   }]
 }, {
   code: "ENG-201",
   name: "Fictional Studio LLC",
   statusClass: "s2",
   statusLabel: "No action",
-  headline: "Within comfort band · No adverse divergence detected",
+  headline: "Stable margin, no blind spots",
   num: "55.16%",
-  unit: "verified June gross margin · up from 52.92% in January · stable trajectory",
-  summary: "Quiet control client. Monthly revenue rose +27.50% while gross margin stayed stable and slightly improved. Proves the background Continuous Learning Engine stays quiet when no blind spot or adverse trajectory exists.",
+  unit: "June margin · up from 52.92% in January",
+  summary: "Revenue rose +27.5% with steady margin. Engine stays quiet.",
   calibration: {
-    graded: false,
-    predicted: "Routine tracking",
-    actual: "Awaiting next verified actual",
-    absError: "—",
-    mape: "No adverse warning triggered",
-    coverage: "Always-on ledger active across any cadence",
-    source: "FICTIONAL-ENG-201 · append-only calibration.sqlite"
+    forecast: "Routine tracking",
+    accuracy: "No adverse warnings",
+    backtests: "3/3 passed · 0 duplicates",
+    gate: "Human only · CP-PUB-001"
   },
   signals: [{
     id: "SIG-D7C8BFA41984",
-    detector: "Trajectory forecast",
+    detector: "Trajectory",
     stateClass: "s2",
-    label: "No action · Within comfort band",
-    detail: "Gross margin remains within agreed comfort bounds; no early intervention warranted (provisional: No).",
-    hypothesis: "No action indicated."
+    label: "No action",
+    detail: "Within comfort band. No intervention warranted."
   }, {
     id: "SIG-209F740231CC",
-    detector: "Cross-metric divergence",
+    detector: "Divergence",
     stateClass: "s2",
-    label: "No action · 2/4 lead-lag hits",
-    detail: "No adverse divergence detected between monthly revenue (+27.50%) and gross margin (-0.08).",
-    hypothesis: "No action indicated."
+    label: "No action",
+    detail: "Revenue +27.5%, margin -0.08 pts. No adverse split."
   }]
 }];
 
 function learningStrip() {
-  return `<section class="card supp stack" aria-label="Background continuous learning"><div class="row between wrap"><div class="row wrap"><span class="state s0">Background · TL-ANL-008</span><h2>Continuous learning signals</h2></div>${action("Inspect learning signals","go:6","linkline")}</div><p class="small">Fictional Tier 1 background engine · Always-on Calibration Ledger: <b>ENG-101</b> flagged 2 early-warning signals (July margin projected 31.49% vs. 31.40% verified actual · 0.27% MAPE) while <b>ENG-201</b> stayed quiet. 3/3 disposable backtests passed · Human approval required for all rule/model promotions (CP-PUB-001).</p></section>`;
+  return `<section class="card supp" aria-label="Background continuous learning"><div class="row between wrap"><div class="row wrap"><span class="state s0">Background · TL-ANL-008</span><p class="small"><b>ENG-101:</b> 2 early warnings · 0.27% forecast error · <b>ENG-201:</b> quiet · 3/3 backtests passed</p></div>${action("View signals","go:6","linkline")}</div></section>`;
 }
 
 function learningView() {
   const c = LEARNING_CLIENTS[state.learnClient] || LEARNING_CLIENTS[0];
-  return `<section class="card supp stack"><div class="row between wrap"><div><div class="sub">Stage 3 &amp; Stage 6 · Background Tier 1 Engine (Fictional)</div><h2>Always-on Continuous Learning &amp; Calibration Ledger</h2></div><div class="seg" role="group" aria-label="Select fictional learning client">${LEARNING_CLIENTS.map((x,i)=>btn("lclient:"+i,x.code+" · "+x.name,"",`aria-pressed="${i===state.learnClient}"`)).join("")}</div></div><p class="small">Runs deterministically in the background whenever newly verified Stage 2 data lands (any cadence). Never overturns Tier 1 math, never trains shared weights across clients (CP-AI-002), and never promotes a rule or model without explicit human approval (CP-PUB-001).</p></section><div class="grid"><section class="card feature"><div class="row between cardtop"><span class="state ${c.statusClass} chip">${c.statusLabel}</span><span class="small">${c.code} · Engine 1.0.0</span></div><h2>${c.headline}</h2><div class="metric"><div><strong class="num">${c.num}</strong><small>${c.unit}</small></div></div><p class="bodytext">${c.summary}</p><div class="advice"><h3 class="row">${ic("pulse")}Stage 3 signals emitted</h3><ul class="lines">${c.signals.map(s=>`<li><div class="row between wrap"><strong>${s.detector} · ${s.id}</strong><span class="state ${s.stateClass}">${s.label}</span></div><p>${s.detail}</p><p class="small">${s.hypothesis}</p></li>`).join("")}</ul></div></section><section class="card stack"><h2>Always-on Calibration Ledger</h2><div class="detailgrid">${extra("Predicted vs. actual",c.calibration.predicted+" vs. "+c.calibration.actual)}${extra("Accuracy",c.calibration.mape+" ("+c.calibration.absError+")")}${extra("Coverage & direction",c.calibration.coverage)}${extra("Append-only ledger",c.calibration.source)}</div><div class="inspect"><strong>3/3 disposable backtests passed</strong><p>empty_ledger (pass) · current_copy (pass) · repeat_copy (0 duplicates · digest 3bb87cd5cf4a). Live ledger commits only after all three backtests pass.</p></div><div class="inspect"><strong>Human-only promotion gate (CP-PUB-001)</strong><p>Pending proposals: 0. Statistical guardrails (GuardrailConfig) are fast to update per client profile, and short windows stay transparently labeled Provisional.</p></div></section></div><section class="card supp stack"><details class="details"><summary>Stage A Offline Sandbox MCP &amp; Sensitivity-Tier Policy Checks (5/5 passed · 0 network sockets)</summary><div class="detailgrid">${extra("Sensitivity-tier routing (CP-AI-001)","High-Sensitivity / Regulated data stays on local AI servers only; Standard-Sensitivity small businesses may opt into single-tenant zero-training enterprise cloud AI with written consent.")}${extra("Cross-client boundary (CP-AI-002)","Zero shared model weight training on client data. Cross-client lessons move only through human-reviewed, data-free Methodology Templates (TL-CON-007).")}${extra("Sandbox refusals verified","Cross-scope read refused · High-sensitivity cloud refused · Forged identity refused · Staff ranking refused · Opt-in standard enterprise cloud allowed.")}${extra("Run locally in CLI","python3 -m throughline learn demo · python3 -m throughline learn status · python3 -m throughline mcp-sandbox")}</div></details><p class="small">Fictional prototype · TL-ANL-008 &amp; TL-GOV-002 · Local offline demonstration only; no live AI or network MCP server is active.</p></section>`;
+  return `<div class="row between wrap" style="margin-bottom:14px"><span class="small">Background engine · Fictional data · Hypotheses only, never proven cause</span><div class="seg" role="group" aria-label="Select fictional learning client">${LEARNING_CLIENTS.map((x,i)=>btn("lclient:"+i,x.code+" · "+x.name,"",`aria-pressed="${i===state.learnClient}"`)).join("")}</div></div><div class="grid"><section class="card feature"><div class="row between cardtop"><span class="state ${c.statusClass} chip">${c.statusLabel}</span><span class="small">${c.code} · TL-ANL-008</span></div><h2>${c.headline}</h2><div class="metric"><div><strong class="num">${c.num}</strong><small>${c.unit}</small></div></div><p class="bodytext">${c.summary}</p><div class="advice"><h3 class="row">${ic("pulse")}Signals detected</h3><ul class="lines">${c.signals.map(s=>`<li><div class="row between wrap"><strong>${s.detector} <span class="small">${s.id}</span></strong><span class="state ${s.stateClass}">${s.label}</span></div><p>${s.detail}</p></li>`).join("")}</ul></div></section><section class="card stack"><h2>Calibration ledger</h2><div class="detailgrid">${extra("Forecast vs. actual",c.calibration.forecast)}${extra("Accuracy",c.calibration.accuracy)}${extra("Backtests",c.calibration.backtests)}${extra("Promotion gate",c.calibration.gate)}</div><details class="details"><summary>Governance &amp; sandbox checks (5/5 passed)</summary><div class="detailgrid">${extra("AI routing (CP-AI-001)","High-sensitivity: local AI only. Standard small business: opt-in zero-training enterprise cloud with written consent.")}${extra("No shared training (CP-AI-002)","Client data never trains shared weights; cross-client lessons use data-free templates.")}${extra("Offline MCP sandbox","5/5 refusal checks passed (cross-scope, cloud, forged ID, ranking). 0 network sockets.")}${extra("CLI commands","python3 -m throughline learn demo · mcp-sandbox")}</div></details><p class="small">Append-only SQLite ledger · Fictional prototype · No live AI active.</p></section></div>`;
 }
 const topics = {
   trend: "Explain this chart",
