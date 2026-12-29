@@ -1,5 +1,5 @@
 {
-  "registry_version": "2026-12-28.3",
+  "registry_version": "2026-12-28.4",
   "interface_versions": [
     "1"
   ],
@@ -1345,6 +1345,7 @@
       "implementation": [
         "throughline/capabilities.py",
         "throughline/mcp_sandbox.py",
+        "throughline/mcp_local.py",
         "agents/registry.json"
       ],
       "operations": [
@@ -1373,6 +1374,14 @@
           "roles": [
             "local_operator"
           ]
+        },
+        {
+          "name": "run_mcp_local",
+          "kind": "read_only",
+          "entry": "CLI mcp-local check|stdio|serve",
+          "roles": [
+            "local_operator"
+          ]
         }
       ],
       "inputs": [
@@ -1391,7 +1400,8 @@
       "tests": [
         "tests/test_capabilities.py",
         "tests/test_mcp_sandbox.py",
-        "tests/test_cross_phase.py"
+        "tests/test_cross_phase.py",
+        "tests/test_mcp_local.py"
       ],
       "limitations": [
         "Offline in-process fictional MCP sandbox only; no live network MCP server or real client exposure."

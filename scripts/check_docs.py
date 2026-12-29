@@ -296,8 +296,10 @@ def check_system_integrity(docs, files, errors):
         "MCP extensions scope requirements": "agents/mcp-scope-requirements.md",
         "Continuous Learning Engine and Calibration Ledger": "throughline/learning_engine.py",
         "Stage A offline Sandbox MCP Adapter": "throughline/mcp_sandbox.py",
+        "Stage B local-AI loopback and stdio MCP server": "throughline/mcp_local.py",
         "Continuous Learning Engine tests": "tests/test_learning_engine.py",
         "Sandbox MCP Adapter tests": "tests/test_mcp_sandbox.py",
+        "Stage B local MCP server tests": "tests/test_mcp_local.py",
     }
     for label, path in system_components.items():
         if path not in files:
