@@ -1,21 +1,21 @@
-# Continuous Learning Engine and Always-On Calibration Ledger (Proposed)
+# Continuous Learning Engine and Always-On Calibration Ledger
 
-**Version:** 1.0.0 · **Revision date:** December 28, 2026 · **Status:** Proposed (specification only; nothing is built or exposed) · **Authority:** [Operational Stage 0-7 lifecycle and Continuous Learning Engine decision](../../business/decision-log.md#2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy), [agent rule](../../agent-rule.md), and [policies agent](../governance/policies-agent.md) (`TL-GOV-006`)
+**Version:** 1.1.0 · **Revision date:** December 28, 2026 · **Status:** Operational (Tier 1 fictional local prototype only; no live AI or live client MCP exposure) · **Authority:** [Operational Stage 0-7 lifecycle decision](../../business/decision-log.md#2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy), [Sensitivity-tiered AI & sandbox decision](../../business/decision-log.md#2026-12-28--sensitivity-tiered-ai-routing-continuous-learning-engine-prototype-and-fictional-sandbox-mcp-adapter), [agent rule](../../agent-rule.md), and [policies agent](../governance/policies-agent.md) (`TL-GOV-006`)
 
 ## Identity
 
 - Agent ID: TL-ANL-008
 - Capability ID: TL-ANL-008
-- Version: 1.0.0 · interface 1
+- Version: 1.1.0 · interface 1
 - Operational stage: Stage 3 (Predictive Discovery) & Stage 6 (Always-On Calibration Ledger & Continuous Learning)
 - Originating build phase: 5 (Continuous Learning & Governance Foundation)
-- Responsible role: To be assigned when approved (ThroughLine Analytics & Governance Lead)
-- Status: Proposed (specification only; nothing is built or exposed)
-- Implementation reference: None (proposed)
-- Last verified: 2026-12-28 (specification review only)
-- Business authority: [2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy](../../business/decision-log.md#2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy), [2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance](../../business/decision-log.md#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance)
+- Responsible role: ThroughLine Analytics & Governance Lead
+- Status: Operational (Tier 1 fictional local prototype)
+- Implementation reference: [`throughline/learning_engine.py`](../../throughline/learning_engine.py) (`CLI learn demo|status`)
+- Last verified: 2026-12-28 by `tests/test_learning_engine.py`, `tests/test_mcp_sandbox.py`, and `python3 -m throughline capabilities check`
+- Business authority: [2026-12-28--sensitivity-tiered-ai-routing-continuous-learning-engine-prototype-and-fictional-sandbox-mcp-adapter](../../business/decision-log.md#2026-12-28--sensitivity-tiered-ai-routing-continuous-learning-engine-prototype-and-fictional-sandbox-mcp-adapter), [2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy](../../business/decision-log.md#2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy)
 
-This is a ThroughLine capability specification under the [agent rule](../../agent-rule.md) and [agent standard](../agent-standard.md). It is not an active runtime AI agent and grants no permission.
+This is a ThroughLine capability specification under the [agent rule](../../agent-rule.md) and [agent standard](../agent-standard.md). Deterministic Tier 1 code runs locally on fictional data only; it is not an active Tier 2 AI agent and grants no permission.
 
 ## Mission
 
@@ -71,78 +71,80 @@ Results use the shared classifications in [agent communication](../agent-communi
 
 ## Authorized Tools
 
-- `proposed` · human approval · `none yet` · roles: org_admin, org_analyst
+- `run_learning_demo` · state changing · `CLI learn demo|status` · roles: local_operator
+- Offline fictional sandbox read tools (via `TL-GOV-002` `mcp_sandbox.py`, zero network exposure): `get_calibration_summary`, `list_learning_signals`, `list_learning_proposals`
 
 ## Prohibited Tools and Actions
 
 - Direct access to raw unscreened files, prohibited PII/PHI/payment data (`CP-PRIV-001`–`003`), source credentials, or another organization's databases.
 - Writing directly to client source systems, altering approved reports, or auto-promoting threshold/model changes without human approval.
-- Sending private client data to unauthorized external cloud endpoints (`CP-AI-001`) or training shared model weights on client records (`CP-AI-002`).
+- Sending high-sensitivity data or unauthorized private data to external cloud endpoints (`CP-AI-001`) or training shared model weights on client records (`CP-AI-002`).
 
 ## Permissions
 
-Enforced deterministically by the server per organization and engagement (`TL-GOV-001`, `TL-GOV-004`). Calibration Ledger entries and per-client proposals remain strictly isolated inside each client/engagement boundary; operators see system health only, never client figures or blind-spot findings.
+Enforced deterministically by the server and sandbox session per organization and engagement (`TL-GOV-001`, `TL-GOV-004`). Calibration Ledger entries and per-client proposals remain strictly isolated inside each client/engagement boundary; operators see system health only, never client figures or blind-spot findings.
 
 ## Business Rules
 
+- [Sensitivity-tiered AI routing & Continuous Learning Engine prototype](../../business/decision-log.md#2026-12-28--sensitivity-tiered-ai-routing-continuous-learning-engine-prototype-and-fictional-sandbox-mcp-adapter)
 - [Operational Stage 0-7 lifecycle and Continuous Learning Engine](../../business/decision-log.md#2026-12-28--operational-stage-0-7-lifecycle-continuous-learning-engine-and-tiered-workflow-autonomy)
 - [AI-native governance foundation](../../business/decision-log.md#2026-12-26--foundational-ai-native-two-tier-architecture-risk-policies-agent-and-lifecycle-governance)
-- [Hybrid model](../../business/decision-log.md#2026-12-20--hybrid-model)
 - [Automation backtest rule](../../automation-rule.md)
 
 ## Execution Procedure
 
-1. Verify Stage 0 policy scope, client statistical guardrail version, and `TL-GOV-006` clearance.
+1. Verify Stage 0 policy scope, client statistical guardrail version (`GuardrailConfig`), and `TL-GOV-006` clearance.
 2. Read newly verified Stage 2 records (triggered on every verified update, not restricted only to monthly periods).
-3. **Update always-on Calibration Ledger:** match every open prior forecast and early-warning signal against newly verified actuals; compute exact calibration error, coverage, and false-alarm rates append-only.
-4. **Run Stage 3 predictive & blind-spot scanners:** execute walk-forward backtesting on the client's prior verified history; emit projections with uncertainty bands only where backtest checks meet the client's configured reliability threshold (otherwise report `Insufficient history` or `Provisional`).
-5. **Generate governed improvement proposals:** combine calibration scores, analyst triage tags, and Stage 6 outcome checks to propose backtested rule/window updates (per client) or de-identified structural candidates for `TL-CON-007` (zero client data).
-6. Route negotiated low-risk workflow automations only as authorized in writing; hold all rule/model promotions, bottom-line recommendations, and client briefings for explicit human approval.
+3. Run three mandatory disposable operational backtests (`empty_ledger`, `current_copy`, `repeat_copy`) before modifying the live `calibration.sqlite`.
+4. **Update always-on Calibration Ledger:** match every open prior forecast and early-warning signal against newly verified actuals; compute exact calibration error, coverage, and directional hits append-only.
+5. **Run Stage 3 predictive & blind-spot scanners:** execute walk-forward backtesting on prior verified history; emit projections with empirical uncertainty bands only where backtest error stays below `max_forecast_error_pct` (otherwise report `insufficient_history` or `unreliable_suppressed`).
+6. **Generate governed improvement proposals:** combine calibration scores and analyst triage tags to propose per-client guardrail updates or data-free `TL-CON-007` methodology recipes screened by `assert_methodology_data_free`, held strictly for human approval (`decide_proposal`).
 
 ## Validation Requirements
 
-- Walk-forward historical backtests must reproduce hand-checked fictional forecasts and error metrics deterministically.
-- Short-history and noisy fictional series must trigger `Provisional` or `Insufficient history` rather than overconfident alerts.
-- Quiet fictional businesses (no real drift) must produce zero false-alarm predictive signals.
-- Cross-client isolation tests must prove zero data or learned weights cross organization/engagement boundaries, and methodology proposals must fail closed if any client name, date, amount, or code appears.
+- Walk-forward historical backtests reproduce deterministic Decimal forecasts and error metrics.
+- Short-history and noisy fictional series trigger `provisional`, `insufficient_history`, or `unreliable_suppressed` rather than overconfident alerts.
+- Quiet fictional businesses (Fictional Studio LLC) produce zero false-alarm predictive signals.
+- Cross-client isolation and `assert_methodology_data_free` tests block any client names, dates, emails, or dollar amounts from shared methodology proposals (`CP-AI-002`).
 
 ## Backtest Requirements
 
-Required before activation: must pass both (1) the mandatory **three disposable operational backtests** under the [automation backtest rule](../../automation-rule.md) (empty ledger, copy of current ledger preserving prior entries byte-for-byte, repeat adding zero duplicates) and (2) **walk-forward historical accuracy backtests** over prior verified periods before surfacing any trajectory forecast.
+Enforces both (1) the mandatory **three disposable operational backtests** under the [automation backtest rule](../../automation-rule.md) (`empty_ledger`, `current_copy` preserving prior evidence byte-for-byte, and `repeat_copy` adding zero duplicates) and (2) **walk-forward historical accuracy backtests** over prior verified periods before surfacing any trajectory forecast.
 
 ## Failure Handling
 
-Fail closed. If verified Stage 2 history is missing, held, or conflicting, or if a predictive model fails walk-forward accuracy checks, suppress affected projections, state clearly what is missing or unreliable, preserve all prior Calibration Ledger records unchanged, and allow manual analyst review from deterministic Tier 1 metrics.
+Fail closed. If any backtest fails, if verified Stage 2 history is missing/held, or if walk-forward accuracy breaches the client ceiling, stop without modifying the live ledger, suppress affected projections, preserve all prior Calibration Ledger records unchanged, and allow manual analyst review from deterministic Tier 1 metrics.
 
 ## Recovery Procedure
 
-Because the Calibration Ledger is append-only and idempotent by `(signal_id, verified_cutoff, model_version)`, rerunning after an interruption resumes cleanly without duplicating calibration entries or overwriting prior scores.
+Because `calibration.sqlite` is append-only and idempotent by deterministic `signal_id`, `calibration_key`, `triage_key`, and `proposal_id`, rerunning after an interruption resumes cleanly without duplicating calibration entries or overwriting prior scores.
 
 ## Evidence and Audit Trail
 
-Append-only `calibration.sqlite` (proposed, per organization/engagement) with SQL triggers refusing edits or deletes, recording signal ID, model/config version, prediction timestamp, uncertainty band, walk-forward accuracy score, matched actual verification reference, analyst triage tag (by rule/signal type only), and human approval record for any promoted rule/window change.
+Append-only `calibration.sqlite` per organization/engagement with SQL `BEFORE UPDATE` and `BEFORE DELETE` triggers on `signals`, `calibrations`, `triage_feedback`, `proposals`, `proposal_decisions`, and `learning_runs`.
 
 ## Communication Protocol
 
-Exchanges validated structured envelopes per [agent communication](../agent-communication.md). Identity, organization, and engagement scope come strictly from the server-verified session (plus registered `agent_id` for any future Tier 2 narrator).
+Exchanges validated structured envelopes per [agent communication](../agent-communication.md) and offline sandbox MCP frames per [MCP scope requirements](../mcp-scope-requirements.md).
 
 ## Human Oversight
 
 - Client and ThroughLine agree in writing in Stage 0 on statistical window preferences, comfort bands, and which low-risk workflow automations may run unattended.
 - An independent analyst reviews every blind-spot observation, predictive warning, and client-facing briefing before release.
-- A founder or authorized human reviewer explicitly approves every client rule/model promotion and every shared Methodology Template (`TL-CON-007`) update.
+- `decide_proposal` enforces `actor_type == "human"` (`CP-PUB-001`) so no AI agent can ever approve or promote a rule, model, or methodology update.
 
 ## Security and Privacy
 
-Strictly isolated per organization and engagement. Prohibited PII/PHI/payment data are blocked in Stage 1 before storage. Existing rules `CP-AI-001` (local AI only for private client data) and `CP-AI-002` (no shared weight training on client data) remain in force unless updated by a separate founder decision clarifying sensitivity-tiered enterprise zero-training cloud processing.
+Strictly isolated per organization and engagement. Prohibited PII/PHI/payment data are blocked in Stage 1 before storage. Sensitivity-tiered AI routing (`CP-AI-001`) keeps `high_sensitivity` data strictly on local AI servers and permits single-tenant, zero-training enterprise cloud AI only for opt-in `standard_business` clients with written consent. `CP-AI-002` permanently prohibits training shared AI weights on client data.
 
 ## Performance and Cost Limits
 
-Tier 1 deterministic scanners and Calibration Ledger scoring must run locally in seconds with zero external LLM cost. Any future Tier 2 narrative assistance must obey explicit token, step, and cost caps tracked against ThroughLine's 50% recurring margin floor.
+Tier 1 deterministic scanners and Calibration Ledger scoring run locally in milliseconds with zero external LLM cost. Any future Tier 2 narrative assistance must obey explicit token, step, and cost caps tracked against ThroughLine's 50% recurring margin floor.
 
 ## Testing
 
-- None yet (proposed). Required before implementation is promoted from `proposed`: unit tests for walk-forward backtests, configurable period guardrails, calibration ledger immutability, false-discovery suppression, quiet-series no-action cases, cross-tenant denial, data-free methodology checks, cross-phase integration tests (`tests/test_cross_phase.py`), and a live auto-test check.
+- [`tests/test_learning_engine.py`](../../tests/test_learning_engine.py): unit, short-window provisional, unreliable-model suppression, quiet-series no-action, SQL immutability trigger, `CP-AI-002` data-free leak block, `CP-PUB-001` human-only approval, 3-backtest idempotency, and deliberately broken horizon tests.
+- [`tests/test_mcp_sandbox.py`](../../tests/test_mcp_sandbox.py): read-only sandbox MCP access, cross-scope denial, operator isolation, sensitivity-tier routing, and step/size caps.
 
 ## Evaluation Criteria
 
@@ -152,15 +154,15 @@ Tier 1 deterministic scanners and Calibration Ledger scoring must run locally in
 
 ## MCP Readiness
 
-Not exposed (`not exposed`). Any future read-only MCP tools (such as `list_blind_spot_candidates` or `get_calibration_summary`) require implementation, certification, `TL-GOV-006` gating, completion of ThroughLine and client readiness prerequisites ([MCP readiness](../mcp-readiness.md)), and a separate founder decision.
+Readable strictly through the **offline fictional Sandbox MCP Adapter** ([`throughline/mcp_sandbox.py`](../../throughline/mcp_sandbox.py), Stage A — zero network sockets) per [MCP scope requirements](../mcp-scope-requirements.md). Not exposed to any live network transport or real client.
 
 ## Versioning and Compatibility
 
-Version 1.0.0, interface 1. Every client guardrail update, statistical model change, or methodology template update writes a new immutable version so prior forecasts and calibration records remain reproducible under the exact version that produced them.
+Version 1.1.0, interface 1. Every client guardrail update, statistical model change, or methodology template update writes a new immutable version so prior forecasts and calibration records remain reproducible under the exact version that produced them.
 
 ## Continuous Improvement
 
-Discovery interviews (including this week's consulting COO follow-up and CCO compliance reviews) will prioritize which predictive blind-spot scanners and negotiated workflow automations are built first. Record findings as coded themes without raw interview notes.
+Discovery interviews (including this week's consulting COO follow-up and CCO compliance reviews) will prioritize which predictive blind-spot scanners and negotiated workflow automations expand next. Record findings as coded themes without raw interview notes.
 
 ## Retirement Procedure
 
@@ -168,7 +170,6 @@ Before retiring a predictive detector or model version, retain its historical Ca
 
 ## Known Limitations
 
-- Proposed specification only; nothing is built or activated yet.
-- Small businesses often have short or uneven operating histories; statistical projections over short windows carry wider uncertainty and must remain clearly labeled provisional.
+- Fictional local Tier 1 prototype only (`CLI learn demo|status`); not wired to live client exports, workspace UI tabs, or live Tier 2 AI runtimes yet.
+- Small businesses often have short or uneven operating histories; statistical projections over short windows carry wider uncertainty and remain clearly labeled provisional.
 - Statistical divergence and lead-lag patterns are associations to investigate, never proof of causation.
-- Sensitivity-tiered cloud AI processing rules for lower-sensitivity small-business data remain open for explicit founder confirmation; `CP-AI-001` and `CP-AI-002` stay unchanged until decided.

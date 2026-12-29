@@ -1,6 +1,6 @@
 # ThroughLine | Capability registry
 
-**Registry version:** 2026-12-28.1 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
+**Registry version:** 2026-12-28.2 · **Generated from** [registry.json](registry.json) by `python3 -m throughline capabilities render`; do not edit by hand. · **Status:** Fictional prototype
 
 Documentation only. This file never grants runtime permission; the server enforces access on every request. The Phase column records each capability's historical build phase; see [agent-lifecycle.md](agent-lifecycle.md) for the Operational Stage 0–7 execution and continuous-learning order.
 
@@ -25,7 +25,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-OPS-004 | Availability keep-alive | operations | 0 | operational | TL-OPS-003, TL-OPS-005 | 2 (administrative, read_only) | [availability-agent.md](operations/availability-agent.md) |
 | TL-OPS-005 | Local hosting | operations | 0 | operational | TL-GOV-001 | 3 (administrative, read_only) | [hosting-agent.md](operations/hosting-agent.md) |
 | TL-GOV-001 | Accounts and access control | governance | 0 | operational | none (entry point) | 18 (administrative, read_only, state_changing) | [access-control-agent.md](governance/access-control-agent.md) |
-| TL-GOV-002 | Capability registry and gateway | governance | 3.5 | operational | TL-GOV-001 | 2 (read_only) | [registry-agent.md](governance/registry-agent.md) |
+| TL-GOV-002 | Capability registry and gateway | governance | 3.5 | operational | TL-GOV-001 | 3 (read_only) | [registry-agent.md](governance/registry-agent.md) |
 | TL-GOV-003 | Documentation consistency | governance | 0 | operational | TL-GOV-002 | 1 (read_only) | [documentation-agent.md](governance/documentation-agent.md) |
 | TL-CON-001 | Management reporting | consulting | 4 | operational | TL-ANL-004, TL-ANL-003, TL-ANL-001 | 4 (read_only, state_changing) | [management-report-agent.md](consulting/management-report-agent.md) |
 | TL-CON-002 | Investigation questions | consulting | 4 | operational | TL-CON-001 | 1 (read_only) | [recommendation-agent.md](consulting/recommendation-agent.md) |
@@ -46,7 +46,7 @@ Documentation only. This file never grants runtime permission; the server enforc
 | TL-GOV-006 | Policies and risk control points | governance | 5 | operational | TL-GOV-001, TL-GOV-002, TL-GOV-004 | 8 (read_only) | [policies-agent.md](governance/policies-agent.md) |
 | TL-CON-014 | Ask ThroughLine business assistant | consulting | 5 | proposed | TL-ANL-004, TL-GOV-006 | 1 (human_approval) | [throughline-assistant.md](advisory/throughline-assistant.md) |
 | TL-ANL-007 | Fictional readiness and quarterly board view | analytics | 5 | operational | TL-GOV-006 | 2 (read_only) | [board-view.md](analytics/board-view.md) |
-| TL-ANL-008 | Continuous Learning Engine and Calibration Ledger | analytics | 5 | proposed | TL-DATA-005, TL-ANL-001, TL-ANL-002, TL-ANL-003, TL-ANL-004, TL-GOV-006, TL-CON-007 | 1 (human_approval) | [continuous-learning-agent.md](analytics/continuous-learning-agent.md) |
+| TL-ANL-008 | Continuous Learning Engine and Calibration Ledger | analytics | 5 | operational | TL-DATA-005, TL-ANL-001, TL-ANL-002, TL-ANL-003, TL-ANL-004, TL-GOV-006, TL-CON-007 | 1 (state_changing) | [continuous-learning-agent.md](analytics/continuous-learning-agent.md) |
 
 ## Used by
 

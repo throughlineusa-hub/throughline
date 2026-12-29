@@ -17,13 +17,13 @@ This is a ThroughLine capability specification under the [agent rule](../../agen
 
 ## Mission
 
-Whether a change or early warning helped can only be judged against the original baseline. In **Stage 6 (Decisions, Outcomes & Continuous Learning)**, outcome measurement compares later verified Stage 2 results against the preserved baseline and feeds real-world outcome evidence into the always-on Calibration Ledger (`TL-ANL-008`, proposed) so ThroughLine learns from itself without claiming unproven causes.
+Whether a change or early warning helped can only be judged against the original baseline. In **Stage 6 (Decisions, Outcomes & Continuous Learning)**, outcome measurement compares later verified Stage 2 results against the preserved baseline and feeds real-world outcome evidence into the always-on Calibration Ledger (`TL-ANL-008`, fictional Tier 1 prototype operational) so ThroughLine learns from itself without claiming unproven causes.
 
 ## Responsibilities
 
 - Compare later verified Stage 2 results against the preserved baseline and recorded hypothesis.
 - State clearly that before-and-after alone cannot establish cause and record confounding factors.
-- Supply verified outcome evidence to `TL-CON-005` (value/cost tracking) and `TL-ANL-008` (Continuous Learning Engine, proposed) so future rule/model proposals and data-free Methodology Templates (`TL-CON-007`) are grounded in observed results.
+- Supply verified outcome evidence to `TL-CON-005` (value/cost tracking) and `TL-ANL-008` (Continuous Learning Engine, fictional Tier 1 prototype operational) so future rule/model proposals and data-free Methodology Templates (`TL-CON-007`) are grounded in observed results.
 
 ## Out-of-Scope Responsibilities
 

@@ -256,6 +256,54 @@ class ConsultingEdgeCasesAndGovernanceTests(unittest.TestCase):
         })["verdict"], "allow")
         self.assertEqual(policies.evaluate_policy_gate({})["verdict"], "deny")
 
+    def test_sensitivity_tiered_ai_routing_policy_gate(self):
+        # 1. High-Sensitivity data -> local_ai allowed
+        self.assertEqual(policies.evaluate_policy_gate({
+            "actor_type": "agent", "agent_id": "TL-ANL-008", "organization": "ORG1",
+            "action": "read_calibration", "mcp_verified": True,
+            "destination": "local_ai", "contains_client_data": True,
+            "sensitivity_tier": "high_sensitivity",
+        })["verdict"], "allow")
+
+        # 2. High-Sensitivity data -> enterprise cloud denied even if opt-in flag set
+        hs_cloud = policies.evaluate_policy_gate({
+            "actor_type": "agent", "agent_id": "TL-ANL-008", "organization": "ORG1",
+            "action": "read_calibration", "mcp_verified": True,
+            "destination": "enterprise_zero_training_cloud", "contains_client_data": True,
+            "sensitivity_tier": "high_sensitivity", "cloud_ai_opt_in_confirmed": True,
+        })
+        self.assertEqual(hs_cloud["verdict"], "deny")
+        self.assertIn("CP-AI-001", hs_cloud["control_ids"])
+
+        # 3. Standard-Sensitivity data -> enterprise cloud held/denied without written opt-in
+        std_no_opt = policies.evaluate_policy_gate({
+            "actor_type": "agent", "agent_id": "TL-ANL-008", "organization": "ORG1",
+            "action": "read_calibration", "mcp_verified": True,
+            "destination": "enterprise_zero_training_cloud", "contains_client_data": True,
+            "sensitivity_tier": "standard_business", "cloud_ai_opt_in_confirmed": False,
+        })
+        self.assertEqual(std_no_opt["verdict"], "deny")
+        self.assertIn("CP-AI-001", std_no_opt["control_ids"])
+
+        # 4. Standard-Sensitivity data -> enterprise zero-training cloud allowed with explicit written opt-in
+        std_opt = policies.evaluate_policy_gate({
+            "actor_type": "agent", "agent_id": "TL-ANL-008", "organization": "ORG1",
+            "action": "read_calibration", "mcp_verified": True,
+            "destination": "enterprise_zero_training_cloud", "contains_client_data": True,
+            "sensitivity_tier": "standard_business", "cloud_ai_opt_in_confirmed": True,
+        })
+        self.assertEqual(std_opt["verdict"], "allow")
+
+        # 5. Consumer cloud AI always denied for client data, even standard_business with opt-in
+        consumer = policies.evaluate_policy_gate({
+            "actor_type": "agent", "agent_id": "TL-ANL-008", "organization": "ORG1",
+            "action": "read_calibration", "mcp_verified": True,
+            "destination": "cloud_ai", "contains_client_data": True,
+            "sensitivity_tier": "standard_business", "cloud_ai_opt_in_confirmed": True,
+        })
+        self.assertEqual(consumer["verdict"], "deny")
+        self.assertIn("CP-AI-001", consumer["control_ids"])
+
     def test_append_only_policy_audit_log_blocks_mutation_and_secrets(self):
         import sqlite3
         with tempfile.TemporaryDirectory() as td:

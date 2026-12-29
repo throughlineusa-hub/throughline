@@ -1,5 +1,5 @@
 {
-  "registry_version": "2026-12-28.1",
+  "registry_version": "2026-12-28.2",
   "interface_versions": [
     "1"
   ],
@@ -1340,9 +1340,10 @@
       "phase": "3.5",
       "status": "operational",
       "spec": "agents/governance/registry-agent.md",
-      "description": "Holds this registry, checks it against the code and offers a local, read-only capability gateway for future MCP adapters.",
+      "description": "Holds this registry, checks it against the code, offers a local read-only capability gateway, and runs the offline fictional Sandbox MCP Adapter.",
       "implementation": [
         "throughline/capabilities.py",
+        "throughline/mcp_sandbox.py",
         "agents/registry.json"
       ],
       "operations": [
@@ -1363,32 +1364,43 @@
             "employee",
             "operator_admin"
           ]
+        },
+        {
+          "name": "run_mcp_sandbox",
+          "kind": "read_only",
+          "entry": "CLI mcp-sandbox",
+          "roles": [
+            "local_operator"
+          ]
         }
       ],
       "inputs": [
-        "agents/registry.json"
+        "agents/registry.json",
+        "offline JSON-RPC 2.0 MCP sandbox frames (fictional only)"
       ],
       "outputs": [
         "agents/agent-registry.md",
-        "consistency result"
+        "consistency result",
+        "offline sandbox MCP responses and sanitized audit entries"
       ],
       "depends_on": [
         "TL-GOV-001"
       ],
-      "backtests": "Read-only; not an automation.",
+      "backtests": "Read-only; offline sandbox opens zero network sockets.",
       "tests": [
         "tests/test_capabilities.py",
+        "tests/test_mcp_sandbox.py",
         "tests/test_cross_phase.py"
       ],
       "limitations": [
-        "No live MCP server; interface readiness only."
+        "Offline in-process fictional MCP sandbox only; no live network MCP server or real client exposure."
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "interface_version": "1",
       "mcp": {
-        "status": "documented, not exposed"
+        "status": "offline fictional sandbox only; not exposed live"
       },
-      "human_approval": "Analyst releases any client-facing result; founder approves policy changes.",
+      "human_approval": "Analyst releases any client-facing result; founder approves policy changes or live MCP exposure.",
       "retirement": "active"
     },
     {
@@ -2628,26 +2640,30 @@
       "name": "Continuous Learning Engine and Calibration Ledger",
       "category": "analytics",
       "phase": "5",
-      "status": "proposed",
+      "status": "operational",
       "spec": "agents/analytics/continuous-learning-agent.md",
-      "description": "Proposed Stage 3/6 continuous learning engine with configurable client statistical guardrails, predictive blind-spot scanners, and an always-on Calibration Ledger grading prior forecasts against newly verified records.",
-      "implementation": [],
+      "description": "Stage 3/6 Tier 1 fictional continuous learning prototype with configurable client statistical guardrails, walk-forward-backtested trajectory forecasts, cross-metric divergence scanning, and an always-on append-only Calibration Ledger.",
+      "implementation": [
+        "throughline/learning_engine.py"
+      ],
       "operations": [
         {
-          "name": "proposed",
-          "kind": "human_approval",
-          "entry": "none yet",
+          "name": "run_learning_demo",
+          "kind": "state_changing",
+          "entry": "CLI learn demo|status",
           "roles": [
-            "org_admin",
-            "org_analyst"
+            "local_operator"
           ]
         }
       ],
       "inputs": [
-        "see spec"
+        "verified Tier 1 fictional series",
+        "versioned client GuardrailConfig",
+        "verified actual observations and analyst triage tags"
       ],
       "outputs": [
-        "see spec"
+        "calibration.sqlite (append-only signals, calibrations, triage, proposals, human decisions)",
+        "backtested improvement proposals (pending human approval)"
       ],
       "depends_on": [
         "TL-DATA-005",
@@ -2658,15 +2674,18 @@
         "TL-GOV-006",
         "TL-CON-007"
       ],
-      "backtests": "Required before activation: three operational backtests plus walk-forward historical accuracy backtests.",
-      "tests": [],
+      "backtests": "Enforces three mandatory disposable operational backtests plus walk-forward historical accuracy backtesting before committing.",
+      "tests": [
+        "tests/test_learning_engine.py",
+        "tests/test_mcp_sandbox.py"
+      ],
       "limitations": [
-        "Proposed; specification only, nothing built or exposed yet."
+        "Fictional local Tier 1 prototype only; no live AI runtime, no live client data, and no unattended rule/model promotion."
       ],
       "version": "1.0.0",
       "interface_version": "1",
       "mcp": {
-        "status": "not exposed"
+        "status": "offline fictional sandbox only; not exposed live"
       },
       "human_approval": "Negotiated low-risk workflow automations require written client scope; all rule/model promotions, methodology updates, and bottom-line decisions require explicit human approval.",
       "retirement": "active"

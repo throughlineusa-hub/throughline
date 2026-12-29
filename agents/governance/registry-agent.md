@@ -4,40 +4,41 @@
 
 - Agent ID: TL-GOV-002
 - Capability ID: TL-GOV-002
-- Version: 1.0.0 · interface 1
-- Operational stage: Stage 4 — Verification, MCP Packaging & Governed AI Synthesis & Cross-Cutting (capability registry & read-only MCP gateway)
+- Version: 1.1.0 · interface 1
+- Operational stage: Stage 4 — Verification, MCP Packaging & Governed AI Synthesis & Cross-Cutting (capability registry, read-only MCP gateway & offline sandbox MCP adapter)
 - Originating build phase: 3.5
 - Responsible role: Engineer on duty for architecture
 - Status: Operational
-- Implementation reference: [`throughline/capabilities.py`](../../throughline/capabilities.py), [`agents/registry.json`](../registry.json)
-- Last verified: 2026-12-21 by the unit tests, auto-test and release check
-- Business authority: [2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture](../../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture)
+- Implementation reference: [`throughline/capabilities.py`](../../throughline/capabilities.py), [`throughline/mcp_sandbox.py`](../../throughline/mcp_sandbox.py), [`agents/registry.json`](../registry.json)
+- Last verified: 2026-12-28 by `tests/test_capabilities.py`, `tests/test_mcp_sandbox.py`, and `tests/test_cross_phase.py`
+- Business authority: [2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture](../../business/decision-log.md#2026-12-21--phase-35-continuous-engineering-and-agent-ready-architecture), [2026-12-28--sensitivity-tiered-ai-routing-continuous-learning-engine-prototype-and-fictional-sandbox-mcp-adapter](../../business/decision-log.md#2026-12-28--sensitivity-tiered-ai-routing-continuous-learning-engine-prototype-and-fictional-sandbox-mcp-adapter)
 
 This is a ThroughLine capability specification under the [agent rule](../../agent-rule.md) and [agent standard](../agent-standard.md). It is not an AI subagent and grants no permission.
 
 ## Mission
 
-As capabilities multiply, people and future tools must find them without reading the code. The registry lists every capability and checks that the list is true.
+As capabilities multiply, people and future tools must find them without reading the code. The registry lists every capability and checks that the list is true, while the offline fictional Sandbox MCP Adapter exercises the [MCP scope requirements](../mcp-scope-requirements.md) safely in-process without opening any live network port.
 
 ## Responsibilities
 
 - Keep agents/registry.json authoritative and generate agents/agent-registry.md.
 - Check identifiers, specs, references, tests, cycles, permissions and that every route, module and command is registered.
-- Offer the local read-only gateway (`capabilities.Gateway`) as the contract a future MCP adapter would use.
+- Offer the local read-only gateway (`capabilities.Gateway`) and offline fictional Sandbox MCP Adapter (`mcp_sandbox.SandboxMCPAdapter`) behind `TL-GOV-006`.
 
 ## Out-of-Scope Responsibilities
 
 - Granting permission.
-- Starting an MCP server.
+- Opening a live network MCP server or touching real client data.
 - Calling state-changing routes.
 
 ## Activation Conditions
 
-`python3 -m throughline capabilities check|render`; documentation check; auto-test; release.
+`python3 -m throughline capabilities check|render`; `python3 -m throughline mcp-sandbox`; documentation check; auto-test; release.
 
 ## Inputs
 
 - agents/registry.json
+- offline JSON-RPC 2.0 MCP sandbox frames (fictional only)
 
 All inputs are fictional. Unknown or blank values stay unknown.
 
@@ -45,6 +46,7 @@ All inputs are fictional. Unknown or blank values stay unknown.
 
 - agents/agent-registry.md
 - consistency result
+- offline sandbox MCP responses and sanitized audit entries
 
 Results use the shared classifications in [agent communication](../agent-communication.md).
 
@@ -57,6 +59,7 @@ Results use the shared classifications in [agent communication](../agent-communi
 
 - `check_registry` · read only · `CLI capabilities check|render` · roles: local_operator
 - `list_capabilities` · read only · `gateway list_capabilities` · roles: org_admin, employee, operator_admin
+- `run_mcp_sandbox` · read only · `CLI mcp-sandbox` · roles: local_operator
 
 ## Prohibited Tools and Actions
 

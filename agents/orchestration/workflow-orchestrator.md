@@ -17,7 +17,7 @@ This is a ThroughLine capability specification under the [agent rule](../../agen
 
 ## Mission
 
-Many steps must happen in the right order, once, with nothing skipped. In the [Operational Stage 0–7 Lifecycle](../agent-lifecycle.md), the orchestrator puts **Stage 1 Data Intake, Screening & Organization first**, then sequences Stage 2 modeling/backtests and Stage 3 monitoring—forming the deterministic spine that feeds Stage 5 review and the proposed Stage 6 Continuous Learning Engine (`TL-ANL-008`).
+Many steps must happen in the right order, once, with nothing skipped. In the [Operational Stage 0–7 Lifecycle](../agent-lifecycle.md), the orchestrator puts **Stage 1 Data Intake, Screening & Organization first**, then sequences Stage 2 modeling/backtests and Stage 3 monitoring—forming the deterministic spine that feeds Stage 5 review and the Stage 6 Continuous Learning Engine (`TL-ANL-008`, fictional Tier 1 prototype operational).
 
 ## Responsibilities
 

@@ -409,6 +409,10 @@ def main():
     pol.add_argument("action", choices=["controls", "charter", "check-url", "demo"])
     pol.add_argument("--org", default="Fictional Advisory Client", help="for charter: client or organization name")
     pol.add_argument("--url", help="for check-url: public https:// URL to validate against the regulatory allowlist")
+    lrn = commands.add_parser("learn", help="TL-ANL-008: run the fictional Continuous Learning Engine & Calibration Ledger demo or show status")
+    lrn.add_argument("action", choices=["demo", "status"])
+    lrn.add_argument("--scope", help="for status: filter by scope (e.g., ENG-101 or ENG-201)")
+    commands.add_parser("mcp-sandbox", help="TL-GOV-002: run the offline fictional Sandbox MCP Adapter drill (zero network sockets)")
     read = commands.add_parser("review", help="read eight routine intake weeks using sql/review.sql")
     read.add_argument("scope", choices=["R01", "R02", "A01"])
     read.add_argument("--as-of", choices=delivery.cutoffs(), help="use an accepted historical cutoff")
@@ -429,6 +433,47 @@ def main():
             return capabilities.main(args.action)
         if args.command == "policies":
             return run_policies_cli(args, parser)
+        if args.command == "learn":
+            from . import learning_engine
+            learn_dir = folder / "learning"
+            if args.action == "demo":
+                res = learning_engine.run_fictional_demo(learn_dir)
+                print("ThroughLine Continuous Learning Engine & Always-On Calibration Ledger (Fictional Tier 1 Demo)")
+                print(f"  ENG-101 (Fictional Services Co.): {res['eng_101_run']['message']}")
+                print(f"  ENG-201 (Fictional Studio LLC):   {res['eng_201_run']['message']}")
+                s = res["summary"]
+                print(f"  Ledger counts: {s['counts']['signals']} signals, {s['counts']['calibrations']} calibrations, "
+                      f"{s['counts']['proposals']} proposals · digest {s['state_digest'][:12]}")
+                if s["calibration_metrics"]["mean_pct_error"] is not None:
+                    print(f"  Calibration accuracy: MAE={s['calibration_metrics']['mean_abs_error']}, "
+                          f"MAPE={s['calibration_metrics']['mean_pct_error']}%, "
+                          f"interval coverage={s['calibration_metrics']['interval_coverage_pct']}%")
+                for sig in s["signals"]:
+                    print(f"    [{sig['scope']}] {sig['detector']} ({sig['metric']}): {sig['status']} · "
+                          f"band={sig['band_status']} · provisional={sig['provisional']}")
+                return
+            ledger = learning_engine.CalibrationLedger(learn_dir / learning_engine.DB)
+            snap = ledger.summary(scope=args.scope)
+            print(f"Calibration Ledger ({snap['scope']}) · engine {snap['engine_version']} · "
+                  f"{snap['counts']['signals']} signals, {snap['counts']['calibrations']} calibrations, "
+                  f"{snap['counts']['pending_proposals']} pending proposals")
+            for sig in snap["signals"]:
+                print(f"  {sig['signal_id']} | {sig['scope']} | {sig['detector']} | {sig['status']} | {sig['band_status']}")
+            return
+        if args.command == "mcp-sandbox":
+            from . import mcp_sandbox
+            sandbox_dir = folder / "mcp_sandbox"
+            res = mcp_sandbox.run_sandbox_demo(sandbox_dir)
+            print("ThroughLine Offline Fictional Sandbox MCP Adapter (Stage A — Zero Network Exposure)")
+            print(f"  Protocol: {res['initialize']['result']['protocolVersion']} · "
+                  f"tools listed: {res['tools_listed']} · audit entries: {res['audit_entries']}")
+            print(f"  ENG-101 signals read via MCP: {res['eng_101_signals_count']} · "
+                  f"calibrations: {res['eng_101_calibration']['counts']['calibrations']}")
+            for label, passed in res["checks"].items():
+                print(f"    [{'PASS' if passed else 'FAIL'}] {label}")
+            if not all(res["checks"].values()):
+                sys.exit(1)
+            return
         if args.command == "release":
             from . import release
             return release.main([])

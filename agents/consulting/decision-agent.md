@@ -17,13 +17,13 @@ This is a ThroughLine capability specification under the [agent rule](../../agen
 
 ## Mission
 
-Decisions are forgotten without a record—and without recorded decisions, ThroughLine cannot learn which findings and early warnings actually drove useful action. In **Stage 6 (Decisions, Outcomes & Continuous Learning)**, decision tracking records the client's decision, owner, baseline, expected effect (hypothesis), and review date, feeding both `TL-CON-004` outcome checks and the proposed always-on Calibration Ledger (`TL-ANL-008`).
+Decisions are forgotten without a record—and without recorded decisions, ThroughLine cannot learn which findings and early warnings actually drove useful action. In **Stage 6 (Decisions, Outcomes & Continuous Learning)**, decision tracking records the client's decision, owner, baseline, expected effect (hypothesis), and review date, feeding both `TL-CON-004` outcome checks and the always-on Calibration Ledger (`TL-ANL-008`, fictional Tier 1 prototype operational).
 
 ## Responsibilities
 
 - Store the decision in the client's approved workspace.
 - Preserve the Stage 2 (Phase 1) baseline, Stage 3 (Phase 2) alert or predictive signal, and Stage 5 approved report fingerprint that prompted it.
-- Feed structured decision records forward into Stage 6 outcome measurement (`TL-CON-004`) and continuous learning calibration (`TL-ANL-008`, proposed) while keeping high-impact bottom-line choices strictly human-owned.
+- Feed structured decision records forward into Stage 6 outcome measurement (`TL-CON-004`) and continuous learning calibration (`TL-ANL-008`, fictional Tier 1 prototype operational) while keeping high-impact bottom-line choices strictly human-owned.
 
 ## Out-of-Scope Responsibilities
 

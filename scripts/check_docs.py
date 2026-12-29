@@ -293,6 +293,11 @@ def check_system_integrity(docs, files, errors):
         "report review specification": "agents/consulting/report-review-agent.md",
         "Phase 4 guide and Phase 5 plan": "docs/phase-4/README.md",
         "Phase 4 discovery questions and feedback template": "docs/phase-4/discovery-and-feedback.md",
+        "MCP extensions scope requirements": "agents/mcp-scope-requirements.md",
+        "Continuous Learning Engine and Calibration Ledger": "throughline/learning_engine.py",
+        "Stage A offline Sandbox MCP Adapter": "throughline/mcp_sandbox.py",
+        "Continuous Learning Engine tests": "tests/test_learning_engine.py",
+        "Sandbox MCP Adapter tests": "tests/test_mcp_sandbox.py",
     }
     for label, path in system_components.items():
         if path not in files:

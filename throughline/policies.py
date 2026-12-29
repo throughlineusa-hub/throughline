@@ -519,12 +519,25 @@ def evaluate_policy_gate(envelope: dict[str, object]) -> dict[str, object]:
                 "fix": "Attach server-verified organization scope and registered agent_id.",
             })
 
-    if envelope.get("destination") == "cloud_ai" and envelope.get("contains_client_data"):
-        reasons.append({
-            "control_id": "CP-AI-001",
-            "message": "Blocked attempt to send private client data to an external cloud AI endpoint.",
-            "fix": "Keep all private client data strictly local/internal under the hybrid model.",
-        })
+    if envelope.get("contains_client_data"):
+        destination = envelope.get("destination")
+        sensitivity = envelope.get("sensitivity_tier") or "high_sensitivity"
+        if destination == "cloud_ai":
+            reasons.append({
+                "control_id": "CP-AI-001",
+                "message": "Blocked attempt to send private client data to an unauthorized external cloud AI endpoint.",
+                "fix": "Use a local AI server, or obtain written opt-in for an approved zero-training enterprise tier on standard-sensitivity data.",
+            })
+        elif destination == "enterprise_zero_training_cloud":
+            if sensitivity != "standard_business" or not envelope.get("cloud_ai_opt_in_confirmed"):
+                reasons.append({
+                    "control_id": "CP-AI-001",
+                    "message": (
+                        "Blocked enterprise cloud AI routing: high-sensitivity/regulated data requires local AI, "
+                        "and standard-sensitivity data requires explicit written client opt-in."
+                    ),
+                    "fix": "Route high-sensitivity work to local AI only, or document written opt-in for standard-sensitivity operational data.",
+                })
     if action in {"train_model", "fine_tune_model", "update_weights"} and envelope.get("contains_client_data"):
         reasons.append({
             "control_id": "CP-AI-002",
