@@ -2318,10 +2318,11 @@ const $ = id => document.getElementById(id),
     "verified": true
   }],
   studio = "Client delivery",
-  tabs = ["Overview", "Operations", "Risk & Compliance", "Recommendations", "Progress", "Users & Access"];
-const tabIcons = ["grid", "bars", "shield", "bulb", "trend", "users"];
+  tabs = ["Overview", "Operations", "Risk & Compliance", "Recommendations", "Progress", "Users & Access", "Learning"];
+const tabIcons = ["grid", "bars", "shield", "bulb", "trend", "users", "pulse"];
 const paths = {
   users: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+  pulse: "M3 12h4l2.5-6 4 12 2.5-6H21",
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   bars: "M4 19V9h3v10zM11 19V4h3v15zM18 19v-7h3v7z",
   shield: "M12 2 3.5 5.5v6q0 6 8.5 10.5 8.5-4.5 8.5-10.5v-6ZM8.5 12l2.5 2.5 5-5",
@@ -2497,6 +2498,7 @@ const state = {
   role: 0,
   id: 0,
   q: 0,
+  learnClient: 0,
   chat: false,
   detail: false,
   turns: [],
@@ -2591,6 +2593,82 @@ function progress() {
     v = [r.values[2], r.values[5], d.goal];
   return `<div class="grid"><section class="card stack"><h2>Measures to follow</h2>${riskList(true)}<p class="small">Compare the June starting point with September. The goal and any expected benefit are separate.</p></section><section class="card progresscard"><div class="row between wrap"><h2>${d.name}</h2>${explain("progress","progress chart")}</div><p>${d.direction}. ${d.gap}.</p><div>${["Starting point · June","Latest · September","Agreed goal"].map((title,i)=>`<div class="barrow"><div class="row between wrap"><span>${title}</span><b>${d.labels[i]}</b></div>${v[i]===null?"":`<div class="bar ${["base","current","goal"][i]}" aria-hidden="true"><i style="width:${100*v[i]/d.scale}%"></i></div>`}</div>`).join("")}</div><div class="advice"><h3>What we found</h3><p>${d.result}</p></div><div class="row wrap actionrow">${action("Review steps","go:3")}${evidenceBtn()}</div></section></div><section class="card supp stack"><h2>Next check · October 31, 2026</h2><p>${d.owner}: ${d.check}</p><p>${state.q?d.quarter:d.plan} We cannot attribute a change to the recommendation alone.</p></section>`
 }
+const LEARNING_CLIENTS = [{
+  code: "ENG-101",
+  name: "Fictional Services Co.",
+  statusClass: "s0",
+  statusLabel: "Early warning",
+  headline: "Gross margin projected to 31.49% · Revenue vs. margin diverging",
+  num: "31.49%",
+  unit: "projected July gross margin · range 30.15% to 32.82% · verified actual 31.40%",
+  summary: "Background Tier 1 scan (TL-ANL-008) detected two predictive signals on verified January–June history: a downward gross-margin trajectory crossing the critical comfort band, and a 4-for-4 lead-lag divergence where monthly revenue rose +55.00% while gross margin fell 12.03 percentage points.",
+  calibration: {
+    graded: true,
+    predicted: "31.4852%",
+    actual: "31.4000%",
+    absError: "0.0852 pts",
+    mape: "0.27% MAPE",
+    coverage: "100.0% in uncertainty band · 100.0% direction hit",
+    source: "FICTIONAL-ENG-101-2026-07 · append-only calibration.sqlite"
+  },
+  signals: [{
+    id: "SIG-DAEB9302D3C5",
+    detector: "Trajectory forecast",
+    stateClass: "s0",
+    label: "Early warning · Critical trajectory",
+    detail: "Gross margin projected to 31.49% for 2026-07 (range 30.15% to 32.82%; walk-forward MAE 0.68; provisional: No).",
+    hypothesis: "Hypothesis to check (not proven cause): recent directional slide may continue if service mix, staffing, or unbilled extra requests remain unchanged."
+  }, {
+    id: "SIG-061B3D21EFD6",
+    detector: "Cross-metric divergence",
+    stateClass: "s1",
+    label: "Blind spot detected · 4/4 lead-lag hits",
+    detail: "Monthly revenue shifted +55.00% while gross margin moved -12.03 percentage points (2026-01 to 2026-06).",
+    hypothesis: "Hypothesis to check (not proven cause): check whether unpriced scope extras or delivery cost mix shifted alongside revenue growth."
+  }]
+}, {
+  code: "ENG-201",
+  name: "Fictional Studio LLC",
+  statusClass: "s2",
+  statusLabel: "No action",
+  headline: "Within comfort band · No adverse divergence detected",
+  num: "55.16%",
+  unit: "verified June gross margin · up from 52.92% in January · stable trajectory",
+  summary: "Quiet control client. Monthly revenue rose +27.50% while gross margin stayed stable and slightly improved. Proves the background Continuous Learning Engine stays quiet when no blind spot or adverse trajectory exists.",
+  calibration: {
+    graded: false,
+    predicted: "Routine tracking",
+    actual: "Awaiting next verified actual",
+    absError: "—",
+    mape: "No adverse warning triggered",
+    coverage: "Always-on ledger active across any cadence",
+    source: "FICTIONAL-ENG-201 · append-only calibration.sqlite"
+  },
+  signals: [{
+    id: "SIG-D7C8BFA41984",
+    detector: "Trajectory forecast",
+    stateClass: "s2",
+    label: "No action · Within comfort band",
+    detail: "Gross margin remains within agreed comfort bounds; no early intervention warranted (provisional: No).",
+    hypothesis: "No action indicated."
+  }, {
+    id: "SIG-209F740231CC",
+    detector: "Cross-metric divergence",
+    stateClass: "s2",
+    label: "No action · 2/4 lead-lag hits",
+    detail: "No adverse divergence detected between monthly revenue (+27.50%) and gross margin (-0.08).",
+    hypothesis: "No action indicated."
+  }]
+}];
+
+function learningStrip() {
+  return `<section class="card supp stack" aria-label="Background continuous learning"><div class="row between wrap"><div class="row wrap"><span class="state s0">Background · TL-ANL-008</span><h2>Continuous learning signals</h2></div>${action("Inspect learning signals","go:6","linkline")}</div><p class="small">Fictional Tier 1 background engine · Always-on Calibration Ledger: <b>ENG-101</b> flagged 2 early-warning signals (July margin projected 31.49% vs. 31.40% verified actual · 0.27% MAPE) while <b>ENG-201</b> stayed quiet. 3/3 disposable backtests passed · Human approval required for all rule/model promotions (CP-PUB-001).</p></section>`;
+}
+
+function learningView() {
+  const c = LEARNING_CLIENTS[state.learnClient] || LEARNING_CLIENTS[0];
+  return `<section class="card supp stack"><div class="row between wrap"><div><div class="sub">Stage 3 &amp; Stage 6 · Background Tier 1 Engine (Fictional)</div><h2>Always-on Continuous Learning &amp; Calibration Ledger</h2></div><div class="seg" role="group" aria-label="Select fictional learning client">${LEARNING_CLIENTS.map((x,i)=>btn("lclient:"+i,x.code+" · "+x.name,"",`aria-pressed="${i===state.learnClient}"`)).join("")}</div></div><p class="small">Runs deterministically in the background whenever newly verified Stage 2 data lands (any cadence). Never overturns Tier 1 math, never trains shared weights across clients (CP-AI-002), and never promotes a rule or model without explicit human approval (CP-PUB-001).</p></section><div class="grid"><section class="card feature"><div class="row between cardtop"><span class="state ${c.statusClass} chip">${c.statusLabel}</span><span class="small">${c.code} · Engine 1.0.0</span></div><h2>${c.headline}</h2><div class="metric"><div><strong class="num">${c.num}</strong><small>${c.unit}</small></div></div><p class="bodytext">${c.summary}</p><div class="advice"><h3 class="row">${ic("pulse")}Stage 3 signals emitted</h3><ul class="lines">${c.signals.map(s=>`<li><div class="row between wrap"><strong>${s.detector} · ${s.id}</strong><span class="state ${s.stateClass}">${s.label}</span></div><p>${s.detail}</p><p class="small">${s.hypothesis}</p></li>`).join("")}</ul></div></section><section class="card stack"><h2>Always-on Calibration Ledger</h2><div class="detailgrid">${extra("Predicted vs. actual",c.calibration.predicted+" vs. "+c.calibration.actual)}${extra("Accuracy",c.calibration.mape+" ("+c.calibration.absError+")")}${extra("Coverage & direction",c.calibration.coverage)}${extra("Append-only ledger",c.calibration.source)}</div><div class="inspect"><strong>3/3 disposable backtests passed</strong><p>empty_ledger (pass) · current_copy (pass) · repeat_copy (0 duplicates · digest 3bb87cd5cf4a). Live ledger commits only after all three backtests pass.</p></div><div class="inspect"><strong>Human-only promotion gate (CP-PUB-001)</strong><p>Pending proposals: 0. Statistical guardrails (GuardrailConfig) are fast to update per client profile, and short windows stay transparently labeled Provisional.</p></div></section></div><section class="card supp stack"><details class="details"><summary>Stage A Offline Sandbox MCP &amp; Sensitivity-Tier Policy Checks (5/5 passed · 0 network sockets)</summary><div class="detailgrid">${extra("Sensitivity-tier routing (CP-AI-001)","High-Sensitivity / Regulated data stays on local AI servers only; Standard-Sensitivity small businesses may opt into single-tenant zero-training enterprise cloud AI with written consent.")}${extra("Cross-client boundary (CP-AI-002)","Zero shared model weight training on client data. Cross-client lessons move only through human-reviewed, data-free Methodology Templates (TL-CON-007).")}${extra("Sandbox refusals verified","Cross-scope read refused · High-sensitivity cloud refused · Forged identity refused · Staff ranking refused · Opt-in standard enterprise cloud allowed.")}${extra("Run locally in CLI","python3 -m throughline learn demo · python3 -m throughline learn status · python3 -m throughline mcp-sandbox")}</div></details><p class="small">Fictional prototype · TL-ANL-008 &amp; TL-GOV-002 · Local offline demonstration only; no live AI or network MCP server is active.</p></section>`;
+}
 const topics = {
   trend: "Explain this chart",
   open: "Ask ThroughLine",
@@ -2624,7 +2702,7 @@ const topics = {
   other: "Question not recognized"
 };
 const questions = () => [...new Set([
-  ["priority", "time", "risk", "alternatives", "progress", "guide"][state.tab], state.q ? "board" : state.role ?
+  ["priority", "time", "risk", "alternatives", "progress", "guide", "gaps"][state.tab], state.q ? "board" : state.role ?
   "cco" : "ops", ["approval", "time", "margin"][state.id], "gaps", "recommend", "math", "missing", "next",
   "guide", "risk", "improve", "simple", "why", "inaction", "discuss"
 ])];
@@ -2636,7 +2714,7 @@ function answer(k) {
     cite = d.source + " · " + period();
   const text = {
     trend: `${state.q?d.quarter:d.change} ${["April","May","June","July","August","September"].map((m,i)=>m+": "+d.fmt(R().values[i])).slice(state.q?3:0).join(" · ")}. These are monthly readings, not cumulative totals.`,
-    guide: `You are on ${tabs[state.tab]} for ${period()}. ${["Choose a name or matching map number to see the next check.","Choose a process to compare its effort and controls.","Select a risk and check the supporting record before the board review.","Choose a card to review the steps and tradeoffs.","Compare each starting point, latest reading and agreed goal.","Practice accounts are separate from the fictional board summary."][state.tab]} The current issue is ${d.name.toLowerCase()}.`,
+    guide: `You are on ${tabs[state.tab]} for ${period()}. ${["Choose a name or matching map number to see the next check.","Choose a process to compare its effort and controls.","Select a risk and check the supporting record before the board review.","Choose a card to review the steps and tradeoffs.","Compare each starting point, latest reading and agreed goal.","Practice accounts are separate from the fictional board summary.","Inspect background Continuous Learning signals (TL-ANL-008) and the always-on Calibration Ledger."][state.tab]} The current issue is ${d.name.toLowerCase()}.`,
     map: `Higher means more likely. Farther right means more impact. Pick a number or the matching name. ${d.name} is rated ${d.level.toLowerCase()}. ${scoring()}`,
     status: scoring(),
     simple: `${state.q?d.quarter+" ":""}${d.simple}`,
@@ -2916,11 +2994,12 @@ function render() {
     "", tab === i ? `aria-current="page"` : "")).join("");
   $$("#roles button").forEach((b, i) => b.setAttribute("aria-pressed", i === state.role));
   const context = tab === 2 ? boardTools() : tab === 1 || tab === 3 ? reviewFit() : "";
-  $("main").innerHTML = `<p class="printonly">Client delivery · Fictional review</p>` + options() + context + (tab === 5 ?
+  $("main").innerHTML = `<p class="printonly">Client delivery · Fictional review</p>` + options() + context + (tab === 6 ?
+      learningView() : tab === 5 ?
       usersView() : tab === 3 ?
       plans() : tab === 4 ? progress() :
       `<div class="grid">${tab===1?`<section class="card stack"><h2>Where work gets held up</h2>${riskList(true)}<p class="small">Hours are measured by process, never by person.</p></section>`:map()}${feature()}</div>`
-      ) + (state.detail && tab !== 5 ? proof() : "") + (tab === 1 || tab === 2 ? bridge() : "") +
+      ) + (tab === 0 ? learningStrip() : "") + (state.detail && tab !== 5 && tab !== 6 ? proof() : "") + (tab === 1 || tab === 2 ? bridge() : "") +
     `<div class="curious"><h2>Ask ThroughLine</h2>${questions().slice(0,3).map(askBtn).join("")}</div>`;
   document.title = "ThroughLine · " + tabs[tab];
   if (state.chat) paintChat();
@@ -3050,6 +3129,11 @@ function navigate(key) {
     render();
     return
   }
+  if (kind === "lclient" && Number.isInteger(n) && LEARNING_CLIENTS[n]) {
+    state.learnClient = n;
+    render();
+    return
+  }
   if (!Number.isInteger(n)) return;
   let target = key;
   if (kind === "go" || kind === "jump") {
@@ -3167,7 +3251,7 @@ if (location.search === "?checks") {
   const tap = k => document.querySelector(`[data-a="${k}"]`).click();
   const seen = s => $("main").innerText.includes(s);
   const reply = () => state.turns.at(-1).text;
-  test("Five review pages, Users & Access and three named risks", () => $$("nav button").length === 6 && $$(".point").length === 3 && $$(
+  test("Five review pages, Users & Access, Learning and three named risks", () => $$("nav button").length === 7 && $$(".point").length === 3 && $$(
     ".point").every(b => b.getAttribute("aria-label")));
   test("Map selection and plain text select the same evidence", () => {
     tap("dot:1");
@@ -3334,6 +3418,14 @@ if (location.search === "?checks") {
       }
       return boardSummary(raw.slice(1)) === null;
     } finally { window.print = print; }
+  });
+  test("Continuous Learning signals view shows ENG-101 warnings and ENG-201 quiet control", () => {
+    tap("go:6");
+    const has101 = seen("31.49%") && seen("0.27% MAPE") && seen("SIG-DAEB9302D3C5") && seen("CP-PUB-001");
+    tap("lclient:1");
+    const has201 = seen("55.16%") && seen("SIG-D7C8BFA41984") && seen("No action");
+    tap("lclient:0");
+    return has101 && has201;
   });
   const failures = testResults.filter(x => !x[1]);
   document.title = "ThroughLine · Demo checks";
