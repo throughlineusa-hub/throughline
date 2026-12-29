@@ -35,8 +35,8 @@ class RegistryTests(unittest.TestCase):
             "unregistered feature: route GET /api/alerts": lambda d: cap(d, "TL-ANL-003")["operations"].pop(0),
             "unregistered feature: throughline/backup.py": lambda d: cap(d, "TL-OPS-001")["implementation"].remove("throughline/backup.py"),
             "unregistered feature: command 'run'": lambda d: [o.update(entry="none") for o in cap(d, "TL-ORC-001")["operations"] if o["entry"] == "CLI run"],
-            "proposed functionality is marked as built": lambda d: cap(d, "TL-CON-003")["implementation"].append("throughline/report.py"),
-            "operational capability depends on proposed": lambda d: cap(d, "TL-ANL-001")["depends_on"].append("TL-CON-003"),
+            "proposed functionality is marked as built": lambda d: cap(d, "TL-CON-014")["implementation"].append("throughline/report.py"),
+            "operational capability depends on proposed": lambda d: cap(d, "TL-ANL-001")["depends_on"].append("TL-CON-014"),
             "is a read but is classified": lambda d: cap(d, "TL-ANL-003")["operations"][0].update(kind="state_changing"),
             "out of date": lambda d: d.update(registry_version="changed"),
         }

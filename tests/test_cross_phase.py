@@ -161,8 +161,9 @@ class CrossPhase(unittest.TestCase):
 
         for c in data["capabilities"]:
             if c["category"] == "consulting":
-                # Phases 4 and 4.5 are operational by founder decision; Phase 5 capabilities stay proposed.
-                self.assertEqual(c["status"], {"4": "operational", "4.5": "operational", "5": "proposed"}[c["phase"]], c["id"])
+                # Phases 4, 4.5, and Phase 5 TCLE (TL-CON-003..005) are operational on fictional data; TL-CON-014 stays proposed.
+                expected_status = "proposed" if c["id"] == "TL-CON-014" else "operational"
+                self.assertEqual(c["status"], expected_status, c["id"])
                 if c["id"] == "TL-CON-007":
                     self.assertEqual(c["depends_on"], [])  # a method template holds no results, so it reads none
                     continue

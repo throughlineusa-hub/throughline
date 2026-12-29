@@ -105,8 +105,46 @@ CREATE TABLE IF NOT EXISTS rec_decisions (id INTEGER PRIMARY KEY, rec_id TEXT NO
     decision TEXT NOT NULL CHECK (decision IN ('accepted','declined','pending')), recorded_by TEXT NOT NULL,
     note TEXT NOT NULL CHECK (length(note) BETWEEN 3 AND 500), at TEXT NOT NULL,
     FOREIGN KEY (rec_id, version) REFERENCES rec_versions(rec_id, version));
+-- Phase 5 (TCLE): decision implementation tracking (TL-CON-003), persistent outcome evaluations (TL-CON-004),
+-- delivery economics (TL-CON-005), and CP-RET-001 closeout archive receipts.
+CREATE TABLE IF NOT EXISTS rec_implementations (id INTEGER PRIMARY KEY, rec_id TEXT NOT NULL, version INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('not_started','in_progress','implemented','deferred','abandoned')),
+    owner TEXT NOT NULL CHECK (length(owner) BETWEEN 2 AND 120), review_date TEXT, evidence_ref TEXT,
+    note_code TEXT NOT NULL CHECK (note_code IN ('planned','work_started','completed_as_planned',
+        'completed_with_adjustments','deferred_by_client','abandoned_by_client','blocked_resource','blocked_dependency')),
+    recorded_by TEXT NOT NULL, at TEXT NOT NULL,
+    FOREIGN KEY (rec_id, version) REFERENCES rec_versions(rec_id, version));
+CREATE TABLE IF NOT EXISTS outcome_evaluations (id INTEGER PRIMARY KEY, rec_id TEXT NOT NULL, version INTEGER NOT NULL,
+    decision_status TEXT NOT NULL, implementation_status TEXT NOT NULL,
+    baseline_period TEXT, baseline_value REAL, expected_comparison TEXT, expected_value REAL, expected_period TEXT,
+    actual_value REAL, actual_period TEXT, actual_cutoff TEXT,
+    expected_result TEXT NOT NULL CHECK (expected_result IN ('Met','Not met','Unknown')),
+    target_value REAL, target_status TEXT NOT NULL CHECK (target_status IN ('Met','Not met','Unknown','Not established')),
+    remaining_gap REAL,
+    observed_direction TEXT NOT NULL CHECK (observed_direction IN ('improved','worsened','unchanged','unknown')),
+    causation_status TEXT NOT NULL CHECK (causation_status = 'unproven_before_after'),
+    unintended_consequences_code TEXT NOT NULL CHECK (unintended_consequences_code IN ('none_observed','cost_increase',
+        'capacity_strain','quality_dip','client_friction','unknown_unassessed')),
+    alternative_explanations_code TEXT NOT NULL CHECK (alternative_explanations_code IN ('none_recorded',
+        'market_demand_shift','pricing_change','seasonality','unrelated_initiative','staffing_change',
+        'data_reclassification','multiple_confounders')),
+    needs_investigation INTEGER NOT NULL CHECK (needs_investigation IN (0, 1)),
+    investigation_reason TEXT, recorded_by TEXT NOT NULL, at TEXT NOT NULL,
+    FOREIGN KEY (rec_id, version) REFERENCES rec_versions(rec_id, version));
+CREATE TABLE IF NOT EXISTS engagement_economics (id INTEGER PRIMARY KEY, engagement_id TEXT NOT NULL,
+    period TEXT NOT NULL, activity_type TEXT NOT NULL CHECK (activity_type IN ('setup','recurring')),
+    workflow_mode TEXT NOT NULL CHECK (workflow_mode IN ('manual','ai_assisted')),
+    analyst_minutes INTEGER NOT NULL CHECK (analyst_minutes BETWEEN 0 AND 10000),
+    review_minutes INTEGER NOT NULL CHECK (review_minutes BETWEEN 0 AND 10000),
+    compute_cost_cents INTEGER NOT NULL CHECK (compute_cost_cents >= 0),
+    external_fee_cents INTEGER NOT NULL CHECK (external_fee_cents >= 0),
+    is_estimate INTEGER NOT NULL CHECK (is_estimate IN (0, 1)),
+    recorded_by TEXT NOT NULL, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS closeout_archives (id INTEGER PRIMARY KEY, engagement_id TEXT NOT NULL,
+    archive_digest TEXT NOT NULL, archive_ref TEXT NOT NULL, handed_over_by TEXT NOT NULL, handed_over_at TEXT NOT NULL);
 """
-for _table in ("corrections", "correction_events", "rec_records", "rec_versions", "rec_reviews", "rec_decisions"):
+for _table in ("corrections", "correction_events", "rec_records", "rec_versions", "rec_reviews", "rec_decisions",
+               "rec_implementations", "outcome_evaluations", "engagement_economics", "closeout_archives"):
     SCHEMA += (f"CREATE TRIGGER IF NOT EXISTS {_table}_keep BEFORE UPDATE ON {_table} BEGIN SELECT RAISE(ABORT, "
                f"'{_table.replace('_', ' ')} are append-only'); END;\n"
                f"CREATE TRIGGER IF NOT EXISTS {_table}_stay BEFORE DELETE ON {_table} BEGIN SELECT RAISE(ABORT, "

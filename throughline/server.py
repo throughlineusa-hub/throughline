@@ -25,7 +25,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from . import access, accounts, alerts, automation, autotest, history, keepalive, monitoring, pipeline
 from . import assessments, briefing, corrections, engagements, methods, outcomes, packages, recommendations, scope, services
-from . import intake, orchestrator, report, reports, results, sample, verification
+from . import intake, learning_engine, orchestrator, report, reports, results, sample, verification
 
 
 WEB = Path(__file__).with_name("web")
@@ -201,6 +201,7 @@ class App:
         self._job_lock = threading.Lock()
         self._workspaces = {}
         self._ws_lock = threading.Lock()
+        self.conv_memory = learning_engine.ConversationalMemory(ttl_seconds=max(60, int(settings.session_minutes) * 60))
         self.base_url = None
 
     # ---- which database file belongs to this organization ------------------
@@ -284,6 +285,7 @@ class App:
                 "can_view_reports": bool(scopes) and user["role"] in ("admin", "analyst") and not org["operator"],
                 "can_view_engagements": (bool(self._engagement_list(user)) or user["role"] == "consultant") and not user["must_change"],
                 "can_view_incidents": user["role"] in ("admin", "analyst") and not org["operator"],
+                "can_view_learning_center": user["role"] in ("admin", "analyst"),
                 "can_run_autotests": user["role"] == "admin" and org["operator"]}
 
     # ---- sign-in and the user's own account --------------------------------
@@ -298,6 +300,7 @@ class App:
         profile = self._me(user)
         if ctx.sid:
             self.sessions.end(ctx.sid)
+            self.conv_memory.clear_session(ctx.sid)
         ctx.set_cookie = self.sessions.start(user_id, revision=revision)
         self.store.record_sign_in(user_id)
         return profile
@@ -305,6 +308,8 @@ class App:
     def _rotate(self, ctx, user_id):
         self.sessions.end_user(user_id)
         self.challenges.end_user(user_id)
+        if ctx.sid:
+            self.conv_memory.clear_session(ctx.sid)
         user = self.store.user(user_id)
         if user["disabled"]:
             raise RequestError(HTTPStatus.UNAUTHORIZED, "sign in again")
@@ -332,6 +337,7 @@ class App:
     def sign_out(self, ctx):
         if ctx.sid:
             self.sessions.end(ctx.sid)
+            self.conv_memory.clear_session(ctx.sid)
         ctx.set_cookie = ""
         return {"signed_out": True}
 
@@ -1186,6 +1192,272 @@ class App:
             raise RequestError(HTTPStatus.BAD_REQUEST, "this view takes no parameters")
         return {"methods": methods.library()}
 
+    # ---- Phase 5 (TCLE): Decision, Outcome, Economics, Feedback, Knowledge & Learning Review Center ----
+    def _system_learning_paths(self):
+        base = self.settings.data / "learning_center"
+        base.mkdir(parents=True, exist_ok=True)
+        return base / learning_engine.DB, base / "institutional_knowledge.sqlite"
+
+    def engagement_implementations(self, ctx):
+        user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
+        if set(ctx.query) != {"engagement"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose one engagement")
+        self.store.record_view(user["id"], user["org"], "implementations_viewed", eng["id"])
+        return self._report_call(outcomes.implementation_history, folder)
+
+    def record_implementation(self, ctx):
+        body = ctx.body or {}
+        user, eng, folder = self._engagement(ctx, body.get("engagement"))
+        if user["role"] not in ("admin", "consultant"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only the org admin or assigned consultant records implementation status")
+        allowed_keys = {"engagement", "recommendation", "version", "status", "owner", "note_code", "review_date", "evidence_ref"}
+        if set(body) - allowed_keys or not {"engagement", "recommendation", "version", "status", "owner", "note_code"} <= set(body):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send engagement, recommendation, version, status, owner, note_code")
+        out = self._report_call(
+            outcomes.record_implementation, folder, body["recommendation"], body["version"],
+            body["status"], body["owner"], user["username"], body["note_code"],
+            body.get("review_date"), body.get("evidence_ref"),
+        )
+        self.store.record_view(user["id"], user["org"], "implementation_recorded", eng["id"])
+        return out
+
+    def engagement_outcome_evaluations(self, ctx):
+        user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
+        if set(ctx.query) != {"engagement"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose one engagement")
+        self.store.record_view(user["id"], user["org"], "outcome_evaluations_viewed", eng["id"])
+        return self._report_call(outcomes.list_outcome_evaluations, folder)
+
+    def evaluate_engagement_outcome(self, ctx):
+        body = ctx.body or {}
+        user, eng, folder = self._engagement(ctx, body.get("engagement"))
+        if user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only org admins and analysts evaluate persisted outcomes")
+        allowed_keys = {"engagement", "recommendation", "version", "unintended_consequences_code", "alternative_explanations_code"}
+        if set(body) - allowed_keys or not {"engagement", "recommendation"} <= set(body):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send engagement and recommendation")
+        out = self._report_call(
+            outcomes.evaluate_outcome, folder, body["recommendation"], user["username"],
+            body.get("version"),
+            body.get("unintended_consequences_code", "unknown_unassessed"),
+            body.get("alternative_explanations_code", "none_recorded"),
+        )
+        self.store.record_view(user["id"], user["org"], "outcome_evaluated", eng["id"])
+        return out
+
+    def engagement_economics(self, ctx):
+        user, eng, folder = self._engagement(ctx, (ctx.query.get("engagement") or [""])[0])
+        if user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "delivery economics are restricted to org admins and analysts")
+        if set(ctx.query) != {"engagement"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "choose one engagement")
+        self.store.record_view(user["id"], user["org"], "economics_viewed", eng["id"])
+        return self._report_call(outcomes.summarize_economics, folder, eng["id"])
+
+    def record_engagement_economics(self, ctx):
+        body = ctx.body or {}
+        user, eng, folder = self._engagement(ctx, body.get("engagement"))
+        if user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only org admins and analysts record delivery economics")
+        req_keys = {"engagement", "period", "activity_type", "workflow_mode", "analyst_minutes", "review_minutes"}
+        opt_keys = {"compute_cost_cents", "external_fee_cents", "is_estimate"}
+        if set(body) - (req_keys | opt_keys) or not req_keys <= set(body):
+            raise RequestError(HTTPStatus.BAD_REQUEST, "send engagement, period, activity_type, workflow_mode, analyst_minutes, review_minutes")
+        out = self._report_call(
+            outcomes.record_economics, folder, eng["id"], body["period"], body["activity_type"], body["workflow_mode"],
+            body["analyst_minutes"], body["review_minutes"], user["username"],
+            body.get("compute_cost_cents", 0), body.get("external_fee_cents", 0), bool(body.get("is_estimate", True)),
+        )
+        self.store.record_view(user["id"], user["org"], "economics_recorded", eng["id"])
+        return out
+
+    def record_engagement_feedback(self, ctx):
+        body = ctx.body or {}
+        user, eng, folder = self._engagement(ctx, body.get("engagement"))
+        allowed = {"engagement", "target_type", "target_id", "understandable", "relevant", "actionable",
+                   "evidence_sufficient", "unanswered_question_cat", "mistake_flagged", "clarification_needed"}
+        extra = {k: v for k, v in body.items() if k not in allowed}
+        ledger = learning_engine.CalibrationLedger(folder / learning_engine.DB)
+        try:
+            out = ledger.record_structured_feedback(
+                scope=eng["id"],
+                target_type=str(body.get("target_type") or ""),
+                target_id=str(body.get("target_id") or ""),
+                submitted_role=user["role"],
+                understandable=body.get("understandable"),
+                relevant=body.get("relevant"),
+                actionable=body.get("actionable"),
+                evidence_sufficient=body.get("evidence_sufficient"),
+                unanswered_question_cat=str(body.get("unanswered_question_cat") or "none"),
+                mistake_flagged=bool(body.get("mistake_flagged", False)),
+                clarification_needed=bool(body.get("clarification_needed", False)),
+                extra_fields=extra or None,
+            )
+        except ValueError as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        self.store.record_view(user["id"], user["org"], "feedback_recorded", eng["id"])
+        return out
+
+    def record_engagement_self_eval(self, ctx):
+        body = ctx.body or {}
+        user, eng, folder = self._engagement(ctx, body.get("engagement"))
+        if user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only org admins and analysts record self-evaluations")
+        ledger = learning_engine.CalibrationLedger(folder / learning_engine.DB)
+        try:
+            out = ledger.record_self_evaluation(
+                scope=eng["id"],
+                cutoff=str(body.get("cutoff") or ""),
+                eval_class=str(body.get("eval_class") or ""),
+                target_ref=str(body.get("target_ref") or ""),
+                severity=str(body.get("severity") or ""),
+                detected_by=user["username"],
+                ground_truth_ref=body.get("ground_truth_ref"),
+            )
+        except ValueError as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        self.store.record_view(user["id"], user["org"], "self_eval_recorded", eng["id"])
+        return out
+
+    def record_engagement_investigation(self, ctx):
+        body = ctx.body or {}
+        user, eng, folder = self._engagement(ctx, body.get("engagement"))
+        if user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only org admins and analysts manage investigations")
+        ledger = learning_engine.CalibrationLedger(folder / learning_engine.DB)
+        try:
+            if body.get("investigation_id"):
+                out = ledger.update_investigation(
+                    investigation_id=str(body["investigation_id"]),
+                    status=str(body.get("status") or ""),
+                    actor=user["username"],
+                    reason_code=str(body.get("reason_code") or "status_update"),
+                )
+            else:
+                out = ledger.open_investigation(
+                    scope=eng["id"],
+                    problem_code=str(body.get("problem_code") or ""),
+                    source_ref=str(body.get("source_ref") or ""),
+                    actor=user["username"],
+                    reason_code=str(body.get("reason_code") or "initial_detection"),
+                )
+        except ValueError as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        self.store.record_view(user["id"], user["org"], "investigation_recorded", eng["id"])
+        return out
+
+    def knowledge_library(self, ctx):
+        """Searchable Institutional Memory (Memory Layer C / Module 6); strictly client-data-free."""
+        user = self._ready(ctx)
+        if user["role"] == "employee":
+            raise RequestError(HTTPStatus.FORBIDDEN, "institutional knowledge library is for admins, consultants, analysts and operators")
+        _, kb_db = self._system_learning_paths()
+        kb = methods.InstitutionalLibrary(kb_db)
+        q = lambda k: (ctx.query.get(k) or [None])[0] or None
+        items = kb.search(
+            query=q("q"), business_problem=q("business_problem"), process_area=q("process_area"),
+            industry_profile=q("industry_profile"), risk_category=q("risk_category"),
+            analytical_method=q("analytical_method"), content_type=q("content_type"),
+            include_retired=(q("include_retired") == "true"),
+        )
+        return {"templates": methods.library(), "knowledge_items": items, "client_data_free": True}
+
+    def learning_center_overview(self, ctx):
+        """TL-GOV-007: Internal Learning Review Center with strict client-data-free system boundary."""
+        user = self._ready(ctx)
+        if user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "Learning Review Center is restricted to authorized internal reviewers, admins and analysts")
+        eid = (ctx.query.get("engagement") or [""])[0]
+        if set(ctx.query) - {"engagement"}:
+            raise RequestError(HTTPStatus.BAD_REQUEST, "only optional engagement parameter is supported")
+        if eid and user["organization"]["operator"]:
+            raise RequestError(HTTPStatus.FORBIDDEN, "operators see client-data-free system learning only, never engagement evidence")
+
+        sys_db, kb_db = self._system_learning_paths()
+        sys_ledger = learning_engine.CalibrationLedger(sys_db)
+        kb = methods.InstitutionalLibrary(kb_db)
+        payload = {
+            "scope_mode": "engagement" if eid else "system_data_free",
+            "client_data_free_system_view": not bool(eid),
+            "methodology_templates": methods.library(),
+            "institutional_knowledge": kb.search(include_retired=True),
+            "improvement_proposals": sys_ledger.list_improvement_proposals(),
+            "scorecard_catalog": learning_engine.scorecard_catalog(),
+            "available_engagements": [] if user["organization"]["operator"] else [
+                {"id": e["id"], "client_name": e["client_name"], "title": e["title"], "status": e["status"]}
+                for e in self._engagement_list(user)
+            ],
+            "engagement_learning": None,
+        }
+        if eid:
+            _, eng, folder = self._engagement(ctx, eid)
+            eng_ledger = learning_engine.CalibrationLedger(folder / learning_engine.DB)
+            payload["engagement_learning"] = {
+                "engagement": {"id": eng["id"], "client_name": eng["client_name"], "title": eng["title"], "status": eng["status"]},
+                "calibration_summary": eng_ledger.summary(scope=eng["id"]),
+                "structured_feedback": eng_ledger.list_structured_feedback(scope=eng["id"]),
+                "self_evaluations": eng_ledger.list_self_evaluations(scope=eng["id"]),
+                "investigations": eng_ledger.list_investigations(scope=eng["id"]),
+                "implementations": outcomes.implementation_history(folder),
+                "outcome_evaluations": outcomes.list_outcome_evaluations(folder),
+                "economics": outcomes.summarize_economics(folder, eng["id"]),
+                "deletion_gate": outcomes.verify_deletion_allowed(folder, eng["id"]),
+            }
+            self.store.record_view(user["id"], user["org"], "learning_center_engagement_viewed", eng["id"])
+        else:
+            self.store.record_view(user["id"], user["org"], "learning_center_system_viewed", user["org"])
+        return payload
+
+    def learning_center_create_proposal(self, ctx):
+        user = self._ready(ctx)
+        if user["organization"]["operator"] or user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only org admins and analysts submit methodology improvement proposals")
+        body = ctx.body or {}
+        sys_db, _ = self._system_learning_paths()
+        sys_ledger = learning_engine.CalibrationLedger(sys_db)
+        try:
+            out = sys_ledger.create_improvement_proposal(
+                target_area=str(body.get("target_area") or ""),
+                problem_identified=str(body.get("problem_identified") or ""),
+                supporting_evidence=body.get("supporting_evidence") or [],
+                proposed_improvement=str(body.get("proposed_improvement") or ""),
+                expected_benefit=str(body.get("expected_benefit") or ""),
+                unintended_consequences=str(body.get("unintended_consequences") or ""),
+                affected_capabilities=body.get("affected_capabilities") or [],
+                required_tests=body.get("required_tests") or [],
+                author=user["username"],
+                rollback_procedure=str(body.get("rollback_procedure") or ""),
+                initial_state=str(body.get("initial_state") or "proposed"),
+            )
+        except ValueError as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        self.store.record_view(user["id"], user["org"], "improvement_proposal_created", out["proposal_id"])
+        return out
+
+    def learning_center_transition_proposal(self, ctx):
+        user = self._ready(ctx)
+        if user["organization"]["operator"] or user["role"] not in ("admin", "analyst"):
+            raise RequestError(HTTPStatus.FORBIDDEN, "only authorized human reviewers may transition improvement proposals")
+        body = ctx.body or {}
+        sys_db, _ = self._system_learning_paths()
+        sys_ledger = learning_engine.CalibrationLedger(sys_db)
+        try:
+            out = sys_ledger.transition_improvement_proposal(
+                proposal_id=str(body.get("proposal_id") or ""),
+                to_state=str(body.get("to_state") or ""),
+                actor=user["username"],
+                rationale=str(body.get("rationale") or ""),
+                actor_type="human",
+                version=body.get("version"),
+                test_receipt=body.get("test_receipt"),
+            )
+        except PermissionError as exc:
+            raise RequestError(HTTPStatus.FORBIDDEN, str(exc)) from None
+        except ValueError as exc:
+            raise RequestError(HTTPStatus.BAD_REQUEST, str(exc)) from None
+        self.store.record_view(user["id"], user["org"], "improvement_proposal_transitioned", out["proposal_id"])
+        return out
+
     @staticmethod
     def _has_mapping(org):
         try:
@@ -1446,6 +1718,19 @@ class App:
         ("POST", "/api/engagements/scope/hours"): "scope_hours",
         ("GET", "/api/packages"): "package_overview",
         ("GET", "/api/methods"): "method_library",
+        ("GET", "/api/engagements/implementations"): "engagement_implementations",
+        ("POST", "/api/engagements/implementations"): "record_implementation",
+        ("GET", "/api/engagements/outcome-evaluations"): "engagement_outcome_evaluations",
+        ("POST", "/api/engagements/outcome-evaluations"): "evaluate_engagement_outcome",
+        ("GET", "/api/engagements/economics"): "engagement_economics",
+        ("POST", "/api/engagements/economics"): "record_engagement_economics",
+        ("POST", "/api/engagements/feedback"): "record_engagement_feedback",
+        ("POST", "/api/engagements/self-evaluations"): "record_engagement_self_eval",
+        ("POST", "/api/engagements/investigations"): "record_engagement_investigation",
+        ("GET", "/api/knowledge"): "knowledge_library",
+        ("GET", "/api/learning-center/overview"): "learning_center_overview",
+        ("POST", "/api/learning-center/proposals"): "learning_center_create_proposal",
+        ("POST", "/api/learning-center/proposals/transition"): "learning_center_transition_proposal",
         ("GET", "/api/org/members"): "members",
         ("PUT", "/api/org/members"): "assign",
         ("POST", "/api/org/members"): "add_member",

@@ -161,3 +161,7 @@ Use the [feature guide](../business/mvp-skeleton.md) to see which features work 
 | Target status | Whether the latest value reaches a goal the client stated: Met, Not met, Not established or Unknown. Separate from whether the measure improved. |
 | Hypothesis (expected benefit) | What we think a change may do, written down before trying it. It is not a promise or a result. |
 | Disclosure incident | The record opened when someone saw a report they should not have: who, what, how it was closed and when the client was told. |
+| Conversational Memory | Temporary, local session scratchpad keeping selected finding IDs and open question codes for one signed-in user and engagement; cleared automatically on logout or after 30 minutes idle, with zero free-text transcripts. |
+| Organizational Memory | Engagement-isolated history (`reports.sqlite` + `calibration.sqlite`) storing baselines, recommendations, decisions, implementation status, outcomes, investigations, and structured feedback; deletion is locked until a `CP-RET-001` closeout archive handover receipt is recorded. |
+| Institutional Memory | Searchable, version-controlled library of approved, client-data-free methodologies, checklists, explanation patterns, and generalized lessons (`TL-CON-007`); every promotion requires independent human review and a `CP-AI-002` leak scan. |
+| Learning Review Center | Internal ThroughLine workspace (`TL-GOV-007`) separating client-data-free methodology history and 9-state improvement proposals from authorized engagement-scoped learning evidence. |

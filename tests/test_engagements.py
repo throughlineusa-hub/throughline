@@ -33,7 +33,7 @@ class Shared:
 
     @classmethod
     def build(cls):
-        if cls.root is None:
+        if cls.root is None or not cls.root.exists():
             cls.temp = tempfile.TemporaryDirectory()
             unittest.addModuleCleanup(cls.temp.cleanup)
             cls.root = Path(cls.temp.name) / "base"

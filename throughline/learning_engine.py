@@ -187,7 +187,173 @@ CREATE TRIGGER IF NOT EXISTS keep_learning_runs_no_update BEFORE UPDATE ON learn
 BEGIN SELECT RAISE(ABORT, 'learning run history cannot be edited'); END;
 CREATE TRIGGER IF NOT EXISTS keep_learning_runs_no_delete BEFORE DELETE ON learning_runs
 BEGIN SELECT RAISE(ABORT, 'learning run history cannot be deleted'); END;
+
+-- Phase 5 (TCLE Module 3): Structured User Feedback (strictly boolean/enum, zero free-text PII).
+CREATE TABLE IF NOT EXISTS structured_feedback (
+    id INTEGER PRIMARY KEY,
+    feedback_id TEXT NOT NULL UNIQUE,
+    recorded_at TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    target_type TEXT NOT NULL CHECK (target_type IN ('finding', 'recommendation', 'explanation', 'briefing')),
+    target_id TEXT NOT NULL,
+    understandable INTEGER CHECK (understandable IN (0, 1)),
+    relevant INTEGER CHECK (relevant IN (0, 1)),
+    actionable INTEGER CHECK (actionable IN (0, 1)),
+    evidence_sufficient INTEGER CHECK (evidence_sufficient IN (0, 1)),
+    unanswered_question_cat TEXT NOT NULL CHECK (unanswered_question_cat IN (
+        'none', 'missing_data_source', 'causal_driver', 'cost_impact',
+        'benchmark_comparison', 'workflow_bottleneck', 'regulatory_requirement', 'other_structured'
+    )),
+    mistake_flagged INTEGER NOT NULL CHECK (mistake_flagged IN (0, 1)),
+    clarification_needed INTEGER NOT NULL CHECK (clarification_needed IN (0, 1)),
+    submitted_role TEXT NOT NULL,
+    digest TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS keep_structured_feedback_no_update BEFORE UPDATE ON structured_feedback
+BEGIN SELECT RAISE(ABORT, 'structured feedback cannot be edited'); END;
+CREATE TRIGGER IF NOT EXISTS keep_structured_feedback_no_delete BEFORE DELETE ON structured_feedback
+BEGIN SELECT RAISE(ABORT, 'structured feedback cannot be deleted'); END;
+
+-- Phase 5 (TCLE Module 4): Analytical Self-Evaluation (10 failure classes).
+CREATE TABLE IF NOT EXISTS self_evaluations (
+    id INTEGER PRIMARY KEY,
+    eval_id TEXT NOT NULL UNIQUE,
+    recorded_at TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    cutoff TEXT NOT NULL,
+    eval_class TEXT NOT NULL CHECK (eval_class IN (
+        'false_alarm', 'missed_risk', 'incorrect_interpretation', 'unsupported_conclusion',
+        'calculation_discrepancy', 'unnecessary_recommendation', 'repeated_correction',
+        'inconsistent_explanation', 'missing_evidence', 'policy_violation'
+    )),
+    target_ref TEXT NOT NULL,
+    ground_truth_ref TEXT,
+    severity TEXT NOT NULL CHECK (severity IN ('low', 'medium', 'high')),
+    detected_by TEXT NOT NULL,
+    digest TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS keep_self_evaluations_no_update BEFORE UPDATE ON self_evaluations
+BEGIN SELECT RAISE(ABORT, 'self evaluations cannot be edited'); END;
+CREATE TRIGGER IF NOT EXISTS keep_self_evaluations_no_delete BEFORE DELETE ON self_evaluations
+BEGIN SELECT RAISE(ABORT, 'self evaluations cannot be deleted'); END;
+
+-- Phase 5 (TCLE Module 1 & Organizational Memory): Investigations & recurring problem linkage.
+CREATE TABLE IF NOT EXISTS investigations (
+    id INTEGER PRIMARY KEY,
+    investigation_id TEXT NOT NULL UNIQUE,
+    opened_at TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    problem_code TEXT NOT NULL,
+    source_ref TEXT NOT NULL,
+    recurring_of_id TEXT REFERENCES investigations (investigation_id),
+    digest TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS keep_investigations_no_update BEFORE UPDATE ON investigations
+BEGIN SELECT RAISE(ABORT, 'investigations cannot be edited'); END;
+CREATE TRIGGER IF NOT EXISTS keep_investigations_no_delete BEFORE DELETE ON investigations
+BEGIN SELECT RAISE(ABORT, 'investigations cannot be deleted'); END;
+
+CREATE TABLE IF NOT EXISTS investigation_events (
+    id INTEGER PRIMARY KEY,
+    investigation_id TEXT NOT NULL REFERENCES investigations (investigation_id),
+    status TEXT NOT NULL CHECK (status IN ('open', 'investigating', 'closed', 'returned')),
+    actor TEXT NOT NULL,
+    reason_code TEXT NOT NULL,
+    at TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS keep_investigation_events_no_update BEFORE UPDATE ON investigation_events
+BEGIN SELECT RAISE(ABORT, 'investigation events cannot be edited'); END;
+CREATE TRIGGER IF NOT EXISTS keep_investigation_events_no_delete BEFORE DELETE ON investigation_events
+BEGIN SELECT RAISE(ABORT, 'investigation events cannot be deleted'); END;
+
+-- Phase 5 (TCLE Module 5): Governed 11-Field Methodology Improvement Proposals & 9-State Workflow.
+CREATE TABLE IF NOT EXISTS improvement_proposals (
+    id INTEGER PRIMARY KEY,
+    proposal_id TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL,
+    target_area TEXT NOT NULL CHECK (target_area IN (
+        'analytical_framework', 'investigation_procedure', 'risk_model', 'kpi_definition',
+        'data_validation_rule', 'recommendation_framework', 'explanation_pattern',
+        'visualization_technique', 'verification_procedure'
+    )),
+    problem_identified TEXT NOT NULL,
+    supporting_evidence_json TEXT NOT NULL,
+    proposed_improvement TEXT NOT NULL,
+    expected_benefit TEXT NOT NULL,
+    unintended_consequences TEXT NOT NULL,
+    affected_capabilities_json TEXT NOT NULL,
+    required_tests_json TEXT NOT NULL,
+    author TEXT NOT NULL,
+    rollback_procedure TEXT NOT NULL,
+    data_free_verified INTEGER NOT NULL CHECK (data_free_verified IN (0, 1)),
+    digest TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS keep_improvement_proposals_no_update BEFORE UPDATE ON improvement_proposals
+BEGIN SELECT RAISE(ABORT, 'improvement proposals cannot be edited; append a workflow transition instead'); END;
+CREATE TRIGGER IF NOT EXISTS keep_improvement_proposals_no_delete BEFORE DELETE ON improvement_proposals
+BEGIN SELECT RAISE(ABORT, 'improvement proposals cannot be deleted'); END;
+
+CREATE TABLE IF NOT EXISTS improvement_transitions (
+    id INTEGER PRIMARY KEY,
+    proposal_id TEXT NOT NULL REFERENCES improvement_proposals (proposal_id),
+    from_state TEXT NOT NULL,
+    to_state TEXT NOT NULL CHECK (to_state IN (
+        'detected', 'investigating', 'proposed', 'independent_review', 'testing',
+        'approved', 'rejected', 'controlled_release', 'performance_monitoring',
+        'retained', 'revised', 'retired'
+    )),
+    actor TEXT NOT NULL,
+    actor_type TEXT NOT NULL CHECK (actor_type IN ('human', 'system')),
+    rationale TEXT NOT NULL,
+    version TEXT,
+    test_receipt_json TEXT NOT NULL,
+    at TEXT NOT NULL,
+    digest TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS keep_improvement_transitions_no_update BEFORE UPDATE ON improvement_transitions
+BEGIN SELECT RAISE(ABORT, 'improvement transitions cannot be edited'); END;
+CREATE TRIGGER IF NOT EXISTS keep_improvement_transitions_no_delete BEFORE DELETE ON improvement_transitions
+BEGIN SELECT RAISE(ABORT, 'improvement transitions cannot be deleted'); END;
 """
+
+FEEDBACK_TARGET_TYPES = frozenset({"finding", "recommendation", "explanation", "briefing"})
+UNANSWERED_QUESTION_CATS = frozenset({
+    "none", "missing_data_source", "causal_driver", "cost_impact",
+    "benchmark_comparison", "workflow_bottleneck", "regulatory_requirement", "other_structured",
+})
+SELF_EVAL_CLASSES = frozenset({
+    "false_alarm", "missed_risk", "incorrect_interpretation", "unsupported_conclusion",
+    "calculation_discrepancy", "unnecessary_recommendation", "repeated_correction",
+    "inconsistent_explanation", "missing_evidence", "policy_violation",
+})
+IMPROVEMENT_TARGET_AREAS = frozenset({
+    "analytical_framework", "investigation_procedure", "risk_model", "kpi_definition",
+    "data_validation_rule", "recommendation_framework", "explanation_pattern",
+    "visualization_technique", "verification_procedure",
+})
+IMPROVEMENT_STATES = (
+    "detected", "investigating", "proposed", "independent_review", "testing",
+    "approved", "rejected", "controlled_release", "performance_monitoring",
+    "retained", "revised", "retired",
+)
+WORKFLOW_TRANSITIONS: dict[str, frozenset[str]] = {
+    "detected": frozenset({"investigating"}),
+    "investigating": frozenset({"proposed", "rejected"}),
+    "proposed": frozenset({"independent_review", "rejected"}),
+    "independent_review": frozenset({"testing", "rejected"}),
+    "testing": frozenset({"approved", "rejected"}),
+    "approved": frozenset({"controlled_release", "rejected"}),
+    "controlled_release": frozenset({"performance_monitoring", "retired"}),
+    "performance_monitoring": frozenset({"retained", "revised", "retired"}),
+    "retained": frozenset({"revised", "retired"}),
+    "revised": frozenset(),
+    "rejected": frozenset(),
+    "retired": frozenset(),
+}
+HUMAN_GATED_STATES = frozenset({
+    "independent_review", "approved", "rejected", "controlled_release",
+    "performance_monitoring", "retained", "revised", "retired",
+})
 
 
 def _now() -> str:
@@ -1119,6 +1285,801 @@ class CalibrationLedger:
             "runs": runs,
             "state_digest": self.state_digest(),
         }
+
+    # ------------------------------------------------------------------
+    # Phase 5 (TCLE Module 3): Structured User Feedback (zero free text)
+    # ------------------------------------------------------------------
+
+    def record_structured_feedback(
+        self,
+        *,
+        scope: str,
+        target_type: str,
+        target_id: str,
+        submitted_role: str,
+        understandable: bool | None = None,
+        relevant: bool | None = None,
+        actionable: bool | None = None,
+        evidence_sufficient: bool | None = None,
+        unanswered_question_cat: str = "none",
+        mistake_flagged: bool = False,
+        clarification_needed: bool = False,
+        extra_fields: dict[str, object] | None = None,
+    ) -> dict[str, object]:
+        """Record structured 7-field user feedback with zero unrestricted free text (Module 3)."""
+        if extra_fields:
+            raise ValueError(
+                f"Structured feedback rejects unrestricted or unknown fields ({', '.join(sorted(extra_fields))}); "
+                "only the 7 approved structured boolean/enum fields are permitted."
+            )
+        if target_type not in FEEDBACK_TARGET_TYPES:
+            raise ValueError(f"target_type must be one of {sorted(FEEDBACK_TARGET_TYPES)}")
+        if unanswered_question_cat not in UNANSWERED_QUESTION_CATS:
+            raise ValueError(f"unanswered_question_cat must be one of {sorted(UNANSWERED_QUESTION_CATS)}")
+        if not scope or not target_id or not submitted_role:
+            raise ValueError("scope, target_id, and submitted_role are required")
+        for label, val in (
+            ("understandable", understandable), ("relevant", relevant),
+            ("actionable", actionable), ("evidence_sufficient", evidence_sufficient),
+        ):
+            if val is not None and not isinstance(val, bool):
+                raise ValueError(f"{label} must be True, False, or None")
+        if not isinstance(mistake_flagged, bool) or not isinstance(clarification_needed, bool):
+            raise ValueError("mistake_flagged and clarification_needed must be booleans")
+
+        recorded_at = _now()
+        payload = {
+            "scope": scope, "target_type": target_type, "target_id": target_id,
+            "understandable": None if understandable is None else int(understandable),
+            "relevant": None if relevant is None else int(relevant),
+            "actionable": None if actionable is None else int(actionable),
+            "evidence_sufficient": None if evidence_sufficient is None else int(evidence_sufficient),
+            "unanswered_question_cat": unanswered_question_cat,
+            "mistake_flagged": int(mistake_flagged),
+            "clarification_needed": int(clarification_needed),
+            "submitted_role": submitted_role,
+            "recorded_at": recorded_at,
+        }
+        digest = _digest(payload)
+        fb_id = f"FBK-{digest[:12].upper()}"
+        with closing(self._connect()) as conn:
+            conn.execute(
+                """INSERT INTO structured_feedback (
+                    feedback_id, recorded_at, scope, target_type, target_id,
+                    understandable, relevant, actionable, evidence_sufficient,
+                    unanswered_question_cat, mistake_flagged, clarification_needed,
+                    submitted_role, digest
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    fb_id, recorded_at, scope, target_type, target_id,
+                    payload["understandable"], payload["relevant"],
+                    payload["actionable"], payload["evidence_sufficient"],
+                    unanswered_question_cat, payload["mistake_flagged"],
+                    payload["clarification_needed"], submitted_role, digest,
+                ),
+            )
+            conn.commit()
+        return {"feedback_id": fb_id, **payload, "digest": digest}
+
+    def list_structured_feedback(self, *, scope: str | None = None) -> list[dict[str, object]]:
+        with closing(self._connect()) as conn:
+            if scope:
+                rows = conn.execute(
+                    "SELECT * FROM structured_feedback WHERE scope = ? ORDER BY id", (scope,)
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM structured_feedback ORDER BY id").fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            for k in ("understandable", "relevant", "actionable", "evidence_sufficient"):
+                d[k] = None if d[k] is None else bool(d[k])
+            d["mistake_flagged"] = bool(d["mistake_flagged"])
+            d["clarification_needed"] = bool(d["clarification_needed"])
+            out.append(d)
+        return out
+
+    # ------------------------------------------------------------------
+    # Phase 5 (TCLE Module 4): Analytical Self-Evaluation (10 classes)
+    # ------------------------------------------------------------------
+
+    def record_self_evaluation(
+        self,
+        *,
+        scope: str,
+        cutoff: str,
+        eval_class: str,
+        target_ref: str,
+        severity: str,
+        detected_by: str,
+        ground_truth_ref: str | None = None,
+    ) -> dict[str, object]:
+        """Record one analytical self-evaluation finding against known ground truth where available (Module 4)."""
+        if eval_class not in SELF_EVAL_CLASSES:
+            raise ValueError(f"eval_class must be one of {sorted(SELF_EVAL_CLASSES)}")
+        if severity not in ("low", "medium", "high"):
+            raise ValueError("severity must be 'low', 'medium', or 'high'")
+        if not scope or not cutoff or not target_ref or not detected_by:
+            raise ValueError("scope, cutoff, target_ref, and detected_by are required")
+        recorded_at = _now()
+        payload = {
+            "scope": scope, "cutoff": cutoff, "eval_class": eval_class,
+            "target_ref": target_ref, "ground_truth_ref": ground_truth_ref,
+            "severity": severity, "detected_by": detected_by, "recorded_at": recorded_at,
+        }
+        digest = _digest(payload)
+        eval_id = f"SEVAL-{digest[:12].upper()}"
+        with closing(self._connect()) as conn:
+            conn.execute(
+                """INSERT INTO self_evaluations (
+                    eval_id, recorded_at, scope, cutoff, eval_class,
+                    target_ref, ground_truth_ref, severity, detected_by, digest
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    eval_id, recorded_at, scope, cutoff, eval_class,
+                    target_ref, ground_truth_ref, severity, detected_by, digest,
+                ),
+            )
+            conn.commit()
+        return {"eval_id": eval_id, **payload, "digest": digest}
+
+    def list_self_evaluations(self, *, scope: str | None = None) -> list[dict[str, object]]:
+        with closing(self._connect()) as conn:
+            if scope:
+                rows = conn.execute(
+                    "SELECT * FROM self_evaluations WHERE scope = ? ORDER BY id", (scope,)
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM self_evaluations ORDER BY id").fetchall()
+        return [dict(r) for r in rows]
+
+    # ------------------------------------------------------------------
+    # Phase 5 (TCLE Module 1 & Org Memory): Investigations & recurrence
+    # ------------------------------------------------------------------
+
+    def open_investigation(
+        self,
+        *,
+        scope: str,
+        problem_code: str,
+        source_ref: str,
+        actor: str,
+        reason_code: str = "initial_detection",
+    ) -> dict[str, object]:
+        """Open a tracked investigation; automatically links to any prior closed investigation for the same problem."""
+        if not scope or not problem_code or not source_ref or not actor:
+            raise ValueError("scope, problem_code, source_ref, and actor are required")
+        opened_at = _now()
+        with closing(self._connect()) as conn:
+            prior = conn.execute(
+                """SELECT i.investigation_id FROM investigations i
+                   JOIN investigation_events e ON e.investigation_id = i.investigation_id
+                   WHERE i.scope = ? AND i.problem_code = ? AND e.status = 'closed'
+                   ORDER BY i.id DESC LIMIT 1""",
+                (scope, problem_code),
+            ).fetchone()
+            recurring_of_id = prior["investigation_id"] if prior else None
+            payload = {
+                "scope": scope, "problem_code": problem_code, "source_ref": source_ref,
+                "recurring_of_id": recurring_of_id, "opened_at": opened_at,
+            }
+            digest = _digest(payload)
+            inv_id = f"INV-{digest[:12].upper()}"
+            conn.execute(
+                """INSERT INTO investigations (
+                    investigation_id, opened_at, scope, problem_code, source_ref, recurring_of_id, digest
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (inv_id, opened_at, scope, problem_code, source_ref, recurring_of_id, digest),
+            )
+            initial_status = "returned" if recurring_of_id else "open"
+            conn.execute(
+                "INSERT INTO investigation_events (investigation_id, status, actor, reason_code, at) VALUES (?, ?, ?, ?, ?)",
+                (inv_id, initial_status, actor, reason_code, opened_at),
+            )
+            conn.commit()
+        return {
+            "investigation_id": inv_id,
+            **payload,
+            "status": initial_status,
+            "is_recurring": recurring_of_id is not None,
+            "digest": digest,
+        }
+
+    def update_investigation(self, *, investigation_id: str, status: str, actor: str, reason_code: str) -> dict[str, object]:
+        if status not in ("open", "investigating", "closed", "returned"):
+            raise ValueError("status must be open, investigating, closed, or returned")
+        at = _now()
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT * FROM investigations WHERE investigation_id = ?", (investigation_id,)
+            ).fetchone()
+            if not row:
+                raise ValueError(f"unknown investigation_id: {investigation_id}")
+            conn.execute(
+                "INSERT INTO investigation_events (investigation_id, status, actor, reason_code, at) VALUES (?, ?, ?, ?, ?)",
+                (investigation_id, status, actor, reason_code, at),
+            )
+            conn.commit()
+        return {"investigation_id": investigation_id, "status": status, "actor": actor, "reason_code": reason_code, "at": at}
+
+    def list_investigations(self, *, scope: str | None = None) -> list[dict[str, object]]:
+        with closing(self._connect()) as conn:
+            if scope:
+                rows = conn.execute("SELECT * FROM investigations WHERE scope = ? ORDER BY id", (scope,)).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM investigations ORDER BY id").fetchall()
+            out = []
+            for r in rows:
+                events = [
+                    dict(e) for e in conn.execute(
+                        "SELECT status, actor, reason_code, at FROM investigation_events "
+                        "WHERE investigation_id = ? ORDER BY id",
+                        (r["investigation_id"],),
+                    ).fetchall()
+                ]
+                out.append({
+                    **dict(r),
+                    "is_recurring": r["recurring_of_id"] is not None,
+                    "status": events[-1]["status"] if events else "open",
+                    "events": events,
+                })
+        return out
+
+    # ------------------------------------------------------------------
+    # Phase 5 (TCLE Module 5): 11-Field / 9-State Governed Improvement
+    # ------------------------------------------------------------------
+
+    def create_improvement_proposal(
+        self,
+        *,
+        target_area: str,
+        problem_identified: str,
+        supporting_evidence: Sequence[str],
+        proposed_improvement: str,
+        expected_benefit: str,
+        unintended_consequences: str,
+        affected_capabilities: Sequence[str],
+        required_tests: Sequence[str],
+        author: str,
+        rollback_procedure: str,
+        initial_state: str = "detected",
+    ) -> dict[str, object]:
+        """Create an immutable, client-data-free 11-field methodology improvement proposal (Module 5)."""
+        if target_area not in IMPROVEMENT_TARGET_AREAS:
+            raise ValueError(f"target_area must be one of {sorted(IMPROVEMENT_TARGET_AREAS)}")
+        if initial_state not in ("detected", "investigating", "proposed"):
+            raise ValueError("initial_state must be detected, investigating, or proposed (cannot skip review)")
+        for label, text in (
+            ("problem_identified", problem_identified),
+            ("proposed_improvement", proposed_improvement),
+            ("expected_benefit", expected_benefit),
+            ("unintended_consequences", unintended_consequences),
+            ("author", author),
+            ("rollback_procedure", rollback_procedure),
+        ):
+            if not text or not str(text).strip():
+                raise ValueError(f"{label} is required")
+        if not supporting_evidence or not affected_capabilities or not required_tests:
+            raise ValueError("supporting_evidence, affected_capabilities, and required_tests must be non-empty")
+
+        # CP-AI-002: Enforce zero private client data before persisting any institutional improvement proposal.
+        assert_methodology_data_free({
+            "target_area": target_area,
+            "problem_identified": problem_identified,
+            "supporting_evidence": list(supporting_evidence),
+            "proposed_improvement": proposed_improvement,
+            "expected_benefit": expected_benefit,
+            "unintended_consequences": unintended_consequences,
+            "rollback_procedure": rollback_procedure,
+        })
+
+        created_at = _now()
+        payload = {
+            "target_area": target_area,
+            "problem_identified": problem_identified.strip(),
+            "supporting_evidence": list(supporting_evidence),
+            "proposed_improvement": proposed_improvement.strip(),
+            "expected_benefit": expected_benefit.strip(),
+            "unintended_consequences": unintended_consequences.strip(),
+            "affected_capabilities": list(affected_capabilities),
+            "required_tests": list(required_tests),
+            "author": author.strip(),
+            "rollback_procedure": rollback_procedure.strip(),
+            "created_at": created_at,
+        }
+        digest = _digest(payload)
+        prop_id = f"IMP-{digest[:12].upper()}"
+        t_digest = _digest({"proposal_id": prop_id, "from": "none", "to": initial_state, "actor": author.strip(), "at": created_at})
+        with closing(self._connect()) as conn:
+            conn.execute(
+                """INSERT INTO improvement_proposals (
+                    proposal_id, created_at, target_area, problem_identified, supporting_evidence_json,
+                    proposed_improvement, expected_benefit, unintended_consequences,
+                    affected_capabilities_json, required_tests_json, author, rollback_procedure,
+                    data_free_verified, digest
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)""",
+                (
+                    prop_id, created_at, target_area, payload["problem_identified"],
+                    json.dumps(payload["supporting_evidence"]), payload["proposed_improvement"],
+                    payload["expected_benefit"], payload["unintended_consequences"],
+                    json.dumps(payload["affected_capabilities"]), json.dumps(payload["required_tests"]),
+                    payload["author"], payload["rollback_procedure"], digest,
+                ),
+            )
+            conn.execute(
+                """INSERT INTO improvement_transitions (
+                    proposal_id, from_state, to_state, actor, actor_type, rationale, version, test_receipt_json, at, digest
+                ) VALUES (?, 'none', ?, ?, 'human', 'proposal created', NULL, '{}', ?, ?)""",
+                (prop_id, initial_state, payload["author"], created_at, t_digest),
+            )
+            conn.commit()
+        return self.get_improvement_proposal(prop_id)
+
+    def transition_improvement_proposal(
+        self,
+        *,
+        proposal_id: str,
+        to_state: str,
+        actor: str,
+        rationale: str,
+        actor_type: str = "human",
+        version: str | None = None,
+        test_receipt: dict[str, object] | None = None,
+    ) -> dict[str, object]:
+        """Advance a Module 5 proposal through the governed 9-state workflow with independent review & 3-backtest gates."""
+        if to_state not in IMPROVEMENT_STATES:
+            raise ValueError(f"unknown state: {to_state}")
+        if not actor or not actor.strip() or not rationale or not rationale.strip():
+            raise ValueError("actor and rationale are required")
+        if to_state in HUMAN_GATED_STATES and actor_type != "human":
+            raise PermissionError(
+                f"CP-PUB-001 refusal: state '{to_state}' requires explicit human oversight; AI cannot self-approve or release."
+            )
+        current = self.get_improvement_proposal(proposal_id)
+        from_state = current["state"]
+        allowed = WORKFLOW_TRANSITIONS.get(from_state, frozenset())
+        if to_state not in allowed:
+            raise ValueError(f"illegal workflow transition {from_state!r} -> {to_state!r}; allowed: {sorted(allowed)}")
+
+        actor_clean = actor.strip()
+        if to_state in ("independent_review", "approved") and actor_clean == current["author"]:
+            raise PermissionError("Independent review and approval must be performed by someone other than the author.")
+
+        receipt = dict(test_receipt or {})
+        if to_state == "approved":
+            if receipt.get("passed") is not True:
+                raise ValueError("Cannot approve proposal: regression tests did not pass.")
+            if int(receipt.get("backtests_passed", 0)) < 3:
+                raise ValueError("Cannot approve proposal: mandatory three-backtest requirement not met.")
+            assert_methodology_data_free({
+                "problem_identified": current["problem_identified"],
+                "proposed_improvement": current["proposed_improvement"],
+                "expected_benefit": current["expected_benefit"],
+                "rollback_procedure": current["rollback_procedure"],
+            })
+
+        if to_state == "controlled_release":
+            if not version or not re.fullmatch(r"20\d\d-\d\d-\d\d\.\d+", str(version)):
+                raise ValueError("controlled_release requires a version matching YYYY-MM-DD.N")
+            assert_methodology_data_free({
+                "proposed_improvement": current["proposed_improvement"],
+                "rollback_procedure": current["rollback_procedure"],
+            })
+
+        at = _now()
+        t_payload = {
+            "proposal_id": proposal_id, "from_state": from_state, "to_state": to_state,
+            "actor": actor_clean, "actor_type": actor_type, "rationale": rationale.strip(),
+            "version": version, "test_receipt": receipt, "at": at,
+        }
+        t_digest = _digest(t_payload)
+        with closing(self._connect()) as conn:
+            conn.execute(
+                """INSERT INTO improvement_transitions (
+                    proposal_id, from_state, to_state, actor, actor_type, rationale, version, test_receipt_json, at, digest
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    proposal_id, from_state, to_state, actor_clean, actor_type,
+                    rationale.strip(), version, json.dumps(receipt, sort_keys=True), at, t_digest,
+                ),
+            )
+            conn.commit()
+        return self.get_improvement_proposal(proposal_id)
+
+    def get_improvement_proposal(self, proposal_id: str) -> dict[str, object]:
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT * FROM improvement_proposals WHERE proposal_id = ?", (proposal_id,)
+            ).fetchone()
+            if not row:
+                raise ValueError(f"unknown improvement proposal: {proposal_id}")
+            transitions = [
+                {**dict(t), "test_receipt": json.loads(t["test_receipt_json"])}
+                for t in conn.execute(
+                    "SELECT * FROM improvement_transitions WHERE proposal_id = ? ORDER BY id", (proposal_id,)
+                ).fetchall()
+            ]
+        reviewer = next((t["actor"] for t in reversed(transitions) if t["to_state"] in ("independent_review", "approved")), None)
+        version = next((t["version"] for t in reversed(transitions) if t["version"]), None)
+        return {
+            "proposal_id": row["proposal_id"],
+            "created_at": row["created_at"],
+            "target_area": row["target_area"],
+            "problem_identified": row["problem_identified"],
+            "supporting_evidence": json.loads(row["supporting_evidence_json"]),
+            "proposed_improvement": row["proposed_improvement"],
+            "expected_benefit": row["expected_benefit"],
+            "unintended_consequences": row["unintended_consequences"],
+            "affected_capabilities": json.loads(row["affected_capabilities_json"]),
+            "required_tests": json.loads(row["required_tests_json"]),
+            "author": row["author"],
+            "reviewer": reviewer,
+            "state": transitions[-1]["to_state"] if transitions else "detected",
+            "version": version,
+            "rollback_procedure": row["rollback_procedure"],
+            "data_free_verified": bool(row["data_free_verified"]),
+            "transitions": transitions,
+            "digest": row["digest"],
+        }
+
+    def list_improvement_proposals(self, *, state: str | None = None) -> list[dict[str, object]]:
+        with closing(self._connect()) as conn:
+            ids = [r[0] for r in conn.execute("SELECT proposal_id FROM improvement_proposals ORDER BY id").fetchall()]
+        items = [self.get_improvement_proposal(pid) for pid in ids]
+        if state:
+            return [i for i in items if i["state"] == state]
+        return items
+
+
+def detect_variability_shift(
+    series: Sequence[tuple[str, object]],
+    *,
+    scope: str,
+    metric: str,
+    min_window: int = 3,
+    ratio_threshold: Decimal = Decimal("1.75"),
+) -> dict[str, object]:
+    """Deterministic Module 1 detector for changes in variability (sample std-dev ratio) without treating unknown as zero."""
+    clean: list[tuple[str, Decimal]] = []
+    skipped = 0
+    for period, raw in series:
+        if not _is_valid_number(raw):
+            skipped += 1
+            continue
+        clean.append((str(period), _finite_decimal(raw, f"{metric}@{period}")))
+    if len(clean) < min_window * 2:
+        return {
+            "scope": scope, "metric": metric, "detector": "variability_shift",
+            "status": "insufficient_history", "observed_points": len(clean),
+            "skipped_missing": skipped, "ratio": None,
+            "note": f"Need at least {min_window * 2} verified observations to compare prior vs recent variability.",
+        }
+
+    def _sample_sd(vals: list[Decimal]) -> Decimal:
+        n = Decimal(len(vals))
+        mean = sum(vals) / n
+        var = sum((v - mean) ** 2 for v in vals) / (n - Decimal(1))
+        return var.sqrt() if var > 0 else Decimal("0")
+
+    prior_vals = [v for _, v in clean[-min_window * 2:-min_window]]
+    recent_vals = [v for _, v in clean[-min_window:]]
+    prior_sd = _sample_sd(prior_vals)
+    recent_sd = _sample_sd(recent_vals)
+    if prior_sd == 0:
+        status = "variability_emerged_from_flat" if recent_sd > 0 else "stable"
+        ratio = None
+    else:
+        ratio = (recent_sd / prior_sd).quantize(Decimal("0.01"))
+        if ratio >= ratio_threshold:
+            status = "variability_increased"
+        elif ratio <= (Decimal("1") / ratio_threshold).quantize(Decimal("0.01")):
+            status = "variability_decreased"
+        else:
+            status = "stable"
+    return {
+        "scope": scope,
+        "metric": metric,
+        "detector": "variability_shift",
+        "status": status,
+        "prior_sd": float(prior_sd.quantize(Decimal("0.0001"))),
+        "recent_sd": float(recent_sd.quantize(Decimal("0.0001"))),
+        "ratio": float(ratio) if ratio is not None else None,
+        "observed_points": len(clean),
+        "skipped_missing": skipped,
+        "hypothesis_note": "Observation only: a change in variability warrants investigation; cause is not established.",
+    }
+
+
+class ConversationalMemory:
+    """Memory Layer A: temporary, local, session-scoped authorized context (auto-expires; zero unrestricted free text)."""
+
+    ALLOWED_KEYS = frozenset({"selected_findings", "selected_recommendations", "open_question_codes", "explanation_versions"})
+
+    def __init__(self, *, ttl_seconds: int = 1800) -> None:
+        self.ttl_seconds = ttl_seconds
+        self._sessions: dict[str, dict[str, object]] = {}
+
+    def _purge_expired(self, now_ts: float | None = None) -> None:
+        now_val = time.monotonic() if now_ts is None else now_ts
+        expired = [sid for sid, rec in self._sessions.items() if now_val - rec["touched_at"] > self.ttl_seconds]
+        for sid in expired:
+            del self._sessions[sid]
+
+    def update(
+        self,
+        *,
+        session_id: str,
+        user_id: str,
+        organization: str,
+        engagement_id: str,
+        context: dict[str, Sequence[str]],
+        now_ts: float | None = None,
+    ) -> dict[str, object]:
+        self._purge_expired(now_ts)
+        extra = set(context) - self.ALLOWED_KEYS
+        if extra:
+            raise ValueError(f"ConversationalMemory rejects disallowed keys: {sorted(extra)}")
+        now_val = time.monotonic() if now_ts is None else now_ts
+        existing = self._sessions.get(session_id)
+        if existing and (
+            existing["user_id"] != user_id
+            or existing["organization"] != organization
+            or existing["engagement_id"] != engagement_id
+        ):
+            raise PermissionError("Session context cannot cross user, organization, or engagement boundaries.")
+        data = dict(existing["context"]) if existing else {k: [] for k in sorted(self.ALLOWED_KEYS)}
+        for k, vals in context.items():
+            data[k] = [str(v) for v in vals][:50]
+        rec = {
+            "session_id": session_id,
+            "user_id": user_id,
+            "organization": organization,
+            "engagement_id": engagement_id,
+            "context": data,
+            "touched_at": now_val,
+        }
+        self._sessions[session_id] = rec
+        return {"session_id": session_id, "engagement_id": engagement_id, "context": data}
+
+    def get(
+        self,
+        *,
+        session_id: str,
+        user_id: str,
+        organization: str,
+        engagement_id: str,
+        now_ts: float | None = None,
+    ) -> dict[str, object] | None:
+        self._purge_expired(now_ts)
+        rec = self._sessions.get(session_id)
+        if rec is None:
+            return None
+        if rec["user_id"] != user_id or rec["organization"] != organization or rec["engagement_id"] != engagement_id:
+            raise PermissionError("Cross-session or cross-engagement access to conversational memory is forbidden.")
+        return {"session_id": session_id, "engagement_id": engagement_id, "context": dict(rec["context"])}
+
+    def clear_session(self, session_id: str) -> None:
+        self._sessions.pop(session_id, None)
+
+
+# ---------------------------------------------------------------------------
+# ThroughLine Intelligence Scorecard — Proposed / Inactive Definition Catalog
+# Per founder decision (2026-12-29): all 14 KPIs remain PROPOSED & INACTIVE
+# until customer discovery interviews confirm buyer-validated priorities.
+# ---------------------------------------------------------------------------
+
+INTELLIGENCE_SCORECARD_CATALOG: tuple[dict[str, str], ...] = (
+    {
+        "id": "SC-01", "name": "Blind spot detection rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Measure how often ThroughLine surfaces real operational/risk issues not previously flagged by client.",
+        "formula": "verified_novel_findings / (verified_novel_findings + confirmed_missed_risks)",
+        "numerator": "Verified novel findings and predictive early warnings",
+        "denominator": "Total verified novel issues plus confirmed missed risks",
+        "eligible_records": "Verified Stage 3/5 findings with independent ground truth or post-cutoff confirmation",
+        "data_source": "calibration.sqlite (signals, self_evaluations)",
+        "review_frequency": "Monthly",
+        "minimum_evidence": "At least 5 verified cases with independent ground truth",
+        "missing_data_treatment": "Report Unknown when independent ground truth is absent; never treat unknown as 0",
+        "limitations": "Cannot measure unknown unknowns that never surface in verified records",
+        "verification_method": "Replay against known-answer benchmark fixtures (TL-ANL-005)",
+    },
+    {
+        "id": "SC-02", "name": "False alarm rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Track signal noise so analysts and clients are not fatigued by invalid alerts.",
+        "formula": "false_alarm_signals / total_triaged_signals",
+        "numerator": "Signals triaged or confirmed as false_alarm",
+        "denominator": "Total triaged deterministic alerts and predictive signals",
+        "eligible_records": "Triaged alerts and predictive signals",
+        "data_source": "calibration.sqlite (signals, triage_feedback, self_evaluations)",
+        "review_frequency": "Monthly",
+        "minimum_evidence": "At least 5 triaged signals",
+        "missing_data_treatment": "Untriaged signals excluded from denominator and counted separately",
+        "limitations": "Depends on timely, consistent analyst triage",
+        "verification_method": "Reconcile triage audit log counts against signal IDs",
+    },
+    {
+        "id": "SC-03", "name": "Missed risk rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Quantify known risks that materialized without prior ThroughLine detection.",
+        "formula": "confirmed_missed_risks / (detected_materialized_risks + confirmed_missed_risks)",
+        "numerator": "Confirmed missed_risk self-evaluation records",
+        "denominator": "Total materialized risks within authorized scope (detected + missed)",
+        "eligible_records": "Post-cutoff verified adverse events within engagement scope",
+        "data_source": "calibration.sqlite (self_evaluations, signals)",
+        "review_frequency": "Quarterly",
+        "minimum_evidence": "At least 1 verified post-cutoff review cycle",
+        "missing_data_treatment": "Report Unknown if post-cutoff records have not arrived",
+        "limitations": "Covers only risks observable in authorized source data",
+        "verification_method": "Reconcile against post-cutoff verified ledger and incident records",
+    },
+    {
+        "id": "SC-04", "name": "Recommendation acceptance rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Gauge decision usefulness of independently reviewed recommendations.",
+        "formula": "accepted_recommendations / decided_recommendations",
+        "numerator": "Recommendations accepted or accepted with suggestions",
+        "denominator": "Reviewed recommendations with a recorded client decision (excluding pending and info requests)",
+        "eligible_records": "Reviewed REC-* records with recorded decisions",
+        "data_source": "reports.sqlite (rec_records, rec_decisions)",
+        "review_frequency": "Monthly",
+        "minimum_evidence": "At least 3 decided recommendations",
+        "missing_data_treatment": "Pending responses excluded from denominator and reported separately",
+        "limitations": "Acceptance reflects client choice, not analytical proof of effectiveness",
+        "verification_method": "Reconcile against append-only rec_decisions table",
+    },
+    {
+        "id": "SC-05", "name": "Recommendation implementation rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Distinguish advice accepted on paper from actions actually executed.",
+        "formula": "implemented_recommendations / accepted_recommendations",
+        "numerator": "Accepted recommendations with latest implementation status = implemented",
+        "denominator": "Total accepted recommendations past planned start",
+        "eligible_records": "Accepted REC-* records tracked in TL-CON-003",
+        "data_source": "reports.sqlite (rec_decisions, rec_implementations)",
+        "review_frequency": "Monthly",
+        "minimum_evidence": "At least 3 accepted recommendations",
+        "missing_data_treatment": "Missing status remains Unknown, never counted as not implemented",
+        "limitations": "Client controls execution; non-implementation does not imply poor advice",
+        "verification_method": "Audit rec_implementations append-only log",
+    },
+    {
+        "id": "SC-06", "name": "Expected outcome achievement rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Measure how often implemented recommendations met their stated hypothesis.",
+        "formula": "implemented_outcomes_met / implemented_outcomes_with_verified_actuals",
+        "numerator": "Implemented recommendations where expected_result = Met",
+        "denominator": "Implemented recommendations with verified post-review-date actuals",
+        "eligible_records": "Implemented REC-* with quantitative hypothesis and verified actual",
+        "data_source": "reports.sqlite (outcome_evaluations)",
+        "review_frequency": "Quarterly",
+        "minimum_evidence": "At least 3 evaluated outcomes",
+        "missing_data_treatment": "Missing actual cutoffs remain Unknown and excluded from denominator",
+        "limitations": "Before-and-after comparison alone cannot establish causation",
+        "verification_method": "Replay deterministic comparison in outcomes.py",
+    },
+    {
+        "id": "SC-07", "name": "Analyst correction rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Detect recurring process or analytical errors caught in review or post-release (never ranks individuals).",
+        "formula": "versions_requiring_correction / total_reviewed_versions",
+        "numerator": "Report or recommendation versions requiring COR-* correction or review changes",
+        "denominator": "Total reviewed report and recommendation versions",
+        "eligible_records": "Submitted versions in reports.sqlite",
+        "data_source": "reports.sqlite (transitions, corrections, rec_reviews)",
+        "review_frequency": "Monthly",
+        "minimum_evidence": "At least 5 reviewed versions",
+        "missing_data_treatment": "Unreviewed drafts excluded",
+        "limitations": "Measures process quality only; never evaluates or ranks individual employees (CP-DEC-001)",
+        "verification_method": "Reconcile against corrections and transitions tables",
+    },
+    {
+        "id": "SC-08", "name": "Evidence verification failure rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Track how often findings fail independent replay (Verify this finding).",
+        "formula": "verification_failures / total_findings_verified",
+        "numerator": "Findings failing deterministic replay or source reconciliation",
+        "denominator": "Total findings checked by TL-ANL-004",
+        "eligible_records": "All Stage 4 verification checks",
+        "data_source": "verification.py / calibration.sqlite (self_evaluations)",
+        "review_frequency": "Monthly",
+        "minimum_evidence": "At least 5 verified findings",
+        "missing_data_treatment": "Unverified findings counted separately",
+        "limitations": "Does not detect upstream errors absent from source control totals",
+        "verification_method": "Re-run TL-ANL-004 replay suite",
+    },
+    {
+        "id": "SC-09", "name": "Unanswered question rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Surface blind spots where ThroughLine lacked data or methodology to answer a client question.",
+        "formula": "feedback_with_unanswered_question / total_structured_feedback",
+        "numerator": "Structured feedback entries with unanswered_question_cat != none",
+        "denominator": "Total validated structured feedback submissions",
+        "eligible_records": "Validated Module 3 structured feedback records",
+        "data_source": "calibration.sqlite (structured_feedback)",
+        "review_frequency": "Monthly",
+        "minimum_evidence": "At least 5 feedback submissions",
+        "missing_data_treatment": "Missing feedback is never counted as answered",
+        "limitations": "Reflects only submitted structured feedback",
+        "verification_method": "Aggregate enum counts directly from structured_feedback",
+    },
+    {
+        "id": "SC-10", "name": "User comprehension rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Verify explanations are clear to non-technical decision-makers.",
+        "formula": "feedback_understandable_true / feedback_with_non_null_understandable",
+        "numerator": "Structured feedback entries with understandable = true",
+        "denominator": "Structured feedback entries with non-null understandable response",
+        "eligible_records": "Structured feedback on briefings and explanations",
+        "data_source": "calibration.sqlite (structured_feedback)",
+        "review_frequency": "Monthly",
+        "minimum_evidence": "At least 5 non-null feedback submissions",
+        "missing_data_treatment": "Null responses excluded and shown as missing count",
+        "limitations": "Self-reported; interpret alongside clarification_needed count",
+        "verification_method": "Recompute from structured_feedback table",
+    },
+    {
+        "id": "SC-11", "name": "Time to verified insight", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Track turnaround from clean intake to independently verified finding.",
+        "formula": "median(verified_at - intake_completed_at) in minutes",
+        "numerator": "Ordered elapsed durations from Stage 1 verified intake to Stage 4 verified finding",
+        "denominator": "N completed verified runs with both timestamps",
+        "eligible_records": "Completed verified orchestrator runs",
+        "data_source": "orchestrator.py (runs, stages) and intake.py",
+        "review_frequency": "Monthly",
+        "minimum_evidence": "At least 3 completed verified runs",
+        "missing_data_treatment": "Runs missing either timestamp excluded and flagged",
+        "limitations": "Includes human queue wait time unless broken out by stage",
+        "verification_method": "Recompute median from immutable stage timestamps",
+    },
+    {
+        "id": "SC-12", "name": "Recurring issue rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Detect operational problems that return after prior investigation or closure.",
+        "formula": "investigations_with_recurring_of_id / total_investigations",
+        "numerator": "Investigations linked to a prior closed investigation (recurring_of_id IS NOT NULL)",
+        "denominator": "Total investigations opened in review period",
+        "eligible_records": "All tracked investigations in calibration.sqlite",
+        "data_source": "calibration.sqlite (investigations)",
+        "review_frequency": "Quarterly",
+        "minimum_evidence": "At least 3 investigations",
+        "missing_data_treatment": "Unlinked investigations remain unlinked; never guessed",
+        "limitations": "Depends on consistent problem_code tagging",
+        "verification_method": "Verify foreign-key links to prior closed investigations",
+    },
+    {
+        "id": "SC-13", "name": "Methodology improvement success rate", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Verify approved Module 5 updates perform as expected after controlled release.",
+        "formula": "released_improvements_retained / released_improvements_evaluated_post_release",
+        "numerator": "Released Module 5 proposals reaching state = retained",
+        "denominator": "Released proposals completing performance_monitoring (retained, revised, or retired)",
+        "eligible_records": "Versioned Module 5 proposals completing post-release check",
+        "data_source": "calibration.sqlite (improvement_proposals, improvement_transitions)",
+        "review_frequency": "Quarterly",
+        "minimum_evidence": "At least 2 evaluated releases",
+        "missing_data_treatment": "Still-monitoring releases excluded from denominator",
+        "limitations": "Small sample sizes early on; requires benchmark stability",
+        "verification_method": "Audit improvement_transitions and pre/post benchmark receipts",
+    },
+    {
+        "id": "SC-14", "name": "AI-assisted versus manual review effort", "status": "proposed_inactive", "threshold": "Not established",
+        "business_purpose": "Check whether optional AI drafting saves net analyst effort on equal evidence (TL-CON-005).",
+        "formula": "median_minutes(ai_assisted) vs median_minutes(manual)",
+        "numerator": "Median analyst + review minutes for ai_assisted workflow tasks",
+        "denominator": "Median analyst + review minutes for manual workflow tasks on matched evidence",
+        "eligible_records": "Matched engagement_economics records",
+        "data_source": "reports.sqlite (engagement_economics)",
+        "review_frequency": "Quarterly",
+        "minimum_evidence": "At least 3 matched pairs per workflow",
+        "missing_data_treatment": "Missing effort records stay Unknown, never 0",
+        "limitations": "Internal estimates remain labeled until measured in live pilots",
+        "verification_method": "Reconcile engagement_economics rows against effort table",
+    },
+)
+
+
+def scorecard_catalog() -> dict[str, object]:
+    """Return the read-only Proposed / Inactive Intelligence Scorecard catalog (awaiting interview validation)."""
+    return {
+        "status": "proposed_inactive",
+        "activated_kpis": 0,
+        "proposed_kpis": len(INTELLIGENCE_SCORECARD_CATALOG),
+        "governance_note": (
+            "Per founder decision (2026-12-29), all 14 Intelligence Scorecard KPIs remain Proposed / Inactive "
+            "until customer discovery interviews validate buyer priorities. No individual employee is ever ranked."
+        ),
+        "indicators": list(INTELLIGENCE_SCORECARD_CATALOG),
+    }
 
 
 def _apply_cycle(
